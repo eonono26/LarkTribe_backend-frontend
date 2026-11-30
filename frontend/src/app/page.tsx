@@ -81,11 +81,11 @@ export default async function HomePage() {
         <section className="w-full bg-surface-container-lowest pt-space-lg pb-space-lg">
           <div className={PAD}>
             <div className="flex items-center justify-between mb-space-md">
-              <span className="font-label-sm text-label-sm text-secondary uppercase tracking-[0.2em]">Shop by category</span>
+              <span className="t-label-sm uppercase tracking-[0.2em] text-stone-500">Shop by category</span>
             </div>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-gutter-mobile md:gap-gutter">
               {pillars.map((t) => (
-                <Link key={t.label} href={t.href} className="group relative flex flex-col overflow-hidden bg-surface-container-low aspect-[3/5]">
+                <Link key={t.label} href={t.href} className="group relative flex flex-col overflow-hidden bg-stone-50 aspect-[3/5]">
                   {t.image && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img className="w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-105" src={t.image} alt="" />
@@ -108,7 +108,7 @@ export default async function HomePage() {
         {arrivals.length > 2 && (
           <section className="w-full bg-surface-container-lowest pt-space-sm pb-space-lg" id="the-rail">
             <div className={PAD}>
-              <p className="font-label-sm text-label-sm text-secondary uppercase tracking-[0.2em] text-center">The rail</p>
+              <p className="t-label-sm text-stone-500 uppercase tracking-[0.2em] text-center">The rail</p>
               <BlurWords text="Take one off. Turn it around." className="text-center font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight mb-space-sm mt-space-xs" />
               <RackCarousel products={arrivals} label="New arrivals rail" />
             </div>
@@ -117,38 +117,38 @@ export default async function HomePage() {
 
         {/* 01 — LATEST: one clear, API-backed product feature */}
         {latest && (
-          <section className="w-full bg-surface-container-lowest py-space-xl" id="latest">
+          <section className="w-full bg-white py-12 md:py-16" id="latest">
             <div className={PAD}>
-              <div className="flex items-end justify-between gap-4 mb-space-lg border-b border-surface-container-high pb-space-sm">
+              <div className="flex items-end justify-between gap-4 mb-6 border-b border-stone-200 pb-4">
                 <div>
                   <span className="font-label-sm text-label-sm text-secondary uppercase tracking-[0.2em]">01 — Latest</span>
-                  <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight mt-space-xs">Just added</h2>
+                  <h2 className="font-editorial text-3xl md:text-4xl text-black mt-2">Just added</h2>
                 </div>
-                <Link href="/shop?sort=-created_at" className="font-label-sm text-label-sm uppercase tracking-widest text-primary hover:underline underline-offset-4">View all</Link>
+                <Link href="/shop?sort=-created_at" className="t-label-sm uppercase tracking-widest text-black hover:underline underline-offset-4">View all</Link>
               </div>
-              <article className="grid grid-cols-1 md:grid-cols-2 gap-gutter items-center max-w-6xl mx-auto">
+              <article className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 items-center max-w-6xl mx-auto">
                 <Link href={`/product/${latest.slug}`} aria-label={`Discover ${sentenceCase(latest.name)}`} className="group relative block aspect-[4/5] max-h-[680px] overflow-hidden bg-surface-container-low">
                   {prodImage(latest) ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={prodImage(latest)!} alt={sentenceCase(latest.name)} loading="eager" fetchPriority="high" decoding="async" className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025]" />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-secondary text-sm">Image coming soon</div>
+                    <div className="w-full h-full flex items-center justify-center text-stone-500 text-sm">Image coming soon</div>
                   )}
-                  <span className="absolute top-space-md left-space-md bg-white/95 px-space-sm py-1 font-label-sm text-label-sm uppercase tracking-widest text-primary">New</span>
+                  <span className="absolute top-4 left-4 bg-white/95 px-3 py-1.5 t-label-sm uppercase tracking-widest text-black">New</span>
                 </Link>
-                <div className="flex flex-col items-start py-space-md md:py-space-xl md:pl-space-lg">
+                <div className="flex flex-col items-start py-4 md:py-10 md:pl-4">
                   <span className="font-label-sm text-label-sm text-secondary uppercase tracking-[0.2em]">{latest.category_name || "The latest edit"}</span>
-                  <h3 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight mt-space-sm">{sentenceCase(latest.name)}</h3>
-                  <p className="font-body-md text-body-md text-secondary mt-space-sm">
+                  <h3 className="font-editorial text-3xl md:text-4xl text-black tracking-tight mt-2">{sentenceCase(latest.name)}</h3>
+                  <p className="t-body text-stone-500 mt-2">
                     {latest.age_groups?.map((group) => group.name).filter(Boolean).join(" · ") || "Explore the collection"}
                   </p>
-                  <div className="flex items-baseline gap-3 mt-space-md">
-                    <span className="font-label-md text-label-md text-primary">{`KSh ${Number(latest.price || 0).toLocaleString("en-KE", { maximumFractionDigits: 0 })}`}</span>
+                  <div className="flex items-baseline gap-3 mt-4">
+                    <span className="t-label text-black text-lg">{`KSh ${Number(latest.price || 0).toLocaleString("en-KE", { maximumFractionDigits: 0 })}`}</span>
                     {latest.compare_at_price && Number(latest.compare_at_price) > Number(latest.price) && (
-                      <span className="font-body-sm text-secondary line-through">{`KSh ${Number(latest.compare_at_price).toLocaleString("en-KE", { maximumFractionDigits: 0 })}`}</span>
+                      <span className="t-body text-stone-400 line-through">{`KSh ${Number(latest.compare_at_price).toLocaleString("en-KE", { maximumFractionDigits: 0 })}`}</span>
                     )}
                   </div>
-                  <Link href={`/product/${latest.slug}`} className="inline-flex items-center gap-space-sm mt-space-lg border-b border-primary pb-2 font-label-sm text-label-sm uppercase tracking-[0.2em] text-primary hover:gap-space-md transition-all">
+                  <Link href={`/product/${latest.slug}`} className="inline-flex items-center gap-2 mt-6 border-b border-black pb-2 t-label-sm uppercase tracking-[0.2em] text-black hover:gap-3 transition-all">
                     Discover {arrow}
                   </Link>
                 </div>
