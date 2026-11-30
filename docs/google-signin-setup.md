@@ -17,7 +17,10 @@ In Google Cloud Console, configure the OAuth consent screen and create:
 The Android Gradle file currently declares `com.example.duka` as its
 `applicationId`. Confirm or change that to the final Play Store application ID
 before creating the Android OAuth client. The package ID and SHA-1 must match
-the app that is actually installed.
+the app that is actually installed. The current Android Gradle file also uses
+the debug signing config for release builds; configure the real release signing
+key and register its SHA-1 (and the Play App Signing SHA-1, if applicable)
+before enabling production sign-in.
 
 ## 2. Configure the website and API
 
