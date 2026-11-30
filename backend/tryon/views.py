@@ -130,7 +130,7 @@ def _refresh_provider_status(look):
         if not response.ok:
             return look
         provider_status = data.get("status", "")
-        if provider_status in ("queued", "starting", "in_progress", "processing"):
+        if provider_status in ("queued", "in_queue", "starting", "in_progress", "processing"):
             look.status = TryOnLook.Status.PROCESSING
         elif provider_status == "completed":
             output = data.get("output") or []
@@ -169,7 +169,10 @@ def _refresh_provider_status(look):
                 look.status = TryOnLook.Status.DONE
         elif provider_status == "failed":
             look.status = TryOnLook.Status.FAILED
-            look.error = data.get("error") or "The virtual try-on could not be completed."
+            provider_error = data.get("error")
+            if isinstance(provider_error, dict):
+                provider_error = provider_error.get("message") or provider_error.get("name")
+            look.error = str(provider_error or "The virtual try-on could not be completed.")
         look.save(update_fields=["status", "result_url", "error", "avatar_url", "avatar_created_at", "provider_prediction_id", "stage"])
     except (requests.RequestException, ValueError):
         pass
