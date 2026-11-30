@@ -158,6 +158,7 @@ def verify_and_apply_order(order):
         and data.get("payment_status") == "paid"
         and paid_amount == int((Decimal(order.total) * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
         and str(data.get("currency") or "").lower() == settings.STRIPE_CURRENCY
+        and str((data.get("metadata") or {}).get("order_number") or "") == order.order_number
     )
     if not valid:
         return False
