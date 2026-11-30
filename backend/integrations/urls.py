@@ -1,11 +1,12 @@
 from django.urls import path
 from .views import (
-    PublicConfigView, MetaCatalogFeedView, TikTokCatalogFeedView,
+    PublicConfigView, SiteBrandingView, MetaCatalogFeedView, TikTokCatalogFeedView,
     DeliveryEstimateView, LocationPingView, PopularNearView,
 )
 
 urlpatterns = [
     path("public-config/", PublicConfigView.as_view(), name="integrations-public-config"),
+    path("site-branding/", SiteBrandingView.as_view(), name="integrations-site-branding"),
     path("feeds/meta.csv", MetaCatalogFeedView.as_view(), name="meta-product-feed"),
     path("feeds/tiktok.csv", TikTokCatalogFeedView.as_view(), name="tiktok-product-feed"),
     path("delivery-estimate/", DeliveryEstimateView.as_view(), name="delivery-estimate"),
