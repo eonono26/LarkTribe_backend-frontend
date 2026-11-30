@@ -26,7 +26,7 @@ async function req<T>(path: string, options: RequestInit = {}): Promise<T> {
   return res.json();
 }
 
-export interface PublicConfig {
+export interface PublicConfig {\n  logo_url: string;
   meta_pixel_id: string;
   tiktok_pixel_id: string;
   whatsapp_number: string;
