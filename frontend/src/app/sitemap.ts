@@ -7,7 +7,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const now = new Date();
   const routes = [
     "/", "/shop", "/showroom", "/brands", "/about", "/delivery",
-    "/returns", "/faq", "/contact", "/download",
+    "/returns", "/faq", "/contact", "/download", "/privacy", "/terms",
   ];
   const entries: MetadataRoute.Sitemap = routes.map((route) => ({
     url: `${siteUrl}${route}`,
