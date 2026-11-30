@@ -45,7 +45,7 @@ export default function Header() {
   }, []);
 
   useEffect(() => {
-    setMounted(true);
+    const frame = window.requestAnimationFrame(() => setMounted(true));
     const sync = async () => {
       const ok = isLoggedIn();
       setSignedIn(ok);
@@ -54,9 +54,8 @@ export default function Header() {
     };
     sync();
     window.addEventListener(AUTH_CHANGED_EVENT, sync);
-    return () => window.removeEventListener(AUTH_CHANGED_EVENT, sync);
+    return () => { window.cancelAnimationFrame(frame); window.removeEventListener(AUTH_CHANGED_EVENT, sync); };
   }, []);
-  useEffect(() => { setMenuOpen(false); setSearchOpen(false); setActiveCategory(null); }, [pathname]);
 
   useEffect(() => {
     let cancelled = false;
@@ -81,9 +80,10 @@ export default function Header() {
 
   useEffect(() => {
     const q = query.trim();
-    if (!searchOpen || !q) { setSuggestions([]); return; }
+    if (!searchOpen || !q) return;
     let cancelled = false;
     const timer = window.setTimeout(() => {
+      setSuggestions([]);
       api.smartSearch(q).then((result) => {
         if (!cancelled) setSuggestions(result.results.slice(0, 6));
       }).catch(() => { if (!cancelled) setSuggestions([]); });
@@ -98,7 +98,11 @@ export default function Header() {
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
     const q = query.trim();
-    if (q) router.push(`/search?q=${encodeURIComponent(q)}`);
+    if (q) {
+      setSearchOpen(false);
+      setActiveCategory(null);
+      router.push(`/search?q=${encodeURIComponent(q)}`);
+    }
   };
   const badge = "absolute -top-1.5 -right-2 bg-primary text-on-primary font-label-sm text-[9px] w-4 h-4 rounded-full flex items-center justify-center leading-none";
   const btn = "text-on-surface hover:text-primary transition-colors flex items-center justify-center";
@@ -125,7 +129,7 @@ export default function Header() {
           </Link>
 
           <div className="flex items-center justify-end gap-space-md lg:gap-space-lg flex-1">
-            <button aria-label="Search" className={btn} onClick={() => setSearchOpen((v) => !v)}>
+            <button aria-label="Search" className={btn} onClick={() => { setActiveCategory(null); setSearchOpen((v) => !v); }}>
               <span className="material-symbols-outlined text-[20px]">{searchOpen ? "close" : "search"}</span>
             </button>
             <Link href="/account/wishlist" aria-label="Wishlist" className={`relative hidden sm:flex ${btn}`}>
@@ -200,9 +204,9 @@ export default function Header() {
                     <summary className="cursor-pointer list-none font-headline-lg-mobile text-headline-lg-mobile text-primary">{l.label}</summary>
                     {menuData[l.key] && <MobileMenuBody data={menuData[l.key]} href={l.href} label={l.label} onNavigate={() => setMenuOpen(false)} />}
                   </details>
-                ) : <Link key={l.label} href={l.href} className="font-headline-lg-mobile text-headline-lg-mobile text-primary">{l.label}</Link>
+                ) : <Link key={l.label} href={l.href} onClick={() => setMenuOpen(false)} className="font-headline-lg-mobile text-headline-lg-mobile text-primary">{l.label}</Link>
               ))}
-              <Link href="/showroom" className="font-label-md text-label-md uppercase text-secondary mt-space-sm">3D Showroom</Link>
+              <Link href="/showroom" onClick={() => setMenuOpen(false)} className="font-label-md text-label-md uppercase text-secondary mt-space-sm">3D Showroom</Link>
             </nav>
             <div className="px-margin-mobile py-space-md border-t border-surface-container-high flex flex-col gap-space-sm font-label-md text-label-md uppercase">
               <Link href="/account/wishlist">Wishlist</Link>
