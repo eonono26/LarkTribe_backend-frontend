@@ -1,5 +1,9 @@
 """Store assistant backed by published store guidance and live catalog/order data."""
 import re
+import requests
+from django.conf import settings
+from django.core.cache import cache
+from django.utils import timezone
 
 from .search import smart_search
 
@@ -68,6 +72,51 @@ def _order_answer(order_number, user):
     )
 
 
+def _gemini_fallback(message):
+    if not settings.GEMINI_API_KEY:
+        return None
+    day = timezone.localdate().isoformat()
+    key = f"larktribe:gemini-chat:{day}"
+    cache.add(key, 0, timeout=60 * 60 * 26)
+    try:
+        calls = cache.incr(key)
+    except ValueError:
+        cache.set(key, 1, timeout=60 * 60 * 26)
+        calls = 1
+    if calls > settings.GEMINI_MAX_DAILY_CALLS:
+        return None
+
+    policy = "\n".join(reply for _, reply in STORE_ANSWERS)
+    system = (
+        "You are LarkTribe's concise shopping assistant for a Kenyan fashion store. "
+        "Answer in 1-3 short sentences. Use only these store facts: " + policy + " "
+        "Never invent product names, prices, stock, order status, delivery dates, return exceptions, or payment availability. "
+        "If the answer depends on a live order, tell the shopper to sign in and open Account → Orders. "
+        "If a product is not found, say so and suggest browsing Shop. For unknown policy questions, direct them to /faq or /contact. "
+        "Do not claim that you have completed an action or placed an order."
+    )
+    payload = {
+        "systemInstruction": {"parts": [{"text": system}]},
+        "contents": [{"role": "user", "parts": [{"text": message}]}],
+        "generationConfig": {"temperature": 0.2, "maxOutputTokens": 220},
+    }
+    try:
+        response = requests.post(
+            f"https://generativelanguage.googleapis.com/v1beta/models/{settings.GEMINI_MODEL}:generateContent",
+            headers={"x-goog-api-key": settings.GEMINI_API_KEY, "Content-Type": "application/json"},
+            json=payload,
+            timeout=12,
+        )
+        if not response.ok:
+            return None
+        data = response.json()
+        parts = data.get("candidates", [{}])[0].get("content", {}).get("parts", [])
+        reply = " ".join(part.get("text", "") for part in parts if part.get("text")).strip()
+        return reply[:1200] or None
+    except (requests.RequestException, ValueError, IndexError, KeyError, TypeError):
+        return None
+
+
 def answer(message, user=None, awaiting_order_number=False):
     text = message.strip()
     lower = text.lower().strip(" \t\r\n!.?")
@@ -101,6 +150,10 @@ def answer(message, user=None, awaiting_order_number=False):
     if products:
         prefix = f"I searched for “{corrected}”. " if was_corrected else ""
         return f"{prefix}Here are some matching products. You can open a product to see its price, sizes, colours, and availability.", products
+
+    ai_reply = _gemini_fallback(text)
+    if ai_reply:
+        return ai_reply, []
 
     return (
         "I don't have a reliable answer for that yet. I can help with products, orders, delivery, returns, payments, coupons, and account features. For anything else, visit /faq or contact /contact.",
