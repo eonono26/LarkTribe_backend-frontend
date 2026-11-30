@@ -191,6 +191,22 @@ class TryOnConfigView(views.APIView):
         })
 
 
+class TryOnAvatarStatusView(views.APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        look = TryOnLook.objects.filter(
+            user_id=request.user.id,
+            avatar_url__gt="",
+            created_at__gte=timezone.now() - timedelta(days=AVATAR_REUSE_DAYS),
+        ).order_by("-created_at").first()
+        return Response({
+            "has_avatar": bool(look),
+            "created_at": look.created_at.isoformat() if look else None,
+            "reuse_window_days": AVATAR_REUSE_DAYS,
+        })
+
+
 class TryOnCreateView(views.APIView):
     permission_classes = [permissions.IsAuthenticated]
 
@@ -211,19 +227,6 @@ class TryOnCreateView(views.APIView):
         today = timezone.localdate()
         if TryOnLook.objects.filter(**owner, created_at__date=today).count() >= DAILY_LIMIT:
             raise ValidationError(f"You have reached today's {DAILY_LIMIT} try-on limit.")
-
-        full_body = request.FILES.get("photo")
-        if not full_body:
-            raise ValidationError("Upload a full-body photo to continue.")
-        full_body_data = _upload_data_uri(full_body)
-
-        selfie = request.FILES.get("selfie")
-        if selfie:
-            selfie_data = _upload_data_uri(selfie)
-        elif str(request.data.get("use_profile_photo", "")).lower() in ("true", "1", "yes"):
-            selfie_data = _profile_photo_data_uri(request.user)
-        else:
-            raise ValidationError("Upload a selfie to create your personal avatar.")
 
         existing_avatar = TryOnLook.objects.filter(
             **owner,
@@ -247,7 +250,16 @@ class TryOnCreateView(views.APIView):
             stage = "tryon"
             avatar_url = existing_avatar.avatar_url
         else:
-            # Face reference preserves identity; full-body reference anchors pose and body proportions.
+            full_body = request.FILES.get("photo")
+            selfie = request.FILES.get("selfie")
+            if not full_body:
+                raise ValidationError("Upload a full-body photo to create your avatar.")
+            if not selfie and str(request.data.get("use_profile_photo", "")).lower() not in ("true", "1", "yes"):
+                raise ValidationError("Upload a selfie to create your personal avatar.")
+            full_body_data = _upload_data_uri(full_body)
+            selfie_data = _upload_data_uri(selfie) if selfie else _profile_photo_data_uri(request.user)
+
+            # Face reference preserves identity; full-body reference anchors pose and proportions.
             prediction_id = _start_fashn({
                 "model_name": "model-create",
                 "inputs": {
