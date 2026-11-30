@@ -1,13 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { CheckCircle2, Circle, Download } from "lucide-react";
 import { api, mediaUrl } from "@/lib/api";
 import { useLocalization } from "@/lib/localization-context";
 import LiveDeliveryTracker from "@/components/LiveDeliveryTracker";
 import MpesaPaymentPanel from "@/components/MpesaPaymentPanel";
+import CardPaymentPanel from "@/components/CardPaymentPanel";
 
 interface OrderItem {
   id: number;
@@ -64,6 +65,9 @@ const STATUS_SUBCOPY: Record<string, string> = {
 
 export default function OrderTrackingPage() {
   const { orderNumber } = useParams<{ orderNumber: string }>();
+  const searchParams = useSearchParams();
+  const paymentReturned = searchParams.get("payment") === "success";
+  const paymentCancelled = searchParams.get("payment") === "cancelled";
   const { formatPrice } = useLocalization();
   const [order, setOrder] = useState<OrderData | null>(null);
   const [ticketOpen, setTicketOpen] = useState(false);
@@ -122,6 +126,13 @@ export default function OrderTrackingPage() {
           <MpesaPaymentPanel
             orderNumber={order.order_number}
             defaultPhone={order.shipping_phone}
+            onPaid={loadOrder}
+          />
+        )}        {order.status === "pending_payment" && order.payment_method === "card" && (
+          <CardPaymentPanel
+            orderNumber={order.order_number}
+            returned={paymentReturned}
+            cancelled={paymentCancelled}
             onPaid={loadOrder}
           />
         )}
