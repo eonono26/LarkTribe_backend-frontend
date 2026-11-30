@@ -39,7 +39,8 @@ function Newsletter() {
 
 export default function Footer() {
   const pathname = usePathname() || "/";
-  const [social, setSocial] = useState<{ instagram: string; facebook: string; tiktok: string } | null>(null);\n  const [logoUrl, setLogoUrl] = useState("");
+  const [social, setSocial] = useState<{ instagram: string; facebook: string; tiktok: string } | null>(null);
+  const [logoUrl, setLogoUrl] = useState("");
   useEffect(() => { features.publicConfig().then((config) => { setSocial(config.social); setLogoUrl(config.logo_url || ""); }).catch(() => {}); }, []);
   if (pathname.startsWith("/admin") || pathname.startsWith("/vendor") || pathname.startsWith("/driver")) return null;
 
