@@ -31,7 +31,6 @@ export default function ShowroomExperience({ wings }: { wings: StoreWing[] }) {
   const [added, setAdded] = useState(false);
   const [err, setErr] = useState("");
   const [view, setView] = useState<InspectView>("front");
-  const [hasTrue360, setHasTrue360] = useState(false);
 
   const byId = useMemo(() => new Map(wings.flatMap((w) => w.bays.flatMap((b) => b.products)).map((p) => [Number(p.id), p] as [number, ProductListItem])), [wings]);
 
@@ -61,7 +60,6 @@ export default function ShowroomExperience({ wings }: { wings: StoreWing[] }) {
     if (!selected || !engine.current) return;
     const id = Number(selected.id);
     engine.current.inspect(id);
-    setHasTrue360(false);
     let alive = true;
     api.product(selected.slug).then((d) => {
       if (!alive) return;
@@ -70,7 +68,6 @@ export default function ShowroomExperience({ wings }: { wings: StoreWing[] }) {
         .filter((frame) => !frame.color || frame.color === color)
         .map((frame) => frame.url);
       const has360 = Boolean(d.model_3d_url || spinFrames.length > 1);
-      setHasTrue360(has360);
       if (has360) engine.current?.inspect(id, d.model_3d_url, spinFrames);
     }).catch(() => {});
     return () => { alive = false; };
