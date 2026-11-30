@@ -25,7 +25,7 @@ def is_configured():
     placeholder_url = not parsed.hostname or parsed.hostname.endswith(".example")
     production_url_ready = parsed.scheme == "https" and not local_url and not placeholder_url
     site_ready = bool(site_url) and (settings.DEBUG or production_url_ready)
-    return bool(settings.PAYSTACK_SECRET_KEY and settings.PAYSTACK_WEBHOOK_SECRET and site_ready)
+    return bool(settings.PAYSTACK_SECRET_KEY and settings.PAYSTACK_WEBHOOK_SECRET and settings.PAYSTACK_CURRENCY == "KES" and site_ready)
 
 
 def minor_units(amount):
