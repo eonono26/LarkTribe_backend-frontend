@@ -138,7 +138,7 @@ class SizeRecommendationView(views.APIView):
 
         columns = [str(value).strip().lower() for value in guide.columns]
         size_idx = next((i for i, name in enumerate(columns) if "size" in name), 0)
-        height_idx = next((i for i, name in enumerate(columns) if "height" in name or "length" in name), None)
+        height_idx = next((i for i, name in enumerate(columns) if "height" in name), None)
         chest_idx = next((i for i, name in enumerate(columns) if "chest" in name or "bust" in name), None)
         age_idx = next((i for i, name in enumerate(columns) if "age" in name), None)
         ranked = []
