@@ -52,7 +52,7 @@ interface FraudSignal {
 interface TopCity {
   city: string;
   visits: number;
-  sessions: number;
+  shoppers: number;
 }
 
 export function InsightsView() {
@@ -169,7 +169,7 @@ export function InsightsView() {
               {topCities.map((city) => (
                 <Box key={city.city} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   <Typography variant="subtitle2">{city.city}</Typography>
-                  <Typography variant="caption" color="text.secondary">{city.visits} visits · {city.sessions} sessions</Typography>
+                  <Typography variant="caption" color="text.secondary">{city.visits} visits · {city.shoppers} shoppers</Typography>
                 </Box>
               ))}
               {!topCities.length && <Typography sx={{ py: 3, textAlign: 'center', color: 'text.secondary' }}>No consented location activity yet.</Typography>}
