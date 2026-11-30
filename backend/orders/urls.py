@@ -1,7 +1,7 @@
 from django.urls import path
 from .views import (
     CheckoutView, MyOrdersView, OrderDetailView, VendorOrderItemsView, VendorOrderItemUpdateView,
-    MpesaCallbackView, PaymentStatusView, PayWithMpesaView, StripeWebhookView,
+    MpesaCallbackView, PaymentStatusView, PayWithMpesaView, StripeWebhookView, PayWithCardView, VerifyCardView,
 )
 
 urlpatterns = [
@@ -11,6 +11,8 @@ urlpatterns = [
     path("vendor-items/<int:pk>/", VendorOrderItemUpdateView.as_view(), name="vendor-order-item-update"),
     path("mpesa/callback/<str:token>/", MpesaCallbackView.as_view(), name="mpesa-callback"),
     path("stripe/webhook/", StripeWebhookView.as_view(), name="stripe-webhook"),
+    path("<str:order_number>/pay/card/", PayWithCardView.as_view(), name="order-pay-card"),
+    path("<str:order_number>/card/verify/", VerifyCardView.as_view(), name="order-card-verify"),
     path("<str:order_number>/payment-status/", PaymentStatusView.as_view(), name="payment-status"),
     path("<str:order_number>/pay/mpesa/", PayWithMpesaView.as_view(), name="pay-mpesa"),
     path("<str:order_number>/", OrderDetailView.as_view(), name="order-detail"),
