@@ -230,6 +230,8 @@ class StripeWebhookView(views.APIView):
                 )
                 if order.card_provider not in ("", "stripe"):
                     return Response({"received": True})
+                if order.card_reference and session.get("id") != order.card_reference:
+                    return Response({"received": True})
                 if event_type == "checkout.session.completed":
                     expected = stripe_payments.minor_units(order.total)
                     if (
@@ -390,14 +392,14 @@ class PaymentStatusView(views.APIView):
 
 
 class PayWithCardView(views.APIView):
-    """Create a fresh hosted Stripe Checkout session for a pending card order."""
+    """Create a hosted checkout session with the configured card gateway."""
     permission_classes = [permissions.AllowAny]
 
     def post(self, request, order_number):
         order = get_object_or_404(Order, order_number=order_number)
         if order.status != Order.Status.PENDING_PAYMENT or order.payment_method != Order.PaymentMethod.CARD:
             raise ValidationError("This order is not waiting for card payment.")
-        if not cache.add(f"stripe-retry-{order.pk}", 1, timeout=20):
+        if not cache.add(f"card-retry-{order.pk}", 1, timeout=20):
             raise ValidationError("A card checkout session was just requested. Please wait a moment.")
         try:
             payment = card_payments.create_checkout_session(order)
