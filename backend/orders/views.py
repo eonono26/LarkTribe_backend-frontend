@@ -117,6 +117,7 @@ class CheckoutView(views.APIView):
                 total=total,
                 shipping_name=data["shipping_name"],
                 shipping_phone=data["shipping_phone"],
+                whatsapp_updates_opt_in=data.get("whatsapp_updates_opt_in", False),
                 shipping_address=data["shipping_address"],
                 shipping_city=data["shipping_city"],
                 shipping_lat=data.get("shipping_lat"),
