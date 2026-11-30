@@ -13,6 +13,7 @@ from rest_framework.exceptions import ValidationError
 
 from .models import SiteBranding
 from rest_framework.parsers import MultiPartParser, FormParser
+from PIL import Image
 from catalog.models import Product
 from catalog.serializers import ProductListSerializer
 from analytics.models import BehaviorEvent
@@ -145,8 +146,13 @@ class SiteBrandingView(views.APIView):
             return Response({"detail": "Choose a logo image to upload."}, status=status.HTTP_400_BAD_REQUEST)
         if logo.size > 5 * 1024 * 1024:
             return Response({"detail": "Logo must be 5MB or smaller."}, status=status.HTTP_400_BAD_REQUEST)
-        if not (logo.content_type or "").startswith("image/"):
-            return Response({"detail": "Upload a PNG, JPG, WEBP or SVG image."}, status=status.HTTP_400_BAD_REQUEST)
+        if (logo.content_type or "") not in ("image/png", "image/jpeg", "image/webp"):
+            return Response({"detail": "Upload a PNG, JPG or WEBP image."}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            Image.open(logo).verify()
+            logo.seek(0)
+        except Exception:
+            return Response({"detail": "The uploaded file is not a valid image."}, status=status.HTTP_400_BAD_REQUEST)
         branding, _ = SiteBranding.objects.get_or_create(pk=1)
         branding.logo = logo
         branding.save(update_fields=["logo", "updated_at"])
