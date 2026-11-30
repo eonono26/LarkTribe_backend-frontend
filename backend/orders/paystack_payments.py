@@ -49,8 +49,9 @@ def create_checkout_session(order):
         order.card_reference = ""
         order.save(update_fields=["card_reference", "updated_at"])
     amount = minor_units(order.total)
-    if amount <= 0:
-        raise PaystackPaymentError("The card payment amount must be greater than zero.")
+    minimum_amount = 300 if settings.PAYSTACK_CURRENCY == "KES" else 1
+    if amount < minimum_amount:
+        raise PaystackPaymentError("The card payment amount is below Paystack's minimum for this currency.")
     reference = f"{order.order_number}-{secrets.token_hex(4)}"
     site_url = settings.PUBLIC_SITE_URL.rstrip("/")
     payload = {
