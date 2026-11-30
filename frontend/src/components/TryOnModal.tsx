@@ -266,7 +266,7 @@ export default function TryOnModal({ product, initialColor, onClose }: Props) {
               </label>
               )}
 
-              <div className="flex flex-col gap-4">
+              <div className={`flex flex-col gap-4 ${hasAvatar ? "sm:col-span-2" : ""}`}>
                 {!hasAvatar && <>
                 <label className="relative block aspect-[3/4] max-h-56 bg-stone-50 border border-dashed border-stone-300 hover:border-black transition cursor-pointer overflow-hidden">
                   {selfieSrc ? (
