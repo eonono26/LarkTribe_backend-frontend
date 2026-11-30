@@ -62,7 +62,7 @@ export default function CardPaymentPanel({
             {state === "checking" ? "Confirming your card payment…" : cancelled ? "Card payment was cancelled." : "Complete your card payment"}
           </p>
           <p className="text-xs text-stone-500 mt-1">
-            {message || (state === "checking" || state === "pending" ? "This usually takes a few seconds. You can leave this page open." : "Your order is reserved while payment is pending. Pay securely by Visa, Mastercard or Amex.")}
+            {message || (state === "checking" || state === "pending" ? "This usually takes a few seconds. You can leave this page open." : "Your order is reserved while payment is pending. Pay securely with an available card.")}
           </p>
           {state !== "checking" && (
             <button onClick={pay} disabled={busy} className="mt-3 px-6 py-3 bg-black text-white text-[11px] uppercase tracking-widest disabled:opacity-50">
