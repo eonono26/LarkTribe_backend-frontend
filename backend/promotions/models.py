@@ -4,7 +4,7 @@ from django.utils import timezone
 
 
 class Campaign(models.Model):
-    """Admin marketing campaign — homepage banners, category pushes, etc.
+    """Admin/vendor marketing campaign — homepage banners, category pushes, etc.
     Feeds the admin 'Promotions' module and the AI 'automated marketing recommendations' feature."""
 
     class Placement(models.TextChoices):
@@ -92,3 +92,19 @@ class ShowcaseVideo(models.Model):
 
     def __str__(self):
         return self.title
+
+
+
+class NewsletterSubscriber(models.Model):
+    """Email signups from the storefront / app footer."""
+
+    email = models.EmailField(unique=True)
+    source = models.CharField(max_length=20, blank=True, default="web")
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return self.email

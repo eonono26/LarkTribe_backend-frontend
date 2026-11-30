@@ -24,8 +24,6 @@ import FormControlLabel from '@mui/material/FormControlLabel';
 import CircularProgress from '@mui/material/CircularProgress';
 
 import { adminApi, ApiError, errorMessage } from '@/lib/admin-api';
-import Model3DViewer from '@/components/Model3DViewer';
-import { mediaUrl } from '@/lib/api';
 import { useAsync } from '@/admin-ui/hooks/use-async';
 import { Iconify } from '@/admin-ui/components/iconify';
 import { useRouter } from '@/admin-ui/routes/hooks';
@@ -40,18 +38,18 @@ import type { AdminProduct, ProductImage, ProductVariant } from '@/lib/admin-typ
 type Form = {
   name: string; sku: string; description: string; featuresText: string; materials: string; care_instructions: string;
   price: string; compare_at_price: string; stock: string; status: string; is_featured: boolean;
-  category: number | ''; brand: number | ''; gender: string; age_groups: number[];
+  vendor: number | ''; category: number | ''; brand: number | ''; gender: string; age_groups: number[];
 };
 
 const EMPTY: Form = {
   name: '', sku: '', description: '', featuresText: '', materials: '', care_instructions: '', price: '', compare_at_price: '',
-  stock: '0', status: 'active', is_featured: false, category: '', brand: '', gender: 'unisex', age_groups: [],
+  stock: '0', status: 'active', is_featured: false, vendor: '', category: '', brand: '', gender: 'unisex', age_groups: [],
 };
 
 const fromProduct = (p: AdminProduct): Form => ({
   name: p.name, sku: p.sku, description: p.description, featuresText: (p.features ?? []).join('\n'), materials: p.materials,
   care_instructions: p.care_instructions, price: p.price, compare_at_price: p.compare_at_price ?? '', stock: String(p.stock),
-  status: p.status, is_featured: p.is_featured, category: p.category, brand: p.brand ?? '', gender: p.gender, age_groups: p.age_groups,
+  status: p.status, is_featured: p.is_featured, vendor: p.vendor, category: p.category, brand: p.brand ?? '', gender: p.gender, age_groups: p.age_groups,
 });
 
 export function ProductFormView({ productId }: { productId?: number }) {
@@ -72,9 +70,6 @@ export function ProductFormView({ productId }: { productId?: number }) {
   const [variants, setVariants] = useState<ProductVariant[]>([]);
   const [rejectOpen, setRejectOpen] = useState(false);
   const [reason, setReason] = useState('');
-  const [generating3d, setGenerating3d] = useState(false);
-  const [meshyTaskId, setMeshyTaskId] = useState('');
-  const [importingMeshyTask, setImportingMeshyTask] = useState(false);
 
   useEffect(() => {
     if (product.data) {
@@ -83,26 +78,6 @@ export function ProductFormView({ productId }: { productId?: number }) {
       setVariants(product.data.variants);
     }
   }, [product.data]);
-
-  useEffect(() => {
-    if (!productId || !['queued', 'processing'].includes(product.data?.ar_generation_status ?? '')) return;
-    let active = true;
-    let busy = false;
-    const timer = window.setInterval(async () => {
-      if (busy || !active) return;
-      busy = true;
-      try {
-        await adminApi.products.product3DStatus(productId);
-        const refreshed = await adminApi.products.get(productId);
-        if (active) product.setData(refreshed);
-      } catch {
-        // Keep the admin editor usable if Meshy is temporarily unavailable.
-      } finally {
-        busy = false;
-      }
-    }, 15000);
-    return () => { active = false; window.clearInterval(timer); };
-  }, [productId, product.data?.ar_generation_status]);
 
   const set = <K extends keyof Form>(k: K, v: Form[K]) => {
     setForm((f) => ({ ...f, [k]: v }));
@@ -118,6 +93,7 @@ export function ProductFormView({ productId }: { productId?: number }) {
     if (!form.name.trim()) e.name = 'Give the product a name.';
     if (!form.sku.trim()) e.sku = 'SKU is required and must be unique.';
     if (!form.description.trim()) e.description = 'Add a description.';
+    if (!form.vendor) e.vendor = 'Choose which vendor sells this.';
     if (!form.category) e.category = 'Choose a category.';
     if (!(Number(form.price) > 0)) e.price = 'Enter a price above 0.';
     if (form.compare_at_price && Number(form.compare_at_price) <= Number(form.price)) e.compare_at_price = 'Must be higher than the price.';
@@ -130,7 +106,7 @@ export function ProductFormView({ productId }: { productId?: number }) {
     name: form.name.trim(), sku: form.sku.trim(), description: form.description, materials: form.materials, care_instructions: form.care_instructions,
     features: form.featuresText.split('\n').map((s) => s.trim()).filter(Boolean),
     price: form.price, compare_at_price: form.compare_at_price || null, stock: Number(form.stock),
-    status: form.status, is_featured: form.is_featured, category: form.category,
+    status: form.status, is_featured: form.is_featured, vendor: form.vendor, category: form.category,
     brand: form.brand === '' ? null : form.brand, gender: form.gender, age_groups: form.age_groups,
   });
 
@@ -149,9 +125,6 @@ export function ProductFormView({ productId }: { productId?: number }) {
         }
         for (const ph of pending) {
           try { await adminApi.products.uploadImages(created.id, [ph.file], { color: ph.color, view: ph.view }); } catch { photosFailed += 1; }
-        }
-        if (photosFailed === 0 && hasFrontBackPhotos(pending)) {
-          try { await adminApi.products.generate3d(created.id); } catch { /* Product is saved; the editor can retry generation later. */ }
         }
         if (variantsFailed || photosFailed) {
           toast.error(`Product created, but ${[variantsFailed && `${variantsFailed} variant(s)`, photosFailed && `${photosFailed} photo(s)`].filter(Boolean).join(' and ')} could not be saved. Add them on the next screen.`);
@@ -177,7 +150,7 @@ export function ProductFormView({ productId }: { productId?: number }) {
   const moderate = async (kind: 'approve' | 'reject') => {
     try {
       const updated = kind === 'approve' ? await adminApi.products.approve(productId!) : await adminApi.products.reject(productId!, reason);
-      toast.success(kind === 'approve' ? 'Approved — the product is live.' : 'Rejected.');
+      toast.success(kind === 'approve' ? 'Approved — the product is live.' : 'Rejected. The vendor was notified.');
       setRejectOpen(false); setReason('');
       product.setData(updated);
     } catch (e) { toast.error(errorMessage(e)); }
@@ -215,7 +188,7 @@ export function ProductFormView({ productId }: { productId?: number }) {
             <Button size="small" color="error" variant="outlined" onClick={() => setRejectOpen(true)}>Reject…</Button>
           </Box>
         }>
-          This product is waiting for review.
+          This product is waiting for review by {current.vendor_name}&apos;s moderator (you).
         </Alert>
       )}
 
@@ -236,93 +209,6 @@ export function ProductFormView({ productId }: { productId?: number }) {
               </Box>
             </Card>
 
-            {!isNew && current && (
-              <Card>
-                <CardHeader title="Import an existing 3D model" subheader="Attach a completed Meshy task without generating again or using more credits." />
-                <Box sx={{ p: 3, pt: 1, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                    <Box sx={{ mt: 2, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
-                      <Typography variant="subtitle2">Already generated a model in Meshy?</Typography>
-                      <TextField
-                        fullWidth
-                        size="small"
-                        label="Meshy task ID"
-                        placeholder="Paste the completed task ID"
-                        value={meshyTaskId}
-                        onChange={(event) => setMeshyTaskId(event.target.value)}
-                        helperText="Imports the existing GLB/USDZ from Meshy. It does not start another generation or use more credits."
-                      />
-                      <Button
-                        variant="contained"
-                        color="inherit"
-                        disabled={!meshyTaskId.trim() || importingMeshyTask}
-                        onClick={async () => {
-                          setImportingMeshyTask(true);
-                          try {
-                            await adminApi.products.importMeshyTask(productId!, meshyTaskId.trim());
-                            const refreshed = await adminApi.products.get(productId!);
-                            product.setData(refreshed);
-                            setMeshyTaskId('');
-                            toast.success('Completed Meshy model attached to this product.');
-                          } catch (error) {
-                            toast.error(errorMessage(error));
-                          } finally {
-                            setImportingMeshyTask(false);
-                          }
-                        }}
-                      >
-                        {importingMeshyTask ? 'Importing model…' : 'Import completed Meshy model'}
-                      </Button>
-                    </Box>
-                </Box>
-              </Card>
-            )}
-
-            {!isNew && current && images.length > 0 && (
-              <Card>
-                <CardHeader title="3D & AR product preview" />
-                <Box sx={{ p: 3, pt: 1 }}>
-                  {current.model_3d ? (
-                    <Model3DViewer
-                      src={mediaUrl(current.model_3d)}
-                      iosSrc={current.model_3d_ios ? mediaUrl(current.model_3d_ios) : null}
-                      poster={current.model_3d_poster ? mediaUrl(current.model_3d_poster) : undefined}
-                      alt={current.name}
-                    />
-                  ) : (
-                    <Alert severity={current.ar_generation_status === 'failed' ? 'error' : 'info'}>
-                      {current.ar_generation_status === 'failed'
-                        ? current.ar_generation_error || '3D generation failed. Check the source photos and retry.'
-                        : current.ar_generation_status === 'queued' || current.ar_generation_status === 'processing'
-                          ? 'Meshy is generating the 3D model. This can take a few minutes; this panel will update automatically.'
-                          : 'Generate an interactive 3D model from the uploaded product photos.'}
-                    </Alert>
-                  )}
-
-
-                  {!current.model_3d && !['queued', 'processing'].includes(current.ar_generation_status) && (
-                    <Button sx={{ mt: 2 }} variant="outlined" disabled={generating3d} onClick={async () => {
-                      setGenerating3d(true);
-                      try {
-                        await adminApi.products.generate3d(productId!);
-                        const refreshed = await adminApi.products.get(productId!);
-                        product.setData(refreshed);
-                        toast.success('3D generation submitted to Meshy.');
-                      } catch (error) { toast.error(errorMessage(error)); }
-                      finally { setGenerating3d(false); }
-                    }}>
-                      {generating3d ? 'Submitting…' : current.ar_generation_status === 'failed' ? 'Retry 3D generation' : 'Generate 3D preview'}
-                    </Button>
-                  )}
-                  {['queued', 'processing'].includes(current.ar_generation_status) && (
-                    <Box sx={{ mt: 2, display: 'flex', alignItems: 'center', gap: 1 }}>
-                      <CircularProgress size={18} />
-                      <Typography variant="body2" color="text.secondary">Generation in progress — please keep this product page available.</Typography>
-                    </Box>
-                  )}
-                </Box>
-              </Card>
-            )}
-
             <VariantsCard
               productId={productId} variants={variants} setVariants={setVariants}
               pendingVariants={pendingVariants} setPendingVariants={setPendingVariants}
@@ -330,7 +216,6 @@ export function ProductFormView({ productId }: { productId?: number }) {
 
             <ImagesCard
               productId={productId}
-              onGenerationStarted={async () => product.setData(await adminApi.products.get(productId!))}
               images={images}
               variants={variants}
               pendingVariants={pendingVariants}
@@ -357,6 +242,9 @@ export function ProductFormView({ productId }: { productId?: number }) {
             <Card>
               <CardHeader title="Organisation" />
               <Box sx={{ p: 3, pt: 2.5, display: 'flex', flexDirection: 'column', gap: 3 }}>
+                <TextField select required label="Vendor" value={form.vendor} onChange={(e) => set('vendor', Number(e.target.value))} {...err('vendor')}>
+                  {(lk?.vendors ?? []).map((v) => <MenuItem key={v.id} value={v.id}>{v.store_name}{v.status !== 'approved' ? ` (${v.status})` : ''}</MenuItem>)}
+                </TextField>
                 <Autocomplete
                   options={lk?.categories ?? []}
                   value={categoryOption}
@@ -405,7 +293,7 @@ export function ProductFormView({ productId }: { productId?: number }) {
       <Dialog open={rejectOpen} onClose={() => setRejectOpen(false)} maxWidth="sm" fullWidth>
         <DialogTitle>Reject product</DialogTitle>
         <DialogContent>
-          <TextField autoFocus fullWidth multiline minRows={3} label="Reason (internal note)" value={reason} onChange={(e) => setReason(e.target.value)} sx={{ mt: 1 }} />
+          <TextField autoFocus fullWidth multiline minRows={3} label="Reason (sent to the vendor)" value={reason} onChange={(e) => setReason(e.target.value)} sx={{ mt: 1 }} />
         </DialogContent>
         <DialogActions>
           <Button color="inherit" onClick={() => setRejectOpen(false)}>Cancel</Button>
@@ -422,17 +310,6 @@ export function ProductFormView({ productId }: { productId?: number }) {
 type PendingPhoto = { file: File; color: string; view: ProductImage['view'] };
 type PendingVariant = { size: string; color: string; stock: number };
 
-function hasFrontBackPhotos(photos: Array<{ color: string; view: string }>): boolean {
-  const groups = new Map<string, Set<string>>();
-  photos.forEach((photo) => {
-    const key = colorKey(photo.color);
-    const views = groups.get(key) ?? new Set<string>();
-    views.add(photo.view);
-    groups.set(key, views);
-  });
-  return [...groups.values()].some((views) => views.has('front') && views.has('back'));
-}
-
 const VIEW_OPTIONS: { value: ProductImage['view']; label: string }[] = [
   { value: 'front', label: 'Front' },
   { value: 'back', label: 'Back' },
@@ -445,8 +322,8 @@ const colorKey = (c: string) => (c || '').trim().toLowerCase();
 const galleryOrder = (a: ProductImage, b: ProductImage) =>
   Number(b.is_primary) - Number(a.is_primary) || a.order - b.order || a.id - b.id;
 
-function ImagesCard({ productId, onGenerationStarted, images, variants, pendingVariants, setImages, pending, setPending }: {
-  productId?: number; onGenerationStarted?: () => Promise<void>; images: ProductImage[]; variants: ProductVariant[]; pendingVariants: PendingVariant[];
+function ImagesCard({ productId, images, variants, pendingVariants, setImages, pending, setPending }: {
+  productId?: number; images: ProductImage[]; variants: ProductVariant[]; pendingVariants: PendingVariant[];
   setImages: (i: ProductImage[]) => void; pending: PendingPhoto[]; setPending: (p: PendingPhoto[]) => void;
 }) {
   const toast = useToast();
@@ -497,16 +374,8 @@ function ImagesCard({ productId, onGenerationStarted, images, variants, pendingV
     setBusy(true);
     try {
       // The first photo of a colour becomes its primary automatically (server-side).
-      const updated = await adminApi.products.uploadImages(productId!, list, { color: color.trim(), view });
-      setImages(updated);
-      const sameColour = updated.filter((photo) => colorKey(photo.color) === colorKey(color));
-      if ((view === 'front' || view === 'back') && hasFrontBackPhotos(sameColour)) {
-        await adminApi.products.generate3d(productId!);
-        await onGenerationStarted?.();
-        toast.success('Photos saved. 3D generation has started in the background.');
-      } else {
-        toast.success(`${list.length} photo${list.length > 1 ? 's' : ''} added${color.trim() ? ` to ${color.trim()}` : ''}. Add the matching front and back views to start 3D generation.`);
-      }
+      setImages(await adminApi.products.uploadImages(productId!, list, { color: color.trim(), view }));
+      toast.success(`${list.length} photo${list.length > 1 ? 's' : ''} added${color.trim() ? ` to ${color.trim()}` : ''}.`);
     } catch (e) { toast.error(errorMessage(e)); } finally { setBusy(false); if (input.current) input.current.value = ''; }
   };
 
@@ -630,7 +499,7 @@ function ImagesCard({ productId, onGenerationStarted, images, variants, pendingV
           {isNew
             ? 'Photos are uploaded when you create the product. '
             : 'Changes to photos are saved immediately. '}
-          Add Front and Back photos for the same colour to automatically start Meshy 3D generation. JPG/PNG/WebP, up to 5 MB each.
+          Tip: add the Front view first — it becomes the colour&apos;s primary. JPG/PNG/WebP, up to 5 MB each.
         </Typography>
       </Box>
     </Card>

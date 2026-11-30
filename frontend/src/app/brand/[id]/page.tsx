@@ -1,5 +1,4 @@
 // app/brand/[id]/page.tsx
-import { PRODUCT_GRID } from "@/lib/layout";
 import Image from "next/image";
 import ProductCard from "@/components/ProductCard";
 import { api } from "@/lib/api";
@@ -161,7 +160,7 @@ export default async function BrandDetailPage({ params }: { params: Promise<{ id
         {data.products.length === 0 ? (
           <p className="text-neutral-500">No products from this brand yet.</p>
         ) : (
-          <div className={PRODUCT_GRID}>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
             {data.products.map((p: ProductListItem) => (
               <ProductCard key={p.id} product={p} />
             ))}

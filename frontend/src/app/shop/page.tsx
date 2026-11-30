@@ -2,6 +2,7 @@ import Link from "next/link";
 import { api } from "@/lib/api";
 import ShopProductGrid from "@/components/ShopProductGrid";
 import ShopFilters from "@/components/ShopFilters";
+import GrowthChart from "@/components/rail/GrowthChart";
 import type { Category, Brand, Department, ProductListItem, AgeGroup, AgeGroupStage } from "@/lib/types";
 
 const GENDER_LABEL: Record<string, string> = { girls: "Girls", boys: "Boys", unisex: "Unisex" };
@@ -17,7 +18,7 @@ const BAND_IMG: Record<string, string> = {
 export default async function ShopPage({ searchParams }: { searchParams: Promise<{ [key: string]: string | undefined }> }) {
   const params = await searchParams;
   const stage = VALID_STAGES.includes(params.stage as AgeGroupStage) ? (params.stage as AgeGroupStage) : undefined;
-  const sort = params.sort || "-created_at";
+  const sort = params.sort || "-updated_at";
   const department = params.department || "";
 
   const productParams: Record<string, string> = { ordering: sort };
@@ -78,7 +79,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const activeFilterCount = ["gender", "age_group", "price_range", "size", "category", "brand", "on_sale"].filter((k) => params[k]).length;
 
   return (
-    <main className="bg-white container-shell text-black font-sans min-h-screen">
+    <main className="bg-white page-shell text-black min-h-screen">
       {/* Slim department band — image only for adult depts */}
       {/* {isAdultDept && (
         <div className="relative h-40 lg:h-56 overflow-hidden">
@@ -90,7 +91,12 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
         </div>
       )} */}
 
-      <div className="pt-8 pb-4">
+      <header className="pt-10 pb-6">
+        <p className="t-label-sm text-[var(--color-stone)] mb-3">{totalCount} {totalCount === 1 ? "piece" : "pieces"}</p>
+        <h1 className="t-display !text-[clamp(2rem,5vw,3.5rem)]">{heading}</h1>
+      </header>
+
+      <div className="pb-2">
         {/* {!isAdultDept && (
           <div className="flex items-end justify-between mb-6">
             <h1 className="font-editorial text-3xl lg:text-4xl tracking-tight">{heading}</h1>
@@ -143,6 +149,10 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
           </div>
         </div>
       </div>
+
+      {(stage === "baby" || stage === "kids") && (
+        <div className="py-12 border-t hair"><GrowthChart initialStage={stage} /></div>
+      )}
     </main>
   );
 }

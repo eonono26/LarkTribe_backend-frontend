@@ -1,5 +1,5 @@
 /**
- * Turns the color NAME typed on a product variant ("White",
+ * Turns the color NAME a vendor typed on a product variant ("White",
  * "Off White", "Navy Blue", "Black / Grey") into something a swatch can paint.
  *
  * Raw names only work as CSS when they happen to be a CSS keyword, so "Off
@@ -132,4 +132,9 @@ export function isPaleColor(name: string): boolean {
   const n = parseInt(m[1], 16);
   const [r, g, b] = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
   return (r * 299 + g * 587 + b * 114) / 1000 > 225;
+}
+
+/** Single CSS colour (hex when known) for a vendor colour name; first part of "Black / White". */
+export function cssColorOf(name: string): string {
+  return resolveOne(name.split(/\s*[/&+]\s*/)[0] || name);
 }

@@ -1,190 +1,112 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import { useRef, useState } from "react";
 import Link from "next/link";
-import { ChevronLeft, ChevronRight } from "lucide-react";
-import { mediaUrl } from "@/lib/api";
-import { useLocalization } from "@/lib/localization-context";
-import Model3DViewer from "@/components/Model3DViewer";
+import { API_BASE_URL } from "@/lib/config";
+import { sentenceCase } from "@/lib/format";
 import type { ProductListItem } from "@/lib/types";
+import ModelViewer from "@/components/ModelViewer";
 
-const CARD_W = 220;
-const CARD_H = 292;
-const MAX_ITEMS = 8;
+function img(p: ProductListItem): string | null {
+  const u = p.image_url || p.image;
+  if (!u) return null;
+  return /^https?:/.test(u) ? u : `${API_BASE_URL}${u.startsWith("/") ? "" : "/"}${u}`;
+}
+
+type MV = HTMLElement & { cameraOrbit: string; getCameraOrbit: () => { theta: number; phi: number; radius: number }; activateAR: () => void; canActivateAR: boolean; zoom: (n: number) => void };
+
+const LIGHTS = [
+  { id: "gallery", label: "Gallery Glow", exposure: 1, shadow: 0.6 },
+  { id: "natural", label: "Natural Sun", exposure: 1.5, shadow: 0.35 },
+  { id: "spot", label: "Spotlight", exposure: 0.7, shadow: 1.4 },
+] as const;
 
 /**
- * 3D collection stage for the homepage (proposal 3B/3C; "Virtual showroom" references).
- * Featured products stand on pedestals around a rotating ring: drag, use the
- * arrows or the keyboard to walk around it. Pure CSS 3D — no WebGL/model
- * assets — with a plain scrolling row as the fallback for reduced-motion,
- * data-saver and slow connections.
+ * Immersive atelier stage from the Stitch home / showroom designs.
+ * Renders ONLY a real generated GLB; the lighting presets, rotate buttons,
+ * inspect and AR controls all drive the <model-viewer> element.
  */
-export default function ShowroomStage({ products }: { products: ProductListItem[] }) {
-  const items = products.filter((p) => p.image || p.image_url || p.model_3d_url || p.model_3d_poster_url).slice(0, MAX_ITEMS);
-  const n = items.length;
-  const [active, setActive] = useState(0);
-  const [turn, setTurn] = useState(0); // continuous index so rotation never snaps back
-  const [static3d, setStatic3d] = useState(false);
-  const drag = useRef<{ x: number; start: number } | null>(null);
-  const { formatPrice } = useLocalization();
+export default function ShowroomStage({ products, enterHref }: { products: ProductListItem[]; enterHref?: string }) {
+  const list = products.filter((p) => p.model_glb_url);
+  const [i, setI] = useState(0);
+  const [light, setLight] = useState<(typeof LIGHTS)[number]>(LIGHTS[0]);
+  const ref = useRef<HTMLElement | null>(null);
+  if (list.length === 0) return null;
+  const cur = list[Math.min(i, list.length - 1)];
+  const mv = () => ref.current as MV | null;
 
-  useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const conn = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } }).connection;
-    const slow = !!conn && (conn.saveData === true || ["slow-2g", "2g"].includes(conn.effectiveType ?? ""));
-    setStatic3d(reduce || slow);
-  }, []);
-
-  if (n < 3) return null;
-
-  const step = 360 / n;
-  const radius = Math.round((CARD_W / 2 / Math.tan(Math.PI / n)) * 1.25);
-  const go = (d: number) => {
-    setTurn((t) => t + d);
-    setActive((a) => (((a + d) % n) + n) % n);
+  const rotate = (deg: number) => {
+    const el = mv(); if (!el) return;
+    const o = el.getCameraOrbit();
+    el.cameraOrbit = `${(o.theta * 180) / Math.PI + deg}deg ${(o.phi * 180) / Math.PI}deg ${o.radius}m`;
   };
-  const current = items[active];
-  const sentenceCase = (value: string) => value.trim().toLowerCase().replace(/^\S/, (letter) => letter.toUpperCase());
-
-  const caption = (
-    <div className="mt-6 flex flex-col items-center gap-3 text-center">
-      <div>
-        <p className="text-[10px] uppercase tracking-[0.22em] text-stone-400">{current.category_name}</p>
-        <h3 className="mt-1 font-editorial text-2xl text-white normal-case">{sentenceCase(current.name)}</h3>
-        <p className="mt-1 text-sm text-stone-300">{formatPrice(Number(current.price) || 0)}</p>
-      </div>
-      <div className="flex gap-2">
-        <Link href={`/product/${current.slug}`} className="bg-white px-5 py-2.5 text-[11px] uppercase tracking-widest text-black hover:bg-stone-200">View</Link>
-        <Link href={`/product/${current.slug}?tryon=1`} className="border border-white/40 px-5 py-2.5 text-[11px] uppercase tracking-widest text-white hover:border-white">Try It On</Link>
-      </div>
-    </div>
-  );
+  const inspect = () => { const el = mv(); if (el) el.zoom(2); };
+  const ar = () => mv()?.activateAR();
 
   return (
-    <section aria-label="3D collection showroom" className="relative my-6 overflow-hidden bg-[radial-gradient(ellipse_at_50%_0%,#3a3530_0%,#151311_70%)] px-4 py-10 text-white sm:py-14">
-      {/* ceiling light strip, like the gallery-style references */}
-      <div aria-hidden className="pointer-events-none absolute inset-x-[12%] top-0 h-1 bg-white/80 shadow-[0_10px_60px_20px_rgba(255,244,225,0.35)]" />
-
-      <div className="mx-auto max-w-5xl text-center">
-        <p className="text-[10px] uppercase tracking-[0.3em] text-stone-400">The showroom</p>
-        <h2 className="mt-2 font-editorial text-3xl tracking-tight sm:text-5xl">Walk the collection</h2>
-        <p className="mx-auto mt-2 max-w-md text-sm text-stone-400">Drag, or use the arrows, to move around this season&apos;s favourites.</p>
+    <>
+      <div className="flex flex-col lg:flex-row lg:items-end justify-between mb-space-lg gap-space-md">
+        <div>
+          <span className="font-label-sm text-label-sm uppercase tracking-[0.3em] text-primary-fixed-dim">Immersive Atelier</span>
+          <h2 className="font-display-lg text-headline-lg-mobile md:text-headline-lg tracking-tight text-on-primary mt-space-xs">THE COLLECTION, IN THE ROUND</h2>
+          <p className="font-body-lg text-body-lg text-secondary-fixed max-w-xl font-light mt-space-xs">Drag to spin</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-space-xs bg-tertiary-container p-1.5 self-start lg:self-auto">
+          {LIGHTS.map((l) => (
+            <button key={l.id} type="button" onClick={() => setLight(l)}
+              className={`px-space-md py-space-xs font-label-sm text-label-sm uppercase tracking-wider transition-all ${light.id === l.id ? "bg-surface-container-lowest text-primary" : "text-secondary-fixed hover:text-on-primary"}`}>
+              {l.label}
+            </button>
+          ))}
+        </div>
       </div>
 
-      {static3d ? (
-        <ul className="mx-auto mt-8 flex max-w-5xl snap-x gap-3 overflow-x-auto pb-2">
-          {items.map((p) => {
-            const modelSrc = p.model_3d_url ? mediaUrl(p.model_3d_url) : "";
-            const poster = mediaUrl(p.model_3d_poster_url || p.image || p.image_url || null) || null;
-            return (
-              <li key={p.id} className="w-52 shrink-0 snap-start">
-                <div className="relative aspect-[3/4] bg-[#f7f5f0]">
-                  {modelSrc ? (
-                    <Model3DViewer src={modelSrc} iosSrc={p.model_3d_ios_url ? mediaUrl(p.model_3d_ios_url) : null} poster={poster} alt={p.name} compact />
-                  ) : (
-                    <Link href={`/product/${p.slug}`} className="relative block h-full w-full">
-                      <Image src={mediaUrl(p.image || p.image_url || "")} alt={p.name} fill sizes="160px" className="object-contain p-3" />
-                    </Link>
-                  )}
-                  {modelSrc && <span className="pointer-events-none absolute bottom-2 left-2 z-10 bg-black/85 px-2 py-1 text-[9px] uppercase tracking-widest text-white">3D · AR</span>}
-                </div>
-                <Link href={`/product/${p.slug}`} className="block">
-                  <p className="mt-2 line-clamp-1 text-xs normal-case hover:underline">{sentenceCase(p.name)}</p>
-                  <p className="text-xs text-stone-400">{formatPrice(Number(p.price) || 0)}</p>
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
-      ) : (
-        <>
-          <div
-            role="group"
-            aria-roledescription="carousel"
-            aria-label="Rotate the showroom"
-            tabIndex={0}
-            onKeyDown={(e) => {
-              if (e.key === "ArrowLeft") go(-1);
-              if (e.key === "ArrowRight") go(1);
-            }}
-            onPointerDown={(e) => {
-              if ((e.target as HTMLElement).closest("[data-model-viewer='interactive']")) return;
-              e.currentTarget.setPointerCapture(e.pointerId);
-              drag.current = { x: e.clientX, start: turn };
-            }}
-            onPointerMove={(e) => {
-              if (!drag.current) return;
-              const steps = Math.round((drag.current.x - e.clientX) / 90);
-              const target = drag.current.start + steps;
-              if (target !== turn) go(target - turn);
-            }}
-            onPointerUp={() => { drag.current = null; }}
-            onPointerCancel={() => { drag.current = null; }}
-            className="relative mx-auto mt-6 h-[300px] max-w-3xl cursor-grab touch-pan-y select-none outline-none active:cursor-grabbing focus-visible:ring-1 focus-visible:ring-white/50 sm:h-[340px]"
-            style={{ perspective: "1100px" }}
-          >
-            <div
-              className="absolute left-1/2 top-4 h-0 w-0"
-              style={{
-                transformStyle: "preserve-3d",
-                transform: `translateZ(${-radius}px) rotateY(${-turn * step}deg)`,
-                transition: "transform 700ms cubic-bezier(.2,.7,.2,1)",
-              }}
-            >
-              {items.map((p, i) => {
-                const dist = Math.min(((i - active) % n + n) % n, ((active - i) % n + n) % n);
-                const modelSrc = p.model_3d_url ? mediaUrl(p.model_3d_url) : "";
-                const poster = mediaUrl(p.model_3d_poster_url || p.image || p.image_url || null) || null;
-                return (
-                  <div
-                    key={p.id}
-                    aria-hidden={i !== active}
-                    className="absolute"
-                    style={{
-                      width: CARD_W,
-                      height: CARD_H,
-                      left: -CARD_W / 2,
-                      transform: `rotateY(${i * step}deg) translateZ(${radius}px)`,
-                      backfaceVisibility: "hidden",
-                      opacity: dist === 0 ? 1 : dist === 1 ? 0.7 : 0.3,
-                      transition: "opacity 500ms",
-                    }}
-                  >
-                    <div className="relative h-full w-full overflow-hidden bg-[#f7f5f0]">
-                      {modelSrc ? (
-                        <Model3DViewer
-                          src={modelSrc}
-                          iosSrc={p.model_3d_ios_url ? mediaUrl(p.model_3d_ios_url) : null}
-                          poster={poster}
-                          alt={p.name}
-                          compact
-                          active={dist <= 1}
-                          interactive={i === active}
-                          autoRotate={i === active}
-                        />
-                      ) : (
-                        <Image src={mediaUrl(p.image || p.image_url || "")} alt={p.name} fill sizes="220px" className="object-contain p-3" draggable={false} />
-                      )}
-                      {modelSrc && <span className="pointer-events-none absolute bottom-2 left-2 z-10 bg-black/85 px-2 py-1 text-[9px] uppercase tracking-widest text-white">3D · AR</span>}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-            {/* floor glow */}
-            <div aria-hidden className="pointer-events-none absolute inset-x-[15%] bottom-2 h-10 rounded-[50%] bg-white/10 blur-xl" />
+      <div className="relative w-full h-[620px] md:h-[720px] bg-tertiary-container overflow-hidden group">
+        <ModelViewer key={cur.id} viewerRef={ref} glbUrl={cur.model_glb_url} usdzUrl={cur.model_usdz_url} poster={img(cur)}
+          alt={sentenceCase(cur.name)} className="absolute inset-0 flex flex-col" showHint={false} hideArButton
+          exposure={light.exposure} shadowIntensity={light.shadow} />
+        <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+          <div className="w-80 h-80 rounded-full border border-on-primary/10 animate-spin" style={{ animationDuration: "40s" }} />
+          <div className="absolute w-[440px] h-[440px] rounded-full border border-on-primary/5" />
+        </div>
+        <div className="absolute bottom-0 inset-x-0 p-space-md md:p-space-lg flex flex-col sm:flex-row items-center justify-between gap-space-md bg-gradient-to-t from-primary via-primary/80 to-transparent">
+          <div className="flex items-center gap-space-md text-on-primary font-label-sm text-label-sm uppercase tracking-widest">
+            <button type="button" onClick={() => rotate(-45)} className="flex items-center gap-1 hover:text-primary-fixed-dim transition-colors">
+              <span className="material-symbols-outlined text-[18px]">rotate_left</span><span>Rotate −45°</span>
+            </button>
+            <span className="text-on-primary/40">•</span>
+            <button type="button" onClick={() => rotate(45)} className="flex items-center gap-1 hover:text-primary-fixed-dim transition-colors">
+              <span className="material-symbols-outlined text-[18px]">rotate_right</span><span>Rotate +45°</span>
+            </button>
+            <span className="text-on-primary/40">•</span>
+            <button type="button" onClick={inspect} className="hidden md:flex items-center gap-1 hover:text-primary-fixed-dim transition-colors">
+              <span className="material-symbols-outlined text-[18px]">zoom_in</span><span>Inspect</span>
+            </button>
           </div>
-
-          <div className="mx-auto mt-2 flex max-w-3xl items-center justify-center gap-6">
-            <button type="button" onClick={() => go(-1)} aria-label="Previous product" className="flex h-11 w-11 items-center justify-center rounded-full bg-black text-white ring-1 ring-white/40 hover:ring-white"><ChevronLeft size={20} /></button>
-            <span className="text-[11px] tabular-nums tracking-widest text-stone-400">{active + 1} / {n}</span>
-            <button type="button" onClick={() => go(1)} aria-label="Next product" className="flex h-11 w-11 items-center justify-center rounded-full bg-black text-white ring-1 ring-white/40 hover:ring-white"><ChevronRight size={20} /></button>
+          <div className="flex items-center gap-space-sm">
+            <button type="button" onClick={ar} className="px-space-md py-space-sm bg-surface-container-highest/20 hover:bg-surface-container-highest/30 text-on-primary font-label-md text-label-md uppercase tracking-wider backdrop-blur-md transition-colors flex items-center gap-space-xs">
+              <span className="material-symbols-outlined text-[18px]">view_in_ar</span><span>View in AR</span>
+            </button>
+            {enterHref && (
+              <Link href={enterHref} className="px-space-lg py-space-sm bg-on-primary text-primary font-label-md text-label-md uppercase tracking-[0.2em] hover:bg-secondary-fixed transition-colors">Enter Full Showroom</Link>
+            )}
           </div>
-        </>
-      )}
+        </div>
+      </div>
 
-      {caption}
-    </section>
+      <div className="flex items-center justify-between gap-space-md mt-space-md text-on-primary">
+        <Link href={`/product/${cur.slug}`} className="font-body-md text-body-md hover:underline underline-offset-4">{sentenceCase(cur.name)}</Link>
+        {list.length > 1 && (
+          <div className="flex gap-2 overflow-x-auto no-scrollbar">
+            {list.map((p, idx) => (
+              <button key={p.id} type="button" onClick={() => setI(idx)}
+                className={`px-space-md py-space-xs font-label-sm text-label-sm uppercase tracking-wider border ${idx === i ? "bg-on-primary text-primary border-on-primary" : "border-on-primary/25 text-on-primary"}`}>
+                {sentenceCase(p.name)}
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </>
   );
 }

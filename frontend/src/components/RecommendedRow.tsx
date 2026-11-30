@@ -1,7 +1,6 @@
 // components/RecommendedRow.tsx
 "use client";
 
-import { PRODUCT_GRID } from "@/lib/layout";
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import ProductCard from "./ProductCard";
@@ -108,7 +107,7 @@ export default function RecommendedRow({
           View All
         </Link>
       </div>
-      <div className={PRODUCT_GRID}>
+      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-3 gap-x-1 gap-y-3">
         {products.slice(0, 12).map((product) => (
           <ProductCard key={product.id} product={product} />
         ))}

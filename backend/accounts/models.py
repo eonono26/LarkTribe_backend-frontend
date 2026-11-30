@@ -9,6 +9,7 @@ from datetime import timedelta
 class User(AbstractUser):
     class Role(models.TextChoices):
         CUSTOMER = "customer", "Customer"
+        VENDOR = "vendor", "Vendor"
         DRIVER = "driver", "Driver"
         ADMIN = "admin", "Admin"
 
@@ -112,3 +113,18 @@ class PaymentMethod(models.Model):
         super().save(*args, **kwargs)
         if self.is_default:
             PaymentMethod.objects.filter(user=self.user).exclude(pk=self.pk).update(is_default=False)
+
+
+class BodyProfile(models.Model):
+    """Customer-entered measurements used for size guidance (centimetres)."""
+
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="body_profile")
+    height_cm = models.PositiveSmallIntegerField(null=True, blank=True)
+    chest_cm = models.PositiveSmallIntegerField(null=True, blank=True)
+    waist_cm = models.PositiveSmallIntegerField(null=True, blank=True)
+    hips_cm = models.PositiveSmallIntegerField(null=True, blank=True)
+    usual_size = models.CharField(max_length=10, blank=True, default="")
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Body profile of {self.user_id}"

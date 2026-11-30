@@ -1,20 +1,16 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Image from "next/image";
+import { TintDefs, tintStyle, cardTint } from "@/components/ColorTint";
 import Link from "next/link";
-import { Eye, Heart, ImageOff, ShoppingBag, Star } from "lucide-react";
-import TryOnButton from "@/components/TryOnButton";
-import { trackEvent } from "@/lib/tracking";
+import { Heart, ImageOff } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
 import { useLocalization } from "@/lib/localization-context";
 import { api, apiErrorMessage } from "@/lib/api";
 import QuickViewModal from "@/components/QuickViewModal";
-import Model3DViewer from "@/components/Model3DViewer";
 import ColorSwatch from "@/components/ColorSwatch";
 import { API_BASE_URL } from "@/lib/config";
-import { isLoggedIn } from "@/lib/auth";
-import { useWishlist } from "@/lib/wishlist-context";
 import type { ProductListItem } from "@/lib/types";
 
 interface ProductCardProps {
@@ -29,16 +25,23 @@ interface CardImage {
 
 const PLACEHOLDER_IMAGE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400' viewBox='0 0 400 400'%3E%3Crect width='400' height='400' fill='%23f8f0f0'/%3E%3Ctext x='200' y='200' font-family='Arial' font-size='16' fill='%23999' text-anchor='middle' dominant-baseline='middle'%3ENo Image%3C/text%3E%3C/svg%3E";
 
+// Cycle interval for the "hover to see the rest of the photos" slideshow.
+const HOVER_CYCLE_MS = 1100;
+
 export default function ProductCard({ product, className = "" }: ProductCardProps) {
-  const [wishlistBusy, setWishlistBusy] = useState(false);
-  const { isSaved, toggle: toggleWishlistItem } = useWishlist();
-  const isWishlisted = isSaved(product.id);
+  const [isHovering, setIsHovering] = useState(false);
+  const [isWishlisted, setIsWishlisted] = useState(false);
   const [showQuickView, setShowQuickView] = useState(false);
   const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
+  const [hoverIndex, setHoverIndex] = useState(0);
   const [adding, setAdding] = useState(false);
   const [addError, setAddError] = useState<string | null>(null);
   const { formatPrice } = useLocalization();
   const { addItem } = useCart();
+  const [isMobile, setIsMobile] = useState(() =>
+    typeof window !== "undefined" && window.innerWidth < 768
+  );
+
   const {
     id,
     name,
@@ -47,8 +50,6 @@ export default function ProductCard({ product, className = "" }: ProductCardProp
     compare_at_price,
     image_url,
     image,
-    model_3d_url,
-    model_3d_poster_url,
     images: productImages = [],
     discount_percent = 0,
     stock = 0,
@@ -56,11 +57,7 @@ export default function ProductCard({ product, className = "" }: ProductCardProp
     color_images = {},
     color_variant_ids = {},
     needs_size = false,
-    rating_avg,
-    rating_count = 0,
   } = product;
-  const ratingValue = Number(rating_avg) || 0;
-  const displayName = name.trim().toLowerCase().replace(/^\S/, (letter) => letter.toUpperCase());
 
   const numericPrice = Number(price) || 0;
   const numericComparePrice = compare_at_price != null ? Number(compare_at_price) || 0 : null;
@@ -129,6 +126,11 @@ export default function ProductCard({ product, className = "" }: ProductCardProp
   // Default color is the first swatch, like the reference (first swatch ring-selected on load).
   const [selectedColor, setSelectedColor] = useState<string | undefined>(colors[0]);
 
+  useEffect(() => {
+    const onResize = () => setIsMobile(window.innerWidth < 768);
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   // Photos for the color currently selected: that color's own shots first,
   // then general shots — same convention as the product page gallery. Falls
@@ -151,14 +153,28 @@ export default function ProductCard({ product, className = "" }: ProductCardProp
     return allImages;
   }, [allImages, selectedColor, color_images]);
 
-  // Keep the product image stable; hover is reserved for the action controls.
-  const activeImage = galleryImages[0];
-  const currentImageKey = `${selectedColor || "default"}-0`;
+  // While hovering, if this product has more than one photo for the
+  // selected color, cycle through the rest of them; revert to the first on
+  // mouse-leave.
+  useEffect(() => {
+    if (!isHovering || galleryImages.length <= 1) return;
+    const interval = setInterval(() => {
+      setHoverIndex((i) => (i + 1) % galleryImages.length);
+    }, HOVER_CYCLE_MS);
+    return () => clearInterval(interval);
+  }, [isHovering, galleryImages.length]);
+
+  // Reset the slideshow on mouse-leave in the event handler, rather than in
+  // an effect, to avoid synchronously updating state from an effect.
+
+  // A color change starts at its first photo without synchronously updating
+  // state in an effect.
+  const activeImageIndex = Math.min(hoverIndex, galleryImages.length - 1);
+  const activeImage = galleryImages[activeImageIndex] || galleryImages[0];
+  // One uploaded photo + a colour list: the other colours are recoloured automatically.
+  const rTint = cardTint(colors, allImages, color_images, selectedColor);
+  const currentImageKey = `${selectedColor || "default"}-${activeImageIndex}`;
   const hasCurrentImageError = imageErrors[currentImageKey] || false;
-  const modelPoster = model_3d_poster_url ? buildFullUrl(model_3d_poster_url) : null;
-  const resolvedModel3dUrl = buildFullUrl(model_3d_url ?? null);
-  const resolvedModel3dIosUrl = buildFullUrl(product.model_3d_ios_url ?? null);
-  // Prefer the generated Meshy render on storefront cards whenever a 3D model exists.
   const finalImage = hasCurrentImageError ? PLACEHOLDER_IMAGE : activeImage?.url || PLACEHOLDER_IMAGE;
 
   // Whether the currently selected color can be added straight to the bag
@@ -171,23 +187,10 @@ export default function ProductCard({ product, className = "" }: ProductCardProp
 
   const canQuickAdd = isInStock && !needs_size && (colors.length === 0 || resolvedVariantId != null);
 
-  const handleWishlist = async (e: React.MouseEvent) => {
+  const handleWishlist = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (wishlistBusy) return;
-    if (!isLoggedIn()) {
-      window.location.assign(`/login?next=${encodeURIComponent(window.location.pathname)}`);
-      return;
-    }
-    setWishlistBusy(true);
-    setAddError(null);
-    try {
-      await toggleWishlistItem(id);
-    } catch (error) {
-      setAddError(apiErrorMessage(error, "Couldn't update your wishlist."));
-    } finally {
-      setWishlistBusy(false);
-    }
+    setIsWishlisted(!isWishlisted);
   };
 
   const handleColorSelect = (e: React.MouseEvent, color: string) => {
@@ -215,7 +218,6 @@ export default function ProductCard({ product, className = "" }: ProductCardProp
     setAddError(null);
     try {
       await addItem(id, 1, resolvedVariantId);
-      trackEvent("AddToCart", { id, name, value: numericPrice });
     } catch (err) {
       setAddError(apiErrorMessage(err, "Couldn't add this to your bag."));
     } finally {
@@ -223,125 +225,139 @@ export default function ProductCard({ product, className = "" }: ProductCardProp
     }
   }
 
-  const glass = "pointer-events-auto flex items-center justify-center h-9 rounded-full bg-white/85 backdrop-blur text-espresso shadow-[0_6px_18px_-6px_rgba(0,0,0,.35)] hover:bg-white hover:scale-105 active:scale-95 transition";
-  const openQuick = (e: React.MouseEvent) => { e.preventDefault(); e.stopPropagation(); setShowQuickView(true); };
-
   return (
     <div
-      className={`lark-product-card group relative ${className}`}
+      className={`group relative bg-white border border-stone-200 ${className}`}
+      onMouseEnter={() => setIsHovering(true)}
+      onMouseLeave={() => {
+        setIsHovering(false);
+        setHoverIndex(0);
+      }}
     >
-      <div className="block">
-        {/* Static product image; only the action buttons respond to hover. */}
-        <div className="relative w-full aspect-[4/5]">
-          <div className="absolute left-[12%] right-[12%] -bottom-1 h-3 rounded-[50%] bg-black/10 blur-md pointer-events-none" />
-          <div
-            className="absolute inset-0 overflow-hidden bg-transparent shadow-none"
+      <Link
+        href={selectedColor ? `/product/${slug}?color=${encodeURIComponent(selectedColor)}` : `/product/${slug}`}
+        className="block"
+        onClick={() => api.track("click", { product: id })}
+      >
+        {/* Image */}
+        <div className="relative w-full aspect-square bg-white overflow-hidden">
+          <TintDefs color={rTint} />
+          {!hasCurrentImageError ? (
+            <Image
+              key={currentImageKey}
+              src={finalImage}
+              alt={name}
+              fill
+              style={tintStyle(rTint)}
+              className="object-cover transition-opacity duration-300"
+              sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              onError={handleImageError}
+              unoptimized={finalImage.startsWith("data:")}
+            />
+          ) : (
+            <div className="w-full h-full flex flex-col items-center justify-center text-stone-400">
+              <ImageOff size={28} className="mb-1 opacity-50" />
+              <span className="text-xs">No image</span>
+            </div>
+          )}
+
+          {/* Dots — only when hovering has more than one photo to cycle through */}
+          {isHovering && galleryImages.length > 1 && (
+            <div className="absolute bottom-2 inset-x-0 flex items-center justify-center gap-1">
+              {galleryImages.map((_, i) => (
+                <span
+                  key={i}
+                  className={`h-1 w-1 rounded-full transition-colors ${i === hoverIndex ? "bg-espresso" : "bg-white/80"}`}
+                />
+              ))}
+            </div>
+          )}
+
+          {!isInStock && (
+            <div className="absolute inset-0 bg-white/70 flex items-center justify-center">
+              <span className="text-espresso text-xs uppercase tracking-widest">Sold out</span>
+            </div>
+          )}
+
+          {discount > 0 && isInStock && (
+            <span className="absolute top-2.5 left-2.5 text-[10px] uppercase tracking-wider text-espresso">
+              -{discount}%
+            </span>
+          )}
+
+          <button
+            onClick={handleWishlist}
+            className={`absolute top-2.5 right-2.5 text-espresso transition-opacity ${
+              isHovering || isMobile ? "opacity-100" : "opacity-0"
+            }`}
+            aria-label="Add to wishlist"
           >
-            {resolvedModel3dUrl ? (
-              <div className="absolute inset-0 z-[1]">
-                <Model3DViewer src={resolvedModel3dUrl} iosSrc={resolvedModel3dIosUrl} poster={modelPoster || activeImage?.url || null} alt={name} compact />
-              </div>
-            ) : !hasCurrentImageError ? (
-              <Image
-                key={currentImageKey}
-                src={finalImage}
-                alt={name}
-                fill
-                className="object-contain"
-                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 25vw, 17vw"
-                onError={handleImageError}
-                unoptimized={finalImage.startsWith("data:")}
-              />
-            ) : (
-              <div className="w-full h-full flex flex-col items-center justify-center text-stone-400">
-                <ImageOff size={28} className="mb-1 opacity-50" />
-                <span className="text-xs">No image</span>
-              </div>
-            )}
-            {!resolvedModel3dUrl && <Link
-              href={selectedColor ? `/product/${slug}?color=${encodeURIComponent(selectedColor)}` : `/product/${slug}`}
-              aria-label={`View ${name}`}
-              onClick={() => api.track("click", { product: id })}
-              className="absolute inset-0 z-0"
-            />}
+            <Heart size={16} className={isWishlisted ? "fill-espresso" : ""} />
+          </button>
 
-            {resolvedModel3dUrl && (
-              <span className="pointer-events-none absolute bottom-2.5 left-2.5 z-[1] inline-flex items-center gap-1 rounded-full bg-black/85 px-2.5 py-1 text-[9px] uppercase tracking-widest text-white">
-                <span aria-hidden>◈</span> 3D · AR
-              </span>
-            )}
-
-            {!isInStock && (
-              <div className="absolute inset-0 bg-white/70 flex items-center justify-center">
-                <span className="text-espresso text-xs uppercase tracking-widest">Sold out</span>
-              </div>
-            )}
-
-            {discount > 0 && isInStock && (
-              <span className="absolute top-2.5 left-2.5 text-[10px] uppercase tracking-wider bg-white/85 backdrop-blur text-espresso px-2 py-0.5 rounded-full">
-                -{discount}%
-              </span>
-            )}
-
-            <button
-              onClick={handleWishlist}
-              className="lark-card-wishlist absolute top-2.5 right-2.5 z-10 h-8 w-8 flex items-center justify-center rounded-full bg-white/90 backdrop-blur text-espresso transition-opacity"
-              aria-label={isWishlisted ? "Remove from wishlist" : "Add to wishlist"}
-              aria-pressed={isWishlisted}
-              disabled={wishlistBusy}
+          {/* Primary action — center overlay on hover: "Quick add" straight to
+              the bag when the selected color/size resolves to a real variant,
+              else "Quick view" so the shopper can finish picking options. */}
+          {isInStock && (
+            <div
+              className={`absolute inset-x-0 bottom-0 flex items-center justify-center pb-0 bg-white/0 transition-opacity duration-200 ${
+                isHovering ? "opacity-100" : "[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:pointer-events-none"
+              }`}
             >
-              <Heart size={15} className={isWishlisted ? "fill-espresso" : ""} />
-            </button>
-
-            {/* Actions float above the image (z-lifted): Quick view · Try on · Add */}
-            {isInStock && (
-              <div
-                className="lark-card-actions absolute inset-x-2 bottom-2 z-10 flex items-center gap-1.5 transition-all duration-200"
-                
+              <button
+                type="button"
+                onClick={handlePrimaryAction}
+                disabled={adding}
+                className="w-full bg-white py-2 text-[11px] uppercase tracking-widest text-espresso hover:bg-white transition-colors disabled:opacity-60"
               >
-                <button type="button" onClick={openQuick} className={`${glass} flex-1 gap-1.5 whitespace-nowrap text-[9px] uppercase tracking-wider px-2`} aria-label="Quick view">
-                  <Eye size={13} /> <span className="hidden sm:inline">Quick view</span>
-                </button>
-                <TryOnButton product={{ id, name, slug, colors }} color={selectedColor} label="" variant="outline" className={`${glass} !border-0 !py-0 w-9 !rounded-full`} />
-                <button type="button" onClick={handlePrimaryAction} disabled={adding} className={`${glass} w-9 !bg-espresso !text-white hover:!bg-black disabled:opacity-60`} aria-label={canQuickAdd ? "Add to bag" : "Choose size"}>
-                  <ShoppingBag size={14} />
-                </button>
-              </div>
-            )}
-          </div>
+                {adding ? "Adding…" : canQuickAdd ? "Quick add" : "Quick view"}
+              </button>
+            </div>
+          )}
         </div>
+        {/* Compact, aligned colour selector — choosing a swatch updates the product image */}
+        {colors.length > 0 && (
+          <div className="px-3 pt-3 pb-1.5">
+            <div className="mb-2 flex min-w-0 items-center justify-between gap-2">
+              <span className="text-[9px] font-medium uppercase tracking-[0.16em] text-stone-500">
+                Colours
+              </span>
+              <span className="truncate text-[10px] capitalize tracking-wide text-stone-700">
+                {selectedColor || colors[0]}
+              </span>
+            </div>
+            <div className="flex min-h-6 flex-wrap items-center gap-x-2.5 gap-y-2">
+              {colors.map((color) => (
+                <ColorSwatch
+                  key={color}
+                  color={color}
+                  size={22}
+                  shape="round"
+                  selected={selectedColor === color}
+                  onClick={(e) => handleColorSelect(e, color)}
+                />
+              ))}
+            </div>
+          </div>
+        )}
 
-        <div className="px-1 pt-4 flex flex-col gap-1">
-          <Link
-            href={selectedColor ? `/product/${slug}?color=${encodeURIComponent(selectedColor)}` : `/product/${slug}`}
-            onClick={() => api.track("click", { product: id })}
-            className="block hover:underline"
-          >
-            <h3 className="text-md normal-case tracking-normal text-espresso line-clamp-2 sm:line-clamp-1">{displayName}</h3>
-          </Link>
+        {/* Price and product name share the same consistent card gutter */}
+        <div className="px-3 pt-2 pb-3 flex flex-col gap-0.5">
           <div className="flex items-baseline gap-2">
             <span className="text-md text-espresso">{formatPrice(numericPrice)}</span>
             {numericComparePrice !== null && numericComparePrice > numericPrice && (
               <span className="text-md text-stone-400 line-through">{formatPrice(numericComparePrice)}</span>
             )}
-            {rating_count > 0 && (
-              <span className="ml-auto flex items-center gap-0.5 text-[11px] text-stone-500" aria-label={`Rated ${ratingValue.toFixed(1)} out of 5`}>
-                <Star size={11} className="fill-espresso text-espresso" /> {ratingValue.toFixed(1)}
-              </span>
-            )}
           </div>
-          {colors.length > 0 && (
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              {colors.map((color) => (
-                <ColorSwatch key={color} color={color} size={16} shape="round" selected={selectedColor === color} onClick={(e) => handleColorSelect(e, color)} />
-              ))}
-            </div>
-          )}
+          <h3 className="text-md uppercase tracking-wide text-espresso line-clamp-2 sm:line-clamp-1 mb-2">{name}</h3>
         </div>
-      </div>
+      </Link>
 
+      
       {addError && (
-        <p role="alert" className="text-[10px] text-red-600 pt-1 pb-2">{addError}</p>
+        <p role="alert" className="text-[10px] text-red-600 pt-1 pb-2">
+          {addError}
+        </p>
       )}
 
       {showQuickView && (

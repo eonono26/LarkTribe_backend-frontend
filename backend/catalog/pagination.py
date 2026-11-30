@@ -13,3 +13,11 @@ class LargePageNumberPagination(PageNumberPagination):
     """
     page_size_query_param = "page_size"
     max_page_size = 300
+
+
+class StorePageNumberPagination(PageNumberPagination):
+    """Product grids: default 20 per page (matches the project default) with
+    an opt-in ?page_size= capped at 60 so one request can't dump the catalog."""
+    page_size = 20
+    page_size_query_param = "page_size"
+    max_page_size = 60

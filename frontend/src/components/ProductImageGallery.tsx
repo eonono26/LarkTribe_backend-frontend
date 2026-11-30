@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { mediaUrl } from "@/lib/api";
+import { TintDefs, tintStyle } from "@/components/ColorTint";
 
 interface Props {
   images: Array<{
@@ -14,12 +15,15 @@ interface Props {
   productName: string;
   discountPercent?: number;
   productId: number | string;
+  /** Colour NAME to recolour the photo to (one upload, many colours); null = as uploaded. */
+  tint?: string | null;
 }
 
 export default function ProductImageGallery({
   images,
   productName,
   discountPercent,
+  tint,
 }: Props) {
   const [idx, setIdx] = useState(0);
   const [open, setOpen] = useState(false);
@@ -82,6 +86,7 @@ export default function ProductImageGallery({
 
   return (
     <>
+      <TintDefs color={tint} />
       <div className="w-full">
         {/* Main image */}
         <div
@@ -101,6 +106,7 @@ export default function ProductImageGallery({
             <Image
               key={images[idx].id}
               src={mediaUrl(images[idx].image)}
+              style={tintStyle(tint)}
               alt={images[idx].alt_text || productName}
               fill
               priority
@@ -222,6 +228,7 @@ export default function ProductImageGallery({
               >
                 <Image
                   src={mediaUrl(image.image)}
+                  style={tintStyle(tint)}
                   alt=""
                   fill
                   sizes="120px"
@@ -278,6 +285,7 @@ export default function ProductImageGallery({
             <div className="relative w-full h-full">
               <Image
                 src={mediaUrl(images[idx].image)}
+                style={tintStyle(tint)}
                 alt={images[idx].alt_text || productName}
                 fill
                 priority
@@ -385,6 +393,7 @@ export default function ProductImageGallery({
                 >
                   <Image
                     src={mediaUrl(image.image)}
+                    style={tintStyle(tint)}
                     alt=""
                     fill
                     sizes="56px"

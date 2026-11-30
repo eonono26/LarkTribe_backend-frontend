@@ -10,14 +10,11 @@ import WishlistButton from "@/components/WishlistButton";
 import ReviewForm from "@/components/ReviewForm";
 import RecommendedRow from "@/components/RecommendedRow";
 import ProductImageGallery from "@/components/ProductImageGallery";
+import ModelViewer, { VIEWER_HINT } from "@/components/ModelViewer";
+import { sentenceCase } from "@/lib/format";
 import SizeGuideModal from "@/components/SizeGuideModal";
 import ColorSwatch from "@/components/ColorSwatch";
-import ProductMedia from "@/components/ProductMedia";
-import SizeAdvisor from "@/components/SizeAdvisor";
-import TryOnButton from "@/components/TryOnButton";
-import DeliveryEstimate from "@/components/DeliveryEstimate";
-import { trackEvent } from "@/lib/tracking";
-import { colorsOf, colorStock, findVariant, imagesForColor, initialColor, pickSize, sizesForColor } from "@/lib/variants";
+import { colorsOf, colorStock, findVariant, imagesForColor, initialColor, pickSize, sizesForColor, tintFor } from "@/lib/variants";
 import { notFound } from "next/navigation";
 import type { ProductDetail, ProductListItem } from "@/lib/types";
 
@@ -48,7 +45,6 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
   const [loading, setLoading] = useState(true);
   const [missing, setMissing] = useState(false);
   const [showSizeGuide, setShowSizeGuide] = useState(false);
-  const arGenerationStatus = product?.ar_generation_status;
 
   useEffect(() => {
     let cancelled = false;
@@ -57,7 +53,6 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
         const p = await api.product(slug);
         if (cancelled) return;
         api.track("product_view", { product: p.id });
-        trackEvent("ViewContent", { id: p.id, name: p.name, value: parseFloat(p.price) || 0 });
         setProduct(p);
         const pv = p.variants || [];
         const startColor = initialColor(pv, searchParams.get("color"));
@@ -79,30 +74,6 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug]);
 
-  useEffect(() => {
-    if (!["queued", "processing"].includes(arGenerationStatus || "")) return;
-    let active = true;
-    let busy = false;
-    const poll = async () => {
-      if (busy || !active) return;
-      busy = true;
-      try {
-        await api.product3DStatus(slug);
-        const refreshed = await api.product(slug);
-        if (active) setProduct(refreshed);
-      } catch {
-        // Keep the normal photo gallery usable if the generation service is temporarily unavailable.
-      } finally {
-        busy = false;
-      }
-    };
-    // Check once immediately, then refresh frequently while the background
-    // storage transfer is running so the 3D tab appears as soon as it is ready.
-    void poll();
-    const timer = window.setInterval(() => { void poll(); }, 5000);
-    return () => { active = false; window.clearInterval(timer); };
-  }, [arGenerationStatus, slug]);
-
   if (missing) notFound();
   if (loading || !product) {
     return <main className="bg-white py-32 text-center text-stone-400 text-sm">Loading…</main>;
@@ -114,6 +85,8 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
   const sizeOptions = sizesForColor(variants, color);
   const matched = findVariant(variants, color, size);
   const images = imagesForColor(product.images || [], color);
+  // One photo + a colour list is enough: other colours are recoloured automatically.
+  const tint = tintFor(variants, product.images || [], color, product.color_galleries);
   const requiresSelection = variants.length > 0 && !matched;
   const stockLeft = matched ? matched.stock : product.stock;
   const inStock = stockLeft > 0;
@@ -135,18 +108,18 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
       <div className="container-shell pt-2 pb-16">
         {/* Breadcrumb — minimal */}
         <div className="mb-6 container-shellheader">
-          <Link href="/shop" className="text-2xl tracking-widest text-stone-500 hover:text-black transition">
-            Shop<span className="text-black text-2xl ml-2">+</span>
+          <Link href="/shop" className="t-label text-[var(--color-stone)] hover:text-[var(--color-ink)] transition-colors">
+            ← Shop
           </Link>
         </div>
 
         <div className="grid container-shellheader grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           {/* ================= INFO — LEFT on desktop, sticky ================= */}
-          <div className="lg:col-span-5 lg:order-1 lg:sticky lg:top-24">
+          <div className="lg:col-span-5 lg:order-2 lg:sticky lg:top-24">
             <div className="flex flex-col gap-5">
               <div>
-                <h1 className="text-2xl lg:text-[28px] font-medium tracking-tight leading-tight">
-                  {product.name}
+                <h1 className="t-title">
+                  {sentenceCase(product.name)}
                 </h1>
                 <div className="mt-2 flex items-baseline gap-3">
                   <PriceTag price={product.price} compareAtPrice={product.compare_at_price} size="sm" />
@@ -163,8 +136,8 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
 
               {colors.length > 0 && (
                 <div className="space-y-2">
-                  <span className="text-xs uppercase tracking-wide text-stone-500">
-                    Color <span className="text-black ml-2">{color}</span>
+                  <span className="t-label-sm text-[var(--color-stone)]">
+                    Colour <span className="text-[var(--color-ink)] ml-2">{color}</span>
                   </span>
                   <div className="flex gap-2 flex-wrap" role="group" aria-label="Color">
                     {colors.map(c => (
@@ -184,11 +157,11 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
               {sizeOptions.length > 0 && (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs uppercase tracking-wide text-stone-500">Size</span>
+                    <span className="t-label-sm text-[var(--color-stone)]">Size</span>
                     {product.size_guide && (
                       <button
                         onClick={() => setShowSizeGuide(true)}
-                        className="text-[11px] underline underline-offset-4 text-stone-500 hover:text-black"
+                        className="t-label-sm underline underline-offset-4 text-[var(--color-stone)] hover:text-[var(--color-ink)]"
                       >
                         Size Guide
                       </button>
@@ -201,12 +174,12 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
                         type="button"
                         disabled={!ok}
                         onClick={() => { setSize(s); setQty(1); }}
-                        className={`min-w-[52px] h-10 px-3 text-center text-xs uppercase tracking-wider transition ${
+                        className={`min-w-[52px] h-11 px-3 text-center t-label transition ${
                           size === s
-                            ? "bg-black text-white border border-black"
+                            ? "bg-[#0B0B0B] text-white border border-[#0B0B0B]"
                             : ok
-                            ? "border border-stone-300 text-black hover:border-black"
-                            : "border border-stone-100 text-stone-300 line-through cursor-not-allowed"
+                            ? "border border-[#E5E5E5] text-[#0B0B0B] hover:border-[#0B0B0B]"
+                            : "border border-[#E5E5E5] text-[#C4C7C7] line-through cursor-not-allowed"
                         }`}
                       >
                         {s}
@@ -217,7 +190,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
               )}
 
               <div className="flex items-center gap-3 pt-1">
-                <div className="flex items-center border border-stone-300 h-10">
+                <div className="flex items-center border hair h-11">
                   <button
                     aria-label="Decrease"
                     onClick={() => setQty(q => Math.max(1, q - 1))}
@@ -246,20 +219,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
                 fullWidth
               />
 
-              {inStock && (
-                <TryOnButton
-                  variant="solid"
-                  product={{ id: product.id, name: product.name, slug: product.slug, colors }}
-                  color={color}
-                  companions={[...fbt, ...similar]}
-                />
-              )}
-
-              {sizeOptions.length > 0 && (
-                <SizeAdvisor productId={product.id} onPick={(s) => { const hit = sizeOptions.find(o => o.size.toLowerCase().replace(/\s/g, "") === s.toLowerCase().replace(/\s/g, "") && o.inStock); if (hit) setSize(hit.size); }} />
-              )}
-
-              <p className="text-[11px] text-stone-500">
+              <p className="t-label-sm text-[var(--color-stone)]">
                 {inStock ? (stockLeft <= 5 ? `Only ${stockLeft} left` : "In stock") : "Out of stock"}
                 {color ? ` — ${[color, size].filter(Boolean).join(" / ")}` : ""}
               </p>
@@ -284,7 +244,6 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
                 </Accordion>
                 <Accordion title="Delivery & Returns">
                   <p>Nairobi delivery in 1–3 days. M-Pesa, card, and cash on delivery. Free returns within 30 days.</p>
-                  <DeliveryEstimate subtotal={numericPrice * qty} />
                 </Accordion>
                 {product.sku && <p className="pt-4 text-[11px] text-stone-400">SKU {product.sku}</p>}
               </div>
@@ -293,10 +252,28 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
 
           {/* ================= GALLERY — RIGHT on desktop, capped size ================= */}
          
-          <div className="lg:col-span-7 lg:order-2 flex lg:justify-center">
-            <div className="w-full max-w-[420px] lg:max-w-[460px]">
-              <ProductMedia product={product} images={images} color={color} />
+          <div className="lg:col-span-7 lg:order-1 flex flex-col gap-10">
+            <div className="w-full">
+              <ProductImageGallery
+                images={images}
+                productName={product.name}
+                discountPercent={product.discount_percent}
+                productId={product.id}
+                tint={tint}
+              />
             </div>
+
+            {/* Interactive 3D / AR — only when the backend has generated a real model */}
+            {product.model_glb_url && (
+              <section id="3d" aria-label="3D view" className="scroll-mt-28">
+                <div className="relative h-[60vh] min-h-[380px] bg-[var(--color-gallery)] border hair">
+                  <ModelViewer glbUrl={product.model_glb_url} usdzUrl={product.model_usdz_url}
+                    poster={images[0]?.image ?? null} alt={sentenceCase(product.name)}
+                    className="absolute inset-0 flex flex-col" showHint={false} arLabel="Try on in AR" />
+                </div>
+                <p className="t-label-sm text-center text-[var(--color-stone)] mt-3">{VIEWER_HINT}</p>
+              </section>
+            )}
           </div>
 
         </div>

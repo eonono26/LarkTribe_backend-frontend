@@ -3,7 +3,6 @@
 from django.shortcuts import get_object_or_404
 from rest_framework import views, permissions, generics, status
 from rest_framework.response import Response
-from rest_framework.exceptions import ValidationError
 from rest_framework.parsers import MultiPartParser
 from catalog.models import Product
 from catalog.serializers import ProductListSerializer
@@ -18,6 +17,12 @@ class IsAdminUser(permissions.BasePermission):
     def has_permission(self, request, view):
         u = request.user
         return u.is_authenticated and (u.is_staff or getattr(u, "role", None) == "admin")
+
+
+class IsVendorOrAdmin(permissions.BasePermission):
+    def has_permission(self, request, view):
+        u = request.user
+        return u.is_authenticated and (u.is_staff or getattr(u, "role", None) in ("admin", "vendor"))
 
 
 # ---------- Customer-facing AI ----------
@@ -143,32 +148,42 @@ class ChatbotView(views.APIView):
         })
 
 
-# ---------- Shop-owner AI insights (admin) ----------
+# ---------- Vendor-facing AI ----------
 
-class PricingSuggestionsView(views.APIView):
-    """AI Sales Insights: dynamic pricing suggestions across the LarkTribe catalogue."""
-    permission_classes = [IsAdminUser]
+class VendorPricingSuggestionsView(views.APIView):
+    """AI Sales Insights: dynamic pricing suggestions for a vendor's own catalog."""
+    permission_classes = [IsVendorOrAdmin]
 
     def get(self, request):
-        products = Product.objects.filter(status=Product.Status.ACTIVE)
+        if not hasattr(request.user, "vendor_profile"):
+            return Response([])
+        products = Product.objects.filter(vendor=request.user.vendor_profile, status=Product.Status.ACTIVE)
         return Response([pricing.suggest_price(p) for p in products])
 
 
-class DemandForecastView(views.APIView):
-    """AI Sales Insights: sales/inventory forecasting across the catalogue."""
-    permission_classes = [IsAdminUser]
+class VendorDemandForecastView(views.APIView):
+    """AI Sales Insights: sales/inventory forecasting for a vendor's own catalog."""
+    permission_classes = [IsVendorOrAdmin]
 
     def get(self, request):
-        products = Product.objects.filter(status=Product.Status.ACTIVE)
+        if not hasattr(request.user, "vendor_profile"):
+            return Response([])
+        products = Product.objects.filter(vendor=request.user.vendor_profile, status=Product.Status.ACTIVE)
         return Response([forecasting.forecast_product_demand(p) for p in products])
 
 
-class ApplyPricingView(views.APIView):
-    """Apply an AI-generated suggested price to a product."""
-    permission_classes = [IsAdminUser]
+class ApplyVendorPricingView(views.APIView):
+    """Apply an AI-generated suggested price to one of the vendor's own products."""
+    permission_classes = [IsVendorOrAdmin]
 
     def post(self, request, product_id):
-        product = get_object_or_404(Product, id=product_id)
+        if not hasattr(request.user, "vendor_profile"):
+            return Response({"detail": "Vendor profile is required."}, status=status.HTTP_403_FORBIDDEN)
+        product = get_object_or_404(
+            Product,
+            id=product_id,
+            vendor=request.user.vendor_profile,
+        )
         result = pricing.suggest_price(product)
         product.price = result["suggested_price"]
         product.save(update_fields=["price"])
@@ -181,12 +196,18 @@ class ApplyPricingView(views.APIView):
         })
 
 
-class RequestReorderView(views.APIView):
-    """Create a replenishment ticket from an AI demand forecast."""
-    permission_classes = [IsAdminUser]
+class RequestVendorReorderView(views.APIView):
+    """Create a real replenishment support request from an AI demand forecast."""
+    permission_classes = [IsVendorOrAdmin]
 
     def post(self, request, product_id):
-        product = get_object_or_404(Product, id=product_id)
+        if not hasattr(request.user, "vendor_profile"):
+            return Response({"detail": "Vendor profile is required."}, status=status.HTTP_403_FORBIDDEN)
+        product = get_object_or_404(
+            Product,
+            id=product_id,
+            vendor=request.user.vendor_profile,
+        )
         forecast = forecasting.forecast_product_demand(product)
         if not forecast["reorder_recommended"]:
             return Response({
@@ -207,7 +228,7 @@ class RequestReorderView(views.APIView):
             "ticket_id": ticket.id,
             "product_id": product.id,
             "reorder_quantity": forecast["reorder_quantity"],
-            "detail": "Replenishment request logged.",
+            "detail": "Replenishment request submitted to LarkTribe operations.",
         }, status=status.HTTP_201_CREATED)
 
 
@@ -270,35 +291,3 @@ class ScoreOrderFraudView(views.APIView):
             defaults=dict(risk_score=result["risk_score"], reasons=result["reasons"], flagged=result["flagged"]),
         )
         return Response(FraudSignalSerializer(signal).data)
-
-class SizeRecommendationView(views.APIView):
-    """POST {product_id, height_cm?, chest_cm?, waist_cm?, hips_cm?, weight_kg?, age_months?, foot_cm?} -> suggested size.
-    Guidance only; the response always carries a no-guarantee disclaimer."""
-    permission_classes = [permissions.AllowAny]
-
-    def post(self, request):
-        from catalog.models import Product
-        from .engines import size as size_engine
-
-        product = Product.objects.filter(pk=request.data.get("product_id"), status=Product.Status.ACTIVE).first()
-        if not product:
-            return Response({"detail": "Unknown product."}, status=status.HTTP_404_NOT_FOUND)
-
-        def num(key, lo, hi):
-            raw = request.data.get(key)
-            if raw in (None, ""):
-                return None
-            try:
-                val = float(raw)
-            except (TypeError, ValueError):
-                raise ValidationError({key: "Must be a number."})
-            if not lo <= val <= hi:
-                raise ValidationError({key: f"Must be between {lo} and {hi}."})
-            return val
-
-        m = {
-            "height": num("height_cm", 40, 230), "chest": num("chest_cm", 30, 180), "waist": num("waist_cm", 30, 180),
-            "hips": num("hips_cm", 30, 200), "weight": num("weight_kg", 2, 250), "age": num("age_months", 0, 18 * 12),
-            "foot": num("foot_cm", 8, 35),
-        }
-        return Response(size_engine.recommend(product, m))

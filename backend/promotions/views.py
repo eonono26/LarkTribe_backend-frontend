@@ -2,32 +2,32 @@ from django.utils import timezone
 from rest_framework import viewsets, permissions, views, status
 from rest_framework.response import Response
 from orders.models import Coupon
-from .models import Campaign, ShowcaseVideo, CouponClaim
+from .models import Campaign, ShowcaseVideo, CouponClaim, NewsletterSubscriber
 from .serializers import (
     CouponSerializer, CampaignSerializer, ShowcaseVideoSerializer, CouponValidateSerializer,
     CouponWalletSerializer, CouponClaimSerializer,
 )
 
 
-class IsAdminOrReadOnly(permissions.BasePermission):
+class IsAdminOrVendor(permissions.BasePermission):
     def has_permission(self, request, view):
         if request.method in permissions.SAFE_METHODS:
             return True
         u = request.user
-        return u.is_authenticated and (u.is_staff or getattr(u, "role", None) == "admin")
+        return u.is_authenticated and (u.is_staff or getattr(u, "role", None) in ("admin", "vendor"))
 
 
 class CouponViewSet(viewsets.ModelViewSet):
-    """Coupons & Promotions: admins create discount codes, anyone can validate one."""
+    """Coupons & Promotions: admins/vendors create discount codes, anyone can validate one."""
     queryset = Coupon.objects.all()
     serializer_class = CouponSerializer
-    permission_classes = [IsAdminOrReadOnly]
+    permission_classes = [IsAdminOrVendor]
 
 
 class CampaignViewSet(viewsets.ModelViewSet):
     """Homepage/category banners and email/push campaigns for the admin Promotions module."""
     serializer_class = CampaignSerializer
-    permission_classes = [IsAdminOrReadOnly]
+    permission_classes = [IsAdminOrVendor]
 
     def get_queryset(self):
         qs = Campaign.objects.all()
@@ -44,7 +44,7 @@ class ShowcaseVideoViewSet(viewsets.ModelViewSet):
     """Standalone shoppable videos for the homepage 'Watch & shop' rail — own upload,
     not derived from department/category media."""
     serializer_class = ShowcaseVideoSerializer
-    permission_classes = [IsAdminOrReadOnly]
+    permission_classes = [IsAdminOrVendor]
 
     def get_queryset(self):
         qs = ShowcaseVideo.objects.select_related("product", "department").all()
@@ -132,3 +132,54 @@ class FeaturedCouponView(views.APIView):
             "percent_off": coupon.percent_off,
             "amount_off": coupon.amount_off,
         }})
+
+class NewsletterSubscribeView(views.APIView):
+    """POST {email, source?} — idempotent signup (re-subscribing reactivates)."""
+    permission_classes = [permissions.AllowAny]
+    throttle_scope = None
+
+    def post(self, request):
+        from django.core.exceptions import ValidationError
+        from django.core.validators import validate_email
+        email = (request.data.get("email") or "").strip().lower()
+        try:
+            validate_email(email)
+        except ValidationError:
+            return Response({"detail": "Enter a valid email address."}, status=status.HTTP_400_BAD_REQUEST)
+        source = str(request.data.get("source") or "web")[:20]
+        sub, created = NewsletterSubscriber.objects.get_or_create(email=email, defaults={"source": source})
+        if not created and not sub.is_active:
+            sub.is_active = True
+            sub.save(update_fields=["is_active"])
+        return Response({"subscribed": True}, status=status.HTTP_201_CREATED if created else status.HTTP_200_OK)
+
+
+class TopBarView(views.APIView):
+    """Public: everything the storefront top bar shows, in one light call.
+    - strip: the newest LIVE campaign with style "strip" (Admin -> Promotions -> style Strip)
+    - coupon: the featured public coupon (same rule as /coupons/featured/)
+    Either can be null; the bar hides itself when both are."""
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request):
+        now = timezone.now()
+        camp = (
+            Campaign.objects.filter(style=Campaign.Style.STRIP, active=True, starts_at__lte=now)
+            .exclude(ends_at__lt=now)
+            .order_by("-created_at")
+            .first()
+        )
+        strip = None
+        if camp:
+            strip = {"id": camp.id, "title": camp.title, "description": camp.description,
+                     "link_url": camp.link_url, "cta_label": camp.cta_label}
+        coupon = (
+            Coupon.objects.filter(active=True, is_public=True)
+            .exclude(valid_until__lt=now)
+            .order_by("-percent_off", "-amount_off", "-id")
+            .first()
+        )
+        return Response({
+            "strip": strip,
+            "coupon": {"code": coupon.code, "percent_off": coupon.percent_off, "amount_off": coupon.amount_off} if coupon else None,
+        })

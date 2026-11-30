@@ -24,7 +24,4 @@ PyJWT>=2.8
 
 # M-Pesa Daraja API calls
 requests>=2.31
-
-
-# Optional shared S3-compatible media storage
-django-storages[s3]>=1.14
+# Optional shared cache across workers (set REDIS_URL): redis>=5.0

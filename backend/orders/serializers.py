@@ -30,6 +30,23 @@ class OrderItemSerializer(serializers.ModelSerializer):
         return obj.product.slug if obj.product else None
 
 
+class VendorOrderItemSerializer(serializers.ModelSerializer):
+    """Vendor dashboard: order items belonging to that vendor, with buyer/order context."""
+    order_number = serializers.CharField(source="order.order_number", read_only=True)
+    order_created_at = serializers.DateTimeField(source="order.created_at", read_only=True)
+    shipping_name = serializers.CharField(source="order.shipping_name", read_only=True)
+    shipping_city = serializers.CharField(source="order.shipping_city", read_only=True)
+
+    class Meta:
+        model = OrderItem
+        fields = [
+            "id", "product", "product_name", "unit_price", "quantity", "subtotal",
+            "variant_label",
+            "fulfillment_status", "order_number", "order_created_at", "shipping_name", "shipping_city",
+        ]
+        read_only_fields = ["id", "product", "product_name", "unit_price", "quantity", "subtotal"]
+
+
 class OrderSerializer(serializers.ModelSerializer):
     items = OrderItemSerializer(many=True, read_only=True)
 
@@ -38,9 +55,9 @@ class OrderSerializer(serializers.ModelSerializer):
         fields = [
             "id", "order_number", "status", "payment_method", "subtotal", "shipping_fee",
             "discount_total", "member_discount_total", "total", "shipping_name", "shipping_phone", "shipping_address",
-            "shipping_city", "shipping_lat", "shipping_lng", "coupon_code", "guest_email", "mpesa_receipt", "payment_provider", "items", "created_at",
+            "shipping_city", "shipping_lat", "shipping_lng", "coupon_code", "guest_email", "mpesa_receipt", "items", "created_at",
         ]
-        read_only_fields = ["order_number", "status", "subtotal", "total", "items", "created_at", "mpesa_receipt", "payment_provider"]
+        read_only_fields = ["order_number", "status", "subtotal", "total", "items", "created_at", "mpesa_receipt"]
 
 
 class CheckoutSerializer(serializers.Serializer):
@@ -56,4 +73,3 @@ class CheckoutSerializer(serializers.Serializer):
     shipping_lng = serializers.DecimalField(max_digits=9, decimal_places=6, required=False, allow_null=True)
     coupon_code = serializers.CharField(required=False, allow_blank=True)
     mpesa_phone = serializers.CharField(max_length=20, required=False, allow_blank=True)
-    card_provider = serializers.ChoiceField(choices=[("stripe", "Stripe"), ("paystack", "Paystack")], required=False, allow_blank=True)

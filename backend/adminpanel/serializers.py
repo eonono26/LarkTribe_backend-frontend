@@ -1,7 +1,5 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
-import logging
-
 from django.db.models import Count
 from rest_framework import serializers
 
@@ -12,22 +10,17 @@ from orders.models import Order
 from orders.serializers import OrderItemSerializer
 
 User = get_user_model()
-logger = logging.getLogger(__name__)
 
 
 def _abs(request, f):
-    """Return a media URL without allowing an unavailable object to break an API list."""
+    """Absolute URL for a FileField/ImageField value, or None."""
     if not f:
         return None
     try:
         url = f.url
-        return request.build_absolute_uri(url) if request else url
-    except Exception:
-        # Remote storage can raise provider/network errors (not only ValueError)
-        # when a legacy object is missing or the storage service is temporarily
-        # unavailable. Keep the product/admin record readable in that case.
-        logger.exception("Unable to resolve media URL for stored file %r", getattr(f, "name", None))
+    except ValueError:
         return None
+    return request.build_absolute_uri(url) if request else url
 
 
 # ----------------------------------------------------------------------
@@ -159,6 +152,7 @@ class AdminProductVariantSerializer(serializers.ModelSerializer):
 
 
 class AdminProductSerializer(serializers.ModelSerializer):
+    vendor_name = serializers.CharField(source="vendor.store_name", read_only=True)
     category_name = serializers.CharField(source="category.name", read_only=True)
     department_name = serializers.CharField(source="category.department.name", read_only=True)
     brand_name = serializers.CharField(source="brand.name", read_only=True, default=None)
@@ -166,26 +160,17 @@ class AdminProductSerializer(serializers.ModelSerializer):
     images = AdminProductImageSerializer(many=True, read_only=True)
     variants = AdminProductVariantSerializer(many=True, read_only=True)
     discount_percent = serializers.SerializerMethodField()
-    model_3d = serializers.SerializerMethodField()
-    model_3d_ios = serializers.SerializerMethodField()
-    model_3d_poster = serializers.SerializerMethodField()
-    ar_generation_status = serializers.CharField(read_only=True)
-    ar_generation_error = serializers.CharField(read_only=True)
 
     class Meta:
         model = Product
         fields = [
-            "id", "category", "category_name", "department_name",
+            "id", "vendor", "vendor_name", "category", "category_name", "department_name",
             "brand", "brand_name", "age_groups", "gender", "name", "slug", "description",
             "features", "materials", "care_instructions", "price", "compare_at_price",
             "discount_percent", "stock", "sku", "status", "is_featured", "rating_avg",
             "rating_count", "created_at", "updated_at", "primary_image", "images", "variants",
-            "model_3d", "model_3d_ios", "model_3d_poster", "ar_generation_status", "ar_generation_error",
         ]
-        read_only_fields = [
-            "rating_avg", "rating_count", "created_at", "updated_at",
-            "model_3d", "model_3d_ios", "model_3d_poster", "ar_generation_status", "ar_generation_error",
-        ]
+        read_only_fields = ["rating_avg", "rating_count", "created_at", "updated_at"]
         extra_kwargs = {
             "slug": {"required": False, "allow_blank": True},
             "age_groups": {"required": False},
@@ -194,15 +179,6 @@ class AdminProductSerializer(serializers.ModelSerializer):
     def get_primary_image(self, obj):
         images = list(obj.images.all())
         return _abs(self.context.get("request"), images[0].image) if images else None
-
-    def get_model_3d(self, obj):
-        return _abs(self.context.get("request"), obj.model_3d)
-
-    def get_model_3d_ios(self, obj):
-        return _abs(self.context.get("request"), obj.model_3d_ios)
-
-    def get_model_3d_poster(self, obj):
-        return _abs(self.context.get("request"), obj.model_3d_poster)
 
     def get_discount_percent(self, obj):
         if obj.compare_at_price and obj.compare_at_price > obj.price:
@@ -318,7 +294,7 @@ class AdminUserSerializer(serializers.ModelSerializer):
         password = validated_data.pop("password", None)
         for k, v in validated_data.items():
             setattr(instance, k, v)
-        # Several older endpoints (AI) check Django's is_staff, so keep it in step with the role.
+        # Several older endpoints (AI, vendors) check Django's is_staff, so keep it in step with the role.
         if validated_data.get("role") == "admin":
             instance.is_staff = True
         if password:

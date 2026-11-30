@@ -58,7 +58,7 @@ export default function MyOrdersPage() {
       <AccountNav />
       {loading ? (
         <div className="space-y-3" aria-label="Loading orders">
-          {[0, 1, 2].map((item) => <div key={item} className="h-24 animate-pulse border border-stone-200 bg-white" />)}
+          {[0, 1, 2].map((item) => <div key={item} className="h-24 animate-pulse border border-[#E5E5E5] bg-white" />)}
         </div>
       ) : error ? (
         <div role="alert" className="border border-red-200 bg-red-50 p-5 text-sm text-red-800">
@@ -66,8 +66,8 @@ export default function MyOrdersPage() {
           <button onClick={retryLoad} className="mt-3 font-semibold underline">Try again</button>
         </div>
       ) : orders.length === 0 ? (
-        <div className="border border-dashed border-stone-300 bg-white px-5 py-12 text-center">
-          <PackageOpen className="mx-auto mb-4 text-stone-400" size={28} />
+        <div className="border border-dashed border-[#E5E5E5] bg-white px-5 py-12 text-center">
+          <PackageOpen className="mx-auto mb-4 text-[var(--color-stone)]" size={28} />
           <h2 className="font-editorial text-2xl">Your next find is waiting</h2>
           <p className="mt-2 text-sm text-neutral-500">Orders you place will appear here with their delivery updates.</p>
           <Link href="/shop" className="btn btn-ink mt-5">Explore the shop</Link>
@@ -78,7 +78,7 @@ export default function MyOrdersPage() {
             <Link
               key={o.order_number}
               href={`/orders/${o.order_number}`}
-              className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border border-stone-200 bg-white p-4 transition hover:border-stone-400 hover:shadow-sm sm:gap-6 sm:p-5"
+              className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border border-[#E5E5E5] bg-white p-4 transition hover:border-stone-400  sm:gap-6 sm:p-5"
             >
               <div className="min-w-0">
                 <p className="break-all font-mono text-sm font-bold sm:text-base">Order {o.order_number}</p>
@@ -86,7 +86,7 @@ export default function MyOrdersPage() {
               </div>
               <div className="text-right">
                 <p className="font-semibold">{formatPrice(o.total)}</p>
-                <span className="mt-1 inline-flex bg-stone-100 px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-stone-600">
+                <span className="mt-1 inline-flex bg-[var(--color-mist)] px-2 py-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--color-stone)]">
                   {o.status.replace(/_/g, " ")}
                 </span>
               </div>

@@ -11,8 +11,6 @@ import { auth, isLoggedIn } from "@/lib/auth";
 import CouponField from "@/components/CouponField";
 import VariantBadge from "@/components/VariantBadge";
 import { Smartphone, CreditCard, Banknote } from "lucide-react";
-import { features, type DeliveryQuote } from "@/lib/features-api";
-import { trackEvent } from "@/lib/tracking";
 
 const MEMBER_DISCOUNT_PERCENT = 5;
 
@@ -41,8 +39,6 @@ export default function CheckoutPage() {
     payment_method: "mpesa",
   });
   const [mpesaPhone, setMpesaPhone] = useState("");
-  const [cardEnabled, setCardEnabled] = useState(false);
-  const [quote, setQuote] = useState<DeliveryQuote | null>(null);
 
   const [deliveryCoords, setDeliveryCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [locationMessage, setLocationMessage] = useState("");
@@ -64,23 +60,8 @@ export default function CheckoutPage() {
     }
   }, []);
 
-  useEffect(() => {
-    features.publicConfig().then(c => setCardEnabled(c.payments.card_providers.length > 0)).catch(() => {});
-  }, []);
-
-  const subtotalForQuote = cart ? parseFloat(cart.total) || 0 : 0;
-  useEffect(() => {
-    if (!deliveryCoords) { setQuote(null); return; }
-    features.deliveryEstimate(deliveryCoords.lat, deliveryCoords.lng, subtotalForQuote).then(setQuote).catch(() => setQuote(null));
-  }, [deliveryCoords, subtotalForQuote]);
-
-  useEffect(() => {
-    if (cart && cart.items.length) trackEvent("InitiateCheckout", { value: parseFloat(cart.total) || 0, contents: cart.items.map(i => ({ id: i.product.id, quantity: i.quantity })) });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cart?.items.length]);
-
   if (cartLoading) {
-    return <main className="bg-white min-h-[60vh] flex items-center justify-center"><p className="text-sm text-stone-400">Loading your bag…</p></main>;
+    return <main className="bg-white min-h-[60vh] flex items-center justify-center"><p className="text-sm text-[var(--color-stone)]">Loading your bag…</p></main>;
   }
 
   if (!cart || cart.items.length === 0) {
@@ -96,7 +77,7 @@ export default function CheckoutPage() {
 
   const subtotal = parseFloat(cart.total) || 0;
   const memberDiscount = mode === "member" ? Math.round(subtotal * MEMBER_DISCOUNT_PERCENT / 100) : 0;
-  const shippingFee = quote ? quote.fee : subtotal > 5000 ? 0 : 250;
+  const shippingFee = subtotal > 5000 ? 0 : 250;
   const total = Math.max(0, subtotal - discount - memberDiscount + shippingFee);
   const itemCount = cart.items.reduce((s, i) => s + i.quantity, 0);
 
@@ -169,12 +150,7 @@ export default function CheckoutPage() {
         coupon_code: couponCode || undefined,
       };
       if (mode === "guest") payload.guest_email = email;
-      const order = await api.checkout(payload) as { order_number: string; payment?: { status: string; redirect_url?: string; message?: string } };
-      if (form.payment_method === "card" && order.payment?.redirect_url) {
-        try { await refreshCart(); } catch {}
-        window.location.href = order.payment.redirect_url;   // secure hosted card page (Stripe / Paystack)
-        return;
-      }
+      const order = await api.checkout(payload);
       // The order is already committed on the server; a failed cart refresh
       // must not make the shopper think checkout failed and submit twice.
       try { await refreshCart(); } catch {}
@@ -186,7 +162,7 @@ export default function CheckoutPage() {
     }
   }
 
-  const inputClass = "w-full bg-stone-50 border border-stone-200 px-4 py-3 text-sm outline-none focus:border-black transition";
+  const inputClass = "w-full bg-[var(--color-gallery)] border border-[#E5E5E5] px-4 py-3 text-sm outline-none focus:border-[#0B0B0B] transition";
 
   return (
     <main className="bg-white text-black font-sans min-h-screen">
@@ -198,15 +174,15 @@ export default function CheckoutPage() {
               <>
                 <h1 className="font-editorial text-3xl mb-8">Checkout</h1>
                 <div className="flex gap-6 mb-6 text-sm">
-                  <button onClick={() => setMode("guest")} className={`pb-1 border-b-2 ${mode === "guest" ? "border-black font-medium" : "border-transparent text-stone-500"}`}>Guest</button>
-                  <button onClick={() => setMode("member")} className={`pb-1 border-b-2 ${mode === "member" ? "border-black font-medium" : "border-transparent text-stone-500"}`}>Member</button>
+                  <button onClick={() => setMode("guest")} className={`pb-1 border-b-2 ${mode === "guest" ? "border-[#0B0B0B] font-medium" : "border-transparent text-[var(--color-stone)]"}`}>Guest</button>
+                  <button onClick={() => setMode("member")} className={`pb-1 border-b-2 ${mode === "member" ? "border-[#0B0B0B] font-medium" : "border-transparent text-[var(--color-stone)]"}`}>Member</button>
                 </div>
 
                 {mode === "member" ? (
                   <div className="space-y-3">
                     <div className="flex gap-4 text-sm mb-2">
-                      <button onClick={() => setMemberTab("login")} className={memberTab === "login" ? "font-medium" : "text-stone-500"}>Sign In</button>
-                      <button onClick={() => setMemberTab("register")} className={memberTab === "register" ? "font-medium" : "text-stone-500"}>Create Account</button>
+                      <button onClick={() => setMemberTab("login")} className={memberTab === "login" ? "font-medium" : "text-[var(--color-stone)]"}>Sign In</button>
+                      <button onClick={() => setMemberTab("register")} className={memberTab === "register" ? "font-medium" : "text-[var(--color-stone)]"}>Create Account</button>
                     </div>
                     {memberTab === "login" ? (
                       <>
@@ -222,7 +198,7 @@ export default function CheckoutPage() {
                         <input value={newAccount.username} onChange={e => setNewAccount({ ...newAccount, username: e.target.value })} placeholder="Username" className={inputClass} />
                         <input type="email" value={newAccount.email} onChange={e => setNewAccount({ ...newAccount, email: e.target.value })} placeholder="Email" className={inputClass} />
                         <input type="password" value={newAccount.password} onChange={e => setNewAccount({ ...newAccount, password: e.target.value })} placeholder="Password" className={inputClass} />
-                        <p className="text-xs text-stone-500">{MEMBER_DISCOUNT_PERCENT}% member discount applied automatically.</p>
+                        <p className="text-xs text-[var(--color-stone)]">{MEMBER_DISCOUNT_PERCENT}% member discount applied automatically.</p>
                       </>
                     )}
                   </div>
@@ -231,7 +207,7 @@ export default function CheckoutPage() {
                 )}
 
                 {authError && <p className="text-sm text-red-700 mt-3">{authError}</p>}
-                <button onClick={handleIdentifyContinue} disabled={authBusy} className="w-full mt-6 py-3.5 bg-black text-white text-[11px] uppercase tracking-widest font-medium hover:bg-stone-800 transition disabled:opacity-40">
+                <button onClick={handleIdentifyContinue} disabled={authBusy} className="hb hb-primary w-full mt-6">
                   {authBusy ? "Please wait…" : "Continue"}
                 </button>
               </>
@@ -241,10 +217,10 @@ export default function CheckoutPage() {
 
                 {mode === "member" && savedAddresses.length > 0 && (
                   <div className="mb-6 space-y-2">
-                    <p className="text-[11px] uppercase tracking-widest text-stone-500 font-medium">Saved Addresses</p>
+                    <p className="text-[11px] uppercase tracking-widest text-[var(--color-stone)] font-medium">Saved Addresses</p>
                     {savedAddresses.map(a => (
-                      <button key={a.id} onClick={() => applyAddress(a)} className={`w-full text-left border px-4 py-3 text-sm transition ${selectedAddressId === a.id ? "border-black bg-stone-50" : "border-stone-200"}`}>
-                        <span className="text-[10px] uppercase tracking-wider text-stone-500 mr-2">{a.label}</span>
+                      <button key={a.id} onClick={() => applyAddress(a)} className={`w-full text-left border px-4 py-3 text-sm transition ${selectedAddressId === a.id ? "border-[#0B0B0B] bg-[var(--color-gallery)]" : "border-[#E5E5E5]"}`}>
+                        <span className="text-[10px] uppercase tracking-wider text-[var(--color-stone)] mr-2">{a.label}</span>
                         {a.full_name} — {a.address_line}, {a.city}
                       </button>
                     ))}
@@ -257,26 +233,26 @@ export default function CheckoutPage() {
                   <input placeholder="Delivery address" value={form.shipping_address} onChange={e => setForm({ ...form, shipping_address: e.target.value })} className={inputClass} />
                   <input placeholder="Town / City" value={form.shipping_city} onChange={e => setForm({ ...form, shipping_city: e.target.value })} className={inputClass} />
                   <div className="flex flex-wrap items-center gap-3">
-                    <button type="button" onClick={captureDeliveryLocation} className="border border-stone-300 rounded-full px-4 py-2 text-xs font-medium hover:border-black transition">
+                    <button type="button" onClick={captureDeliveryLocation} className="border border-[#E5E5E5] rounded-none px-4 py-2 text-xs font-medium hover:border-[#0B0B0B] transition">
                       {deliveryCoords ? "Delivery pin saved" : "Use my location for delivery"}
                     </button>
-                    <span className="text-xs text-stone-500">{quote ? `${quote.eta} · nearest pickup: ${quote.pickup_point.name}` : (locationMessage || "Optional — gives an exact delivery fee, time and live map accuracy.")}</span>
+                    <span className="text-xs text-[var(--color-stone)]">{locationMessage || "Optional — improves live map accuracy."}</span>
                   </div>
                   <CouponField subtotal={subtotal} onApplied={(code, d) => { setCouponCode(code); setDiscount(d); }} />
                 </div>
 
                 <div className="mt-8">
-                  <p className="text-[11px] uppercase tracking-widest text-stone-500 font-medium mb-3">Payment</p>
+                  <p className="text-[11px] uppercase tracking-widest text-[var(--color-stone)] font-medium mb-3">Payment</p>
                   <div className="grid grid-cols-3 gap-2">
                     {[
                       { value: "mpesa", label: "M-Pesa", icon: Smartphone, disabled: false },
-                      { value: "card", label: "Card", icon: CreditCard, disabled: !cardEnabled },
+                      { value: "card", label: "Card", icon: CreditCard, disabled: true },
                       { value: "cod", label: "Cash on delivery", icon: Banknote, disabled: false },
                     ].map(opt => {
                       const Icon = opt.icon;
                       const active = form.payment_method === opt.value;
                       return (
-                        <button key={opt.value} type="button" disabled={opt.disabled} onClick={() => !opt.disabled && setForm({ ...form, payment_method: opt.value })} className={`flex flex-col items-center gap-1.5 border py-3 text-[11px] font-medium uppercase tracking-wide transition ${active ? "border-black bg-black text-white" : "border-stone-200"} ${opt.disabled ? "cursor-not-allowed opacity-45" : "hover:border-stone-400"}`}>
+                        <button key={opt.value} type="button" disabled={opt.disabled} onClick={() => !opt.disabled && setForm({ ...form, payment_method: opt.value })} className={`flex flex-col items-center gap-1.5 border py-3 text-[11px] font-medium uppercase tracking-wide transition ${active ? "border-[#0B0B0B] bg-[#0B0B0B] text-white" : "border-[#E5E5E5]"} ${opt.disabled ? "cursor-not-allowed opacity-45" : "hover:border-stone-400"}`}>
                           <Icon size={18} strokeWidth={1.5} />
                           {opt.label}
                           {opt.disabled && <span className="text-[9px] normal-case tracking-normal">Coming soon</span>}
@@ -294,18 +270,16 @@ export default function CheckoutPage() {
                       inputMode="tel"
                       className={inputClass}
                     />
-                    <p className="text-xs text-stone-500">We&apos;ll send an M-Pesa prompt to this number when you place the order. Enter your PIN to pay.</p>
+                    <p className="text-xs text-[var(--color-stone)]">We&apos;ll send an M-Pesa prompt to this number when you place the order. Enter your PIN to pay.</p>
                   </div>
-                ) : form.payment_method === "card" ? (
-                  <p className="mt-3 text-xs text-stone-500">You&apos;ll be taken to our secure payment page to pay with Visa, Mastercard or Amex. We never see or store your card details.</p>
                 ) : (
-                  <p className="mt-3 text-xs text-stone-500">Pay in cash when your order arrives.</p>
+                  <p className="mt-3 text-xs text-[var(--color-stone)]">Pay in cash when your order arrives. Card payments are coming soon.</p>
                 )}
 
                 {error && <p className="text-sm text-red-700 mt-4">{error}</p>}
 
-                <button onClick={handlePlaceOrder} disabled={placing || !form.shipping_name || !form.shipping_phone || !form.shipping_address} className="w-full mt-8 py-4 bg-black text-white text-[11px] uppercase tracking-widest font-medium hover:bg-stone-800 transition disabled:opacity-40">
-                  {placing ? "Placing Order…" : form.payment_method === "mpesa" ? `Pay with M-Pesa — ${formatPrice(total)}` : form.payment_method === "card" ? `Pay by Card — ${formatPrice(total)}` : `Place Order — ${formatPrice(total)}`}
+                <button onClick={handlePlaceOrder} disabled={placing || !form.shipping_name || !form.shipping_phone || !form.shipping_address} className="hb hb-primary w-full mt-8">
+                  {placing ? "Placing Order…" : form.payment_method === "mpesa" ? `Pay with M-Pesa — ${formatPrice(total)}` : `Place Order — ${formatPrice(total)}`}
                 </button>
               </>
             )}
@@ -313,15 +287,15 @@ export default function CheckoutPage() {
 
           {/* Right — summary */}
           <div className="lg:col-span-5">
-            <div className="bg-stone-50 border border-stone-200 p-6 lg:sticky lg:top-24">
-              <div className="flex items-center justify-between mb-5 pb-4 border-b border-stone-200">
+            <div className="bg-[var(--color-gallery)] border border-[#E5E5E5] p-6 lg:sticky lg:top-24">
+              <div className="flex items-center justify-between mb-5 pb-4 border-b border-[#E5E5E5]">
                 <h2 className="font-editorial text-lg">Order Summary</h2>
-                <span className="text-xs text-stone-500">{itemCount} Item{itemCount !== 1 ? "s" : ""}</span>
+                <span className="text-xs text-[var(--color-stone)]">{itemCount} Item{itemCount !== 1 ? "s" : ""}</span>
               </div>
               <div className="space-y-4 max-h-80 overflow-y-auto pr-1">
                 {cart.items.map(item => (
                   <div key={item.id} className="flex items-center gap-3">
-                    <div className="relative shrink-0 w-14 h-16 bg-stone-100 overflow-hidden">
+                    <div className="relative shrink-0 w-14 h-16 bg-[var(--color-mist)] overflow-hidden">
                       {item.image || item.product.image ? (
                         <Image src={mediaUrl(item.image || item.product.image)} alt={item.product.name} fill className="object-cover" sizes="56px" />
                       ) : null}
@@ -329,18 +303,18 @@ export default function CheckoutPage() {
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium truncate">{item.product.name}</p>
                       {item.variant && <VariantBadge color={item.variant.color} size={item.variant.size} />}
-                      <p className="text-xs text-stone-400">Qty {item.quantity}</p>
+                      <p className="text-xs text-[var(--color-stone)]">Qty {item.quantity}</p>
                     </div>
                     <span className="text-sm shrink-0">{formatPrice(item.subtotal)}</span>
                   </div>
                 ))}
               </div>
-              <div className="mt-6 pt-5 border-t border-stone-200 space-y-2 text-sm">
-                <div className="flex justify-between text-stone-500"><span>Subtotal</span><span>{formatPrice(cart.total)}</span></div>
-                {discount > 0 && <div className="flex justify-between text-stone-600"><span>Coupon</span><span>-{formatPrice(discount)}</span></div>}
-                {memberDiscount > 0 && <div className="flex justify-between text-stone-600"><span>Member Discount</span><span>-{formatPrice(memberDiscount)}</span></div>}
-                <div className="flex justify-between text-stone-500"><span>Delivery</span><span>{shippingFee === 0 ? "Complimentary" : formatPrice(shippingFee)}</span></div>
-                <div className="flex justify-between items-baseline pt-3 border-t border-stone-200 font-medium text-lg">
+              <div className="mt-6 pt-5 border-t border-[#E5E5E5] space-y-2 text-sm">
+                <div className="flex justify-between text-[var(--color-stone)]"><span>Subtotal</span><span>{formatPrice(cart.total)}</span></div>
+                {discount > 0 && <div className="flex justify-between text-[var(--color-stone)]"><span>Coupon</span><span>-{formatPrice(discount)}</span></div>}
+                {memberDiscount > 0 && <div className="flex justify-between text-[var(--color-stone)]"><span>Member Discount</span><span>-{formatPrice(memberDiscount)}</span></div>}
+                <div className="flex justify-between text-[var(--color-stone)]"><span>Delivery</span><span>{shippingFee === 0 ? "Complimentary" : formatPrice(shippingFee)}</span></div>
+                <div className="flex justify-between items-baseline pt-3 border-t border-[#E5E5E5] font-medium text-lg">
                   <span className="font-editorial">Total</span>
                   <span className="font-editorial">{formatPrice(total)}</span>
                 </div>

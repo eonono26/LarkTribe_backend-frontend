@@ -3,7 +3,7 @@ from django.db.models.signals import post_delete
 from django.dispatch import receiver
 from django.core.validators import FileExtensionValidator
 from django.utils.text import slugify
-from catalog.storage import Product3DStorage
+from vendors.models import Vendor
 
 
 # ============================================================
@@ -121,22 +121,19 @@ class Department(models.Model):
 
     @property
     def primary_image(self):
-        return self.media_files.filter(
-            media_type=DepartmentMedia.MediaType.IMAGE,
-            is_primary=True,
-        ).first()
+        # Python-side filtering so a prefetch_related("media_files") is reused.
+        for m in self.media_files.all():
+            if m.media_type == DepartmentMedia.MediaType.IMAGE and m.is_primary:
+                return m
+        return None
 
     @property
     def images(self):
-        return self.media_files.filter(
-            media_type=DepartmentMedia.MediaType.IMAGE,
-        )
+        return [m for m in self.media_files.all() if m.media_type == DepartmentMedia.MediaType.IMAGE]
 
     @property
     def videos(self):
-        return self.media_files.filter(
-            media_type=DepartmentMedia.MediaType.VIDEO,
-        )
+        return [m for m in self.media_files.all() if m.media_type == DepartmentMedia.MediaType.VIDEO]
 
 
 # ============================================================
@@ -298,22 +295,19 @@ class Category(models.Model):
 
     @property
     def primary_image(self):
-        return self.media_files.filter(
-            media_type=CategoryMedia.MediaType.IMAGE,
-            is_primary=True,
-        ).first()
+        # Python-side filtering so a prefetch_related("media_files") is reused.
+        for m in self.media_files.all():
+            if m.media_type == CategoryMedia.MediaType.IMAGE and m.is_primary:
+                return m
+        return None
 
     @property
     def images(self):
-        return self.media_files.filter(
-            media_type=CategoryMedia.MediaType.IMAGE,
-        )
+        return [m for m in self.media_files.all() if m.media_type == CategoryMedia.MediaType.IMAGE]
 
     @property
     def videos(self):
-        return self.media_files.filter(
-            media_type=CategoryMedia.MediaType.VIDEO,
-        )
+        return [m for m in self.media_files.all() if m.media_type == CategoryMedia.MediaType.VIDEO]
 
 
 # ============================================================
@@ -467,22 +461,19 @@ class AgeGroup(models.Model):
 
     @property
     def primary_image(self):
-        return self.media_files.filter(
-            media_type=AgeGroupMedia.MediaType.IMAGE,
-            is_primary=True,
-        ).first()
+        # Python-side filtering so a prefetch_related("media_files") is reused.
+        for m in self.media_files.all():
+            if m.media_type == AgeGroupMedia.MediaType.IMAGE and m.is_primary:
+                return m
+        return None
 
     @property
     def images(self):
-        return self.media_files.filter(
-            media_type=AgeGroupMedia.MediaType.IMAGE,
-        )
+        return [m for m in self.media_files.all() if m.media_type == AgeGroupMedia.MediaType.IMAGE]
 
     @property
     def videos(self):
-        return self.media_files.filter(
-            media_type=AgeGroupMedia.MediaType.VIDEO,
-        )
+        return [m for m in self.media_files.all() if m.media_type == AgeGroupMedia.MediaType.VIDEO]
 
 
 # ============================================================
@@ -599,22 +590,19 @@ class Brand(models.Model):
 
     @property
     def primary_image(self):
-        return self.media_files.filter(
-            media_type=BrandMedia.MediaType.IMAGE,
-            is_primary=True,
-        ).first()
+        # Python-side filtering so a prefetch_related("media_files") is reused.
+        for m in self.media_files.all():
+            if m.media_type == BrandMedia.MediaType.IMAGE and m.is_primary:
+                return m
+        return None
 
     @property
     def images(self):
-        return self.media_files.filter(
-            media_type=BrandMedia.MediaType.IMAGE,
-        )
+        return [m for m in self.media_files.all() if m.media_type == BrandMedia.MediaType.IMAGE]
 
     @property
     def videos(self):
-        return self.media_files.filter(
-            media_type=BrandMedia.MediaType.VIDEO,
-        )
+        return [m for m in self.media_files.all() if m.media_type == BrandMedia.MediaType.VIDEO]
 
 
 # ============================================================
@@ -690,6 +678,12 @@ class Product(models.Model):
         GIRLS = "girls", "Girls"
         BOYS = "boys", "Boys"
         UNISEX = "unisex", "Unisex"
+
+    vendor = models.ForeignKey(
+        Vendor,
+        on_delete=models.CASCADE,
+        related_name="products",
+    )
 
     category = models.ForeignKey(
         Category,
@@ -773,36 +767,6 @@ class Product(models.Model):
         help_text="Optional care/washing instructions shown under Materials & Care.",
     )
 
-    # 3D / 360 presentation (Proposal item 3). Both optional: products without
-    # them simply show the normal photo gallery.
-    model_3d = models.FileField(
-        upload_to="products/3d/", storage=Product3DStorage(), null=True, blank=True,
-        help_text="Optional .glb / .gltf 3D model shown in the interactive 3D viewer.",
-    )
-    model_3d_poster = models.ImageField(
-        upload_to="products/3d/", storage=Product3DStorage(), null=True, blank=True,
-        help_text="Static fallback image shown while the 3D model loads, or on devices that cannot render it.",
-    )
-
-    model_3d_ios = models.FileField(
-        upload_to="products/3d/", storage=Product3DStorage(), null=True, blank=True,
-        help_text="Generated USDZ model for iOS AR Quick Look.",
-    )
-    class ARGenerationStatus(models.TextChoices):
-        NOT_STARTED = "not_started", "Not started"
-        QUEUED = "queued", "Queued"
-        PROCESSING = "processing", "Processing"
-        SUCCEEDED = "succeeded", "Succeeded"
-        FAILED = "failed", "Failed"
-
-    ar_generation_status = models.CharField(
-        max_length=20, choices=ARGenerationStatus.choices,
-        default=ARGenerationStatus.NOT_STARTED, db_index=True,
-    )
-    ar_generation_task_id = models.CharField(max_length=100, blank=True, default="")
-    ar_generation_error = models.TextField(blank=True, default="")
-    ar_generation_updated_at = models.DateTimeField(null=True, blank=True)
-
     size_guide = models.ForeignKey(
         "SizeGuide",
         on_delete=models.SET_NULL,
@@ -862,6 +826,26 @@ class Product(models.Model):
         auto_now=True,
     )
 
+    # --------------------------------------------------------
+    # 3D / AR ASSETS
+    # Populated by the 3D generation workflow (GLB for web/Android,
+    # USDZ for iOS AR Quick Look). Left blank until a model exists —
+    # the storefront never shows a 3D viewer for blank values.
+    # --------------------------------------------------------
+    model_glb_url = models.URLField(
+        max_length=1000,
+        blank=True,
+        default="",
+        help_text="Public URL of the generated GLB model.",
+    )
+
+    model_usdz_url = models.URLField(
+        max_length=1000,
+        blank=True,
+        default="",
+        help_text="Public URL of the generated USDZ model (iOS AR).",
+    )
+
     class Meta:
         ordering = ["-created_at"]
 
@@ -874,6 +858,13 @@ class Product(models.Model):
                 fields=["gender", "status"],
                 name="product_gender_status_idx",
             ),
+            # Storefront list/sort paths: always status=ACTIVE first.
+            models.Index(fields=["status", "-updated_at"], name="product_status_updated_idx"),
+            models.Index(fields=["status", "-created_at"], name="product_status_created_idx"),
+            models.Index(fields=["status", "price"], name="product_status_price_idx"),
+            models.Index(fields=["status", "is_featured"], name="product_status_featured_idx"),
+            models.Index(fields=["brand", "status"], name="product_brand_status_idx"),
+            models.Index(fields=["vendor", "status"], name="product_vendor_status_idx"),
         ]
 
     def save(self, *args, **kwargs):
@@ -1129,20 +1120,3 @@ class Wishlist(models.Model):
 
     def __str__(self):
         return f"{self.user} - {self.product.name}"
-
-
-class ProductSpinFrame(models.Model):
-    """One frame of a 360-degree turntable set. Upload 12-36 evenly spaced photos
-    (front -> around -> front) per colour; the storefront viewer scrubs them as
-    the shopper drags."""
-
-    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="spin_frames")
-    color = models.CharField(max_length=40, blank=True, help_text="Colour this set belongs to. Blank = all colours.")
-    order = models.PositiveIntegerField(default=0, help_text="Position in the rotation, lowest first.")
-    image = models.ImageField(upload_to="products/360/")
-
-    class Meta:
-        ordering = ["color", "order", "id"]
-
-    def __str__(self):
-        return f"{self.product_id} 360 frame {self.order}"

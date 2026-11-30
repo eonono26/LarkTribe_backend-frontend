@@ -1,10 +1,6 @@
-import logging
-
 from rest_framework import serializers
 from .models import Department, Category, Brand, Product, ProductImage, BrandMedia, DepartmentMedia, CategoryMedia, ProductVariant, Review, Wishlist, AgeGroup, AgeGroupMedia, SizeGuide
 from accounts.models import User
-
-logger = logging.getLogger(__name__)
 
 
 class DepartmentMediaSerializer(serializers.ModelSerializer):
@@ -15,8 +11,12 @@ class DepartmentMediaSerializer(serializers.ModelSerializer):
         fields = ['id', 'file', 'file_url', 'media_type', 'alt_text', 'is_primary', 'order', 'uploaded_at']
     
     def get_file_url(self, obj):
-        # Remote media URL resolution must never take down product/category detail.
-        return _safe_media_url(obj.file, self.context.get("request"))
+        if obj.file:
+            request = self.context.get('request')
+            if request:
+                return request.build_absolute_uri(obj.file.url)
+            return obj.file.url
+        return None
 
 
 class CategoryMediaSerializer(serializers.ModelSerializer):
@@ -27,8 +27,12 @@ class CategoryMediaSerializer(serializers.ModelSerializer):
         fields = ['id', 'file', 'file_url', 'media_type', 'alt_text', 'is_primary', 'order', 'uploaded_at']
     
     def get_file_url(self, obj):
-        # Remote media URL resolution must never take down product/category detail.
-        return _safe_media_url(obj.file, self.context.get("request"))
+        if obj.file:
+            request = self.context.get('request')
+            if request:
+                return request.build_absolute_uri(obj.file.url)
+            return obj.file.url
+        return None
 
 
 class AgeGroupMediaSerializer(serializers.ModelSerializer):
@@ -39,8 +43,12 @@ class AgeGroupMediaSerializer(serializers.ModelSerializer):
         fields = ['id', 'file', 'file_url', 'media_type', 'alt_text', 'is_primary', 'order', 'uploaded_at']
     
     def get_file_url(self, obj):
-        # Remote media URL resolution must never take down product/category detail.
-        return _safe_media_url(obj.file, self.context.get("request"))
+        if obj.file:
+            request = self.context.get('request')
+            if request:
+                return request.build_absolute_uri(obj.file.url)
+            return obj.file.url
+        return None
 
 
 # ============================================================
@@ -103,16 +111,28 @@ class DepartmentSerializer(serializers.ModelSerializer):
             context=self.context
         ).data
 
+    def _counts(self, obj):
+        # Memoised per request (via serializer context) — CategorySerializer
+        # nests a department for every category, which used to re-count each time.
+        cache = self.context.setdefault("_dept_counts", {})
+        if obj.pk not in cache:
+            cache[obj.pk] = (
+                getattr(obj, "_category_count", None)
+                if getattr(obj, "_category_count", None) is not None
+                else obj.categories.filter(is_active=True).count(),
+                getattr(obj, "_product_count", None)
+                if getattr(obj, "_product_count", None) is not None
+                else Product.objects.filter(
+                    category__department=obj, status=Product.Status.ACTIVE
+                ).count(),
+            )
+        return cache[obj.pk]
+
     def get_category_count(self, obj):
-        return obj.categories.filter(
-            is_active=True
-        ).count()
+        return self._counts(obj)[0]
 
     def get_product_count(self, obj):
-        return Product.objects.filter(
-            category__department=obj,
-            status=Product.Status.ACTIVE
-        ).count()
+        return self._counts(obj)[1]
 
 
 # ============================================================
@@ -230,29 +250,34 @@ class CategorySerializer(serializers.ModelSerializer):
             context=self.context
         ).data
 
+    def _kids(self, obj):
+        kids = getattr(obj, "_active_kids", None)
+        if kids is None:
+            kids = sorted(
+                (c for c in obj.children.all() if c.is_active),
+                key=lambda c: (c.order, c.pk),
+            )
+            obj._active_kids = kids
+        return kids
+
     def get_child_count(self, obj):
-        return obj.children.filter(
-            is_active=True
-        ).count()
+        return len(self._kids(obj))
 
     def get_product_count(self, obj):
-        return obj.products.filter(
-            status=Product.Status.ACTIVE
-        ).count()
+        annotated = getattr(obj, "_product_count", None)
+        if annotated is not None:
+            return annotated
+        return obj.products.filter(status=Product.Status.ACTIVE).count()
 
     def get_is_leaf(self, obj):
-        return not obj.children.filter(
-            is_active=True
-        ).exists()
+        return not self._kids(obj)
 
     def get_has_children(self, obj):
-        return obj.children.filter(
-            is_active=True
-        ).exists()
+        return bool(self._kids(obj))
 
     def get_children(self, obj):
         return CategoryChildSerializer(
-            obj.children.filter(is_active=True).order_by("order"),
+            self._kids(obj),
             many=True,
             context=self.context,
         ).data
@@ -313,10 +338,10 @@ class AgeGroupSerializer(serializers.ModelSerializer):
         ]
 
     def get_primary_image(self, obj):
-        media = obj.media_files.filter(
-            media_type="image",
-            is_primary=True
-        ).first()
+        # Python-side filtering reuses prefetch_related("media_files") —
+        # this serializer is nested in every product card, so per-row
+        # .filter() queries multiplied into N+1 storms.
+        media = obj.primary_image
 
         if media:
             return AgeGroupMediaSerializer(
@@ -327,31 +352,31 @@ class AgeGroupSerializer(serializers.ModelSerializer):
         return None
 
     def get_images(self, obj):
-        media = obj.media_files.filter(
-            media_type="image"
-        )
-
         return AgeGroupMediaSerializer(
-            media,
+            obj.images,
             many=True,
             context=self.context
         ).data
 
     def get_videos(self, obj):
-        media = obj.media_files.filter(
-            media_type="video"
-        )
-
         return AgeGroupMediaSerializer(
-            media,
+            obj.videos,
             many=True,
             context=self.context
         ).data
 
     def get_product_count(self, obj):
-        return obj.products.filter(
-            status=Product.Status.ACTIVE
-        ).count()
+        annotated = getattr(obj, "_product_count", None)
+        if annotated is not None:
+            return annotated
+        # Memoised per request: nested inside many products, the same few
+        # age groups repeat, so count each once.
+        cache = self.context.setdefault("_age_counts", {})
+        if obj.pk not in cache:
+            cache[obj.pk] = obj.products.filter(
+                status=Product.Status.ACTIVE
+            ).count()
+        return cache[obj.pk]
 
 
 class BrandMediaSerializer(serializers.ModelSerializer):
@@ -362,8 +387,12 @@ class BrandMediaSerializer(serializers.ModelSerializer):
         fields = ['id', 'file', 'file_url', 'media_type', 'alt_text', 'is_primary', 'order', 'uploaded_at']
     
     def get_file_url(self, obj):
-        # Remote media URL resolution must never take down product/category detail.
-        return _safe_media_url(obj.file, self.context.get("request"))
+        if obj.file:
+            request = self.context.get('request')
+            if request:
+                return request.build_absolute_uri(obj.file.url)
+            return obj.file.url
+        return None
 
 
 class BrandSerializer(serializers.ModelSerializer):
@@ -398,23 +427,19 @@ class BrandSerializer(serializers.ModelSerializer):
     
     def get_product_count(self, obj):
         """Get the number of products for this brand"""
+        annotated = getattr(obj, "_product_count", None)
+        if annotated is not None:
+            return annotated
         return obj.products.filter(status=Product.Status.ACTIVE).count()
     
     def get_logo_url(self, obj):
-        """Resolve brand logos safely when remote storage is temporarily unavailable."""
-        return _safe_media_url(obj.logo, self.context.get("request"))
-
-def _safe_media_url(field, request=None):
-    """Resolve a storage URL without letting missing remote media break API responses."""
-    if not field:
+        """Get the absolute URL of the brand logo"""
+        if obj.logo:
+            request = self.context.get('request')
+            if request:
+                return request.build_absolute_uri(obj.logo.url)
+            return obj.logo.url
         return None
-    try:
-        url = field.url
-        return request.build_absolute_uri(url) if request else url
-    except Exception:
-        logger.exception("Unable to resolve media URL for %r", getattr(field, "name", None))
-        return None
-
 
 class ProductImageSerializer(serializers.ModelSerializer):
     image_url = serializers.SerializerMethodField()
@@ -428,8 +453,13 @@ class ProductImageSerializer(serializers.ModelSerializer):
         ]
 
     def get_image_url(self, obj):
-        """Get the image URL safely; unavailable remote media must not break serialization."""
-        return _safe_media_url(obj.image, self.context.get("request"))
+        """Get the absolute URL of the product image"""
+        if obj.image:
+            request = self.context.get('request')
+            if request:
+                return request.build_absolute_uri(obj.image.url)
+            return obj.image.url
+        return None
 
 
 # ------------------------------------------------------------
@@ -441,13 +471,15 @@ def _color_key(color):
 
 
 def _gallery_order(img):
-    """Primary photo first, then the shop's display order (id breaks ties)."""
+    """Primary photo first, then the vendor's display order (id breaks ties)."""
     return (0 if img.is_primary else 1, img.order, img.id)
 
 
 def serialize_product_image(img, request=None):
-    """One photo as the storefront receives it. Unavailable files have a null URL."""
-    url = _safe_media_url(img.image, request)
+    """One photo as the storefront receives it. ``image`` is an absolute URL."""
+    url = img.image.url
+    if request:
+        url = request.build_absolute_uri(url)
 
     return {
         "id": img.id,
@@ -569,15 +601,16 @@ class ProductListSerializer(serializers.ModelSerializer):
     image = serializers.SerializerMethodField()
     image_url = serializers.SerializerMethodField()
     images = serializers.SerializerMethodField()
-    model_3d_url = serializers.SerializerMethodField()
-    model_3d_ios_url = serializers.SerializerMethodField()
-    model_3d_poster_url = serializers.SerializerMethodField()
-    ar_generation_status = serializers.CharField(read_only=True)
 
     colors = serializers.SerializerMethodField()
     color_images = serializers.SerializerMethodField()
     color_variant_ids = serializers.SerializerMethodField()
     needs_size = serializers.SerializerMethodField()
+
+    vendor_name = serializers.CharField(
+        source="vendor.store_name",
+        read_only=True
+    )
 
     category_name = serializers.CharField(
         source="category.name",
@@ -615,6 +648,8 @@ class ProductListSerializer(serializers.ModelSerializer):
         read_only=True
     )
 
+    has_3d = serializers.SerializerMethodField()
+
     class Meta:
         model = Product
 
@@ -634,16 +669,13 @@ class ProductListSerializer(serializers.ModelSerializer):
             "image",
             "image_url",
             "images",
-            "model_3d_url",
-            "model_3d_ios_url",
-            "model_3d_poster_url",
-            "ar_generation_status",
 
             "colors",
             "color_images",
             "color_variant_ids",
             "needs_size",
 
+            "vendor_name",
 
             "category_name",
             "category_slug",
@@ -662,29 +694,38 @@ class ProductListSerializer(serializers.ModelSerializer):
             "gender_display",
 
             "age_groups",
+
+            "model_glb_url",
+            "model_usdz_url",
+            "has_3d",
+            "updated_at",
         ]
+
+    def get_has_3d(self, obj):
+        return bool(obj.model_glb_url)
 
     def get_image(self, obj):
         first = obj.images.first()
-        return _safe_media_url(first.image) if first and first.image else None
+
+        if first and first.image:
+            return first.image.url
+
+        return None
 
     def get_image_url(self, obj):
         first = obj.images.first()
-        return _safe_media_url(
-            first.image, self.context.get("request")
-        ) if first and first.image else None
 
-    def _media_abs(self, field):
-        return _safe_media_url(field, self.context.get("request"))
+        if first and first.image:
+            request = self.context.get("request")
 
-    def get_model_3d_url(self, obj):
-        return self._media_abs(obj.model_3d)
+            if request:
+                return request.build_absolute_uri(
+                    first.image.url
+                )
 
-    def get_model_3d_ios_url(self, obj):
-        return self._media_abs(obj.model_3d_ios)
+            return first.image.url
 
-    def get_model_3d_poster_url(self, obj):
-        return self._media_abs(obj.model_3d_poster)
+        return None
 
     def get_images(self, obj):
         return product_images_payload(obj, self.context.get("request"))
@@ -696,7 +737,7 @@ class ProductListSerializer(serializers.ModelSerializer):
         seen = set()
         ordered = []
 
-        for v in obj.variants.exclude(color="").order_by("id"):
+        for v in sorted((x for x in obj.variants.all() if x.color), key=lambda x: x.id):
             if v.color not in seen:
                 seen.add(v.color)
                 ordered.append(v.color)
@@ -725,7 +766,7 @@ class ProductListSerializer(serializers.ModelSerializer):
         picked instead)."""
         best = {}
 
-        for v in obj.variants.exclude(color=""):
+        for v in (x for x in obj.variants.all() if x.color):
             current = best.get(v.color)
             if current is None or (v.stock > 0 and current.stock <= 0):
                 best[v.color] = v
@@ -768,6 +809,16 @@ class ProductDetailSerializer(serializers.ModelSerializer):
         read_only=True
     )
 
+    vendor_name = serializers.CharField(
+        source="vendor.store_name",
+        read_only=True
+    )
+
+    vendor_id = serializers.IntegerField(
+        source="vendor.id",
+        read_only=True
+    )
+
     department = serializers.SerializerMethodField()
 
     price_display = serializers.SerializerMethodField()
@@ -796,11 +847,7 @@ class ProductDetailSerializer(serializers.ModelSerializer):
         read_only=True
     )
 
-    spin_frames = serializers.SerializerMethodField()
-    model_3d_url = serializers.SerializerMethodField()
-    model_3d_ios_url = serializers.SerializerMethodField()
-    model_3d_poster_url = serializers.SerializerMethodField()
-    has_360 = serializers.SerializerMethodField()
+    has_3d = serializers.SerializerMethodField()
 
     class Meta:
         model = Product
@@ -810,12 +857,6 @@ class ProductDetailSerializer(serializers.ModelSerializer):
             "name",
             "slug",
             "description",
-            "spin_frames",
-            "model_3d_url",
-            "model_3d_ios_url",
-            "model_3d_poster_url",
-            "has_360",
-            "ar_generation_status",
             "features",
             "materials",
             "care_instructions",
@@ -839,6 +880,8 @@ class ProductDetailSerializer(serializers.ModelSerializer):
             "category",
             "brand",
 
+            "vendor_name",
+            "vendor_id",
 
             "department",
 
@@ -858,39 +901,15 @@ class ProductDetailSerializer(serializers.ModelSerializer):
             "gender_display",
 
             "age_groups",
+
+            "model_glb_url",
+            "model_usdz_url",
+            "has_3d",
+            "updated_at",
         ]
 
-    def _abs(self, f):
-        if not f:
-            return None
-        try:
-            request = self.context.get("request")
-            url = f.url
-            return request.build_absolute_uri(url) if request else url
-        except Exception:
-            logger.exception("Unable to resolve product detail media URL for %r", getattr(f, "name", None))
-            return None
-
-    def get_spin_frames(self, obj):
-        # 360-degree turntable frames, ordered per colour. Blank colour = all colours.
-        frames = []
-        for f in obj.spin_frames.all():
-            url = self._abs(f.image)
-            if url:
-                frames.append({"id": f.id, "color": f.color, "order": f.order, "url": url})
-        return frames
-
-    def get_has_360(self, obj):
-        return obj.spin_frames.exists()
-
-    def get_model_3d_url(self, obj):
-        return self._abs(obj.model_3d)
-
-    def get_model_3d_ios_url(self, obj):
-        return self._abs(obj.model_3d_ios)
-
-    def get_model_3d_poster_url(self, obj):
-        return self._abs(obj.model_3d_poster)
+    def get_has_3d(self, obj):
+        return bool(obj.model_glb_url)
 
     def get_available_sizes(self, obj):
         sizes = (
@@ -977,25 +996,21 @@ class ProductDetailSerializer(serializers.ModelSerializer):
 # ============================================================
 
 class ProductWriteSerializer(serializers.ModelSerializer):
-    """Product write serializer with read-only URLs for generated AR assets."""
-    model_3d_url = serializers.SerializerMethodField()
-    model_3d_ios_url = serializers.SerializerMethodField()
-    model_3d_poster_url = serializers.SerializerMethodField()
+    """
+    Vendor product creation/update.
 
-    def _media_abs(self, field):
-        return _safe_media_url(field, self.context.get("request"))
+    Vendor selects:
 
-    def get_model_3d_url(self, obj):
-        return self._media_abs(obj.model_3d)
+        Category
+        Gender
+        Age Groups
 
-    def get_model_3d_ios_url(self, obj):
-        return self._media_abs(obj.model_3d_ios)
+    Example:
 
-    def get_model_3d_poster_url(self, obj):
-        return self._media_abs(obj.model_3d_poster)
-
-
-
+        Category = Baby / Dresses
+        Gender = Girls
+        Age Groups = 6–12 Months, 12–24 Months
+    """
 
     images = ProductImageSerializer(
         many=True,
@@ -1022,11 +1037,6 @@ class ProductWriteSerializer(serializers.ModelSerializer):
             "sku",
 
             "status",
-            "ar_generation_status",
-            "ar_generation_error",
-            "model_3d_url",
-            "model_3d_ios_url",
-            "model_3d_poster_url",
 
             "images",
 
@@ -1038,13 +1048,14 @@ class ProductWriteSerializer(serializers.ModelSerializer):
 
         read_only_fields = [
             "id",
-            "ar_generation_status",
-            "ar_generation_error",
         ]
 
     def validate_status(self, value):
-        """Single-shop catalogue: admin chooses the status directly."""
-        return value
+        """
+        Vendors cannot self-approve products.
+        """
+
+        return Product.Status.PENDING
 
     def validate_price(self, value):
 
@@ -1103,6 +1114,7 @@ class WishlistSerializer(serializers.ModelSerializer):
 # Additional serializers for admin and bulk operations
 class ProductAdminSerializer(serializers.ModelSerializer):
     """Serializer for admin panel with full access"""
+    vendor_name = serializers.CharField(source="vendor.store_name", read_only=True)
     category_name = serializers.CharField(source="category.name", read_only=True)
     image_count = serializers.SerializerMethodField()
     

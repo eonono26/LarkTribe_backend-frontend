@@ -11,7 +11,7 @@ import {
   TicketPercent,
   UserRound,
   MessagesSquare,
-  Sparkles,
+  ArrowRight,
 } from "lucide-react";
 
 const LINKS = [
@@ -21,7 +21,6 @@ const LINKS = [
   { href: "/account/payment-methods", label: "Payment", icon: CreditCard },
   { href: "/account/coupons", label: "Coupons", icon: TicketPercent },
   { href: "/account/wishlist", label: "Wishlist", icon: Heart },
-  { href: "/account/looks", label: "My Looks", icon: Sparkles },
   { href: "/account/notifications", label: "Notifications", icon: Bell },
   { href: "/account/support", label: "Support", icon: MessagesSquare },
 ];
@@ -29,7 +28,7 @@ const LINKS = [
 export default function AccountNav() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Account sections" className="mb-8 grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-8">
+    <nav aria-label="Account sections" className="mb-10 grid gap-2 sm:grid-cols-2">
       {LINKS.map(({ href, label, icon: Icon }) => {
         const active = pathname === href;
         return (
@@ -37,14 +36,15 @@ export default function AccountNav() {
             key={href}
             href={href}
             aria-current={active ? "page" : undefined}
-            className={`flex min-h-12 min-w-0 items-center gap-2 border px-3 py-2.5 text-[10px] font-semibold uppercase tracking-[0.08em] transition sm:justify-center sm:px-2 ${
-              active
-                ? "border-black bg-black text-white"
-                : "border-stone-200 bg-white text-stone-600 hover:border-stone-400 hover:text-black"
+            className={`flex min-h-14 items-center gap-4 border px-4 transition-colors ${
+              active ? "border-[var(--color-ink)] bg-[var(--color-ink)] text-white" : "hair bg-white hover:border-[var(--color-ink)]"
             }`}
           >
-            <Icon size={15} strokeWidth={1.7} className="shrink-0" aria-hidden="true" />
-            <span className="truncate">{label}</span>
+            <span className={`w-9 h-9 flex items-center justify-center ${active ? "bg-white/10" : "bg-[var(--color-mist)]"}`}>
+              <Icon size={16} strokeWidth={1.25} aria-hidden="true" />
+            </span>
+            <span className="t-body flex-1">{label}</span>
+            <ArrowRight size={14} strokeWidth={1.25} aria-hidden="true" />
           </Link>
         );
       })}

@@ -14,13 +14,13 @@ function compareSizes(a: string, b: string): number {
   const ra = sizeRank(a);
   const rb = sizeRank(b);
   if (ra !== rb) return ra - rb;
-  return 0; // keep admin-entered order for anything else
+  return 0; // keep vendor-entered order for anything else
 }
 
 const same = (a: string | undefined | null, b: string | undefined | null) =>
   (a || "").trim().toLowerCase() === (b || "").trim().toLowerCase();
 
-/** Distinct colors, in the order the admin created them. */
+/** Distinct colors, in the order the vendor created them. */
 export function colorsOf(variants: ProductVariant[]): string[] {
   return [...new Set(variants.map((v) => v.color).filter(Boolean))];
 }
@@ -96,7 +96,7 @@ export function pickSize(
 
 /**
  * Photos to show for a color: that color's own shots first, then any general
- * (untagged) shots. If no photo is tagged a photo for this color yet,
+ * (untagged) shots. If the vendor hasn't tagged a photo for this color yet,
  * fall back to every photo so the gallery is never empty.
  */
 export function imagesForColor<T extends Pick<ProductImage, "color">>(
@@ -140,4 +140,31 @@ export function galleryForColor(
   if (own.length > 0) return own.sort(byGalleryOrder);
 
   return images.filter((i) => !i.color).sort(byGalleryOrder);
+}
+
+/**
+ * Recolour rule - "upload one photo, just list the colours".
+ * Returns the colour NAME the photo should be tinted to, or null when the
+ * photo should be shown exactly as uploaded:
+ *  - the picked colour has its own photo(s) tagged to it  -> real photo, no tint;
+ *  - photos are tagged to other colours only              -> tint to the picked colour;
+ *  - photos are untagged                                  -> the FIRST listed colour is
+ *    treated as the colour in the photo; any other colour is tinted.
+ * (Tag the photo with its colour in the admin to make the "original" exact.)
+ */
+export function tintFor(
+  variants: ProductVariant[],
+  images: Pick<ProductImage, "color">[],
+  color: string | null,
+  galleries?: ColorGallery[] | null
+): string | null {
+  if (!color || images.length === 0) return null;
+  if (galleries?.some((g) => same(g.color, color) && g.images.length > 0)) return null;
+  if (images.some((i) => same(i.color, color))) return null;
+  const tagged = images.some((i) => !!i.color);
+  if (!tagged) {
+    const base = colorsOf(variants)[0];
+    if (!base || same(base, color)) return null;
+  }
+  return color;
 }

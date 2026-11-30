@@ -40,7 +40,7 @@ function Section({ title, defaultOpen = true, children }: { title: string; defau
   return (
     <div className="border-b border-stone-100">
       <button onClick={() => setOpen(!open)} className="w-full flex items-center justify-between py-4 text-left">
-        <span className="text-[13px] font-medium tracking-wide">{title}</span>
+        <span className="t-label">{title}</span>
         {open ? <Minus className="w-4 h-4 text-stone-400" strokeWidth={1.5} /> : <Plus className="w-4 h-4 text-stone-400" strokeWidth={1.5} />}
       </button>
       {open && <div className="pb-5">{children}</div>}
@@ -52,8 +52,8 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
   return (
     <button
       onClick={onClick}
-      className={`px-3.5 py-1.5 rounded-full text-[13px] whitespace-nowrap shrink-0 border transition ${
-        active ? "bg-black text-white border-black" : "bg-white text-stone-700 border-stone-200 hover:border-black"
+      className={`px-3.5 h-9 rounded-none text-[12px] tracking-wide whitespace-nowrap shrink-0 border transition ${
+        active ? "bg-[#0B0B0B] text-white border-[#0B0B0B]" : "bg-white text-[#1A1A1A] border-[#E5E5E5] hover:border-[#0B0B0B]"
       }`}
     >
       {children}

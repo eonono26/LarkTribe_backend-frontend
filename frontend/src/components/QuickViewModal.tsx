@@ -1,14 +1,16 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import Image from "next/image";
+import { createPortal } from "react-dom";
+import { TintDefs, tintStyle } from "@/components/ColorTint";
 import Link from "next/link";
 import { X } from "lucide-react";
-import { api, apiErrorMessage } from "@/lib/api";
+import { api, apiErrorMessage, mediaUrl } from "@/lib/api";
 import { useCart } from "@/lib/cart-context";
 import { useLocalization } from "@/lib/localization-context";
 import ColorSwatch from "@/components/ColorSwatch";
-import ProductMedia from "@/components/ProductMedia";
-import { colorsOf, colorStock, findVariant, galleryForColor, initialColor, pickSize, sizesForColor } from "@/lib/variants";
+import { colorsOf, colorStock, findVariant, galleryForColor, initialColor, pickSize, sizesForColor, tintFor } from "@/lib/variants";
 import type { ProductDetail } from "@/lib/types";
 
 interface QuickViewModalProps {
@@ -18,7 +20,7 @@ interface QuickViewModalProps {
 }
 
 export default function QuickViewModal({ slug, onClose, initialColor: initialColor_ }: QuickViewModalProps) {
-  const { addItem } = useCart();
+  const { addItem, openDrawer } = useCart();
   const { formatPrice } = useLocalization();
 
   const [product, setProduct] = useState<ProductDetail | null>(null);
@@ -27,9 +29,10 @@ export default function QuickViewModal({ slug, onClose, initialColor: initialCol
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const [added, setAdded] = useState(false);
+  const [view, setView] = useState(0);
   const [error, setError] = useState<string | null>(null);
   const modalContentRef = useRef<HTMLDivElement | null>(null);
-  const arGenerationStatus = product?.ar_generation_status;
 
   // Load the full product detail — the list card only has summary data,
   // so quick view needs its own fetch for sizes/colors/description.
@@ -60,29 +63,6 @@ export default function QuickViewModal({ slug, onClose, initialColor: initialCol
     };
   }, [slug]);
 
-  // While a model is processing, let this product view refresh the provider task
-  // and pick up the completed GLB/USDZ without any extra step.
-  useEffect(() => {
-    if (!["queued", "processing"].includes(arGenerationStatus || "")) return;
-    let active = true;
-    let busy = false;
-    const poll = async () => {
-      if (busy || !active) return;
-      busy = true;
-      try {
-        await api.product3DStatus(slug);
-        const refreshed = await api.product(slug);
-        if (active) setProduct(refreshed);
-      } catch {
-        // Product photos remain available when status polling is temporarily unavailable.
-      } finally {
-        busy = false;
-      }
-    };
-    const timer = window.setInterval(() => { void poll(); }, 15000);
-    return () => { active = false; window.clearInterval(timer); };
-  }, [arGenerationStatus, slug]);
-
   // Lock page scroll while the modal is open, and let Escape close it.
   useEffect(() => {
     const prevOverflow = document.body.style.overflow;
@@ -109,15 +89,22 @@ export default function QuickViewModal({ slug, onClose, initialColor: initialCol
   // Only the selected color's photos, stacked vertically: its primary front
   // shot first, then back / side / detail views in display order. Changing
   // color swaps the whole gallery - other colors' photos are never mixed in.
-  const images = useMemo(
-    () => galleryForColor(product?.images || [], selectedColor, product?.color_galleries),
-    [product, selectedColor],
+  const images = useMemo(() => {
+    const own = galleryForColor(product?.images || [], selectedColor, product?.color_galleries);
+    // No photo for this colour yet? Show the uploaded photo(s) and recolour them (see `tint`).
+    return own.length > 0 ? own : galleryForColor(product?.images || [], null);
+  }, [product, selectedColor]);
+  const tint = useMemo(
+    () => (product ? tintFor(variants, product.images || [], selectedColor, product.color_galleries) : null),
+    [product, variants, selectedColor],
   );
 
   function selectColor(color: string) {
     setSelectedColor(color);
     setSelectedSize((cur) => pickSize(variants, color, cur));
     setError(null);
+    setView(0);
+    setAdded(false);
     // Bring the newly selected color's first image into view.
     if (modalContentRef.current) modalContentRef.current.scrollTop = 0;
   }
@@ -127,8 +114,8 @@ export default function QuickViewModal({ slug, onClose, initialColor: initialCol
     setAdding(true);
     setError(null);
     try {
-      await addItem(product.id, 1, matchedVariant?.id ?? null);
-      onClose();
+      await addItem(product.id, 1, matchedVariant?.id ?? null, { silent: true });
+      setAdded(true);
     } catch (e) {
       setError(apiErrorMessage(e, "Couldn't add this to your bag. Please try again."));
     } finally {
@@ -136,9 +123,10 @@ export default function QuickViewModal({ slug, onClose, initialColor: initialCol
     }
   }
 
-  return (
+  if (typeof document === "undefined") return null;
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-start sm:items-center justify-center bg-stone-950/50 p-0 sm:p-6 font-sans"
+      className="fixed inset-0 z-[90] flex items-start sm:items-center justify-center bg-stone-950/50 p-0 sm:p-6 font-sans"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
@@ -158,20 +146,53 @@ export default function QuickViewModal({ slug, onClose, initialColor: initialCol
         </button>
 
         {loading && (
-          <div className="p-16 text-center text-stone-400 text-sm">Loading…</div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 p-5 sm:p-8 animate-pulse" aria-busy="true">
+            <div className="aspect-[4/5] bg-stone-100" />
+            <div className="flex flex-col gap-4 pt-2"><div className="h-5 w-2/3 bg-stone-100" /><div className="h-4 w-24 bg-stone-100" /><div className="h-8 w-40 bg-stone-100 mt-4" /><div className="h-12 w-full bg-stone-100 mt-6" /></div>
+          </div>
         )}
 
         {!loading && missing && (
           <div className="p-16 text-center text-stone-400 text-sm">
-            Sorry, we couldn&apos;t load this product.
+            Sorry, we couldn't load this product.
           </div>
         )}
 
         {!loading && product && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 p-5 sm:p-8">
-            {/* The shared media gallery promotes the generated 3D model automatically when available; photos remain selectable. */}
-            <div className="min-w-0">
-              <ProductMedia product={product} images={images} color={selectedColor} />
+            {/* One photo at a time (fast), with a thumbnail strip to turn it around. */}
+            <div key={selectedColor ?? "default"} className="flex min-w-0 flex-col gap-3" aria-label={selectedColor ? `${selectedColor} photos` : "Product photos"}>
+              {images.length > 0 ? (
+                <>
+                  <div className="relative w-full aspect-[4/5] bg-stone-50 overflow-hidden">
+                    <TintDefs color={tint} />
+                    <Image
+                      style={tintStyle(tint)}
+                      key={images[Math.min(view, images.length - 1)].id}
+                      src={mediaUrl(images[Math.min(view, images.length - 1)].image)}
+                      alt={[product.name, selectedColor].filter(Boolean).join(" — ")}
+                      fill
+                      className="object-contain"
+                      sizes="(max-width: 640px) 100vw, 44vw"
+                      priority
+                    />
+                  </div>
+                  {images.length > 1 && (
+                    <div className="flex gap-2 overflow-x-auto" role="group" aria-label="Photo views">
+                      {images.slice(0, 6).map((img, i) => (
+                        <button key={img.id} type="button" onClick={() => setView(i)} aria-label={img.view_display || `View ${i + 1}`} aria-pressed={i === view}
+                          className={`relative w-16 aspect-[4/5] shrink-0 bg-stone-50 border transition ${i === view ? "border-espresso" : "border-stone-200 opacity-70 hover:opacity-100"}`}>
+                          <Image src={mediaUrl(img.image)} alt="" fill className="object-cover" sizes="64px" style={tintStyle(tint)} />
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </>
+              ) : (
+                <div className="flex aspect-[4/5] w-full items-center justify-center bg-stone-50 text-xs text-stone-400">
+                  No image
+                </div>
+              )}
             </div>
 
             {/* Info */}
@@ -211,12 +232,12 @@ export default function QuickViewModal({ slug, onClose, initialColor: initialCol
               {sizeOptions.length > 0 && (
                 <div className="flex flex-col gap-2">
                   <span className="text-xs text-stone-500">Size</span>
-                  <div className="grid grid-cols-7 gap-2 max-w-sm">
+                  <div className="grid grid-cols-[repeat(auto-fill,minmax(48px,1fr))] gap-2 max-w-sm">
                     {sizeOptions.map(({ size, inStock }) => (
                       <button
                         key={size}
                         disabled={!inStock}
-                        onClick={() => inStock && setSelectedSize(size)}
+                        onClick={() => { if (inStock) { setSelectedSize(size); setAdded(false); } }}
                         aria-label={inStock ? size : `${size}, out of stock`}
                         className={`relative py-2.5 text-center text-xs border transition ${
                           !inStock
@@ -241,9 +262,11 @@ export default function QuickViewModal({ slug, onClose, initialColor: initialCol
               <button
                 onClick={handleAddToCart}
                 disabled={stockLeft <= 0 || adding || (variants.length > 0 && !matchedVariant)}
-                className="w-full py-4 bg-espresso text-stone-50 hover:bg-stone-950 disabled:opacity-40 text-xs uppercase tracking-widest font-semibold transition-colors"
+                className={`w-full py-4 text-stone-50 disabled:opacity-40 text-xs uppercase tracking-widest font-semibold transition-colors ${added ? "bg-green-600" : "bg-espresso hover:bg-stone-950"}`}
               >
-                {variants.length > 0 && !matchedVariant
+                {added
+                  ? "Added ✓"
+                  : variants.length > 0 && !matchedVariant
                   ? "Select options"
                   : stockLeft > 0
                   ? adding
@@ -251,6 +274,11 @@ export default function QuickViewModal({ slug, onClose, initialColor: initialCol
                     : "Add to cart"
                   : "Out of stock"}
               </button>
+              {added && (
+                <button type="button" onClick={() => { onClose(); openDrawer(); }} className="text-[11px] uppercase tracking-widest text-espresso underline underline-offset-4 -mt-2 self-center">
+                  View bag →
+                </button>
+              )}
               {error && (
                 <p role="alert" className="text-xs text-red-600 -mt-2">
                   {error}
@@ -283,6 +311,7 @@ export default function QuickViewModal({ slug, onClose, initialColor: initialCol
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

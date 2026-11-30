@@ -10,7 +10,7 @@ from .serializers import (
     PhoneOTPRequestSerializer, PhoneOTPVerifySerializer,
     AddressSerializer, PaymentMethodSerializer,
 )
-from .models import PhoneOTP, Address, PaymentMethod
+from .models import PhoneOTP, Address, PaymentMethod, BodyProfile
 from .social_auth import verify_provider_token, SocialAuthError
 
 User = get_user_model()
@@ -216,3 +216,38 @@ class ProfilePictureView(views.APIView):
         
         serializer = UserSerializer(user, context={'request': request})
         return Response(serializer.data)
+
+
+class BodyProfileView(views.APIView):
+    """GET / PUT the signed-in customer's measurements."""
+    permission_classes = [permissions.IsAuthenticated]
+    FIELDS = ("height_cm", "chest_cm", "waist_cm", "hips_cm", "usual_size")
+
+    def _data(self, p):
+        return {f: getattr(p, f) for f in self.FIELDS}
+
+    def get(self, request):
+        p, _ = BodyProfile.objects.get_or_create(user=request.user)
+        return Response(self._data(p))
+
+    def put(self, request):
+        p, _ = BodyProfile.objects.get_or_create(user=request.user)
+        for f in self.FIELDS:
+            if f not in request.data:
+                continue
+            val = request.data.get(f)
+            if f == "usual_size":
+                setattr(p, f, str(val or "")[:10])
+                continue
+            if val in (None, ""):
+                setattr(p, f, None)
+                continue
+            try:
+                n = int(val)
+            except (TypeError, ValueError):
+                return Response({f: "Enter a whole number."}, status=status.HTTP_400_BAD_REQUEST)
+            if not 30 <= n <= 260:
+                return Response({f: "Enter a value between 30 and 260 cm."}, status=status.HTTP_400_BAD_REQUEST)
+            setattr(p, f, n)
+        p.save()
+        return Response(self._data(p))

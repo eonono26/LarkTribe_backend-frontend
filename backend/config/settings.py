@@ -45,6 +45,7 @@ INSTALLED_APPS = [
     "django_filters",
     "accounts",
     "catalog",
+    "vendors",
     "cart",
     "orders",
     "notifications",
@@ -54,11 +55,10 @@ INSTALLED_APPS = [
     "localization",
     "delivery",
     "adminpanel",
-    "tryon",
-    "integrations",
 ]
 
 MIDDLEWARE = [
+    "django.middleware.gzip.GZipMiddleware",
     "corsheaders.middleware.CorsMiddleware",
     "django.middleware.security.SecurityMiddleware",
 ]
@@ -121,60 +121,30 @@ else:
     DEFAULT_DB_PATH = BASE_DIR / "db.sqlite3"
     DEFAULT_MEDIA_ROOT = BASE_DIR / "media"
 
-# Database: SQLite only (single-shop LarkTribe). The file lives at
-# backend/db.sqlite3, or under DATA_DIR when a persistent disk is mounted.
 DATABASES = {
     "default": {
-        "ENGINE": "django.db.backends.sqlite3",
+        "ENGINE": os.environ.get("DB_ENGINE", "django.db.backends.sqlite3"),
         "NAME": os.environ.get("DB_NAME", str(DEFAULT_DB_PATH)),
-        "OPTIONS": {"timeout": 20},
+        # Reuse DB connections between requests instead of reconnecting each time.
+        "CONN_MAX_AGE": int(os.environ.get("DB_CONN_MAX_AGE", "60")),
     }
 }
 
-# Shared Cloudflare R2 media storage. New uploads use R2; the storage class
-# serves older GitHub-backed files until migrate_media_to_r2 copies them over.
-if os.environ.get("AR_STORAGE_BUCKET_NAME"):
-    INSTALLED_APPS.append("storages")
-    STORAGES = {
+# Cache for anonymous catalog responses (see catalog/caching.py). Set REDIS_URL
+# to share one cache across gunicorn workers; otherwise a per-process LocMem.
+if os.environ.get("REDIS_URL"):
+    CACHES = {
         "default": {
-            "BACKEND": "catalog.storage.UnifiedMediaStorage",
-        },
-        "staticfiles": {
-            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
-        },
+            "BACKEND": "django.core.cache.backends.redis.RedisCache",
+            "LOCATION": os.environ["REDIS_URL"],
+        }
     }
-
-# Optional GitHub-backed media storage for temporary Render testing.
-# The repository can be private; the backend streams files through github_media.
-if not os.environ.get("AR_STORAGE_BUCKET_NAME") and (os.environ.get("GITHUB_MEDIA_REPO") or os.environ.get("RENDER") == "true"):
-    STORAGES = {
+else:
+    CACHES = {
         "default": {
-            "BACKEND": "catalog.github_storage.GitHubMediaStorage",
-        },
-        "staticfiles": {
-            "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage",
-        },
-    }
-
-# Optional shared S3-compatible media storage (AWS S3 / Cloudflare R2).
-# Configure identical bucket credentials on the web service and worker.
-if os.environ.get("AWS_STORAGE_BUCKET_NAME"):
-    INSTALLED_APPS.append("storages")
-    STORAGES = {
-        "default": {
-            "BACKEND": "storages.backends.s3.S3Storage",
-            "OPTIONS": {
-                "bucket_name": os.environ["AWS_STORAGE_BUCKET_NAME"],
-                "access_key": os.environ.get("AWS_ACCESS_KEY_ID", ""),
-                "secret_key": os.environ.get("AWS_SECRET_ACCESS_KEY", ""),
-                "endpoint_url": os.environ.get("AWS_S3_ENDPOINT_URL") or None,
-                "region_name": os.environ.get("AWS_S3_REGION_NAME", "us-east-1"),
-                "default_acl": None,
-                "querystring_auth": False,
-                "file_overwrite": False,
-            },
-        },
-        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+            "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+            "LOCATION": "larktribe-default",
+        }
     }
 
 AUTH_USER_MODEL = "accounts.User"
@@ -250,67 +220,3 @@ MPESA_CALLBACK_BASE_URL = os.environ.get("MPESA_CALLBACK_BASE_URL", "")
 MPESA_CALLBACK_TOKEN = os.environ.get("MPESA_CALLBACK_TOKEN", "change-me-callback-token")
 # Unpaid M-Pesa orders hold stock; the expire_unpaid_orders command releases them after this.
 MPESA_ORDER_EXPIRY_MINUTES = int(os.environ.get("MPESA_ORDER_EXPIRY_MINUTES", "30"))
-
-
-# ---------------------------------------------------------------------------
-# Public storefront URL (used for payment return URLs and share links)
-# ---------------------------------------------------------------------------
-FRONTEND_URL = os.environ.get("FRONTEND_URL", "http://localhost:3000").rstrip("/")
-PUBLIC_BACKEND_URL = os.environ.get("PUBLIC_BACKEND_URL", "").rstrip("/")
-
-# ---------------------------------------------------------------------------
-# AI Virtual Try-On (Proposal item 1)
-#   TRYON_PROVIDER = "gemini" (Google image model, needs GEMINI_API_KEY) or
-#                    "mock"   (Pillow composite, for local dev - no key needed).
-#   Defaults to gemini when a key is present, otherwise mock.
-# Privacy: customers must consent per request; the uploaded photo is deleted as
-# soon as the preview is generated (TRYON_KEEP_SOURCE=0) and unsaved previews
-# are purged after TRYON_RETENTION_DAYS (run `manage.py purge_tryon` daily).
-# ---------------------------------------------------------------------------
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
-TRYON_PROVIDER = os.environ.get("TRYON_PROVIDER", "gemini" if GEMINI_API_KEY else "mock")
-TRYON_GEMINI_MODEL = os.environ.get("TRYON_GEMINI_MODEL", "gemini-2.5-flash-image")
-TRYON_RETENTION_DAYS = int(os.environ.get("TRYON_RETENTION_DAYS", "30"))
-TRYON_KEEP_SOURCE = os.environ.get("TRYON_KEEP_SOURCE", "0") == "1"
-TRYON_DAILY_LIMIT = int(os.environ.get("TRYON_DAILY_LIMIT", "10"))
-TRYON_MAX_UPLOAD_MB = int(os.environ.get("TRYON_MAX_UPLOAD_MB", "8"))
-# Pilot rollout: only products in these category slugs / flagged ids can be tried on.
-# Empty = every product is eligible.
-TRYON_PILOT_PRODUCT_IDS = [int(x) for x in os.environ.get("TRYON_PILOT_PRODUCT_IDS", "").split(",") if x.strip().isdigit()]
-
-# ---------------------------------------------------------------------------
-# Card payments (Proposal item 7): Stripe primary, Paystack backup (works fully in Kenya)
-#   CARD_PROVIDERS  - comma list in priority order; a provider is only offered
-#                     when its secret key is set.
-# Webhooks to register in each dashboard:
-#   Stripe   -> <backend>/api/orders/webhooks/stripe/
-#   Paystack -> <backend>/api/orders/webhooks/paystack/
-# ---------------------------------------------------------------------------
-STRIPE_SECRET_KEY = os.environ.get("STRIPE_SECRET_KEY", "")
-STRIPE_WEBHOOK_SECRET = os.environ.get("STRIPE_WEBHOOK_SECRET", "")
-STRIPE_CURRENCY = os.environ.get("STRIPE_CURRENCY", "kes").lower()
-PAYSTACK_SECRET_KEY = os.environ.get("PAYSTACK_SECRET_KEY", "")
-PAYSTACK_CURRENCY = os.environ.get("PAYSTACK_CURRENCY", "KES").upper()
-CARD_PROVIDERS = [p.strip() for p in os.environ.get("CARD_PROVIDERS", "stripe,paystack").split(",") if p.strip()]
-
-# ---------------------------------------------------------------------------
-# Social / marketing (Proposal item 4) - exposed to the storefront via
-# /api/integrations/public-config/. Leave blank to disable.
-# ---------------------------------------------------------------------------
-META_PIXEL_ID = os.environ.get("META_PIXEL_ID", "")
-TIKTOK_PIXEL_ID = os.environ.get("TIKTOK_PIXEL_ID", "")
-WHATSAPP_NUMBER = os.environ.get("WHATSAPP_NUMBER", "")  # international, digits only e.g. 254712345678
-SOCIAL_INSTAGRAM_URL = os.environ.get("SOCIAL_INSTAGRAM_URL", "")
-SOCIAL_FACEBOOK_URL = os.environ.get("SOCIAL_FACEBOOK_URL", "")
-SOCIAL_TIKTOK_URL = os.environ.get("SOCIAL_TIKTOK_URL", "")
-# Secret in the product-feed URL so Meta/TikTok can pull the catalogue without it being public-guessable.
-FEED_TOKEN = os.environ.get("FEED_TOKEN", "")
-
-# WhatsApp Business Cloud API - order updates (optional). Free-form text only
-# reaches customers who messaged you in the last 24h; for proactive updates
-# create an approved template and set WHATSAPP_TEMPLATE_NAME (body: 2 params
-# = order number, status).
-WHATSAPP_CLOUD_TOKEN = os.environ.get("WHATSAPP_CLOUD_TOKEN", "")
-WHATSAPP_PHONE_NUMBER_ID = os.environ.get("WHATSAPP_PHONE_NUMBER_ID", "")
-WHATSAPP_TEMPLATE_NAME = os.environ.get("WHATSAPP_TEMPLATE_NAME", "")
-WHATSAPP_TEMPLATE_LANG = os.environ.get("WHATSAPP_TEMPLATE_LANG", "en")

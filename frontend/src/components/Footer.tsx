@@ -1,75 +1,70 @@
+"use client";
+
 import Link from "next/link";
-import SocialLinks from "@/components/SocialLinks";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import { api, apiErrorMessage } from "@/lib/api";
 
 const COLS = [
-  {
-    title: "Shop",
-    links: [
-      { href: "/shop", label: "New In" },
-      { href: "/shop?stage=baby", label: "Baby" },
-      { href: "/shop?stage=kids", label: "Kids" },
-      { href: "/shop?department=women", label: "Women" },
-      { href: "/shop?department=men", label: "Men" },
-    ],
-  },
-  {
-    title: "Company",
-    links: [
-      { href: "/about", label: "About" },
-      { href: "/contact", label: "Contact" },
-    ],
-  },
-  {
-    title: "Support",
-    links: [
-      { href: "/delivery", label: "Delivery" },
-      { href: "/returns", label: "Returns" },
-      { href: "/faq", label: "FAQ" },
-      { href: "/terms", label: "Terms" },
-      { href: "/privacy", label: "Privacy" },
-    ],
-  },
-];
+  { title: "Client service", links: [
+    { label: "Delivery", href: "/delivery" }, { label: "Returns", href: "/returns" },
+    { label: "FAQ", href: "/faq" }, { label: "Contact", href: "/contact" } ] },
+  { title: "The maison", links: [
+    { label: "About", href: "/about" }, { label: "3D showroom", href: "/showroom" },
+    { label: "Brands", href: "/brands" }, { label: "Get the app", href: "/download" } ] },
+] as const;
+
+function Newsletter() {
+  const [email, setEmail] = useState("");
+  const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
+  const [msg, setMsg] = useState("");
+  async function submit(e: React.FormEvent) {
+    e.preventDefault();
+    setState("busy");
+    try { await api.subscribeNewsletter(email.trim()); setState("done"); setMsg("You're subscribed."); setEmail(""); }
+    catch (err) { setState("error"); setMsg(apiErrorMessage(err, "Couldn't subscribe. Try again.")); }
+  }
+  return (
+    <form onSubmit={submit} className="mt-6 max-w-sm">
+      <div className="flex border-b border-[var(--color-ink)]">
+        <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Your email" aria-label="Email address"
+          className="flex-1 bg-transparent py-3 outline-none t-body placeholder:text-[var(--color-stone)]" />
+        <button type="submit" disabled={state === "busy"} className="t-label px-2 hover:opacity-60 disabled:opacity-40">Join</button>
+      </div>
+      {msg && <p role="status" className="t-small text-[var(--color-stone)] mt-3">{msg}</p>}
+    </form>
+  );
+}
 
 export default function Footer() {
+  const pathname = usePathname() || "/";
+  if (pathname.startsWith("/admin") || pathname.startsWith("/vendor") || pathname.startsWith("/driver")) return null;
+
   return (
-    <footer className="bg-black text-white pt-16 pb-10">
-      <div className="container-shell">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-10 pb-12 border-b border-white/10">
-          <div className="col-span-2 md:col-span-1">
-            <Link href="/" className="inline-block">
-              <img
-                src="/Asset_2_1.svg"
-                alt="Lark Tribe"
-                className="h-14 w-auto max-w-[220px] object-contain brightness-0 invert"
-              />
-            </Link>
-            <p className="text-sm text-white/60 mt-4 leading-relaxed">
-              Family fashion, designed in Kenya.
-            </p>
-            <SocialLinks className="mt-5" />
-          </div>
-          {COLS.map(col => (
-            <div key={col.title}>
-              <h4 className="text-xs uppercase tracking-widest font-semibold mb-5 text-white/90">
-                {col.title}
-              </h4>
-              <ul className="space-y-2.5 text-[15px] text-white/60">
-                {col.links.map(l => (
-                  <li key={l.label}>
-                    <Link href={l.href} className="hover:text-white transition">
-                      {l.label}
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+    <footer className="border-t hair bg-white pb-20 lg:pb-0">
+      <div className="page-x py-14 md:py-20 grid gap-12 md:grid-cols-[1.4fr_1fr_1fr]">
+        <div>
+          <p className="tracking-[0.22em] uppercase text-xl" style={{ fontFamily: "var(--font-display)" }}>LarkTribe</p>
+          <p className="t-body text-[var(--color-stone)] mt-4 max-w-sm">Hear when the rail changes. New pieces, first.</p>
+          <Newsletter />
         </div>
-        <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-white/50">
-          <span>© 2026 LarkTribe. All rights reserved.</span>
-          <span>concierge@larktribe.co.ke</span>
-        </div>
+        {COLS.map((c) => (
+          <nav key={c.title} aria-label={c.title}>
+            <h3 className="t-label-sm text-[var(--color-stone)] mb-5" style={{ fontFamily: "var(--font-body)", letterSpacing: "0.16em" }}>{c.title}</h3>
+            <ul className="space-y-3">
+              {c.links.map((l) => (
+                <li key={l.href}><Link href={l.href} className="t-body hover:underline underline-offset-4">{l.label}</Link></li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+      </div>
+      <div className="page-x border-t hair py-6 flex flex-col sm:flex-row justify-between gap-3 t-label-sm text-[var(--color-stone)]">
+        <span>© {new Date().getFullYear()} LarkTribe</span>
+        <span className="flex gap-6">
+          <Link href="/privacy" className="hover:text-[var(--color-ink)]">Privacy</Link>
+          <Link href="/terms" className="hover:text-[var(--color-ink)]">Terms</Link>
+        </span>
       </div>
     </footer>
   );

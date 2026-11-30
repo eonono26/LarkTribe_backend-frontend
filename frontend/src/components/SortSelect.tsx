@@ -3,7 +3,7 @@
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
 
 const SORT_OPTIONS: { value: string; label: string }[] = [
-  { value: "-created_at", label: "Featured / Curators' Pick" },
+  { value: "-updated_at", label: "Newest" },
   { value: "price", label: "Price: Low to High" },
   { value: "-price", label: "Price: High to Low" },
 ];

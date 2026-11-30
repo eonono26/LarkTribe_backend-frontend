@@ -3,7 +3,6 @@
 import { useState } from "react";
 import { useCart } from "@/lib/cart-context";
 import { apiErrorMessage } from "@/lib/api";
-import { trackEvent } from "@/lib/tracking";
 
 export default function AddToCartButton({
   productId,
@@ -44,14 +43,13 @@ export default function AddToCartButton({
           setError(null);
           try {
             await addItem(productId, quantity, variantId ?? null);
-            trackEvent("AddToCart", { id: productId, quantity });
           } catch (e) {
             setError(apiErrorMessage(e, "Couldn't add this to your bag. Please try again."));
           } finally {
             setLoading(false);
           }
         }}
-        className="w-full inline-flex items-center justify-center gap-2 px-8 py-4 bg-espresso text-stone-50 hover:bg-stone-950 disabled:opacity-40 text-xs uppercase tracking-widest font-semibold transition-opacity font-sans"
+        className="hb hb-primary w-full"
       >
         {!inStock
           ? "Out of stock"

@@ -1,426 +1,210 @@
-export const dynamic = "force-dynamic";
-
-import { PRODUCT_GRID } from "@/lib/layout";
 import Link from "next/link";
 import { api, mediaUrl } from "@/lib/api";
-import type {
-  Department,
-  ProductListItem,
-  AgeGroup,
-  Campaign,
-  ShowcaseVideoItem,
-} from "@/lib/types";
+import { sentenceCase } from "@/lib/format";
+import type { Campaign, Department, ProductListItem } from "@/lib/types";
+import ProductTile from "@/components/ProductTile";
+import ShowroomStage from "@/components/ShowroomStage";
+import RackCarousel from "@/components/rail/RackCarousel";
+import StoryBar from "@/components/rail/StoryBar";
+import ShopTheLook from "@/components/rail/ShopTheLook";
+import BlurWords from "@/components/rail/BlurWords";
 import HeroCarousel from "@/components/HeroCarousel";
-import ProductCard from "@/components/ProductCard";
-import RecommendedRow from "@/components/RecommendedRow";
-import VideoShowcase from "@/components/VideoShowcase";
-import PopularNearYou from "@/components/PopularNearYou";
-import Tilt3DShowcase from "@/components/Tilt3DShowcase";
 
-const FALLBACK_IMG = {
-  hero: "https://images.unsplash.com/photo-1556905055-8f358a7a47b2?q=80&w=2070&auto=format&fit=crop",
+export const revalidate = 60;
 
-  baby:
-    "https://images.unsplash.com/photo-1519689680058-324335c77eba?q=80&w=2070&auto=format&fit=crop",
+/** Order required by the brief. */
+const PILLARS = [
+  { label: "Babies", match: ["baby", "babies"], href: "/shop?stage=baby" },
+  { label: "Kids", match: ["kids", "kid"], href: "/shop?stage=kids" },
+  { label: "Women", match: ["women", "woman"], href: "/shop?department=women" },
+  { label: "Men", match: ["men", "man"], href: "/shop?department=men" },
+] as const;
 
-  kids:
-    "https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?q=80&w=2070&auto=format&fit=crop",
-
-  women:
-    "https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=2070&auto=format&fit=crop",
-
-  men:
-    "https://images.unsplash.com/photo-1490578474895-699cd4e2cf59?q=80&w=2071&auto=format&fit=crop",
+const abs = (p?: string | null) => (p ? (/^https?:/.test(p) ? p : mediaUrl(p)) : null);
+const deptImage = (d?: Department) => {
+  const m = d?.primary_image || d?.images?.[0];
+  return abs(m?.file_url || m?.file);
+};
+const prodImage = (p?: ProductListItem, n = 0) => {
+  if (!p) return null;
+  if (n === 0) return abs(p.image_url || p.image || p.images?.[0]?.image);
+  return abs(p.images?.[n]?.image) || abs(p.image_url || p.image);
 };
 
-const FALLBACK_HERO: Campaign[] = [
-  {
-    id: -1,
-    title: "The Kinship Edit",
-    description:
-      "Minimal outerwear and soft tailoring for the whole family.",
-    placement: "homepage_banner",
-    style: "hero",
-    background_color: "#0A0A0A",
-    cta_label: "Explore",
-    image: FALLBACK_IMG.hero,
-    link_url: "/shop",
-    department: null,
-    coupon: null,
-    is_ai_generated: false,
-    active: true,
-    starts_at: new Date().toISOString(),
-    ends_at: null,
-    is_live: true,
-    created_at: new Date().toISOString(),
-  },
-];
+const PAD = "w-full page-x";
+const arrow = <span className="material-symbols-outlined text-[16px]">arrow_forward</span>;
 
-type DepartmentWithId = Department & {
-  id: number;
-};
+export default async function HomePage() {
+  let campaigns: Campaign[] = [], departments: Department[] = [], arrivals: ProductListItem[] = [], showroom: ProductListItem[] = [];
+  try {
+    const d = await api.homeLite();
+    campaigns = d.hero_campaigns || [];
+    departments = d.departments || [];
+    arrivals = d.new_arrivals || [];
+    showroom = (d.showroom_products || []).filter((p) => p.model_glb_url);
+  } catch { /* sections hide themselves when empty */ }
 
-type DepartmentMedia = {
-  id?: number;
-  file?: string;
-  file_url?: string;
-  image?: string;
-  image_url?: string;
-  media_url?: string;
-  url?: string;
-  is_primary?: boolean;
-  media_type?: string;
-};
-
-function resolveMediaUrl(value?: string | null): string {
-  if (!value) return "";
-
-  if (
-    value.startsWith("http://") ||
-    value.startsWith("https://")
-  ) {
-    return value;
+  const [a0, a1, a2, a3] = arrivals;
+  // Campaign slides first; if there are fewer than 4, pad with the newest pieces so the hero always slides.
+  const heroSlides: Campaign[] = campaigns.filter((c) => c.image).slice(0, 6);
+  for (const p of arrivals) {
+    if (heroSlides.length >= 4) break;
+    const im = p.image_url || p.image || p.images?.[0]?.image;
+    if (im) heroSlides.push({ id: -Number(p.id) || heroSlides.length + 1000, title: sentenceCase(p.name), description: p.category_name, image: im, link_url: `/product/${p.slug}`, background_color: "#ffffff" } as unknown as Campaign);
   }
+  const kidsPieces = arrivals.filter((x) => x.age_groups?.some((g) => g.stage === "baby" || g.stage === "kids"));
+  const stories = [
+    { id: "new", label: "New in", href: "/shop", products: arrivals },
+    { id: "girls", label: "Girls", href: "/shop?gender=girls", products: arrivals.filter((x) => x.gender === "girls") },
+    { id: "boys", label: "Boys", href: "/shop?gender=boys", products: arrivals.filter((x) => x.gender === "boys") },
+    { id: "sale", label: "Sale", href: "/deals", products: arrivals.filter((x) => x.discount_percent > 0) },
+    { id: "3d", label: "In 3D", href: "/showroom", products: showroom },
+  ];
+  const looks = [0, 1, 2].map((k) => ({ id: `look${k}`, title: ["The weekend", "Out & about", "Dressed up"][k], products: arrivals.slice(k * 3, k * 3 + 3) }));
+  const pillars = PILLARS.map((p) => ({
+    ...p,
+    image: deptImage(departments.find((d) => p.match.some((m) => d.slug.toLowerCase().includes(m) || d.name.toLowerCase() === m))),
+  }));
 
-  return mediaUrl(value);
-}
-
-function extractDepartmentMediaUrl(
-  media: DepartmentMedia | null | undefined
-): string {
-  if (!media) return "";
-
-  return resolveMediaUrl(
-    media.file_url ||
-      media.image_url ||
-      media.media_url ||
-      media.file ||
-      media.image ||
-      media.url
-  );
-}
-
-async function getDepartmentImage(
-  department: DepartmentWithId | undefined,
-  ageGroupFallback?: AgeGroup[]
-): Promise<string> {
-  if (!department) {
-    return FALLBACK_IMG.kids;
-  }
-
-  const slug = department.slug.toLowerCase();
-
-  if (department.primary_image?.file_url) {
-    const url = resolveMediaUrl(
-      department.primary_image.file_url
-    );
-
-    if (url) {
-      return url;
-    }
-  }
-
-  if (department.id) {
-    try {
-      const response = await api.departmentMedia(
-        department.id
-      );
-
-      console.log(
-        `[Home] Department media for ${department.name}:`,
-        response
-      );
-
-      let media: DepartmentMedia[] = [];
-
-      if (Array.isArray(response)) {
-        media = response;
-      } else if (Array.isArray(response?.results)) {
-        media = response.results;
-      } else if (Array.isArray(response?.media)) {
-        media = response.media;
-      } else if (Array.isArray(response?.media_files)) {
-        media = response.media_files;
-      } else if (Array.isArray(response?.files)) {
-        media = response.files;
-      }
-
-      if (media.length > 0) {
-        const primary =
-          media.find(
-            (item) => item.is_primary === true
-          ) || media[0];
-
-        const url = extractDepartmentMediaUrl(primary);
-
-        if (url) {
-          return url;
-        }
-      }
-    } catch (error) {
-      console.error(
-        `[Home] Failed to load media for ${department.name}:`,
-        error
-      );
-    }
-  }
-
-  if (slug === "baby") {
-    return resolveMediaUrl(
-      "/media/departments/media/image_72c3f6b1.jpg"
-    );
-  }
-
-  if (slug === "kids") {
-    return resolveMediaUrl(
-      "/media/departments/media/download.jpeg"
-    );
-  }
-
-  if (ageGroupFallback && ageGroupFallback.length > 0) {
-    const ageImage = ageGroupFallback.find(
-      (ageGroup) => ageGroup.primary_image?.file_url
-    )?.primary_image?.file_url;
-
-    if (ageImage) {
-      return resolveMediaUrl(ageImage);
-    }
-  }
-
-  return FALLBACK_IMG[slug as keyof typeof FALLBACK_IMG] ||
-    FALLBACK_IMG.kids;
-}
-
-function CategoryBlock({
-  href,
-  image,
-  title,
-  subtitle,
-}: {
-  href: string;
-  image: string;
-  title: string;
-  subtitle?: string;
-}) {
   return (
-    <Link href={href} className="group block min-w-0">
-      <div className="relative aspect-[4/5] overflow-hidden bg-transparent lg:aspect-[3/4]">
-        <img
-          src={image}
-          alt={title}
-          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
-        />
-      </div>
-      <div className="pt-3 text-center">
-        <h3 className="font-editorial text-xl tracking-wide text-black lg:text-2xl">
-          {title}
-        </h3>
-        {subtitle && (
-          <p className="mt-1 text-[10px] uppercase tracking-[0.2em] text-stone-500">
-            {subtitle}
-          </p>
+    <main className="ds-classic w-full bg-surface-container-lowest min-h-screen">
+      <div className="flex flex-col w-full">
+        {/* HERO — slides on its own; images only, each one a link */}
+        <HeroCarousel campaigns={heroSlides} />
+
+        {/* 02 — PILLARS */}
+        <section className="w-full bg-surface-container-lowest pt-space-lg pb-space-lg">
+          <div className={PAD}>
+            <div className="flex items-center justify-between mb-space-md">
+              <span className="font-label-sm text-label-sm text-secondary uppercase tracking-[0.2em]">Shop by category</span>
+            </div>
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-gutter-mobile md:gap-gutter">
+              {pillars.map((t) => (
+                <Link key={t.label} href={t.href} className="group relative flex flex-col overflow-hidden bg-surface-container-low aspect-[3/5]">
+                  {t.image && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img className="w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-105" src={t.image} alt="" />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-primary/80 via-primary/20 to-transparent" />
+                  <div className="absolute bottom-0 inset-x-0 p-space-md flex flex-col">
+                    <span className="font-label-sm text-label-sm uppercase text-on-primary/70 tracking-widest">Explore</span>
+                    <h4 className="font-headline-sm text-headline-sm text-on-primary mt-1">{t.label}</h4>
+                    <div className="h-[1px] w-0 bg-on-primary group-hover:w-full transition-all duration-300 mt-space-xs" />
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        <StoryBar stories={stories} />
+
+        {/* THE RAIL — clothes hang on a rail; drag, tap one to take it off */}
+        {arrivals.length > 2 && (
+          <section className="w-full bg-surface-container-lowest pt-space-sm pb-space-lg" id="the-rail">
+            <div className={PAD}>
+              <p className="font-label-sm text-label-sm text-secondary uppercase tracking-[0.2em] text-center">The rail</p>
+              <BlurWords text="Take one off. Turn it around." className="text-center font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight mb-space-sm mt-space-xs" />
+              <RackCarousel products={arrivals} label="New arrivals rail" />
+            </div>
+          </section>
+        )}
+
+        {/* 01 — EDITORIAL (from real products) */}
+        {a0 && a1 && (
+          <section className="w-full bg-surface-container-lowest py-space-xl">
+            <div className={PAD}>
+              <div className="flex flex-col md:flex-row md:items-baseline justify-between mb-space-xl">
+                <span className="font-label-sm text-label-sm text-secondary uppercase tracking-[0.2em]">01 — Latest</span>
+              </div>
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
+                <Link href={`/product/${a0.slug}`} className="lg:col-span-5 flex flex-col space-y-space-md group">
+                  <div className="relative w-full aspect-[3/4] overflow-hidden bg-surface-container-low">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" src={prodImage(a0) || ""} alt={sentenceCase(a0.name)} />
+                    <div className="absolute top-space-md left-space-md bg-surface-container-lowest/90 px-space-sm py-1"><span className="font-label-sm text-label-sm uppercase tracking-widest text-primary">New</span></div>
+                  </div>
+                  <div className="flex flex-col pt-space-xs">
+                    <h3 className="font-headline-md text-headline-md text-primary tracking-tight">{sentenceCase(a0.name)}</h3>
+                    <p className="font-body-md text-body-md text-secondary mt-space-xs max-w-md">{a0.category_name}</p>
+                    <div className="mt-space-md"><span className="inline-flex items-center gap-space-xs font-label-md text-label-md uppercase tracking-[0.2em] text-primary group-hover:underline underline-offset-8"><span>Discover</span>{arrow}</span></div>
+                  </div>
+                </Link>
+                <div className="lg:col-span-7 flex flex-col space-y-space-lg lg:pl-space-lg">
+                  <Link href={`/product/${a1.slug}`} className="relative w-full aspect-[16/10] overflow-hidden bg-surface-container-low group block">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" src={prodImage(a1, 1) || ""} alt={sentenceCase(a1.name)} />
+                    <div className="absolute bottom-space-md right-space-md bg-surface-container-lowest px-space-md py-space-xs"><span className="font-label-sm text-label-sm uppercase tracking-wider text-primary">{a1.category_name}</span></div>
+                  </Link>
+                  {a2 && (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter pt-space-sm">
+                      <div className="flex flex-col">
+                        <span className="font-label-sm text-label-sm uppercase text-secondary tracking-widest mb-space-xs">Series 02</span>
+                        <h4 className="font-headline-sm text-headline-sm text-primary">{sentenceCase(a2.name)}</h4>
+                        <p className="font-body-sm text-body-sm text-secondary mt-space-xs leading-relaxed">{a2.category_name}</p>
+                        <div className="mt-space-md"><Link href={`/product/${a2.slug}`} className="font-label-md text-label-md uppercase tracking-[0.2em] text-primary hover:underline underline-offset-8">View →</Link></div>
+                      </div>
+                      {a3 && (
+                        <Link href={`/product/${a3.slug}`} className="relative aspect-[3/4] bg-surface-container-low overflow-hidden group block">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" src={prodImage(a3) || ""} alt={sentenceCase(a3.name)} />
+                        </Link>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* 3D SHOWROOM — only with real generated models */}
+        {showroom.length > 0 && (
+          <section className="w-full bg-primary text-on-primary py-space-xl relative overflow-hidden" id="virtual-showroom">
+            <div className={PAD}><ShowroomStage products={showroom} enterHref="/showroom" /></div>
+          </section>
+        )}
+
+        {/* NEW ARRIVALS */}
+        {arrivals.length > 0 && (
+          <section className="w-full bg-surface-container-lowest py-space-xl" id="new-arrivals">
+            <div className={PAD}>
+              <div className="flex flex-col sm:flex-row items-baseline justify-between mb-space-lg pb-space-sm border-b border-surface-container-high">
+                <div>
+                  <span className="font-label-sm text-label-sm text-secondary uppercase tracking-[0.2em]">Curation</span>
+                  <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight mt-space-xs">NEW ARRIVALS</h2>
+                </div>
+                <Link href="/shop" className="font-label-md text-label-md uppercase tracking-[0.16em] text-primary hover:text-secondary transition-colors underline underline-offset-8 mt-space-xs sm:mt-0">View All Pieces</Link>
+              </div>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-gutter-mobile md:gap-x-gutter gap-y-space-xl">
+                {arrivals.slice(0, 8).map((p, i) => <ProductTile key={p.id} product={p} priority={i < 4} />)}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* KIDS RING — pieces spin on a ring */}
+        {kidsPieces.length > 3 && (
+          <section className="w-full bg-surface-container-low py-space-xl" id="kids-ring">
+            <div className={PAD}>
+              <p className="font-label-sm text-label-sm text-secondary uppercase tracking-[0.2em] text-center">Babies &amp; kids</p>
+              <BlurWords text="Spin the ring. Find the fit." className="text-center font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight mb-space-lg mt-space-xs" />
+              <RackCarousel products={kidsPieces} layout="ring" tabs={false} label="Kids ring" />
+            </div>
+          </section>
+        )}
+
+        {/* TRY THE LOOK */}
+        {arrivals.length >= 6 && (
+          <section className="w-full bg-surface-container-lowest py-space-xl" id="looks">
+            <div className={PAD}>
+              <p className="font-label-sm text-label-sm text-secondary uppercase tracking-[0.2em] mb-space-xs">Try the look</p>
+              <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight mb-space-lg">Pieces that go together</h2>
+              <ShopTheLook looks={looks} />
+            </div>
+          </section>
         )}
       </div>
-    </Link>
-  );
-}
-
-export default async function Home() {
-  let heroCampaigns: Campaign[] = [];
-  let departments: DepartmentWithId[] = [];
-  let ageGroups: AgeGroup[] = [];
-  let products: ProductListItem[] = [];
-
-  try {
-    const home = await api.home();
-
-    heroCampaigns = home.hero_campaigns || [];
-    departments = (home.departments || []) as DepartmentWithId[];
-    ageGroups = home.age_groups || [];
-    const collection = await api.products({ ordering: "-created_at", page_size: "24" }).catch(() => null);
-    products = collection?.results?.length ? collection.results : (home.new_arrivals || []);
-  } catch {
-    const [p, d, a, c] = await Promise.all([
-      api
-        .products({ ordering: "-created_at", page_size: "24" })
-        .catch(() => ({
-          results: [] as ProductListItem[],
-        })),
-
-      api
-        .departments()
-        .catch(() => [] as Department[]),
-
-      api
-        .ageGroups()
-        .catch(() => [] as AgeGroup[]),
-
-      api
-        .campaigns()
-        .catch(() => ({
-          results: [] as Campaign[],
-        })),
-    ]);
-
-    products = p.results || [];
-    departments = (d || []) as DepartmentWithId[];
-    ageGroups = a || [];
-
-    heroCampaigns = (c.results || []).filter(
-      (campaign) =>
-        campaign.placement === "homepage_banner" &&
-        campaign.is_live &&
-        campaign.image
-    );
-  }
-
-  const showcaseVideos: ShowcaseVideoItem[] =
-    await api
-      .showcaseVideos()
-      .then((r) => r.results || [])
-      .catch(() => []);
-
-  const women = departments.find(
-    (department) => department.slug === "women"
-  );
-
-  const men = departments.find(
-    (department) => department.slug === "men"
-  );
-
-  const baby = departments.find(
-    (department) => department.slug === "baby"
-  );
-
-  const kids = departments.find(
-    (department) => department.slug === "kids"
-  );
-
-  const babyGroups = ageGroups.filter(
-    (ageGroup) => ageGroup.stage === "baby"
-  );
-
-  const kidsGroups = ageGroups.filter(
-    (ageGroup) =>
-      ageGroup.stage === "kids" ||
-      ageGroup.stage === "teens"
-  );
-
-  const [babyImg, kidsImg, womenImg, menImg] =
-    await Promise.all([
-      getDepartmentImage(baby, babyGroups),
-      getDepartmentImage(kids, kidsGroups),
-      getDepartmentImage(women, []),
-      getDepartmentImage(men, []),
-    ]);
-
-  const slides =
-    heroCampaigns.length > 0
-      ? heroCampaigns
-      : FALLBACK_HERO;
-
-  return (
-    <main className="bg-white container-shell font-sans text-black">
-      <HeroCarousel
-        campaigns={slides}
-        slideInterval={7000}
-      />
-
-      <section className="grid grid-cols-2 gap-3 py-3 lg:grid-cols-4 lg:gap-4 lg:py-4">
-        <CategoryBlock
-          href="/shop?stage=baby"
-          image={babyImg}
-          title="Babies"
-        />
-        <CategoryBlock
-          href="/shop?stage=kids"
-          image={kidsImg}
-          title="Kids"
-        />
-        <CategoryBlock
-          href="/shop?department=women"
-          image={womenImg}
-          title="Women"
-        />
-        <CategoryBlock
-          href="/shop?department=men"
-          image={menImg}
-          title="Men"
-        />
-      </section>
-
-      {products.length > 0 && (
-        <section className="py-2 lg:py-4">
-          <div className="mb-4 flex items-end justify-between lg:mb-4">
-            <h2 className="font-editorial text-3xl tracking-tight lg:text-5xl">
-              New In
-            </h2>
-            <Link
-              href="/shop"
-              className="border-b border-transparent pb-0.5 text-[11px] uppercase tracking-[0.15em] text-stone-500 transition hover:border-black hover:text-black"
-            >
-              View All
-            </Link>
-          </div>
-          <div className={PRODUCT_GRID}>
-            {products
-              .slice(0, 12)
-              .map((product) => (
-                <ProductCard
-                  key={product.id}
-                  product={product}
-                />
-              ))}
-          </div>
-        </section>
-      )}
-
-      {products.length >= 4 && (
-        <section className="py-7 sm:py-10">
-          <Tilt3DShowcase products={products} />
-        </section>
-      )}
-
-      <section className="py-7 sm:py-10">
-        <Link href="/showroom" className="group relative block min-h-[340px] overflow-hidden bg-[#b9a99a] text-white sm:min-h-[460px]">
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(20,15,12,.78)_0%,rgba(20,15,12,.42)_48%,rgba(20,15,12,.08)_100%),url('https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?q=85&w=2000&auto=format&fit=crop')] bg-cover bg-center transition-transform duration-1000 group-hover:scale-[1.025]" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/10" />
-          <div className="relative flex min-h-[340px] flex-col justify-end gap-7 px-5 py-9 sm:min-h-[460px] sm:flex-row sm:items-end sm:justify-between sm:px-12 sm:py-12 lg:px-16">
-            <div className="max-w-2xl">
-              <p className="mb-3 text-[10px] uppercase tracking-[0.32em] text-white/75">LarkTribe · Virtual flagship</p>
-              <h2 className="max-w-xl font-editorial text-4xl leading-[1.05] tracking-tight sm:text-6xl">A store you can step into.</h2>
-              <p className="mt-4 max-w-lg text-sm leading-relaxed text-white/80 sm:text-base">Walk the departments, explore pieces on display and pick up a look to inspect it up close.</p>
-            </div>
-            <span className="inline-flex shrink-0 items-center gap-3 self-start border border-white/70 bg-white px-7 py-4 text-[10px] uppercase tracking-[0.2em] text-black transition group-hover:bg-black group-hover:text-white sm:self-auto">Enter the showroom <span aria-hidden>↗</span></span>
-          </div>
-        </Link>
-      </section>
-
-      <PopularNearYou />
-
-      <section className="py-2 lg:py-4">
-        <VideoShowcase videos={showcaseVideos} />
-      </section>
-
-      <section className="py-2 lg:py-4">
-        <RecommendedRow
-          title="Just For You"
-          kind="recommended"
-        />
-      </section>
-
-      <section className="border-stone-200 py-12 text-center sm:py-16">
-        <h2 className="mx-auto max-w-2xl font-editorial text-2xl leading-snug tracking-tight lg:text-4xl">
-          Designed for modern Larktribe. Made in Kenya,
-          worn everywhere.
-        </h2>
-        <Link
-          href="/about"
-          className="mt-6 inline-block border-b border-transparent pb-0.5 text-[11px] uppercase tracking-[0.15em] text-stone-500 transition hover:border-black hover:text-black"
-        >
-          Read Our Story
-        </Link>
-      </section>
     </main>
   );
 }

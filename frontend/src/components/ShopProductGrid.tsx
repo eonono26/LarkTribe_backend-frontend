@@ -1,9 +1,9 @@
 "use client";
 
-import { PRODUCT_GRID } from "@/lib/layout";
 import { useState } from "react";
 import { api } from "@/lib/api";
-import ProductCard from "@/components/ProductCard";
+import ProductTile from "@/components/ProductTile";
+import RackCarousel from "@/components/rail/RackCarousel";
 import type { ProductListItem } from "@/lib/types";
 
 export default function ShopProductGrid({ initialProducts, totalCount, productParams }: {
@@ -14,6 +14,7 @@ export default function ShopProductGrid({ initialProducts, totalCount, productPa
   const [products, setProducts] = useState(initialProducts);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
+  const [view, setView] = useState<"grid" | "rail" | "ring">("grid");
   const hasMore = products.length < totalCount;
 
   async function loadMore() {
@@ -35,18 +36,28 @@ export default function ShopProductGrid({ initialProducts, totalCount, productPa
 
   return (
     <>
-      <div className={PRODUCT_GRID}>
-        {products.map(p => (
-          <ProductCard key={p.id} product={p} />
+      <div className="flex justify-end gap-1 mb-4" role="group" aria-label="View">
+        {(["grid", "rail", "ring"] as const).map((v) => (
+          <button key={v} type="button" aria-pressed={view === v} onClick={() => setView(v)}
+            className={`rack-pill ${view === v ? "on" : ""}`}>{v === "grid" ? "Grid" : v === "rail" ? "Rail" : "Ring"}</button>
         ))}
       </div>
+      {view !== "grid" ? (
+        <RackCarousel products={products} layout={view} label="Browse as a rail" hasMore={hasMore} onNearEnd={loadMore} tabs={view === "rail"} />
+      ) : (
+      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 md:gap-x-6 gap-y-10 md:gap-y-14">
+        {products.map(p => (
+          <ProductTile key={p.id} product={p} />
+        ))}
+      </div>
+      )}
 
-      {hasMore && (
+      {hasMore && view === "grid" && (
         <div className="mt-16 flex justify-center">
           <button
             onClick={loadMore}
             disabled={loading}
-            className="px-10 py-3 border border-black text-[11px] uppercase tracking-widest font-medium hover:bg-black hover:text-white transition disabled:opacity-40"
+            className="hb hb-secondary"
           >
             {loading ? "Loading…" : "Load More"}
           </button>

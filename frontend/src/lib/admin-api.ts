@@ -86,23 +86,14 @@ const asList = <R,>(r: T.Page<R> | R[]): R[] => (Array.isArray(r) ? r : r.result
 export const adminApi = {
   overview: (days = 30) => call<T.Overview>(`${AP}/overview/?days=${days}`),
   lookups: () => call<T.Lookups>(`${AP}/lookups/`),
-  migrateMediaBatch: (offset: number, limit = 5) =>
-    call<{ processed: number; copied: number; already_in_r2: number; missing: number; missing_files: string[]; failed: number; errors: { file: string; error: string }[]; offset: number; total: number; has_more: boolean; complete: boolean }>(
-      `${AP}/media-migration/`, json('POST', { offset, limit }),
-    ),
 
   products: {
     ...crud<T.AdminProduct>(`${AP}/products`),
     stats: () => call<Record<'total' | 'active' | 'pending' | 'draft' | 'rejected' | 'out_of_stock' | 'low_stock', number>>(`${AP}/products/stats/`),
-    generate3d: (id: number) => call<{ status: string }>(`${AP}/products/${id}/generate-3d/`, { method: 'POST' }),
-    product3DStatus: (id: number) => call<{ status: string }>(`${AP}/products/${id}/3d-status/`),
-    importMeshyTask: (id: number, taskId: string) => call<{ status: string }>(`${AP}/products/${id}/import-meshy-task/`, json('POST', { task_id: taskId })),
     approve: (id: number) => call<T.AdminProduct>(`${AP}/products/${id}/approve/`, { method: 'POST' }),
     reject: (id: number, reason: string) => call<T.AdminProduct>(`${AP}/products/${id}/reject/`, json('POST', { reason })),
     requestChanges: (id: number, feedback: string) => call<T.AdminProduct>(`${AP}/products/${id}/request-changes/`, json('POST', { feedback })),
     bulkStatus: (ids: number[], status: string, reason?: string) => call<{ updated: number }>(`${AP}/products/bulk-status/`, json('POST', { product_ids: ids, status, reason })),
-    importImage: (id: number, path: string, opts: { color?: string; view?: string } = {}) =>
-      call<T.ProductImage[]>(`${AP}/products/${id}/images/import/`, json('POST', { path, ...opts })),
     uploadImages: (id: number, files: File[], opts: { color?: string; view?: string; primary?: boolean } = {}) => {
       const fd = new FormData();
       files.forEach((f) => fd.append('image', f));
@@ -131,6 +122,11 @@ export const adminApi = {
   users: crud<T.AdminUser>(`${AP}/users`),
 
   // ---- existing endpoints reused as they are ----
+  vendors: {
+    list: (p?: Params) => call<T.Page<T.Vendor> | T.Vendor[]>(`/vendors/admin/${qs(p)}`).then(asList),
+    approve: (id: number) => call<T.Vendor>(`/vendors/admin/${id}/approve/`, { method: 'POST' }),
+    suspend: (id: number) => call<T.Vendor>(`/vendors/admin/${id}/suspend/`, { method: 'POST' }),
+  },
   coupons: { ...crud<T.Coupon>('/promotions/coupons') },
   campaigns: { ...crud<T.Campaign>('/promotions/campaigns') },
   videos: { ...crud<T.ShowcaseVideo>('/promotions/showcase-videos') },

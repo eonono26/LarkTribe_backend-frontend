@@ -11,7 +11,7 @@ interface CartContextValue {
   drawerOpen: boolean;
   openDrawer: () => void;
   closeDrawer: () => void;
-  addItem: (productId: number | string, quantity?: number, variantId?: number | string | null) => Promise<void>;
+  addItem: (productId: number | string, quantity?: number, variantId?: number | string | null, opts?: { silent?: boolean }) => Promise<void>;
   updateItem: (itemId: number, quantity: number) => Promise<void>;
   removeItem: (itemId: number) => Promise<void>;
   refresh: () => Promise<void>;
@@ -39,11 +39,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     void Promise.resolve().then(refresh);
   }, [refresh]);
 
-  const addItem = useCallback(async (productId: number | string, quantity = 1, variantId?: number | string | null) => {
+  const addItem = useCallback(async (productId: number | string, quantity = 1, variantId?: number | string | null, opts?: { silent?: boolean }) => {
     const c = await api.addToCart(productId, quantity, variantId);
     setCart(c);
     api.track("cart_add", { product: productId });
-    setDrawerOpen(true);
+    // `silent`: the caller shows its own "Added ✓ / View bag" confirmation (rail panel).
+    if (!opts?.silent) setDrawerOpen(true);
   }, []);
 
   const updateItem = useCallback(async (itemId: number, quantity: number) => {

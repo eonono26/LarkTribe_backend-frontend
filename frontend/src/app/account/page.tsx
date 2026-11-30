@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { auth, isLoggedIn, type AuthUser } from "@/lib/auth";
 import AccountNav from "@/components/AccountNav";
+import MeasurementsCard from "@/components/MeasurementsCard";
 import Image from "next/image";
+import { api } from "@/lib/api";
 
 export default function AccountProfilePage() {
   const router = useRouter();
@@ -24,6 +27,7 @@ export default function AccountProfilePage() {
   const [profilePicture, setProfilePicture] = useState<File | null>(null);
   const [profilePicturePreview, setProfilePicturePreview] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const [counts, setCounts] = useState<{ orders: number | null; saved: number | null }>({ orders: null, saved: null });
 
   useEffect(() => {
     if (!isLoggedIn()) {
@@ -49,6 +53,14 @@ export default function AccountProfilePage() {
       .catch(() => setError("Couldn't load your profile."))
       .finally(() => setLoading(false));
   }, [router]);
+
+  useEffect(() => {
+    if (!isLoggedIn()) return;
+    const len = (r: unknown): number | null =>
+      Array.isArray(r) ? r.length : r && typeof r === "object" && "count" in r ? Number((r as { count: number }).count) : null;
+    api.myOrders().then((r) => setCounts((c) => ({ ...c, orders: len(r) }))).catch(() => {});
+    api.wishlist().then((r) => setCounts((c) => ({ ...c, saved: len(r) }))).catch(() => {});
+  }, []);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -134,21 +146,35 @@ export default function AccountProfilePage() {
   }
 
   return (
-    <main className="min-h-screen bg-stone-50 text-espresso font-sans">
+    <main className="min-h-screen bg-white text-[var(--color-ink)]">
       <div className="account-page">
-      <span className="text-[11px] uppercase tracking-widest text-stone-500 block mb-1">Lark Tribe</span>
-      <h1 className="font-editorial text-3xl sm:text-4xl text-espresso mb-1">
-        {user ? `${user.first_name || user.username}` : "My Account"}
-      </h1>
-      <p className="text-sm text-stone-500 mb-6">
-        {user ? `@${user.username}` : "\u00A0"}
-      </p>
+      <p className="t-label-sm text-[var(--color-stone)] mb-6">Private client</p>
+      <div className="flex items-center gap-5 mb-8">
+        <div className="w-16 h-16 rounded-full bg-[var(--color-ink)] text-white flex items-center justify-center t-title !text-[1.5rem] uppercase shrink-0">
+          {(user?.first_name?.[0] || user?.username?.[0] || "?")}{user?.last_name?.[0] || ""}
+        </div>
+        <div className="min-w-0">
+          <h1 className="t-headline truncate">{user ? `${user.first_name || user.username} ${user.last_name || ""}`.trim() : "My account"}</h1>
+          <p className="t-label text-[var(--color-stone)] mt-1">{user ? `@${user.username}` : "\u00A0"}</p>
+        </div>
+      </div>
+      <div className="grid grid-cols-2 gap-3 mb-10">
+        <Link href="/account/orders" className="border hair p-5 hover:border-[var(--color-ink)] transition-colors">
+          <p className="t-headline">{counts.orders ?? "—"}</p>
+          <p className="t-label-sm text-[var(--color-stone)] mt-1">Orders</p>
+        </Link>
+        <Link href="/account/wishlist" className="border hair p-5 hover:border-[var(--color-ink)] transition-colors">
+          <p className="t-headline">{counts.saved ?? "—"}</p>
+          <p className="t-label-sm text-[var(--color-stone)] mt-1">Saved</p>
+        </Link>
+      </div>
       <AccountNav />
+      <MeasurementsCard />
 
       {loading ? (
         <p className="text-stone-400">Loading…</p>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-5 bg-white border border-stone-200 p-4 shadow-sm sm:rounded-xl sm:p-8">
+        <form onSubmit={handleSubmit} className="space-y-5 bg-white border hair p-4 sm:p-8">
           {/* Profile Picture Section */}
           <div className="flex flex-col sm:flex-row sm:items-center gap-4 p-5 bg-stone-50 border border-stone-200 rounded-xl">
             <div className="relative w-20 h-20 rounded-full overflow-hidden bg-stone-200 flex-shrink-0">

@@ -1,0 +1,93 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { useLocalization } from "@/lib/localization-context";
+import { API_BASE_URL } from "@/lib/config";
+import { sentenceCase } from "@/lib/format";
+import type { ProductListItem } from "@/lib/types";
+import WishlistButton from "@/components/WishlistButton";
+import dynamic from "next/dynamic";
+const QuickViewModal = dynamic(() => import("@/components/QuickViewModal"), { ssr: false });
+
+function full(path?: string | null): string | null {
+  if (!path) return null;
+  if (/^(https?:|data:)/.test(path)) return path;
+  return path.startsWith("/") ? `${API_BASE_URL}${path}` : `${API_BASE_URL}/${path}`;
+}
+
+/**
+ * Product card from the Stitch designs: 3:4 frame, second photo cross-fades
+ * in on hover, a glass bar slides in with Quick view / 3D / wishlist
+ * (always visible on touch), name + price on one line, subtitle below.
+ */
+export default function ProductTile({ product, priority = false }: { product: ProductListItem; priority?: boolean }) {
+  const { formatPrice } = useLocalization();
+  const [quick, setQuick] = useState(false);
+  // The hover photo is only fetched once the shopper shows interest (halves image requests on long grids).
+  const [peek, setPeek] = useState(false);
+
+  const [first, second] = useMemo(() => {
+    const urls: string[] = [];
+    const lead = full(product.image_url || product.image);
+    if (lead) urls.push(lead);
+    for (const img of product.images || []) {
+      const u = full(img.image);
+      if (u && !urls.includes(u)) urls.push(u);
+    }
+    return [urls[0] ?? null, urls[1] ?? null];
+  }, [product]);
+
+  const href = `/product/${product.slug}`;
+  const bar = "opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 transition-opacity duration-300";
+
+  return (
+    <article className="flex flex-col group cv-auto" onPointerEnter={() => setPeek(true)} onFocus={() => setPeek(true)} onTouchStart={() => setPeek(true)}>
+      <div className="relative w-full aspect-[3/4] bg-white overflow-hidden mb-space-sm">
+        <Link href={href} aria-label={sentenceCase(product.name)} className="absolute inset-0 block">
+          {first && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={first} alt={sentenceCase(product.name)} loading={priority ? "eager" : "lazy"} decoding="async" fetchPriority={priority ? "high" : "auto"} width={600} height={800}
+              className={`w-full h-full object-cover transition-opacity duration-500 ease-in-out ${second ? "lg:group-hover:opacity-0" : ""}`} />
+          )}
+          {second && peek && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={second} alt="" aria-hidden loading="lazy"
+              className="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-in-out scale-105 group-hover:scale-100" />
+          )}
+        </Link>
+
+        {product.discount_percent > 0 && (
+          <div className="absolute top-space-sm left-space-sm bg-white px-space-sm py-1">
+            <span className="font-label-sm text-label-sm uppercase tracking-widest text-primary">−{product.discount_percent}%</span>
+          </div>
+        )}
+
+        <div className={`absolute top-space-sm right-space-sm ${bar}`}>
+          <span className="w-9 h-9 bg-white flex items-center justify-center"><WishlistButton productId={product.id} size={16} /></span>
+        </div>
+
+        <div className={`absolute bottom-0 inset-x-0 p-space-sm bg-white flex items-center justify-between ${bar}`}>
+          <button type="button" onClick={() => setQuick(true)} className="font-label-sm text-label-sm uppercase tracking-wider text-primary hover:underline">Quick view</button>
+          {product.has_3d ? (
+            <Link href={`${href}#3d`} className="font-label-sm text-label-sm uppercase tracking-widest text-primary hover:underline flex items-center gap-1">
+              <span className="material-symbols-outlined text-[14px]">view_in_ar</span> Try on
+            </Link>
+          ) : (
+            product.colors?.length > 0 && <span className="font-label-sm text-label-sm uppercase tracking-widest text-secondary">{product.colors.length} {product.colors.length === 1 ? "colour" : "colours"}</span>
+          )}
+        </div>
+      </div>
+
+      <Link href={href} className="flex flex-col">
+        <div className="flex items-baseline justify-between">
+          <h3 className="font-body-md text-body-md text-primary font-normal line-clamp-1">{sentenceCase(product.name)}</h3>
+          <span className="font-label-md text-label-md text-primary font-medium ml-space-xs whitespace-nowrap">{formatPrice(Number(product.price))}</span>
+        </div>
+        <span className="font-body-sm text-body-sm text-secondary mt-0.5 line-clamp-1">{product.category_name || product.vendor_name}</span>
+      </Link>
+
+      {quick && <QuickViewModal slug={product.slug} onClose={() => setQuick(false)} />}
+    </article>
+  );
+}
