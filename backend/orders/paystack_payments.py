@@ -144,18 +144,23 @@ def verify_transaction(reference):
 
 def verify_and_apply_order(order):
     data = verify_transaction(order.card_reference)
+    try:
+        paid_amount = int(data.get("amount") or 0)
+    except (TypeError, ValueError):
+        return False
     valid = (
         data.get("status") == "success"
         and str(data.get("reference") or "") == order.card_reference
-        and int(data.get("amount") or 0) == minor_units(order.total)
+        and paid_amount == minor_units(order.total)
         and str(data.get("currency") or "").upper() == settings.PAYSTACK_CURRENCY
     )
     if not valid:
         return False
+    Order = type(order)
     with transaction.atomic():
-        current = type(order).objects.select_for_update().get(pk=order.pk)
-        if current.card_provider != "paystack" or current.status != current.Status.PENDING_PAYMENT:
-            return current.status == current.Status.PAID
-        current.status = current.Status.PAID
+        current = Order.objects.select_for_update().get(pk=order.pk)
+        if current.card_provider != "paystack" or current.status != Order.Status.PENDING_PAYMENT:
+            return current.status == Order.Status.PAID
+        current.status = Order.Status.PAID
         current.save(update_fields=["status", "updated_at"])
     return True
