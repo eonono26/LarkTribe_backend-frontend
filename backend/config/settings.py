@@ -245,6 +245,10 @@ STRIPE_SECRET_KEY = os.environ.get("STRIPE_SECRET_KEY", "")
 STRIPE_PUBLISHABLE_KEY = os.environ.get("STRIPE_PUBLISHABLE_KEY", "")
 STRIPE_WEBHOOK_SECRET = os.environ.get("STRIPE_WEBHOOK_SECRET", "")
 STRIPE_CURRENCY = os.environ.get("STRIPE_CURRENCY", "kes").lower()
+CARD_PAYMENT_PROVIDER = os.environ.get("CARD_PAYMENT_PROVIDER", "auto").strip().lower()
+PAYSTACK_SECRET_KEY = os.environ.get("PAYSTACK_SECRET_KEY", "")
+PAYSTACK_WEBHOOK_SECRET = os.environ.get("PAYSTACK_WEBHOOK_SECRET", "")
+PAYSTACK_CURRENCY = os.environ.get("PAYSTACK_CURRENCY", "KES").upper()
 
 # Consented location features. Coordinates are used transiently for distance;
 # only a coarse city is stored in analytics.
