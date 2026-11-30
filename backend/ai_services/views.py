@@ -1,4 +1,8 @@
 import re
+from datetime import timedelta
+
+from django.db.models import Count
+from django.utils import timezone
 # ai/views.py - Updated to include full image URLs
 
 from django.shortcuts import get_object_or_404
@@ -8,6 +12,7 @@ from rest_framework.parsers import MultiPartParser
 from catalog.models import Product
 from catalog.serializers import ProductListSerializer
 from orders.models import Order
+from analytics.models import BehaviorEvent
 from notifications.models import SupportTicket
 from .engines import recommendations, search as search_engine, chatbot, pricing, forecasting, segmentation, fraud, marketing
 from .models import ChatSession, ChatMessage, CustomerSegment, FraudSignal
@@ -365,12 +370,24 @@ class AdminAIDashboardView(views.APIView):
 
     def get(self, request):
         segments = CustomerSegment.objects.all()
+        since = timezone.now() - timedelta(days=30)
+        top_cities = (
+            BehaviorEvent.objects.filter(
+                event_type=BehaviorEvent.EventType.LOCATION_PING,
+                created_at__gte=since,
+            )
+            .exclude(city="")
+            .values("city")
+            .annotate(visits=Count("id"), sessions=Count("session_key", distinct=True))
+            .order_by("-visits")[:10]
+        )
         segment_breakdown = {}
         for s in segments:
             segment_breakdown[s.segment] = segment_breakdown.get(s.segment, 0) + 1
 
         return Response({
             "customer_segments": segment_breakdown,
+            "top_cities": list(top_cities),
             "at_risk_customers": CustomerSegmentSerializer(
                 segments.filter(segment__in=["at_risk", "churned"]).order_by("-monetary")[:10], many=True
             ).data,
