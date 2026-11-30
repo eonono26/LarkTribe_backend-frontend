@@ -9,7 +9,7 @@ from django.utils import timezone
 from rest_framework import generics, permissions, views, status
 from rest_framework.response import Response
 from rest_framework.exceptions import ValidationError, NotFound
-from . import mpesa, stripe_payments
+from . import mpesa, stripe_payments, card_payments, paystack_payments
 from .models import Order, OrderItem, Coupon, MpesaTransaction
 from .serializers import OrderSerializer, CheckoutSerializer
 from cart.views import get_or_create_cart
@@ -43,7 +43,7 @@ class CheckoutView(views.APIView):
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
         method = data["payment_method"]
-        if method == Order.PaymentMethod.CARD and not stripe_payments.is_configured():
+        if method == Order.PaymentMethod.CARD and not card_payments.is_configured():
             raise ValidationError("Card payments are not configured yet. Please choose M-Pesa or Cash on Delivery.")
 
         mpesa_phone = ""
@@ -153,8 +153,8 @@ class CheckoutView(views.APIView):
                 )
             if method == Order.PaymentMethod.CARD:
                 try:
-                    stripe_payment = stripe_payments.create_checkout_session(order)
-                except stripe_payments.StripePaymentError as exc:
+                    stripe_payment = card_payments.create_checkout_session(order)
+                except card_payments.CardPaymentError as exc:
                     raise ValidationError(str(exc))
             cart.items.all().delete()
 
@@ -225,8 +225,11 @@ class StripeWebhookView(views.APIView):
         try:
             with transaction.atomic():
                 order = Order.objects.select_for_update().get(
-                    order_number=order_number, payment_method=Order.PaymentMethod.CARD
+                    order_number=order_number,
+                    payment_method=Order.PaymentMethod.CARD,
                 )
+                if order.card_provider not in ("", "stripe"):
+                    return Response({"received": True})
                 if event_type == "checkout.session.completed":
                     expected = stripe_payments.minor_units(order.total)
                     if (
@@ -251,6 +254,46 @@ class StripeWebhookView(views.APIView):
                     order.save(update_fields=["status", "updated_at"])
         except Order.DoesNotExist:
             return Response({"received": True})
+        return Response({"received": True})
+
+
+class PaystackWebhookView(views.APIView):
+    """Paystack webhook; independently verifies the transaction before marking an order paid."""
+    authentication_classes = []
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        if not paystack_payments.verify_webhook_signature(
+            request.body,
+            request.META.get("HTTP_PAYSTACK_SIGNATURE", ""),
+            request.META.get("HTTP_X_PAYSTACK_SIGNATURE", ""),
+        ):
+            return Response({"detail": "Invalid webhook signature."}, status=status.HTTP_401_UNAUTHORIZED)
+        try:
+            event = request.data
+            if event.get("event") != "charge.success":
+                return Response({"received": True})
+            data = event.get("data") or {}
+            reference = str(data.get("reference") or "")
+            metadata = data.get("metadata") or {}
+            order_number = str(metadata.get("order_number") or "")
+        except (AttributeError, TypeError, ValueError):
+            return Response({"detail": "Invalid event payload."}, status=status.HTTP_400_BAD_REQUEST)
+
+        if not reference or not order_number:
+            return Response({"received": True})
+        order = Order.objects.filter(
+            order_number=order_number,
+            payment_method=Order.PaymentMethod.CARD,
+            card_provider="paystack",
+            card_reference=reference,
+        ).first()
+        if not order:
+            return Response({"received": True})
+        try:
+            paystack_payments.verify_and_apply_order(order)
+        except paystack_payments.PaystackPaymentError:
+            return Response({"detail": "Payment verification temporarily unavailable."}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
         return Response({"received": True})
 
 
@@ -357,8 +400,8 @@ class PayWithCardView(views.APIView):
         if not cache.add(f"stripe-retry-{order.pk}", 1, timeout=20):
             raise ValidationError("A card checkout session was just requested. Please wait a moment.")
         try:
-            payment = stripe_payments.create_checkout_session(order)
-        except stripe_payments.StripePaymentError as exc:
+            payment = card_payments.create_checkout_session(order)
+        except card_payments.CardPaymentError as exc:
             raise ValidationError(str(exc))
         return Response({"payment": payment})
 
@@ -371,12 +414,18 @@ class VerifyCardView(views.APIView):
         order = get_object_or_404(Order, order_number=order_number)
         if order.payment_method != Order.PaymentMethod.CARD:
             raise ValidationError("This order does not use card payment.")
+        if order.card_provider == "paystack" and order.status == Order.Status.PENDING_PAYMENT:
+            try:
+                paystack_payments.verify_and_apply_order(order)
+                order.refresh_from_db()
+            except paystack_payments.PaystackPaymentError:
+                pass
         if order.status == Order.Status.PAID:
             state, message = "paid", "Card payment received. Thank you!"
         elif order.status == Order.Status.CANCELLED:
             state, message = "expired", "This card payment session expired."
         else:
-            state, message = "pending", "Waiting for Stripe to confirm the card payment."
+            state, message = "pending", "Waiting for the card provider to confirm payment."
         return Response({"order_status": order.status, "payment_status": state, "message": message})
 
 
