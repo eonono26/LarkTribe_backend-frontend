@@ -31,7 +31,7 @@ function readCache(): BarData | null {
 }
 export default function AnnouncementBar() {
   const [dismissed, setDismissed] = useState(false);
-  const { currencyCode, formatPrice } = useLocalization();
+  const { formatPrice } = useLocalization();
   const [data, setData] = useState<BarData | null>(null);
 
   useEffect(() => {
