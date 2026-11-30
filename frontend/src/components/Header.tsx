@@ -6,6 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/lib/cart-context";
 import { AUTH_CHANGED_EVENT, isLoggedIn } from "@/lib/auth";
 import { api } from "@/lib/api";
+import { features } from "@/lib/features-api";
 import { buildTree, MegaPanel, MobileMenuBody, type MenuData } from "@/components/MegaMenu";
 
 /** Category order is fixed by the brief: Babies, Kids, Women, Men. */
@@ -30,9 +31,18 @@ export default function Header() {
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
   const [menuData, setMenuData] = useState<Record<string, MenuData>>({});
   const [signedIn, setSignedIn] = useState(false);
+  const [logoUrl, setLogoUrl] = useState("");
   const [wishlistCount, setWishlistCount] = useState(0);
   const [mounted, setMounted] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    let cancelled = false;
+    features.publicConfig().then((config) => {
+      if (!cancelled) setLogoUrl(config.logo_url || "");
+    }).catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
 
   useEffect(() => {
     setMounted(true);
@@ -111,7 +121,7 @@ export default function Header() {
           </div>
 
           <Link href="/" aria-label="LarkTribe home" className="flex items-center justify-center gap-space-xs">
-            <span className="font-headline-md text-[22px] md:text-[26px] tracking-[0.22em] uppercase text-primary" style={{ fontFamily: "var(--font-headline-md)" }}>LarkTribe</span>
+            {logoUrl ? <img src={logoUrl} alt="LarkTribe" className="max-h-12 max-w-[180px] object-contain" /> : <span className="font-headline-md text-[22px] md:text-[26px] tracking-[0.22em] uppercase text-primary" style={{ fontFamily: "var(--font-headline-md)" }}>LarkTribe</span>}
           </Link>
 
           <div className="flex items-center justify-end gap-space-md lg:gap-space-lg flex-1">
@@ -180,7 +190,7 @@ export default function Header() {
           <button aria-label="Close menu" className="absolute inset-0 bg-primary/40" onClick={() => setMenuOpen(false)} />
           <aside className="absolute left-0 top-0 h-full w-[84%] max-w-sm bg-surface-container-lowest flex flex-col">
             <div className="h-20 px-margin-mobile flex items-center justify-between border-b border-surface-container-high">
-              <span className="font-headline-md text-[22px] tracking-[0.22em] uppercase" style={{ fontFamily: "var(--font-headline-md)" }}>LarkTribe</span>
+              {logoUrl ? <img src={logoUrl} alt="LarkTribe" className="max-h-10 max-w-[160px] object-contain" /> : <span className="font-headline-md text-[22px] tracking-[0.22em] uppercase" style={{ fontFamily: "var(--font-headline-md)" }}>LarkTribe</span>}
               <button aria-label="Close" onClick={() => setMenuOpen(false)}><span className="material-symbols-outlined">close</span></button>
             </div>
             <nav className="px-margin-mobile py-space-lg flex flex-col gap-space-md flex-1">
