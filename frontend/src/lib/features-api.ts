@@ -72,13 +72,13 @@ export interface SizeRecommendation {
 }
 
 export interface DeliveryQuote {
-  distance_km: number;
+  distance_km: number | null;
   fee: number;
   standard_fee: number;
   free_shipping: boolean;
   eta: string;
   city: string | null;
-  pickup_point: { id: number | null; name: string; address: string; city: string; distance_km: number; opening_hours: string };
+  pickup_point: { id: number | null; name: string; address: string; city: string; distance_km: number | null; opening_hours: string } | null;
 }
 
 let cfgPromise: Promise<PublicConfig> | null = null;
