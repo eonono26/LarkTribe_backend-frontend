@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Eye, EyeOff, ArrowRight, ShieldCheck } from "lucide-react";
 import { auth } from "@/lib/auth";
+import GoogleSignInButton from "@/components/GoogleSignInButton";
 
 export default function LoginPage() {
   const router = useRouter();
@@ -86,24 +87,8 @@ export default function LoginPage() {
               Access your wishlist, order history, and saved addresses.
             </p>
 
-            <div className="grid grid-cols-2 gap-3 mb-5">
-              <button
-                type="button"
-                disabled
-                title="Configure Sign in with Apple and POST the identity token to /api/auth/social/"
-                className="flex items-center justify-center gap-2 py-3 bg-stone-100 text-xs font-semibold uppercase tracking-wide text-stone-500 opacity-60"
-              >
-                Apple ID
-              </button>
-
-              <button
-                type="button"
-                disabled
-                title="Configure GOOGLE_OAUTH_CLIENT_ID and wire the Google button SDK to POST the id_token to /api/auth/social/"
-                className="flex items-center justify-center gap-2 py-3 bg-stone-100 text-xs font-semibold uppercase tracking-wide text-stone-500 opacity-60"
-              >
-                G Google
-              </button>
+            <div className="mb-5">
+              <GoogleSignInButton onSuccess={redirectForRole} onError={setError} />
             </div>
 
             <div className="flex items-center gap-3 mb-5">
