@@ -84,6 +84,7 @@ export interface DeliveryQuote {
 let cfgPromise: Promise<PublicConfig> | null = null;
 
 export const features = {
+  recommendedForYou: (limit = 8) => req<ProductListItem[]>("/ai/recommended-for-you/?limit=" + limit),
   publicConfig: () => (cfgPromise ??= req<PublicConfig>("/integrations/public-config/").catch((e) => { cfgPromise = null; throw e; })),
 
   // ---- virtual try-on
