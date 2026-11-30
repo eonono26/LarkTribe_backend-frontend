@@ -178,7 +178,7 @@ class SizeRecommendationView(views.APIView):
         ranked.sort(key=lambda item: item[0])
         best_score, best_size = ranked[0]
         variant_sizes = list(product.variants.all())
-        matching = [variant for variant in variant_sizes if variant.size.strip().lower() == best_size.lower()]
+        matching = [variant for variant in variant_sizes if (variant.size or "").strip().lower() == best_size.lower()]
         in_stock = sum(v.stock for v in matching) > 0 if matching else (product.stock > 0 if not variant_sizes else False)
         confidence = "high" if best_score <= 0.05 else "medium" if best_score <= 0.15 else "low"
         used_measurements = [name for name, value in (("height", height), ("chest", chest), ("age", age_months)) if value is not None]
