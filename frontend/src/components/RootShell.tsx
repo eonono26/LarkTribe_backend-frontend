@@ -11,6 +11,7 @@ import Footer from "@/components/Footer";
 import MarketingScripts from "@/components/MarketingScripts";
 import ConsentBanner from "@/components/ConsentBanner";
 import WhatsAppChatButton from "@/components/WhatsAppChatButton";
+import ChatbotWidget from "@/components/ChatbotWidget";
 
 export default function RootShell({
   children,
@@ -34,6 +35,7 @@ export default function RootShell({
         <MarketingScripts />
         <ConsentBanner />
         <WhatsAppChatButton />
+        <ChatbotWidget />
       </CartProvider>
     </LocalizationProvider>
   );
