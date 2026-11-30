@@ -239,7 +239,7 @@ export const api = {
   // ==============================================================
 
   checkout: (payload: Record<string, unknown>) =>
-    request<{ order_number: string; total: string; shipping_fee: string; status: string; payment?: { status: "pending" | "error"; message: string; phone?: string } }>("/orders/checkout/", { method: "POST", body: JSON.stringify(payload) }),
+    request<{ order_number: string; total: string; shipping_fee: string; status: string; payment?: { status: "pending" | "error"; message: string; phone?: string; redirect_url?: string } }>("/orders/checkout/", { method: "POST", body: JSON.stringify(payload) }),
   paymentStatus: (orderNumber: string) =>
     request<PaymentSnapshot>(`/orders/${orderNumber}/payment-status/`),
   payWithMpesa: (orderNumber: string, phone: string) =>
