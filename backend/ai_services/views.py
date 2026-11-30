@@ -32,7 +32,10 @@ class RecommendedForYouView(views.APIView):
     permission_classes = [permissions.AllowAny]
 
     def get(self, request):
-        session_key = request.query_params.get("session_key", "")
+        session_key = request.query_params.get("session_key", "") or request.session.session_key or ""
+        if not session_key and not request.user.is_authenticated:
+            request.session.save()
+            session_key = request.session.session_key or ""
         products = recommendations.recommend_for_user(
             user=request.user if request.user.is_authenticated else None,
             session_key=session_key,
