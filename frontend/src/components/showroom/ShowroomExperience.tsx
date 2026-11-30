@@ -132,11 +132,11 @@ export default function ShowroomExperience({ wings }: { wings: StoreWing[] }) {
 
       <Link href="/shop" className="absolute bottom-4 right-4 z-10 bg-white/90 backdrop-blur px-4 py-3 text-[10px] uppercase tracking-widest hover:bg-white shadow-sm sm:bottom-auto sm:top-3 sm:right-3">Grid view</Link>
 
-      {loading && <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-10 bg-white/90 px-4 py-2 text-[11px] tracking-wide shadow-sm">Preparing the collection… {Math.round((progress.done / progress.total) * 100)}%</div>}
+      {loading && <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-10 bg-white/90 px-4 py-2 text-[11px] tracking-wide shadow-sm">Loading · {Math.round((progress.done / progress.total) * 100)}%</div>}
 
       {hint && !loading && !selected && (
         <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 bg-black/75 text-white px-5 py-3 text-xs text-center max-w-[90vw]" onClick={() => setHint(false)}>
-          Drag to look · W A S D to walk · tap a department above to jump · tap any piece to pick it up and turn it in your hands
+          Drag to explore · Select a piece to inspect
         </div>
       )}
 
@@ -170,7 +170,7 @@ export default function ShowroomExperience({ wings }: { wings: StoreWing[] }) {
             <p className="mt-1 text-lg">{formatPrice(parseFloat(selected.price) || 0)}</p>
 
             <p className="mt-5 mb-2 text-[10px] uppercase tracking-widest text-stone-500 flex items-center gap-1.5"><RotateCw size={12} /> Turn it · drag the product in any direction</p>
-            {!hasTrue360 && <p className="mb-3 text-[10px] leading-relaxed text-stone-400">Photo-based preview. A true 360° view appears when this product has a 3D model or turntable images.</p>}
+            {!hasTrue360 && <p className="mb-3 text-[10px] leading-relaxed text-stone-400"></p>}
             <div className="flex flex-wrap gap-1.5">
               {views.map((v, i) => <button key={i} onClick={() => { setView(v.k); engine.current?.setInspectView(v.k); }} className={`px-3 py-1.5 text-[10px] uppercase tracking-wider border ${view === v.k ? "bg-black text-white border-black" : "border-stone-200 hover:border-stone-500"}`}>{v.label}</button>)}
               <button onClick={() => engine.current?.zoomInspect(-0.25)} aria-label="Zoom out" className="px-2.5 border border-stone-200 hover:border-stone-500"><Minus size={13} /></button>
