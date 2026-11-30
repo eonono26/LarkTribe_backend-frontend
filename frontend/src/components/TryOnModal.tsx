@@ -113,6 +113,7 @@ export default function TryOnModal({ product, initialColor, onClose }: Props) {
       }
       const label = [forColor, ...look.outfit.map((o) => o.name)].filter(Boolean).join(" + ") || product.name;
       setRenders((r) => { setActiveIdx(r.length); return [...r, { look, color: forColor, label }]; });
+      setHasAvatar(true);
       setPhase("result");
       trackEvent("TryOn", { id: product.id, name: product.name });
     } catch (e) {
