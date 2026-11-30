@@ -39,15 +39,17 @@ function Newsletter() {
 
 export default function Footer() {
   const pathname = usePathname() || "/";
-  const [social, setSocial] = useState<{ instagram: string; facebook: string; tiktok: string } | null>(null);
-  useEffect(() => { features.publicConfig().then((config) => setSocial(config.social)).catch(() => {}); }, []);
+  const [social, setSocial] = useState<{ instagram: string; facebook: string; tiktok: string } | null>(null);\n  const [logoUrl, setLogoUrl] = useState("");
+  useEffect(() => { features.publicConfig().then((config) => { setSocial(config.social); setLogoUrl(config.logo_url || ""); }).catch(() => {}); }, []);
   if (pathname.startsWith("/admin") || pathname.startsWith("/vendor") || pathname.startsWith("/driver")) return null;
 
   return (
     <footer className="border-t hair bg-white pb-20 lg:pb-0">
       <div className="page-x py-10 md:py-14 grid gap-8 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
-          <p className="tracking-[0.22em] uppercase text-xl" style={{ fontFamily: "var(--font-display)" }}>LarkTribe</p>
+          <Link href="/" aria-label="LarkTribe home" className="inline-flex min-h-10 items-center">
+            {logoUrl ? <img src={logoUrl} alt="LarkTribe" className="max-h-12 max-w-[190px] object-contain" /> : <span className="tracking-[0.22em] uppercase text-xl" style={{ fontFamily: "var(--font-display)" }}>LarkTribe</span>}
+          </Link>
           <p className="t-body text-[var(--color-stone)] mt-4 max-w-sm">Hear when the rail changes. New pieces, first.</p>
           <Newsletter />
           {social && Object.values(social).some(Boolean) && (
