@@ -25,7 +25,7 @@ def is_configured():
     placeholder_url = not parsed.hostname or parsed.hostname.endswith(".example")
     production_url_ready = parsed.scheme == "https" and not local_url and not placeholder_url
     site_ready = bool(site_url) and (settings.DEBUG or production_url_ready)
-    return bool(settings.STRIPE_SECRET_KEY and settings.STRIPE_WEBHOOK_SECRET and site_ready)
+    return bool(settings.STRIPE_SECRET_KEY and settings.STRIPE_WEBHOOK_SECRET and settings.STRIPE_CURRENCY == "kes" and site_ready)
 
 
 def create_checkout_session(order):
