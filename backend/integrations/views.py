@@ -15,7 +15,7 @@ from catalog.models import Product
 from catalog.serializers import ProductListSerializer
 from analytics.models import BehaviorEvent
 from .utils import haversine_km, delivery_quote
-from orders import mpesa
+from orders import mpesa, stripe_payments
 
 
 def _haversine_km(lat1, lon1, lat2, lon2):
@@ -112,7 +112,7 @@ class PublicConfigView(views.APIView):
             },
             "payments": {
                 "mpesa": mpesa.is_configured(),
-                "card_providers": ["stripe"] if settings.STRIPE_SECRET_KEY and settings.STRIPE_WEBHOOK_SECRET else [],
+                "card_providers": ["stripe"] if stripe_payments.is_configured() else [],
                 "cod": True,
             },
             "features": {
