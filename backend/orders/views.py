@@ -186,7 +186,7 @@ class CheckoutView(views.APIView):
         if method == Order.PaymentMethod.MPESA:
             body["payment"] = _start_mpesa_payment(order, mpesa_phone)
         elif method == Order.PaymentMethod.CARD:
-            body["payment"] = stripe_payment
+            body["payment"] = card_payment
         return Response(body, status=status.HTTP_201_CREATED)
 
 
