@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Eye, Minus, Plus, RotateCw, ShoppingBag, X } from "lucide-react";
 import { createShowroom, type InspectView, type ShowWing } from "@/components/showroom/engine";
 import { backImage, productImage, type StoreWing } from "@/components/showroom/data";
@@ -19,7 +18,6 @@ type Engine = ReturnType<typeof createShowroom>;
 export default function ShowroomExperience({ wings }: { wings: StoreWing[] }) {
   const host = useRef<HTMLDivElement>(null);
   const engine = useRef<Engine | null>(null);
-  const router = useRouter();
   const { formatPrice } = useLocalization();
   const { addItem } = useCart();
   const [selected, setSelected] = useState<ProductListItem | null>(null);
@@ -48,7 +46,7 @@ export default function ShowroomExperience({ wings }: { wings: StoreWing[] }) {
     }));
     try {
       engine.current = createShowroom(host.current, data, {
-        onSelect: (id) => { const p = byId.get(id); if (!p) return; router.push(`/product/${p.slug}`); },
+        onSelect: (id) => { const p = byId.get(id); if (!p) return; setSelected(p); setView("front"); setAdded(false); setErr(""); },
         onLocation: (w, b) => setLoc({ w, b }),
         onHover: (id, x, y) => { const p = id != null ? byId.get(id) : null; setHover(p ? { p, x, y } : null); },
         onProgress: (done, total) => setProgress({ done, total }),
