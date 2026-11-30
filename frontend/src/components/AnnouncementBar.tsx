@@ -39,10 +39,13 @@ export default function AnnouncementBar() {
       <div className="mx-auto flex min-h-7 max-w-screen-2xl items-center justify-center gap-3 text-[10px] sm:text-[11px]">
         <p className="min-w-0 flex-1 truncate text-center tracking-wide">
           {strip ? (
-            <>
-              {strip.title}{strip.description && <> · {strip.description}</>}
-              {coupon && <> · {coupon.percent_off ? `${coupon.percent_off}% off` : coupon.amount_off ? `${formatPrice(Number(coupon.amount_off))} off` : ""} with {coupon.code}</>}
-            </>
+            strip.link_url ? (
+              <Link href={strip.link_url} className="hover:underline">
+                {strip.title}{strip.description && <> · {strip.description}</>}{strip.cta_label && <> · {strip.cta_label}</>}
+              </Link>
+            ) : (
+              <>{strip.title}{strip.description && <> · {strip.description}</>}</>
+            )
           ) : coupon ? (
             <>A little something for your next order: {coupon.percent_off ? `${coupon.percent_off}% off` : coupon.amount_off ? `${formatPrice(Number(coupon.amount_off))} off` : "special savings"} · Code {coupon.code}</>
           ) : (
