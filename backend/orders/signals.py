@@ -1,3 +1,4 @@
+from django.db import transaction
 from django.db.models.signals import pre_save, post_save
 from django.dispatch import receiver
 from .models import Order
@@ -5,14 +6,13 @@ from .models import Order
 
 @receiver(pre_save, sender=Order)
 def notify_on_status_change(sender, instance, **kwargs):
-    """Order Tracking: push/email/in-app notification whenever admin/vendor changes status."""
-    if not instance.pk or not instance.user_id:
+    """Record the previous state and notify signed-in customers in-app."""
+    if not instance.pk:
+        instance._previous_status = None
         return
-    try:
-        previous = Order.objects.get(pk=instance.pk)
-    except Order.DoesNotExist:
-        return
-    if previous.status == instance.status:
+    previous = Order.objects.filter(pk=instance.pk).values("status").first()
+    instance._previous_status = previous["status"] if previous else None
+    if not instance.user_id or not previous or previous["status"] == instance.status:
         return
     from notifications.utils import notify
     from notifications.models import Notification
@@ -24,6 +24,17 @@ def notify_on_status_change(sender, instance, **kwargs):
         channel=Notification.Channel.IN_APP,
         link=f"/orders/{instance.order_number}",
     )
+
+
+@receiver(post_save, sender=Order)
+def send_whatsapp_order_update(sender, instance, created, **kwargs):
+    """Send a transactional template only after an opted-in order is committed."""
+    previous_status = getattr(instance, "_previous_status", None)
+    if not created and previous_status == instance.status:
+        return
+    from .whatsapp import send_order_update
+    order_id = instance.pk
+    transaction.on_commit(lambda: send_order_update(order_id))
 
 
 @receiver(post_save, sender=Order)
