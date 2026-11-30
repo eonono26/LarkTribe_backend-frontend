@@ -71,7 +71,7 @@ export default function ProductTile({ product, priority = false }: { product: Pr
           <button type="button" onClick={() => setQuick(true)} className="font-label-sm text-label-sm uppercase tracking-wider text-primary hover:underline">Quick view</button>
           {product.has_3d ? (
             <Link href={`${href}#3d`} className="font-label-sm text-label-sm uppercase tracking-widest text-primary hover:underline flex items-center gap-1">
-              <span className="material-symbols-outlined text-[14px]">view_in_ar</span> Try on
+              <span className="material-symbols-outlined text-[14px]">view_in_ar</span> View in 3D
             </Link>
           ) : (
             product.colors?.length > 0 && <span className="font-label-sm text-label-sm uppercase tracking-widest text-secondary">{product.colors.length} {product.colors.length === 1 ? "colour" : "colours"}</span>
