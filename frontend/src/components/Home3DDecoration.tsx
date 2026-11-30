@@ -11,6 +11,8 @@ export default function Home3DDecoration() {
     const node = host.current;
     if (!node) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // The ornament is desktop-only; skip WebGL setup entirely on smaller screens.
+    if (!window.matchMedia("(min-width: 1280px)").matches || node.clientWidth < 1 || node.clientHeight < 1) return;
     let visible = true;
     let frame = 0;
     let targetX = 0;
@@ -72,8 +74,11 @@ export default function Home3DDecoration() {
     observer.observe(node);
     const visibility = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
-      if (visible && !reduced) animate();
-      else if (frame) cancelAnimationFrame(frame);
+      if (visible && !reduced && !frame) animate();
+      else if (!visible && frame) {
+        cancelAnimationFrame(frame);
+        frame = 0;
+      }
     }, { threshold: 0.05 });
     visibility.observe(node);
 
