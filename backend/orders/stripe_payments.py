@@ -132,3 +132,41 @@ def verify_webhook_signature(payload, signature_header, tolerance=300):
 
 def minor_units(amount):
     return int((Decimal(amount) * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+
+
+def verify_and_apply_order(order):
+    """Verify an existing Checkout Session with Stripe before changing order state."""
+    if not is_configured() or not order.card_reference:
+        return False
+    try:
+        response = requests.get(
+            f"{STRIPE_API}/checkout/sessions/{order.card_reference}",
+            auth=(settings.STRIPE_SECRET_KEY, ""),
+            timeout=8,
+        )
+        data = response.json()
+    except (requests.RequestException, ValueError) as exc:
+        raise StripePaymentError("Card payment verification is temporarily unavailable.") from exc
+    if not response.ok:
+        raise StripePaymentError("Stripe could not verify this payment yet.")
+    try:
+        paid_amount = int(data.get("amount_total") or 0)
+    except (TypeError, ValueError):
+        return False
+    valid = (
+        data.get("status") == "complete"
+        and data.get("payment_status") == "paid"
+        and paid_amount == int((Decimal(order.total) * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+        and str(data.get("currency") or "").lower() == settings.STRIPE_CURRENCY
+    )
+    if not valid:
+        return False
+    Order = type(order)
+    with transaction.atomic():
+        current = Order.objects.select_for_update().get(pk=order.pk)
+        if current.card_provider != "stripe" or current.card_reference != order.card_reference:
+            return False
+        if current.status == Order.Status.PENDING_PAYMENT:
+            current.status = Order.Status.PAID
+            current.save(update_fields=["status", "updated_at"])
+        return current.status == Order.Status.PAID
