@@ -12,7 +12,6 @@ export const metadata: Metadata = {
   description: siteDescription,
   applicationName: "LarkTribe",
   keywords: ["LarkTribe", "fashion Kenya", "baby clothes", "kids clothing", "women's fashion", "men's fashion", "3D shopping"],
-  alternates: { canonical: "/" },
   openGraph: {
     type: "website",
     url: siteUrl,
@@ -33,6 +32,32 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en-KE">
       <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "OnlineStore",
+            name: "LarkTribe",
+            url: "https://larktribe.com",
+            description: siteDescription,
+            areaServed: { "@type": "Country", name: "Kenya" },
+            currenciesAccepted: "KES",
+          }) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "WebSite",
+            name: "LarkTribe",
+            url: "https://larktribe.com",
+            potentialAction: {
+              "@type": "SearchAction",
+              target: "https://larktribe.com/search?q={search_term_string}",
+              "query-input": "required name=search_term_string",
+            },
+          }) }}
+        />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
