@@ -60,8 +60,8 @@ class LoginView(TokenObtainPairView):
 
 
 class SocialAuthView(views.APIView):
-    """Registration & Login via Google or Apple: verifies the provider's id_token,
-    finds-or-creates the local account, and returns our own JWT pair."""
+    """Registration & Login via Google: verifies the ID token, finds or creates
+    the local account, and returns our own JWT pair."""
     permission_classes = [permissions.AllowAny]
 
     def post(self, request):
