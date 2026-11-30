@@ -58,8 +58,8 @@ export default function TryOnModal({ product, initialColor, onClose }: Props) {
     setLoggedIn(isLoggedIn());
     features.tryOnConfig().then(setCfg).catch(() => {});
     if (isLoggedIn()) {
-      auth.me().then((u) => setProfilePhoto((u as { profile_picture_url?: string | null }).profile_picture_url || null)).catch(() => {});
-      features.tryOnAvatar().then((value) => setHasAvatar(value.has_avatar)).catch(() => setHasAvatar(false));
+      auth.me().then((u) => { if (!cancelled.current) setProfilePhoto((u as { profile_picture_url?: string | null }).profile_picture_url || null); }).catch(() => {});
+      features.tryOnAvatar().then((value) => { if (!cancelled.current) setHasAvatar(value.has_avatar); }).catch(() => { if (!cancelled.current) setHasAvatar(false); });
     }
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
