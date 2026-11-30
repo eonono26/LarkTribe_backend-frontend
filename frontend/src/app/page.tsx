@@ -9,6 +9,7 @@ import StoryBar from "@/components/rail/StoryBar";
 import ShopTheLook from "@/components/rail/ShopTheLook";
 import BlurWords from "@/components/rail/BlurWords";
 import HeroCarousel from "@/components/HeroCarousel";
+import Home3DDecoration from "@/components/Home3DDecoration";
 
 export const revalidate = 60;
 
@@ -70,7 +71,10 @@ export default async function HomePage() {
     <main className="ds-classic w-full bg-surface-container-lowest min-h-screen">
       <div className="flex flex-col w-full">
         {/* HERO — slides on its own; images only, each one a link */}
-        <HeroCarousel campaigns={heroSlides} />
+        <div className="relative w-full">
+          <HeroCarousel campaigns={heroSlides} />
+          <Home3DDecoration />
+        </div>
 
         {/* 02 — PILLARS */}
         <section className="w-full bg-surface-container-lowest pt-space-lg pb-space-lg">
