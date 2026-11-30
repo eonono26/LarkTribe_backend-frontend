@@ -199,8 +199,8 @@ class TryOnAvatarStatusView(views.APIView):
         look = TryOnLook.objects.filter(
             user_id=request.user.id,
             avatar_url__gt="",
-            avatar_created_at__gte=timezone.now() - timedelta(days=AVATAR_REUSE_DAYS),
-        ).order_by("-created_at").first()
+            avatar_avatar_created_at__gte=timezone.now() - timedelta(days=AVATAR_REUSE_DAYS),
+        ).order_by("-avatar_created_at").first()
         return Response({
             "has_avatar": bool(look),
             "created_at": look.created_at.isoformat() if look else None,
@@ -232,7 +232,7 @@ class TryOnCreateView(views.APIView):
         existing_avatar = TryOnLook.objects.filter(
             **owner,
             avatar_url__gt="",
-            created_at__gte=timezone.now() - timedelta(days=AVATAR_REUSE_DAYS),
+            avatar_created_at__gte=timezone.now() - timedelta(days=AVATAR_REUSE_DAYS),
         ).order_by("-created_at").first()
 
         if existing_avatar:
