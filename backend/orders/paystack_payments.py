@@ -45,9 +45,12 @@ def create_checkout_session(order):
             verify_and_apply_order(order)
             raise PaystackPaymentError("This card payment has already been confirmed.")
         if existing_status in ("pending", "ongoing"):
-            raise PaystackPaymentError("A card payment is already in progress. Complete it or wait for it to expire.")
+            if order.card_redirect_url:
+                return {"status": "pending", "provider": "paystack", "reference": order.card_reference, "redirect_url": order.card_redirect_url, "message": "Continue your secure Paystack payment."}
+            raise PaystackPaymentError("A card payment is already in progress. Please check its status.")
         order.card_reference = ""
-        order.save(update_fields=["card_reference", "updated_at"])
+        order.card_redirect_url = ""
+        order.save(update_fields=["card_reference", "card_redirect_url", "updated_at"])
     amount = minor_units(order.total)
     minimum_amount = 300 if settings.PAYSTACK_CURRENCY == "KES" else 1
     if amount < minimum_amount:
@@ -85,7 +88,8 @@ def create_checkout_session(order):
         raise PaystackPaymentError("Card payment could not be started. Please try again.")
     order.card_provider = "paystack"
     order.card_reference = reference
-    order.save(update_fields=["card_provider", "card_reference", "updated_at"])
+    order.card_redirect_url = details["authorization_url"]
+    order.save(update_fields=["card_provider", "card_reference", "card_redirect_url", "updated_at"])
     return {
         "status": "pending",
         "provider": "paystack",
