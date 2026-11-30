@@ -11,13 +11,20 @@ export default function ConsentBanner() {
 
   useEffect(() => {
     let alive = true;
+    const open = () => {
+      features.publicConfig().then((config) => {
+        if (alive && (config.meta_pixel_id || config.tiktok_pixel_id)) setShow(true);
+      }).catch(() => {});
+    };
+    const handleOpen = () => open();
+    window.addEventListener("lt-consent-open", handleOpen);
     try {
-      if (localStorage.getItem(MARKETING_CONSENT_KEY)) return;
-    } catch { return; }
-    features.publicConfig().then((c) => {
-      if (alive && (c.meta_pixel_id || c.tiktok_pixel_id)) setShow(true);
-    }).catch(() => {});
-    return () => { alive = false; };
+      if (!localStorage.getItem(MARKETING_CONSENT_KEY)) open();
+    } catch { /* keep the banner closed when storage is unavailable */ }
+    return () => {
+      alive = false;
+      window.removeEventListener("lt-consent-open", handleOpen);
+    };
   }, []);
 
   if (!show) return null;
