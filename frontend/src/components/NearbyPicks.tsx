@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { MapPin, Loader2 } from "lucide-react";
 import { features } from "@/lib/features-api";
-import ProductRow from "@/components/ProductRow";
+import ProductTile from "@/components/ProductTile";
 import type { ProductListItem } from "@/lib/types";
 
 export default function NearbyPicks() {
@@ -51,7 +51,13 @@ export default function NearbyPicks() {
       </div>
       {products.length > 0 && (
         <div className="mt-5">
-          <ProductRow eyebrow="Near you" title="Popular in your area" products={products.slice(0, 10)} arrows />
+          <div className="mb-4">
+            <p className="t-label-sm uppercase tracking-widest text-stone-500">Near you</p>
+            <h2 className="font-editorial text-2xl">Popular in your area</h2>
+          </div>
+          <div className="grid grid-cols-2 gap-x-3 gap-y-6 md:grid-cols-4 md:gap-x-5">
+            {products.slice(0, 8).map((product, index) => <ProductTile key={product.id} product={product} priority={index < 4} />)}
+          </div>
         </div>
       )}
     </section>
