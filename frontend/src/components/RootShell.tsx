@@ -8,6 +8,8 @@ import Header from "@/components/Header";
 import TopBarOffset from "@/components/TopBarOffset";
 import CartDrawer from "@/components/CartDrawer";
 import Footer from "@/components/Footer";
+import MarketingScripts from "@/components/MarketingScripts";
+import ConsentBanner from "@/components/ConsentBanner";
 
 export default function RootShell({
   children,
@@ -28,6 +30,8 @@ export default function RootShell({
         <main className="min-h-[60vh]">{children}</main>
         <Footer />
         <CartDrawer />
+        <MarketingScripts />
+        <ConsentBanner />
       </CartProvider>
     </LocalizationProvider>
   );
