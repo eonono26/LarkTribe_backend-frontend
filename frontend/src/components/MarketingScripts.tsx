@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { features } from "@/lib/features-api";
 import { hasMarketingConsent, MARKETING_CONSENT_KEY } from "@/lib/tracking";
 
-type W = Window & { fbq?: (...a: unknown[]) => void; ttq?: { page: () => void } };
+type W = Window & { fbq?: (...a: unknown[]) => void; ttq?: { page: () => void; enableCookie?: () => void; disableCookie?: () => void } };
 
 function inject(id: string, code: string) {
   if (document.getElementById(id)) return;
@@ -32,18 +32,29 @@ export default function MarketingScripts() {
 
   useEffect(() => {
     let cancelled = false;
+    const w = window as W;
     const boot = async () => {
-      if (!hasMarketingConsent()) return;
+      if (!hasMarketingConsent()) {
+        try { w.fbq?.("consent", "revoke"); w.ttq?.disableCookie?.(); } catch { /* ignore */ }
+        setLoaded(false);
+        return;
+      }
       try {
         const cfg = await features.publicConfig();
         if (cancelled) return;
-        if (cfg.meta_pixel_id) inject("meta-pixel", metaCode(cfg.meta_pixel_id));
-        if (cfg.tiktok_pixel_id) inject("tiktok-pixel", tiktokCode(cfg.tiktok_pixel_id));
+        if (cfg.meta_pixel_id) {
+          inject("meta-pixel", metaCode(cfg.meta_pixel_id));
+          w.fbq?.("consent", "grant");
+        }
+        if (cfg.tiktok_pixel_id) {
+          inject("tiktok-pixel", tiktokCode(cfg.tiktok_pixel_id));
+          w.ttq?.enableCookie?.();
+        }
         setLoaded(true);
       } catch { /* no config -> no pixels */ }
     };
     boot();
-    const onConsent = () => boot();
+    const onConsent = () => { void boot(); };
     window.addEventListener("lt-consent", onConsent);
     return () => { cancelled = true; window.removeEventListener("lt-consent", onConsent); };
   }, []);
