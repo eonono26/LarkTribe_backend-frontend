@@ -17,8 +17,8 @@ class MpesaTransactionInline(admin.TabularInline):
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ["order_number", "status", "payment_method", "whatsapp_updates_opt_in", "mpesa_receipt", "total", "created_at"]
-    list_filter = ["status", "payment_method", "whatsapp_updates_opt_in"]
+    list_display = ["order_number", "status", "payment_method", "card_provider", "whatsapp_updates_opt_in", "mpesa_receipt", "total", "created_at"]
+    list_filter = ["status", "payment_method", "card_provider", "whatsapp_updates_opt_in"]
     search_fields = ["order_number", "mpesa_receipt", "shipping_phone"]
     list_editable = ["whatsapp_updates_opt_in"]
     inlines = [OrderItemInline, MpesaTransactionInline]
