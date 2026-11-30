@@ -56,7 +56,7 @@ export default function TryOnModal({ product, initialColor, onClose }: Props) {
   useEffect(() => {
     cancelled.current = false;
     setLoggedIn(isLoggedIn());
-    features.tryOnConfig().then(setCfg).catch(() => {});
+    features.tryOnConfig().then((value) => { if (!cancelled.current) setCfg(value); }).catch(() => {});
     if (isLoggedIn()) {
       auth.me().then((u) => { if (!cancelled.current) setProfilePhoto((u as { profile_picture_url?: string | null }).profile_picture_url || null); }).catch(() => {});
       features.tryOnAvatar().then((value) => { if (!cancelled.current) setHasAvatar(value.has_avatar); }).catch(() => { if (!cancelled.current) setHasAvatar(false); });
