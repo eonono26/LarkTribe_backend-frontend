@@ -40,6 +40,7 @@ export default function CheckoutPage() {
     payment_method: "mpesa",
   });
   const [mpesaPhone, setMpesaPhone] = useState("");
+  const [whatsappUpdates, setWhatsappUpdates] = useState(false);
 
   const [deliveryCoords, setDeliveryCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [deliveryFee, setDeliveryFee] = useState<number | null>(null);
@@ -154,6 +155,7 @@ export default function CheckoutPage() {
       const payload: any = {
         shipping_name: form.shipping_name,
         shipping_phone: form.shipping_phone,
+        whatsapp_updates_opt_in: whatsappUpdates,
         shipping_address: form.shipping_address,
         shipping_city: form.shipping_city,
         ...(deliveryCoords ? { shipping_lat: deliveryCoords.lat, shipping_lng: deliveryCoords.lng } : {}),
@@ -248,6 +250,10 @@ export default function CheckoutPage() {
                 <div className="space-y-3">
                   <input placeholder="Full name" value={form.shipping_name} onChange={e => setForm({ ...form, shipping_name: e.target.value })} className={inputClass} />
                   <input placeholder="Phone number" value={form.shipping_phone} onChange={e => setForm({ ...form, shipping_phone: e.target.value })} className={inputClass} />
+                  <label className="flex items-start gap-2 text-xs leading-relaxed text-stone-500">
+                    <input type="checkbox" checked={whatsappUpdates} onChange={e => setWhatsappUpdates(e.target.checked)} className="mt-0.5" />
+                    <span>Send my order updates on WhatsApp.</span>
+                  </label>
                   <input placeholder="Delivery address" value={form.shipping_address} onChange={e => setForm({ ...form, shipping_address: e.target.value })} className={inputClass} />
                   <input placeholder="Town / City" value={form.shipping_city} onChange={e => setForm({ ...form, shipping_city: e.target.value })} className={inputClass} />
                   <div className="flex flex-wrap items-center gap-3">
