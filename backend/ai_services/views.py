@@ -378,7 +378,7 @@ class AdminAIDashboardView(views.APIView):
             )
             .exclude(city="")
             .values("city")
-            .annotate(visits=Count("id"), sessions=Count("session_key", distinct=True))
+            .annotate(visits=Count("id"), shoppers=Count("user", distinct=True))
             .order_by("-visits")[:10]
         )
         segment_breakdown = {}
