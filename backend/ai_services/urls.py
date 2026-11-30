@@ -9,6 +9,7 @@ urlpatterns = [
     path("search/", views.SmartSearchView.as_view(), name="ai-smart-search"),
     path("image-search/", views.ImageSearchView.as_view(), name="ai-image-search"),
     path("chatbot/", views.ChatbotView.as_view(), name="ai-chatbot"),
+    path("size-recommendation/", views.SizeRecommendationView.as_view(), name="ai-size-recommendation"),
 
     # vendor-facing (AI Sales Insights)
     path("vendor/pricing-suggestions/", views.VendorPricingSuggestionsView.as_view(), name="ai-vendor-pricing"),
