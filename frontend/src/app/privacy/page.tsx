@@ -21,7 +21,7 @@ const SECTIONS = [
   },
   {
     title: "6. Marketing and social links",
-    body: "Meta and TikTok advertising pixels are activated only after you accept marketing cookies. You can change your choice at any time using Cookie settings in the footer. WhatsApp click-to-chat opens the WhatsApp app or website; messages you send there are also subject to WhatsApp's privacy terms.",
+    body: "Meta and TikTok advertising pixels are activated only after you accept marketing cookies. You can change your choice at any time using Cookie settings in the footer. WhatsApp click-to-chat opens the WhatsApp app or website. Transactional order updates are sent only if you explicitly opt in at checkout; messages are processed by WhatsApp under its privacy terms.",
   },
   {
     title: "7. Your choices",
