@@ -67,6 +67,7 @@ class CheckoutSerializer(serializers.Serializer):
     payment_method = serializers.ChoiceField(choices=Order.PaymentMethod.choices)
     shipping_name = serializers.CharField(max_length=150)
     shipping_phone = serializers.CharField(max_length=20)
+    whatsapp_updates_opt_in = serializers.BooleanField(required=False, default=False)
     shipping_address = serializers.CharField()
     shipping_city = serializers.CharField(max_length=100)
     shipping_lat = serializers.DecimalField(max_digits=9, decimal_places=6, required=False, allow_null=True)
