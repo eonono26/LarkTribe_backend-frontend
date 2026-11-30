@@ -48,55 +48,30 @@ export default function AnnouncementBar() {
     return () => { off = true; };
   }, []);
 
-  if (dismissed || !data || (!data.strip && !data.coupon)) return null;
-  const { strip, coupon } = data;
-  const off = coupon ? (coupon.percent_off ? `${coupon.percent_off}% Off` : coupon.amount_off ? `${formatPrice(Number(coupon.amount_off))} Off` : "") : "";
+  if (dismissed) return null;
+  const { strip, coupon } = data ?? { strip: null, coupon: null };
 
   return (
-    <div className="bg-stone-950 text-stone-300 text-[11px] py-2.5 page-x tracking-wider uppercase font-medium border-b border-stone-800/80 font-sans">
-      <div className="w-full flex items-center justify-between gap-3">
-        <div className="hidden md:flex items-center space-x-4 text-stone-400 shrink-0">
-          <span className="flex items-center gap-1.5">
-            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block" />
-            <span>{currencyCode || "KES"}</span>
-          </span>
-          {coupon && (
+    <div className="bg-white text-stone-700 border-b border-stone-200 px-4 py-1 font-sans">
+      <div className="mx-auto flex min-h-7 max-w-screen-2xl items-center justify-center gap-3 text-[10px] sm:text-[11px]">
+        <p className="min-w-0 flex-1 truncate text-center tracking-wide">
+          {strip ? (
             <>
-              <span className="text-stone-700">|</span>
-              <span className="tracking-normal normal-case">
-                Code: <strong className="text-white font-semibold">{coupon.code}</strong>{off && <> for {off}</>}
-              </span>
+              {strip.title}{strip.description && <> · {strip.description}</>}
+              {coupon && <> · {coupon.percent_off ? `${coupon.percent_off}% off` : coupon.amount_off ? `${formatPrice(Number(coupon.amount_off))} off` : ""} with {coupon.code}</>}
             </>
+          ) : coupon ? (
+            <>A little something for your next order: {coupon.percent_off ? `${coupon.percent_off}% off` : coupon.amount_off ? `${formatPrice(Number(coupon.amount_off))} off` : "special savings"} · Code {coupon.code}</>
+          ) : (
+            <>Discover the LarkTribe experience on the app.</>
           )}
-        </div>
-
-        <div className="flex-1 text-center truncate px-1 sm:px-3 text-stone-200">
-          {strip && (
-            strip.link_url ? (
-              <Link href={strip.link_url} className="hover:text-white transition">
-                {strip.title}{strip.description && <> • {strip.description}</>}{strip.cta_label && <span className="underline underline-offset-2 ml-2">{strip.cta_label}</span>}
-              </Link>
-            ) : (
-              <>{strip.title}{strip.description && <> • {strip.description}</>}</>
-            )
-          )}
-        </div>
-
-        <div className="hidden lg:flex items-center space-x-5 text-stone-400 shrink-0">
-          <a className="hover:text-white transition" href="/contact">
-            Client Services
-          </a>
-          <a className="hover:text-white transition" href="/delivery">
-            Showrooms
-          </a>
-          <button
-            aria-label="Dismiss announcement"
-            onClick={() => setDismissed(true)}
-            className="text-stone-500 hover:text-stone-300 transition"
-          >
-            <X className="w-3.5 h-3.5" strokeWidth={1.8} />
-          </button>
-        </div>
+        </p>
+        <Link href="/download" className="shrink-0 border border-stone-900 px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-stone-900 transition hover:bg-stone-900 hover:text-white">
+          Open the app
+        </Link>
+        <button aria-label="Dismiss announcement" onClick={() => setDismissed(true)} className="shrink-0 text-stone-400 hover:text-black">
+          <X className="h-3.5 w-3.5" strokeWidth={1.8} />
+        </button>
       </div>
     </div>
   );
