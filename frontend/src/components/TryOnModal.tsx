@@ -295,8 +295,9 @@ export default function TryOnModal({ product, initialColor, onClose }: Props) {
                   </span>
                 </label>
 
+                {cfg && !cfg.enabled && <p className="text-xs text-stone-500">Virtual try-on is not configured yet.</p>}
                 {error && <p className="text-xs text-red-700">{error}</p>}
-                <button onClick={() => run(color)} disabled={!consent || !file || (!selfieFile && !(useProfile && profilePhoto))}
+                <button onClick={() => run(color)} disabled={!cfg?.enabled || !consent || !file || (!selfieFile && !(useProfile && profilePhoto))}
                   className="w-full py-3.5 bg-black text-white text-[11px] uppercase tracking-widest hover:bg-stone-800 transition disabled:opacity-40">
                   Try it on
                 </button>
