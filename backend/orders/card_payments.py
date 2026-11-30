@@ -32,6 +32,8 @@ def create_checkout_session(order):
     if not providers:
         raise CardPaymentError("Card payments are not configured yet.")
     provider = providers[0]
+    if order.card_provider and order.card_provider != provider:
+        raise CardPaymentError("This order already has a payment session with another provider. Complete it or place a new order.")
     try:
         if provider == "stripe":
             return stripe_payments.create_checkout_session(order)
