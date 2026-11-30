@@ -30,6 +30,26 @@ def is_configured():
 def create_checkout_session(order):
     if not is_configured():
         raise StripePaymentError("Card payments are not configured yet.")
+    if order.card_provider == "stripe" and order.card_reference:
+        try:
+            existing_response = requests.get(
+                f"{STRIPE_API}/checkout/sessions/{order.card_reference}",
+                auth=(settings.STRIPE_SECRET_KEY, ""),
+                timeout=12,
+            )
+            existing = existing_response.json()
+        except (requests.RequestException, ValueError) as exc:
+            raise StripePaymentError("We couldn't check your existing card session. Please try again shortly.") from exc
+        if not existing_response.ok:
+            raise StripePaymentError("We couldn't check your existing card session. Please try again shortly.")
+        if existing.get("status") == "open" and existing.get("url"):
+            return {"status": "pending", "provider": "stripe", "reference": order.card_reference, "redirect_url": existing["url"], "message": "Continue to your secure card payment."}
+        if existing.get("status") == "complete":
+            if existing.get("payment_status") == "paid":
+                return {"status": "paid", "provider": "stripe", "reference": order.card_reference, "message": "Card payment has already been received."}
+            raise StripePaymentError("Your card payment is still being confirmed. Please check the order status.")
+        order.card_reference = ""
+        order.save(update_fields=["card_reference", "updated_at"])
     amount = int((Decimal(order.total) * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
     if amount < 50:
         raise StripePaymentError("The card payment amount is below Stripe's minimum.")
