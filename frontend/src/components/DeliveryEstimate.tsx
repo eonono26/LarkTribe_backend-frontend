@@ -30,9 +30,18 @@ export default function DeliveryEstimate({ subtotal = 0 }: { subtotal?: number }
           Delivery to {quote.city || "your location"}:{" "}
           <strong className="font-medium">{quote.free_shipping ? "Free" : formatPrice(quote.fee)}</strong> · {quote.eta}
         </p>
-        <p className="text-xs text-stone-500">
-          Nearest pickup point: {quote.pickup_point.name} ({quote.pickup_point.distance_km} km) · {quote.pickup_point.opening_hours}
-        </p>
+        {quote.pickup_point ? (
+          <p className="text-xs text-stone-500">
+            Nearest pickup point: {quote.pickup_point.name}
+            {quote.pickup_point.distance_km != null
+              ? ` (${quote.pickup_point.distance_km} km)`
+              : ""} · {quote.pickup_point.opening_hours}
+          </p>
+        ) : (
+          <p className="text-xs text-stone-500">
+            No nearby pickup point available.
+          </p>
+        )}
       </div>
     );
   }
