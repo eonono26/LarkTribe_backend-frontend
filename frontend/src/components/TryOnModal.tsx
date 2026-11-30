@@ -224,25 +224,6 @@ export default function TryOnModal({ product, initialColor, onClose }: Props) {
                   </div>
                 )}
 
-                {companions.length > 0 && (
-                  <div>
-                    <p className="text-[10px] uppercase tracking-widest text-stone-500 mb-2">Add to the outfit (up to 2)</p>
-                    <div className="flex gap-2 overflow-x-auto pb-1">
-                      {companions.slice(0, 6).map((c) => (
-                        <button key={c.id} onClick={() => toggleExtra(Number(c.id))} title={c.name}
-                          className={`relative shrink-0 w-14 border ${extra.includes(Number(c.id)) ? "border-black" : "border-stone-200"}`}>
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={mediaUrl(c.image || c.image_url || "")} alt={c.name} className="w-full aspect-[3/4] object-cover" />
-                          {extra.includes(Number(c.id)) && <Check size={12} className="absolute top-0.5 right-0.5 bg-black text-white p-0.5" />}
-                        </button>
-                      ))}
-                    </div>
-                    {extra.length > 0 && (
-                      <button onClick={() => run(color)} className="mt-2 text-[11px] uppercase tracking-widest underline underline-offset-4">Preview full outfit</button>
-                    )}
-                  </div>
-                )}
-
                 <div className="mt-auto flex flex-wrap gap-2">
                   <button onClick={toggleSave} className="flex items-center gap-1.5 px-4 py-2.5 border border-stone-300 text-[11px] uppercase tracking-widest hover:border-black transition">
                     <Heart size={14} className={active.look.is_saved ? "fill-black" : ""} /> {active.look.is_saved ? "Saved" : "Save look"}
@@ -302,22 +283,6 @@ export default function TryOnModal({ product, initialColor, onClose }: Props) {
                     <p className="text-[10px] uppercase tracking-widest text-stone-500 mb-2">Colour <span className="text-black ml-1">{color}</span></p>
                     <div className="flex gap-2 flex-wrap">
                       {product.colors!.map((c) => <ColorSwatch key={c} color={c} size={26} shape="round" selected={color === c} onClick={() => setColor(c)} />)}
-                    </div>
-                  </div>
-                )}
-
-                {companions.length > 0 && (
-                  <div>
-                    <p className="text-[10px] uppercase tracking-widest text-stone-500 mb-2">Complete the outfit (optional)</p>
-                    <div className="flex gap-2 overflow-x-auto pb-1">
-                      {companions.slice(0, 6).map((c) => (
-                        <button key={c.id} type="button" onClick={() => toggleExtra(Number(c.id))} title={c.name}
-                          className={`relative shrink-0 w-14 border ${extra.includes(Number(c.id)) ? "border-black" : "border-stone-200"}`}>
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={mediaUrl(c.image || c.image_url || "")} alt={c.name} className="w-full aspect-[3/4] object-cover" />
-                          {extra.includes(Number(c.id)) && <Check size={12} className="absolute top-0.5 right-0.5 bg-black text-white p-0.5" />}
-                        </button>
-                      ))}
                     </div>
                   </div>
                 )}
