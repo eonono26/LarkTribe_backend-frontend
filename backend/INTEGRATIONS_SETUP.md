@@ -35,22 +35,32 @@ The assistant uses existing store answers and product/order rules first, then us
 Set:
 
 - `PUBLIC_SITE_URL` to the deployed storefront origin (not localhost)
+- `CARD_PAYMENT_PROVIDER=auto` (prefers Stripe; set to `paystack` to force the Kenya fallback)
 - `STRIPE_SECRET_KEY`
 - `STRIPE_WEBHOOK_SECRET`
 - `STRIPE_CURRENCY=kes`
 
-Hosted Checkout is enabled only when the secret, webhook secret and production storefront URL are present.
+If Stripe cannot onboard the Kenyan business or confirm payouts, configure Paystack instead:
 
-Register this webhook in Stripe:
+- `PAYSTACK_SECRET_KEY`
+- `PAYSTACK_WEBHOOK_SECRET` (the `whsec_` signing secret from Paystack)
+- `PAYSTACK_CURRENCY=KES`
+
+In `auto` mode, LarkTribe selects Stripe when fully configured, otherwise Paystack. The card option is hidden until the selected provider has its required keys and a production HTTPS storefront URL. Paystack Checkout is restricted to card channels for this card option; M-Pesa remains the separate Daraja method.
+
+Register the Stripe webhook in Stripe:
 
 `https://YOUR_API_HOST/api/orders/stripe/webhook/`
 
-Subscribe to:
+Subscribe to `checkout.session.completed` and `checkout.session.expired`.
 
-- `checkout.session.completed`
-- `checkout.session.expired`
+If using Paystack, register:
 
-The browser redirect is not treated as proof of payment. The order is marked paid only after the signed Stripe webhook is verified. Complete Stripe's Kenya/Extended Network onboarding and confirm that the connected account can accept the intended presentment currency and pay out to the business bank account.
+`https://YOUR_API_HOST/api/orders/paystack/webhook/`
+
+Subscribe to `charge.success`. The webhook signature is checked against the raw request body and the transaction is independently verified with Paystack before an order is marked paid. The amount, currency and unique reference must match the order. Paystack's Kenya documentation confirms KES checkout amounts are sent in cents (KES 5,000 = 500,000). See <https://paystack.com/docs/v2/ke/payments> and <https://paystack.com/docs/payments/webhooks/>.
+
+The browser redirect is never treated as proof of payment. Complete the chosen provider's business verification and confirm its payout route to the LarkTribe business bank account before enabling live card payments.
 
 ## 4. Instagram, Facebook and TikTok
 
