@@ -11,6 +11,8 @@ from rest_framework import permissions, status, views
 from rest_framework.response import Response
 from rest_framework.exceptions import ValidationError
 
+from .models import SiteBranding
+from rest_framework.parsers import MultiPartParser, FormParser
 from catalog.models import Product
 from catalog.serializers import ProductListSerializer
 from analytics.models import BehaviorEvent
@@ -100,8 +102,16 @@ def _catalog_feed(request, platform):
 class PublicConfigView(views.APIView):
     permission_classes = [permissions.AllowAny]
 
+    @staticmethod
+    def _logo_url(request):
+        branding = SiteBranding.objects.filter(pk=1).first()
+        if not branding or not branding.logo:
+            return ""
+        return request.build_absolute_uri(branding.logo.url)
+
     def get(self, request):
         return Response({
+            "logo_url": self._logo_url(request),
             "meta_pixel_id": settings.META_PIXEL_ID,
             "tiktok_pixel_id": settings.TIKTOK_PIXEL_ID,
             "whatsapp_number": settings.WHATSAPP_BUSINESS_NUMBER,
@@ -121,6 +131,26 @@ class PublicConfigView(views.APIView):
                 "geolocation": True,
             },
         })
+
+class SiteBrandingView(views.APIView):
+    """Admin-only upload for the public storefront logo."""
+    parser_classes = [MultiPartParser, FormParser]
+
+    def post(self, request):
+        user = request.user
+        if not user.is_authenticated or not (user.is_staff or getattr(user, "role", None) == "admin"):
+            return Response({"detail": "Administrator access required."}, status=status.HTTP_403_FORBIDDEN)
+        logo = request.FILES.get("logo")
+        if not logo:
+            return Response({"detail": "Choose a logo image to upload."}, status=status.HTTP_400_BAD_REQUEST)
+        if logo.size > 5 * 1024 * 1024:
+            return Response({"detail": "Logo must be 5MB or smaller."}, status=status.HTTP_400_BAD_REQUEST)
+        if not (logo.content_type or "").startswith("image/"):
+            return Response({"detail": "Upload a PNG, JPG, WEBP or SVG image."}, status=status.HTTP_400_BAD_REQUEST)
+        branding, _ = SiteBranding.objects.get_or_create(pk=1)
+        branding.logo = logo
+        branding.save(update_fields=["logo", "updated_at"])
+        return Response({"logo_url": request.build_absolute_uri(branding.logo.url)})
 
 
 class MetaCatalogFeedView(views.APIView):
