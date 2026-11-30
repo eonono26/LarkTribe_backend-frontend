@@ -13,6 +13,7 @@ import Home3DDecoration from "@/components/Home3DDecoration";
 import NearbyPicks from "@/components/NearbyPicks";
 import ForYouPicks from "@/components/ForYouPicks";
 import VideoShowcase from "@/components/VideoShowcase";
+import Tilt3DShowcase from "@/components/Tilt3DShowcase";
 
 export const revalidate = 60;
 
@@ -83,6 +84,14 @@ export default async function HomePage() {
           <HeroCarousel campaigns={heroSlides} />
           <Home3DDecoration />
         </div>
+
+        {/* THE COLLECTION, IN THE ROUND — restore the interactive rotating product ring */}
+        {arrivals.filter((p) => p.image || p.image_url).length >= 4 && (
+          <Tilt3DShowcase
+            products={arrivals.filter((p) => p.image || p.image_url)}
+            title="The Collection, in the Round"
+          />
+        )}
 
         {showcaseVideos.length > 0 && (
           <section className="w-full bg-white py-3 md:py-5" id="video-stories">
