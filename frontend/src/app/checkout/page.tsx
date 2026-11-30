@@ -54,7 +54,7 @@ export default function CheckoutPage() {
   const [cardEnabled, setCardEnabled] = useState(false);
 
   useEffect(() => {
-    features.publicConfig().then((config) => setCardEnabled(config.payments.card_providers.includes("stripe"))).catch(() => setCardEnabled(false));
+    features.publicConfig().then((config) => setCardEnabled(config.payments.card_providers.length > 0)).catch(() => setCardEnabled(false));
     if (isLoggedIn()) {
       setMode("member");
       setStep("delivery");
