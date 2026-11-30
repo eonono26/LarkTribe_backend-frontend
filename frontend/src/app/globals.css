@@ -651,3 +651,23 @@ h1, h2, h3, h4, h5, h6, .font-display {
 @media (prefers-reduced-motion: reduce) { .rack-sway, .takeoff-img, .story-photo { animation:none !important; } .blurwords span { opacity:1; filter:none; transform:none; } }
 .rack-ring .rack-stage { height:clamp(320px,46vw,480px); }
 @keyframes hero-fill { from { transform:scaleX(0); } to { transform:scaleX(1); } }
+
+
+/* LarkTribe responsive layout baseline: one gutter system across every route. */
+:root { --page-gutter: clamp(1rem, 4vw, 4rem); }
+.page-x, .page-shell, .container-shell, .container-shellheader { padding-inline: var(--page-gutter); }
+.container-shell { width:100%; max-width:1600px; margin-inline:auto; }
+.container-shellheader { width:100%; max-width:1920px; margin-inline:auto; }
+.page-shell { width:100%; max-width:1920px; margin-inline:auto; }
+main, section, article, aside, nav, header, footer { min-width:0; }
+img, video, canvas, iframe { max-width:100%; }
+button, a, input, select, textarea { min-width:0; }
+:focus-visible { outline:2px solid var(--color-ink); outline-offset:3px; }
+@media (max-width:639px) {
+  :root { --page-gutter:1rem; }
+  .hb { min-height:44px; padding-inline:1.1rem; }
+  .hchip { min-height:40px; padding-inline:.85rem; }
+  .account-page { padding-inline:1rem; }
+}
+@media (min-width:640px) and (max-width:1023px) { :root { --page-gutter:1.5rem; } }
+@media (prefers-reduced-motion:reduce) { html:focus-within { scroll-behavior:auto; } }
