@@ -2,6 +2,7 @@ import csv
 import math
 import secrets
 from decimal import Decimal, InvalidOperation
+from django.db.models import Count
 
 import requests
 from django.conf import settings
@@ -172,7 +173,7 @@ class DeliveryEstimateView(views.APIView):
             "standard_fee": float(standard_fee),
             "free_shipping": free,
             "eta": settings.DELIVERY_ETA_BASE,
-            "city": settings.STORE_CITY,
+            "city": _city_for_coordinates(lat, lng) or settings.STORE_CITY,
             "pickup_point": pickup,
         })
 
@@ -217,7 +218,7 @@ class PopularNearView(views.APIView):
                     event_type__in=["product_view", "click", "cart_add"],
                     product__status=Product.Status.ACTIVE,
                 ).values("product_id").order_by().annotate(
-                    signals=__import__("django.db.models", fromlist=["Count"]).Count("id")
+                    signals=Count("id")
                 ).order_by("-signals").values_list("product_id", flat=True)[:limit]
             )
             if popular_ids:
