@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import "./site-background.css";
 import RootShell from "@/components/RootShell";
 
 const siteUrl = "https://larktribe.com";
