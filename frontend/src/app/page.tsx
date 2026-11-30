@@ -55,13 +55,9 @@ export default async function HomePage() {
   } catch { /* optional video content stays hidden when unavailable */ }
 
   const latest = arrivals[0] ?? null;
-  // Campaign slides first; if there are fewer than 4, pad with the newest pieces so the hero always slides.
+  // The hero is reserved for admin-managed campaign banners only.
+  // Product photography belongs in the interactive collection/rack sections below.
   const heroSlides: Campaign[] = campaigns.filter((c) => c.image).slice(0, 6);
-  for (const p of arrivals) {
-    if (heroSlides.length >= 4) break;
-    const im = p.image_url || p.image || p.images?.[0]?.image;
-    if (im) heroSlides.push({ id: -Number(p.id) || heroSlides.length + 1000, title: sentenceCase(p.name), description: p.category_name, image: im, link_url: `/product/${p.slug}`, background_color: "#ffffff" } as unknown as Campaign);
-  }
   const kidsPieces = arrivals.filter((x) => x.age_groups?.some((g) => g.stage === "baby" || g.stage === "kids"));
   const stories = [
     { id: "new", label: "New in", href: "/shop", products: arrivals },
@@ -80,10 +76,12 @@ export default async function HomePage() {
     <main className="ds-classic w-full bg-surface-container-lowest min-h-screen">
       <div className="flex flex-col w-full">
         {/* HERO — slides on its own; images only, each one a link */}
-        <div className="relative w-full">
-          <HeroCarousel campaigns={heroSlides} />
-          <Home3DDecoration />
-        </div>
+        {heroSlides.length > 0 && (
+          <div className="relative w-full">
+            <HeroCarousel campaigns={heroSlides} />
+            <Home3DDecoration />
+          </div>
+        )}
 
         {/* THE COLLECTION, IN THE ROUND — restore the interactive rotating product ring */}
         {arrivals.filter((p) => p.image || p.image_url).length >= 4 && (
