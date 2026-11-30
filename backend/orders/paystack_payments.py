@@ -42,8 +42,9 @@ def create_checkout_session(order):
         existing = verify_transaction(order.card_reference)
         existing_status = str(existing.get("status") or "").lower()
         if existing_status == "success":
-            verify_and_apply_order(order)
-            raise PaystackPaymentError("This card payment has already been confirmed.")
+            if verify_and_apply_order(order):
+                return {"status": "paid", "provider": "paystack", "reference": order.card_reference, "message": "Card payment has already been received."}
+            raise PaystackPaymentError("This card payment is being confirmed. Check the order status shortly.")
         if existing_status in ("pending", "ongoing"):
             if order.card_redirect_url:
                 return {"status": "pending", "provider": "paystack", "reference": order.card_reference, "redirect_url": order.card_redirect_url, "message": "Continue your secure Paystack payment."}
