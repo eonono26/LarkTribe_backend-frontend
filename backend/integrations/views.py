@@ -151,25 +151,26 @@ class DeliveryEstimateView(views.APIView):
             raise ValidationError("Delivery location or subtotal is invalid.")
 
         quote = delivery_quote(lat, lng, subtotal)
-        pickup_distance = None
-        if settings.PICKUP_POINT_LATITUDE and settings.PICKUP_POINT_LONGITUDE:
-            pickup_distance = haversine_km(settings.PICKUP_POINT_LATITUDE, settings.PICKUP_POINT_LONGITUDE, lat, lng)
-
-        pickup = {
-            "id": None,
-            "name": settings.PICKUP_POINT_NAME,
-            "address": settings.PICKUP_POINT_ADDRESS,
-            "city": settings.PICKUP_POINT_CITY,
-            "distance_km": round(pickup_distance or 0, 1),
-            "opening_hours": settings.PICKUP_POINT_OPENING_HOURS,
-        }
+        pickup = None
+        if settings.PICKUP_POINT_NAME:
+            pickup_distance = None
+            if settings.PICKUP_POINT_LATITUDE and settings.PICKUP_POINT_LONGITUDE:
+                pickup_distance = haversine_km(settings.PICKUP_POINT_LATITUDE, settings.PICKUP_POINT_LONGITUDE, lat, lng)
+            pickup = {
+                "id": None,
+                "name": settings.PICKUP_POINT_NAME,
+                "address": settings.PICKUP_POINT_ADDRESS,
+                "city": settings.PICKUP_POINT_CITY,
+                "distance_km": round(pickup_distance, 1) if pickup_distance is not None else None,
+                "opening_hours": settings.PICKUP_POINT_OPENING_HOURS,
+            }
         return Response({
             "distance_km": quote["distance_km"],
             "fee": float(quote["fee"]),
             "standard_fee": float(quote["standard_fee"]),
             "free_shipping": quote["free_shipping"],
             "eta": settings.DELIVERY_ETA_BASE,
-            "city": _city_for_coordinates(lat, lng) or settings.STORE_CITY,
+            "city": _city_for_coordinates(lat, lng) or None,
             "pickup_point": pickup,
         })
 
