@@ -25,7 +25,7 @@ function Newsletter() {
     catch (err) { setState("error"); setMsg(apiErrorMessage(err, "Couldn't subscribe. Try again.")); }
   }
   return (
-    <form onSubmit={submit} className="mt-6 max-w-sm">
+    <form onSubmit={submit} className="mt-4 max-w-sm">
       <div className="flex border-b border-[var(--color-ink)]">
         <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Your email" aria-label="Email address"
           className="flex-1 bg-transparent py-3 outline-none t-body placeholder:text-[var(--color-stone)]" />
@@ -42,7 +42,7 @@ export default function Footer() {
 
   return (
     <footer className="border-t hair bg-white pb-20 lg:pb-0">
-      <div className="page-x py-14 md:py-20 grid gap-12 md:grid-cols-[1.4fr_1fr_1fr]">
+      <div className="page-x py-10 md:py-14 grid gap-8 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <p className="tracking-[0.22em] uppercase text-xl" style={{ fontFamily: "var(--font-display)" }}>LarkTribe</p>
           <p className="t-body text-[var(--color-stone)] mt-4 max-w-sm">Hear when the rail changes. New pieces, first.</p>
@@ -50,8 +50,8 @@ export default function Footer() {
         </div>
         {COLS.map((c) => (
           <nav key={c.title} aria-label={c.title}>
-            <h3 className="t-label-sm text-[var(--color-stone)] mb-5" style={{ fontFamily: "var(--font-body)", letterSpacing: "0.16em" }}>{c.title}</h3>
-            <ul className="space-y-3">
+            <h3 className="t-label-sm text-[var(--color-stone)] mb-4" style={{ fontFamily: "var(--font-body)", letterSpacing: "0.16em" }}>{c.title}</h3>
+            <ul className="space-y-2.5">
               {c.links.map((l) => (
                 <li key={l.href}><Link href={l.href} className="t-body hover:underline underline-offset-4">{l.label}</Link></li>
               ))}
