@@ -95,7 +95,11 @@ class CheckoutView(views.APIView):
         # discount twice even though the charged total is correct.
         combined_discount = coupon_discount + member_discount
 
-        shipping_fee = 0 if subtotal > 5000 else 250
+        if data.get("shipping_lat") is not None and data.get("shipping_lng") is not None:
+            from integrations.utils import delivery_quote
+            shipping_fee = delivery_quote(data["shipping_lat"], data["shipping_lng"], subtotal)["fee"]
+        else:
+            shipping_fee = 0 if subtotal > 5000 else 250
         total = subtotal - combined_discount + shipping_fee
 
         stripe_payment = None
