@@ -203,7 +203,7 @@ class TryOnAvatarStatusView(views.APIView):
         ).order_by("-avatar_created_at").first()
         return Response({
             "has_avatar": bool(look),
-            "created_at": look.created_at.isoformat() if look else None,
+            "created_at": look.avatar_created_at.isoformat() if look and look.avatar_created_at else None,
             "reuse_window_days": AVATAR_REUSE_DAYS,
         })
 
