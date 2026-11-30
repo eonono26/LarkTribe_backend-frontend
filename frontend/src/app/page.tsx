@@ -1,19 +1,13 @@
 import Link from "next/link";
 import { api, mediaUrl } from "@/lib/api";
 import { sentenceCase } from "@/lib/format";
-import type { Campaign, Department, ProductListItem, ShowcaseVideoItem } from "@/lib/types";
-import ProductTile from "@/components/ProductTile";
-import ShowroomStage from "@/components/ShowroomStage";
+import type { Campaign, Department, ProductListItem } from "@/lib/types";
 import RackCarousel from "@/components/rail/RackCarousel";
 import StoryBar from "@/components/rail/StoryBar";
 import ShopTheLook from "@/components/rail/ShopTheLook";
 import BlurWords from "@/components/rail/BlurWords";
 import HeroCarousel from "@/components/HeroCarousel";
 import Home3DDecoration from "@/components/Home3DDecoration";
-import NearbyPicks from "@/components/NearbyPicks";
-import ForYouPicks from "@/components/ForYouPicks";
-import VideoShowcase from "@/components/VideoShowcase";
-import Tilt3DShowcase from "@/components/Tilt3DShowcase";
 
 export const revalidate = 60;
 
@@ -41,7 +35,6 @@ const arrow = <span className="material-symbols-outlined text-[16px]">arrow_forw
 
 export default async function HomePage() {
   let campaigns: Campaign[] = [], departments: Department[] = [], arrivals: ProductListItem[] = [], showroom: ProductListItem[] = [];
-  let showcaseVideos: ShowcaseVideoItem[] = [];
   try {
     const d = await api.homeLite();
     campaigns = d.hero_campaigns || [];
@@ -49,10 +42,6 @@ export default async function HomePage() {
     arrivals = d.new_arrivals || [];
     showroom = (d.showroom_products || []).filter((p) => p.model_glb_url);
   } catch { /* sections hide themselves when empty */ }
-  try {
-    const response = await api.showcaseVideos();
-    showcaseVideos = response.results || [];
-  } catch { /* optional video content stays hidden when unavailable */ }
 
   const latest = arrivals[0] ?? null;
   // The hero is reserved for admin-managed campaign banners only.
@@ -83,23 +72,7 @@ export default async function HomePage() {
           </div>
         )}
 
-        {/* THE COLLECTION, IN THE ROUND — restore the interactive rotating product ring */}
-        {arrivals.filter((p) => p.image || p.image_url).length >= 4 && (
-          <Tilt3DShowcase
-            products={arrivals.filter((p) => p.image || p.image_url)}
-            title="The Collection, in the Round"
-          />
-        )}
-
-        {showcaseVideos.length > 0 && (
-          <section className="w-full bg-white py-3 md:py-5" id="video-stories">
-            <div className={PAD}>
-              <VideoShowcase videos={showcaseVideos} />
-            </div>
-          </section>
-        )}
-
-        {/* 02 — PILLARS */}
+        {/* 02 — PILLARS */}}
         <section className="w-full bg-surface-container-lowest pt-space-lg pb-space-lg">
           <div className={PAD}>
             <div className="flex items-center justify-between mb-space-md">
@@ -137,13 +110,13 @@ export default async function HomePage() {
           </section>
         )}
 
-        {/* 01 — LATEST: one clear, API-backed product feature */}
+        {/* EDITORIAL — featured product story */}
         {latest && (
-          <section className="w-full bg-white py-12 md:py-16" id="latest">
+          <section className="w-full bg-white py-12 md:py-16" id="editorial">
             <div className={PAD}>
               <div className="flex items-end justify-between gap-4 mb-6 border-b border-stone-200 pb-4">
                 <div>
-                  <span className="font-label-sm text-label-sm text-secondary uppercase tracking-[0.2em]">01 — Latest</span>
+                  <span className="font-label-sm text-label-sm text-secondary uppercase tracking-[0.2em]">Editorial</span>
                   <h2 className="font-editorial text-3xl md:text-4xl text-black mt-2">Just added</h2>
                 </div>
                 <Link href="/shop?sort=-created_at" className="t-label-sm uppercase tracking-widest text-black hover:underline underline-offset-4">View all</Link>
@@ -175,34 +148,6 @@ export default async function HomePage() {
                   </Link>
                 </div>
               </article>
-            </div>
-          </section>
-        )}
-
-        <ForYouPicks />
-        <NearbyPicks />
-
-        {/* 3D SHOWROOM — only with real generated models */}
-        {showroom.length > 0 && (
-          <section className="w-full bg-primary text-on-primary py-space-xl relative overflow-hidden" id="virtual-showroom">
-            <div className={PAD}><ShowroomStage products={showroom} enterHref="/showroom" /></div>
-          </section>
-        )}
-
-        {/* NEW ARRIVALS */}
-        {arrivals.length > 0 && (
-          <section className="w-full bg-surface-container-lowest py-space-xl" id="new-arrivals">
-            <div className={PAD}>
-              <div className="flex flex-col sm:flex-row items-baseline justify-between mb-space-lg pb-space-sm border-b border-surface-container-high">
-                <div>
-                  <span className="font-label-sm text-label-sm text-secondary uppercase tracking-[0.2em]">Curation</span>
-                  <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight mt-space-xs">NEW ARRIVALS</h2>
-                </div>
-                <Link href="/shop" className="font-label-md text-label-md uppercase tracking-[0.16em] text-primary hover:text-secondary transition-colors underline underline-offset-8 mt-space-xs sm:mt-0">View All Pieces</Link>
-              </div>
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-gutter-mobile md:gap-x-gutter gap-y-space-xl">
-                {arrivals.slice(0, 8).map((p, i) => <ProductTile key={p.id} product={p} priority={i < 4} />)}
-              </div>
             </div>
           </section>
         )}
