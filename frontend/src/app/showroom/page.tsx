@@ -1,38 +1,31 @@
 import Link from "next/link";
-import { api } from "@/lib/api";
-import type { ProductListItem } from "@/lib/types";
-import ShowroomStage from "@/components/ShowroomStage";
-import { VIEWER_HINT } from "@/components/ModelViewer";
+import { loadStore } from "@/components/showroom/data";
+import ShowroomExperience from "@/components/showroom/ShowroomExperience";
 
-export const revalidate = 60;
-export const metadata = { title: "The collection, in the round — LarkTribe" };
+export const dynamic = "force-dynamic";
+export const metadata = {
+  title: "Interactive fashion showroom — LarkTribe",
+  description: "Walk through the LarkTribe collection, browse the clothing rails and inspect pieces in 3D.",
+};
 
 export default async function ShowroomPage() {
-  let products: ProductListItem[] = [];
-  try {
-    const res = await api.products({ has_3d: "true", ordering: "-updated_at" });
-    products = (res.results || []).filter((p) => p.model_glb_url);
-  } catch { /* shown as unavailable below */ }
+  const wings = await loadStore().catch(() => []);
 
   return (
-    <main className="page-shell py-12 md:py-20">
-      <header className="text-center mb-10 md:mb-14">
-        <h1 className="t-display !text-[clamp(2rem,5vw,3.75rem)] uppercase">The collection, in the round</h1>
-        <p className="t-label text-[var(--color-stone)] mt-4">Drag to spin</p>
-      </header>
-
-      {products.length > 0 ? (
-        <>
-          <div className="ds-classic bg-primary text-on-primary py-space-xl px-margin-mobile md:px-space-lg lg:px-margin -mx-[var(--margin-x)]"><ShowroomStage products={products} /></div>
-          <p className="t-label-sm text-center text-[var(--color-stone)] mt-6">{VIEWER_HINT}</p>
-        </>
-      ) : (
-        <div className="border hair py-24 text-center">
-          <p className="t-title">No 3D models are available yet</p>
-          <p className="t-body text-[var(--color-stone)] mt-3">Models appear here as soon as they are generated for a product.</p>
-          <Link href="/shop" className="hb hb-primary mt-8">Shop the collection</Link>
+    <main className="w-full bg-white text-black">
+      <header className="container-shell flex items-center justify-between gap-4 py-4">
+        <div>
+          <p className="text-[10px] uppercase tracking-[0.24em] text-stone-500">LarkTribe · Interactive showroom</p>
+          <h1 className="font-editorial text-xl sm:text-2xl tracking-tight">Explore the collection</h1>
         </div>
-      )}
+        <Link href="/shop" className="shrink-0 border border-black px-4 py-2.5 text-[10px] uppercase tracking-widest hover:bg-black hover:text-white transition">
+          Grid view
+        </Link>
+      </header>
+      <ShowroomExperience wings={wings} />
+      <p className="container-shell py-3 text-center text-[10px] uppercase tracking-widest text-stone-500">
+        Babies · Kids · Women · Men
+      </p>
     </main>
   );
 }
