@@ -108,7 +108,7 @@ export default function Header() {
       <header style={{ top: "var(--bar-offset, 0px)" }} className="fixed left-0 right-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-md border-b border-surface-container-high" onMouseLeave={() => setActiveCategory(null)}>
         <div className="h-20 w-full page-x flex items-center justify-between">
           <div className="flex items-center space-x-gutter flex-1">
-            <nav className="hidden lg:flex items-center gap-space-lg" aria-label="Categories" onMouseLeave={() => setActiveCategory(null)}>
+            <nav className="hidden lg:flex items-center gap-space-lg" aria-label="Categories">
               {NAV_LINKS.map((l) => (
                 <div key={l.label} onMouseEnter={() => setActiveCategory("key" in l ? l.key : null)}>
                   <Link href={l.href} onFocus={() => setActiveCategory("key" in l ? l.key : null)} className={`font-label-md text-label-md uppercase transition-colors py-2 ${activeCategory === ("key" in l ? l.key : null) ? "text-primary" : "text-on-surface-variant hover:text-primary"}`}>{l.label}</Link>
