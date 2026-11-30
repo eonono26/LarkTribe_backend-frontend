@@ -9,7 +9,7 @@ from django.utils import timezone
 from rest_framework import generics, permissions, views, status
 from rest_framework.response import Response
 from rest_framework.exceptions import ValidationError, NotFound
-from . import mpesa
+from . import mpesa, stripe_payments
 from .models import Order, OrderItem, Coupon, MpesaTransaction
 from .serializers import OrderSerializer, CheckoutSerializer
 from cart.views import get_or_create_cart
@@ -43,8 +43,8 @@ class CheckoutView(views.APIView):
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
         method = data["payment_method"]
-        if method == Order.PaymentMethod.CARD:
-            raise ValidationError("Card payments are not available yet. Please pay with M-Pesa or Cash on Delivery.")
+        if method == Order.PaymentMethod.CARD and not stripe_payments.is_configured():
+            raise ValidationError("Card payments are not configured yet. Please choose M-Pesa or Cash on Delivery.")
 
         mpesa_phone = ""
         if method == Order.PaymentMethod.MPESA:
@@ -98,6 +98,7 @@ class CheckoutView(views.APIView):
         shipping_fee = 0 if subtotal > 5000 else 250
         total = subtotal - combined_discount + shipping_fee
 
+        stripe_payment = None
         with transaction.atomic():
             order = Order.objects.create(
                 user=request.user if request.user.is_authenticated else None,
@@ -145,6 +146,11 @@ class CheckoutView(views.APIView):
                     unit_price=item.product.price,
                     quantity=item.quantity,
                 )
+            if method == Order.PaymentMethod.CARD:
+                try:
+                    stripe_payment = stripe_payments.create_checkout_session(order)
+                except stripe_payments.StripePaymentError as exc:
+                    raise ValidationError(str(exc))
             cart.items.all().delete()
 
         # AI fraud check (rule-based; see ai_services.engines.fraud) — flags high-risk
@@ -173,10 +179,9 @@ class CheckoutView(views.APIView):
 
         body = OrderSerializer(order).data
         if method == Order.PaymentMethod.MPESA:
-            # The order is already saved (pending_payment). If the PIN prompt can't be
-            # sent we keep it so the shopper can retry from the order page without
-            # losing their bag.
             body["payment"] = _start_mpesa_payment(order, mpesa_phone)
+        elif method == Order.PaymentMethod.CARD:
+            body["payment"] = stripe_payment
         return Response(body, status=status.HTTP_201_CREATED)
 
 
@@ -186,6 +191,62 @@ def _start_mpesa_payment(order, phone):
         return {"status": "pending", "phone": tx.phone, "message": "Check your phone and enter your M-Pesa PIN."}
     except mpesa.MpesaError as exc:
         return {"status": "error", "message": str(exc)}
+
+
+class StripeWebhookView(views.APIView):
+    """Stripe Checkout webhook. Payment is marked paid only after a signed event."""
+    authentication_classes = []
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request):
+        import json
+        if not stripe_payments.verify_webhook_signature(
+            request.body, request.META.get("HTTP_STRIPE_SIGNATURE", "")
+        ):
+            return Response({"detail": "Invalid webhook signature."}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            event = json.loads(request.body.decode("utf-8"))
+            event_type = event.get("type", "")
+            session = event.get("data", {}).get("object", {})
+        except (ValueError, UnicodeDecodeError):
+            return Response({"detail": "Invalid event payload."}, status=status.HTTP_400_BAD_REQUEST)
+
+        if event_type not in ("checkout.session.completed", "checkout.session.expired"):
+            return Response({"received": True})
+
+        order_number = (session.get("metadata") or {}).get("order_number") or session.get("client_reference_id")
+        if not order_number:
+            return Response({"received": True})
+        try:
+            with transaction.atomic():
+                order = Order.objects.select_for_update().get(
+                    order_number=order_number, payment_method=Order.PaymentMethod.CARD
+                )
+                if event_type == "checkout.session.completed":
+                    expected = stripe_payments.minor_units(order.total)
+                    if (
+                        session.get("payment_status") == "paid"
+                        and int(session.get("amount_total") or 0) == expected
+                        and str(session.get("currency", "")).lower() == settings.STRIPE_CURRENCY
+                        and order.status == Order.Status.PENDING_PAYMENT
+                    ):
+                        order.status = Order.Status.PAID
+                        order.save(update_fields=["status", "updated_at"])
+                elif order.status == Order.Status.PENDING_PAYMENT:
+                    for item in order.items.select_related("variant").select_for_update():
+                        if item.variant_id:
+                            variant = ProductVariant.objects.select_for_update().get(pk=item.variant_id)
+                            variant.stock += item.quantity
+                            variant.save(update_fields=["stock"])
+                        else:
+                            product = Product.objects.select_for_update().get(pk=item.product_id)
+                            product.stock += item.quantity
+                            product.save(update_fields=["stock"])
+                    order.status = Order.Status.CANCELLED
+                    order.save(update_fields=["status", "updated_at"])
+        except Order.DoesNotExist:
+            return Response({"received": True})
+        return Response({"received": True})
 
 
 class MpesaCallbackView(views.APIView):
@@ -252,6 +313,20 @@ class PaymentStatusView(views.APIView):
 
     def get(self, request, order_number):
         order = get_object_or_404(Order, order_number=order_number)
+        if order.payment_method == Order.PaymentMethod.CARD:
+            if order.status == Order.Status.PAID:
+                state, message = "paid", "Card payment received. Thank you!"
+            elif order.status == Order.Status.CANCELLED:
+                state, message = "expired", "This card payment session expired."
+            else:
+                state, message = "pending", "Waiting for secure card payment confirmation."
+            return Response({
+                "order_status": order.status,
+                "payment_status": state,
+                "message": message,
+                "receipt": "",
+                "attempts": 0,
+            })
         tx = order.mpesa_transactions.first()
         if tx and tx.status == MpesaTransaction.Status.PENDING:
             # Fallback for when the callback can't reach us (local dev, outage):
