@@ -3,6 +3,7 @@ import hmac
 import json
 import logging
 import time
+from urllib.parse import urlparse
 from decimal import Decimal, ROUND_HALF_UP
 
 import requests
@@ -18,8 +19,11 @@ class StripePaymentError(Exception):
 
 def is_configured():
     site_url = (settings.PUBLIC_SITE_URL or "").strip()
-    local_url = "localhost" in site_url or "127.0.0.1" in site_url
-    site_ready = bool(site_url) and (settings.DEBUG or not local_url)
+    parsed = urlparse(site_url)
+    local_url = parsed.hostname in ("localhost", "127.0.0.1")
+    placeholder_url = not parsed.hostname or parsed.hostname.endswith(".example")
+    production_url_ready = parsed.scheme == "https" and not local_url and not placeholder_url
+    site_ready = bool(site_url) and (settings.DEBUG or production_url_ready)
     return bool(settings.STRIPE_SECRET_KEY and settings.STRIPE_WEBHOOK_SECRET and site_ready)
 
 
