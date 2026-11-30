@@ -1,15 +1,23 @@
-/* LarkTribe site-wide page canvas sampled from the supplied product-photo background. */
+/* LarkTribe cool gallery canvas — sampled from the supplied reference image. */
 :root {
   --site-page-background: #EBECF0;
 }
 
 html,
-body {
+body,
+body > div,
+body main,
+body main section,
+body main article,
+body main aside,
+body main header,
+body main footer {
   background-color: var(--site-page-background) !important;
 }
 
-/* Keep every route's primary page canvas consistent without recoloring product
-   photography, campaign banners, cards, or intentionally contrasting sections. */
-body main {
+/* Make section surfaces consistent across every route, including nested sections.
+   Media, images, videos, and decorative background images are not recolored. */
+body main section,
+body main [data-page-section="true"] {
   background-color: var(--site-page-background) !important;
 }
