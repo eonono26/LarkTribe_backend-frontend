@@ -49,6 +49,12 @@ interface FraudSignal {
   created_at: string;
 }
 
+interface TopCity {
+  city: string;
+  visits: number;
+  sessions: number;
+}
+
 export function InsightsView() {
   const theme = useTheme();
   const toast = useToast();
@@ -61,6 +67,7 @@ export function InsightsView() {
   const projected: number | undefined = data?.sales_forecast?.projected_next_week_revenue;
   const atRisk = (data?.at_risk_customers as AtRiskCustomer[]) ?? [];
   const flagged = (data?.flagged_orders as FraudSignal[]) ?? [];
+  const topCities = (data?.top_cities as TopCity[]) ?? [];
   const suggestions: MarketingSuggestion[] =
     (data?.marketing_suggestions as MarketingSuggestion[]) ?? [];
 
@@ -152,6 +159,21 @@ export function InsightsView() {
             ) : (
               <Typography sx={{ p: 5, textAlign: 'center', color: 'text.secondary' }}>No segments computed yet. Use “Recalculate segments”.</Typography>
             )}
+          </Card>
+        </Grid>
+
+        <Grid size={{ xs: 12, md: 6 }}>
+          <Card sx={{ height: 1 }}>
+            <CardHeader title="Top shopping cities" subheader="Consented city activity · last 30 days" />
+            <Box sx={{ p: 2.5, pt: 0, display: 'flex', flexDirection: 'column', gap: 1.5 }}>
+              {topCities.map((city) => (
+                <Box key={city.city} sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                  <Typography variant="subtitle2">{city.city}</Typography>
+                  <Typography variant="caption" color="text.secondary">{city.visits} visits · {city.sessions} sessions</Typography>
+                </Box>
+              ))}
+              {!topCities.length && <Typography sx={{ py: 3, textAlign: 'center', color: 'text.secondary' }}>No consented location activity yet.</Typography>}
+            </Box>
           </Card>
         </Grid>
 
