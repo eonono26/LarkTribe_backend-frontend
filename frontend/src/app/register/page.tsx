@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { auth } from "@/lib/auth";
+import GoogleSignInButton from "@/components/GoogleSignInButton";
 
 const inputClass =
   "w-full bg-stone-50 border border-stone-200 px-4 py-3 text-sm outline-none focus:border-black transition";
@@ -50,9 +51,17 @@ export default function RegisterPage() {
       <div className="w-full max-w-sm">
         <h1 className="font-editorial text-3xl mb-1">Create Account</h1>
 
-        <p className="text-sm text-stone-500 mb-8">
+        <p className="text-sm text-stone-500 mb-6">
           Join Lark Tribe for faster checkout and easier shopping.
         </p>
+        <div className="mb-6">
+          <GoogleSignInButton onSuccess={() => router.replace("/")} onError={setError} />
+        </div>
+        <div className="flex items-center gap-3 mb-5">
+          <div className="h-px bg-stone-200 flex-1" />
+          <span className="text-[10px] text-stone-400 uppercase tracking-widest">Or create an account with email</span>
+          <div className="h-px bg-stone-200 flex-1" />
+        </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="grid grid-cols-2 gap-3">
