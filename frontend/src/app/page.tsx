@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { api, mediaUrl } from "@/lib/api";
 import { sentenceCase } from "@/lib/format";
-import type { Campaign, Department, ProductListItem } from "@/lib/types";
+import type { Campaign, Department, ProductListItem, ShowcaseVideoItem } from "@/lib/types";
 import ProductTile from "@/components/ProductTile";
 import ShowroomStage from "@/components/ShowroomStage";
 import RackCarousel from "@/components/rail/RackCarousel";
@@ -12,6 +12,7 @@ import HeroCarousel from "@/components/HeroCarousel";
 import Home3DDecoration from "@/components/Home3DDecoration";
 import NearbyPicks from "@/components/NearbyPicks";
 import ForYouPicks from "@/components/ForYouPicks";
+import VideoShowcase from "@/components/VideoShowcase";
 
 export const revalidate = 60;
 
@@ -39,6 +40,7 @@ const arrow = <span className="material-symbols-outlined text-[16px]">arrow_forw
 
 export default async function HomePage() {
   let campaigns: Campaign[] = [], departments: Department[] = [], arrivals: ProductListItem[] = [], showroom: ProductListItem[] = [];
+  let showcaseVideos: ShowcaseVideoItem[] = [];
   try {
     const d = await api.homeLite();
     campaigns = d.hero_campaigns || [];
@@ -46,6 +48,10 @@ export default async function HomePage() {
     arrivals = d.new_arrivals || [];
     showroom = (d.showroom_products || []).filter((p) => p.model_glb_url);
   } catch { /* sections hide themselves when empty */ }
+  try {
+    const response = await api.showcaseVideos();
+    showcaseVideos = response.results || [];
+  } catch { /* optional video content stays hidden when unavailable */ }
 
   const latest = arrivals[0] ?? null;
   // Campaign slides first; if there are fewer than 4, pad with the newest pieces so the hero always slides.
@@ -77,6 +83,14 @@ export default async function HomePage() {
           <HeroCarousel campaigns={heroSlides} />
           <Home3DDecoration />
         </div>
+
+        {showcaseVideos.length > 0 && (
+          <section className="w-full bg-white py-3 md:py-5" id="video-stories">
+            <div className={PAD}>
+              <VideoShowcase videos={showcaseVideos} />
+            </div>
+          </section>
+        )}
 
         {/* 02 — PILLARS */}
         <section className="w-full bg-surface-container-lowest pt-space-lg pb-space-lg">
