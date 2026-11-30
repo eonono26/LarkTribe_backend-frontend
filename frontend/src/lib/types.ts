@@ -124,7 +124,18 @@ export interface ProductListItem {
   model_glb_url?: string;
   model_usdz_url?: string;
   has_3d?: boolean;
+  // Product detail media fields returned by the catalogue API.
+  model_3d_url?: string | null;
+  model_3d_ios_url?: string | null;
+  model_3d_poster_url?: string | null;
+  ar_generation_status?: "queued" | "processing" | "completed" | "failed" | string | null;
+  spin_frames?: SpinFrame[];
   updated_at?: string;
+}
+
+export interface SpinFrame {
+  color: string | null;
+  url: string;
 }
 
 export interface ProductImage {
