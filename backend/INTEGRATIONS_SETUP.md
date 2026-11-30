@@ -68,13 +68,13 @@ Catalog feed endpoints:
 - `https://YOUR_API_HOST/api/integrations/feeds/meta.csv?token=YOUR_CATALOG_FEED_TOKEN`
 - `https://YOUR_API_HOST/api/integrations/feeds/tiktok.csv?token=YOUR_CATALOG_FEED_TOKEN`
 
-Add each feed as a scheduled catalog data source in the corresponding Meta Commerce Manager / TikTok catalog account. The feed refreshes product data; it does not bypass shop eligibility, business verification, catalog review or regional availability. Pixel scripts and marketing events load only after the shopper grants marketing consent.
+Add each feed as a scheduled catalog data source in the corresponding Meta Commerce Manager / TikTok catalog account. The feed refreshes product data; it does not bypass shop eligibility, business verification, catalog review or regional availability. Website pixel scripts and events load only after the shopper grants marketing consent. Native Meta/TikTok SDK tracking is not yet wired into the Flutter app.
 
 The current implementation provides catalog feeds, pixel events and social profile links. A unified inbox for Instagram/Facebook messages and comments, TikTok messages/comments, and direct order management through those platforms still requires approved Meta/TikTok app credentials, webhook subscriptions and a connected inbox workflow.
 
 ## 5. WhatsApp
 
-Set `WHATSAPP_BUSINESS_NUMBER` to the business number in international digits (for example, `2547XXXXXXXX`, without plus signs or spaces). The storefront then displays a WhatsApp click-to-chat shortcut. Automated WhatsApp order notifications require a verified WhatsApp Cloud API sender, access token, phone-number ID and approved message templates; those are not enabled by the click-to-chat shortcut.
+Set `WHATSAPP_BUSINESS_NUMBER` to the business number in international digits (for example, `2547XXXXXXXX`, without plus signs or spaces). The website and Flutter account screen then display a WhatsApp click-to-chat shortcut. Automated WhatsApp order notifications require a verified WhatsApp Cloud API sender, access token, phone-number ID and approved message templates; those are not enabled by the click-to-chat shortcut.
 
 ## 6. Consented GPS and delivery
 
