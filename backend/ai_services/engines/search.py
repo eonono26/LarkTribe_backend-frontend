@@ -6,17 +6,23 @@ easy to swap for an Elasticsearch/OpenSearch "did you mean" or a learned
 spell-correction model later (see README note on Elasticsearch/OpenSearch).
 """
 import difflib
+from django.core.cache import cache
 from django.db.models import Q
 from catalog.models import Product, Brand, Category
 
 
-def _vocabulary():
+def _build_vocabulary():
     words = set()
     for name in Product.objects.filter(status=Product.Status.ACTIVE).values_list("name", flat=True)[:2000]:
         words.update(w.lower() for w in name.split())
     words.update(b.lower() for b in Brand.objects.values_list("name", flat=True))
     words.update(c.lower() for c in Category.objects.values_list("name", flat=True))
     return words
+
+
+def _vocabulary():
+    # Avoid rebuilding the catalog word list for every keystroke/search request.
+    return cache.get_or_set("larktribe:search:vocabulary", _build_vocabulary, timeout=3600)
 
 
 def correct_query(query):
