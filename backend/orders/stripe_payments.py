@@ -8,6 +8,7 @@ from decimal import Decimal, ROUND_HALF_UP
 
 import requests
 from django.conf import settings
+from django.db import transaction
 
 logger = logging.getLogger(__name__)
 STRIPE_API = "https://api.stripe.com/v1"
@@ -45,7 +46,26 @@ def create_checkout_session(order):
         if existing.get("status") == "open" and existing.get("url"):
             return {"status": "pending", "provider": "stripe", "reference": order.card_reference, "redirect_url": existing["url"], "message": "Continue to your secure card payment."}
         if existing.get("status") == "complete":
-            if existing.get("payment_status") == "paid":
+            try:
+                paid_amount = int(existing.get("amount_total") or 0)
+            except (TypeError, ValueError):
+                paid_amount = 0
+            payment_matches = (
+                existing.get("payment_status") == "paid"
+                and paid_amount == int((Decimal(order.total) * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
+                and str(existing.get("currency") or "").lower() == settings.STRIPE_CURRENCY
+            )
+            if payment_matches:
+                Order = type(order)
+                with transaction.atomic():
+                    current = Order.objects.select_for_update().get(pk=order.pk)
+                    if (
+                        current.card_provider == "stripe"
+                        and current.card_reference == order.card_reference
+                        and current.status == Order.Status.PENDING_PAYMENT
+                    ):
+                        current.status = Order.Status.PAID
+                        current.save(update_fields=["status", "updated_at"])
                 return {"status": "paid", "provider": "stripe", "reference": order.card_reference, "message": "Card payment has already been received."}
             raise StripePaymentError("Your card payment is still being confirmed. Please check the order status.")
         order.card_reference = ""
