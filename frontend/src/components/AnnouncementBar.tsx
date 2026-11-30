@@ -18,33 +18,16 @@ import { useLocalization } from "@/lib/localization-context";
  * the featured coupon (one call: GET /promotions/top-bar/). With neither, the bar does not render.
  */
 type BarData = Awaited<ReturnType<typeof api.topBar>>;
-const CACHE_KEY = "lt_topbar_v1";
-const TTL_MS = 5 * 60 * 1000;
-
-function readCache(): BarData | null {
-  try {
-    const raw = sessionStorage.getItem(CACHE_KEY);
-    if (!raw) return null;
-    const { t, d } = JSON.parse(raw) as { t: number; d: BarData };
-    return Date.now() - t < TTL_MS ? d : null;
-  } catch { return null; }
-}
 export default function AnnouncementBar() {
   const [dismissed, setDismissed] = useState(false);
   const { formatPrice } = useLocalization();
   const [data, setData] = useState<BarData | null>(null);
 
   useEffect(() => {
-    const cached = readCache();
-    if (cached) { setData(cached); return; }
     let off = false;
     api.topBar()
-      .then((d) => {
-        if (off) return;
-        setData(d);
-        try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ t: Date.now(), d })); } catch { /* private mode */ }
-      })
-      .catch(() => { /* no bar if the API is unreachable */ });
+      .then((d) => { if (!off) setData(d); })
+      .catch(() => { /* show the default app announcement if the API is unreachable */ });
     return () => { off = true; };
   }, []);
 
