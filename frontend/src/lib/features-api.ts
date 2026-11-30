@@ -106,7 +106,7 @@ export const features = {
   deliveryEstimate: (lat: number, lng: number, subtotal = 0) =>
     req<DeliveryQuote>(`/integrations/delivery-estimate/?lat=${lat}&lng=${lng}&subtotal=${subtotal}`),
   locationPing: (lat: number, lng: number) =>
-    req<{ city: string }>("/integrations/location-ping/", { method: "POST", body: JSON.stringify({ lat, lng }) }),
+    req<{ city: string | null }>("/integrations/location-ping/", { method: "POST", body: JSON.stringify({ lat, lng }) }),
   popularNear: (p: { city?: string; lat?: number; lng?: number }) => {
     const q = p.city ? `city=${encodeURIComponent(p.city)}` : `lat=${p.lat}&lng=${p.lng}`;
     return req<{ city: string | null; results: ProductListItem[] }>(`/integrations/popular-near/?${q}`);
