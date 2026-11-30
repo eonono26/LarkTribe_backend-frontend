@@ -64,7 +64,10 @@ def create_checkout_session(order):
     if not response.ok or not data.get("url"):
         logger.error("Stripe Checkout rejected order %s: %s", order.order_number, data.get("error", {}).get("message", "unknown error"))
         raise StripePaymentError("Card payment could not be started. Please try again.")
-    return {"status": "pending", "redirect_url": data["url"], "message": "Continue to the secure card payment page."}
+    order.card_provider = "stripe"
+    order.card_reference = data.get("id", "")
+    order.save(update_fields=["card_provider", "card_reference", "updated_at"])
+    return {"status": "pending", "provider": "stripe", "reference": data.get("id"), "redirect_url": data["url"], "message": "Continue to the secure card payment page."}
 
 
 def verify_webhook_signature(payload, signature_header, tolerance=300):
