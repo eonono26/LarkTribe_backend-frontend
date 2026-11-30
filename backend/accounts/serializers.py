@@ -49,9 +49,8 @@ class RegisterSerializer(serializers.ModelSerializer):
 
 
 class SocialAuthSerializer(serializers.Serializer):
-    """Google/Apple sign-in: client sends the provider ID token, we verify it
-    (see accounts/social_auth.py) and issue our own JWT pair like normal login."""
-    provider = serializers.ChoiceField(choices=["google", "apple"])
+    """Google sign-in/sign-up: accept only a Google ID token and issue our JWT pair."""
+    provider = serializers.ChoiceField(choices=["google"])
     id_token = serializers.CharField()
 
 
