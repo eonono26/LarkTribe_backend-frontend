@@ -15,6 +15,7 @@ import TryOnModal from "@/components/TryOnModal";
 import { features } from "@/lib/features-api";
 import { sentenceCase } from "@/lib/format";
 import SizeGuideModal from "@/components/SizeGuideModal";
+import SizeAdvisor from "@/components/SizeAdvisor";
 import ColorSwatch from "@/components/ColorSwatch";
 import { colorsOf, colorStock, findVariant, imagesForColor, initialColor, pickSize, sizesForColor, tintFor } from "@/lib/variants";
 import { notFound } from "next/navigation";
@@ -195,6 +196,12 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
                     ))}
                   </div>
                 </div>
+              )}
+              {product.size_guide && (
+                <SizeAdvisor
+                  productId={product.id}
+                  onPick={(recommended) => { setSize(recommended); setQty(1); }}
+                />
               )}
 
               <div className="flex items-center gap-3 pt-1">
