@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     "localization",
     "delivery",
     "adminpanel",
+    "integrations",
 ]
 
 MIDDLEWARE = [
@@ -220,3 +221,41 @@ MPESA_CALLBACK_BASE_URL = os.environ.get("MPESA_CALLBACK_BASE_URL", "")
 MPESA_CALLBACK_TOKEN = os.environ.get("MPESA_CALLBACK_TOKEN", "change-me-callback-token")
 # Unpaid M-Pesa orders hold stock; the expire_unpaid_orders command releases them after this.
 MPESA_ORDER_EXPIRY_MINUTES = int(os.environ.get("MPESA_ORDER_EXPIRY_MINUTES", "30"))
+
+
+# Public integration configuration. Secret credentials remain server-side.
+PUBLIC_SITE_URL = os.environ.get("PUBLIC_SITE_URL", "http://localhost:3000").rstrip("/")
+META_PIXEL_ID = os.environ.get("META_PIXEL_ID", "")
+TIKTOK_PIXEL_ID = os.environ.get("TIKTOK_PIXEL_ID", "")
+WHATSAPP_BUSINESS_NUMBER = os.environ.get("WHATSAPP_BUSINESS_NUMBER", "")
+INSTAGRAM_URL = os.environ.get("INSTAGRAM_URL", "")
+FACEBOOK_URL = os.environ.get("FACEBOOK_URL", "")
+TIKTOK_URL = os.environ.get("TIKTOK_URL", "")
+CATALOG_FEED_TOKEN = os.environ.get("CATALOG_FEED_TOKEN", "")
+
+# Card payments: Stripe hosted Checkout; never expose the secret or webhook key.
+STRIPE_SECRET_KEY = os.environ.get("STRIPE_SECRET_KEY", "")
+STRIPE_PUBLISHABLE_KEY = os.environ.get("STRIPE_PUBLISHABLE_KEY", "")
+STRIPE_WEBHOOK_SECRET = os.environ.get("STRIPE_WEBHOOK_SECRET", "")
+STRIPE_CURRENCY = os.environ.get("STRIPE_CURRENCY", "kes").lower()
+
+# Consented location features. Coordinates are used transiently for distance;
+# only a coarse city is stored in analytics.
+GOOGLE_MAPS_API_KEY = os.environ.get("GOOGLE_MAPS_API_KEY", "")
+STORE_LATITUDE = os.environ.get("STORE_LATITUDE", "")
+STORE_LONGITUDE = os.environ.get("STORE_LONGITUDE", "")
+STORE_CITY = os.environ.get("STORE_CITY", "Nairobi")
+DELIVERY_BASE_FEE_KES = Decimal(os.environ.get("DELIVERY_BASE_FEE_KES", "250"))
+DELIVERY_PER_KM_KES = Decimal(os.environ.get("DELIVERY_PER_KM_KES", "0"))
+DELIVERY_FREE_THRESHOLD_KES = Decimal(os.environ.get("DELIVERY_FREE_THRESHOLD_KES", "5000"))
+DELIVERY_ETA_BASE = os.environ.get("DELIVERY_ETA_BASE", "2–4 business days")
+PICKUP_POINT_NAME = os.environ.get("PICKUP_POINT_NAME", "")
+PICKUP_POINT_ADDRESS = os.environ.get("PICKUP_POINT_ADDRESS", "")
+PICKUP_POINT_CITY = os.environ.get("PICKUP_POINT_CITY", "")
+PICKUP_POINT_LATITUDE = os.environ.get("PICKUP_POINT_LATITUDE", "")
+PICKUP_POINT_LONGITUDE = os.environ.get("PICKUP_POINT_LONGITUDE", "")
+PICKUP_POINT_OPENING_HOURS = os.environ.get("PICKUP_POINT_OPENING_HOURS", "")
+
+# FASHN virtual try-on is enabled only when its server-side API key is set.
+FASHN_API_KEY = os.environ.get("FASHN_API_KEY", "")
+FASHN_MODEL = os.environ.get("FASHN_MODEL", "tryon-v1.6")
