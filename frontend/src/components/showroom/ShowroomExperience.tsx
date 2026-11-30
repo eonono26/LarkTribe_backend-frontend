@@ -168,7 +168,6 @@ export default function ShowroomExperience({ wings }: { wings: StoreWing[] }) {
             <p className="mt-1 text-lg">{formatPrice(parseFloat(selected.price) || 0)}</p>
 
             <p className="mt-5 mb-2 text-[10px] uppercase tracking-widest text-stone-500 flex items-center gap-1.5"><RotateCw size={12} /> Turn it · drag the product in any direction</p>
-            {!hasTrue360 && <p className="mb-3 text-[10px] leading-relaxed text-stone-400"></p>}
             <div className="flex flex-wrap gap-1.5">
               {views.map((v, i) => <button key={i} onClick={() => { setView(v.k); engine.current?.setInspectView(v.k); }} className={`px-3 py-1.5 text-[10px] uppercase tracking-wider border ${view === v.k ? "bg-black text-white border-black" : "border-stone-200 hover:border-stone-500"}`}>{v.label}</button>)}
               <button onClick={() => engine.current?.zoomInspect(-0.25)} aria-label="Zoom out" className="px-2.5 border border-stone-200 hover:border-stone-500"><Minus size={13} /></button>
