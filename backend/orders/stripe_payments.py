@@ -17,7 +17,10 @@ class StripePaymentError(Exception):
 
 
 def is_configured():
-    return bool(settings.STRIPE_SECRET_KEY and settings.STRIPE_WEBHOOK_SECRET)
+    site_url = (settings.PUBLIC_SITE_URL or "").strip()
+    local_url = "localhost" in site_url or "127.0.0.1" in site_url
+    site_ready = bool(site_url) and (settings.DEBUG or not local_url)
+    return bool(settings.STRIPE_SECRET_KEY and settings.STRIPE_WEBHOOK_SECRET and site_ready)
 
 
 def create_checkout_session(order):
@@ -26,10 +29,11 @@ def create_checkout_session(order):
     amount = int((Decimal(order.total) * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
     if amount < 50:
         raise StripePaymentError("The card payment amount is below Stripe's minimum.")
+    site_url = settings.PUBLIC_SITE_URL.rstrip("/")
     payload = {
         "mode": "payment",
-        "success_url": f"{settings.PUBLIC_SITE_URL}/orders/{order.order_number}?payment=success&session_id={{CHECKOUT_SESSION_ID}}",
-        "cancel_url": f"{settings.PUBLIC_SITE_URL}/orders/{order.order_number}?payment=cancelled",
+        "success_url": f"{site_url}/orders/{order.order_number}?payment=success&session_id={{CHECKOUT_SESSION_ID}}",
+        "cancel_url": f"{site_url}/orders/{order.order_number}?payment=cancelled",
         "client_reference_id": order.order_number,
         "metadata[order_number]": order.order_number,
         "line_items[0][quantity]": "1",
