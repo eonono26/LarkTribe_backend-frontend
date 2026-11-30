@@ -70,7 +70,7 @@ Catalog feed endpoints:
 
 Add each feed as a scheduled catalog data source in the corresponding Meta Commerce Manager / TikTok catalog account. The feed refreshes product data; it does not bypass shop eligibility, business verification, catalog review or regional availability. Website pixel scripts and events load only after the shopper grants marketing consent. Native Meta/TikTok SDK tracking is not yet wired into the Flutter app.
 
-The current implementation provides catalog feeds, pixel events and social profile links. A unified inbox for Instagram/Facebook messages and comments, TikTok messages/comments, and direct order management through those platforms still requires approved Meta/TikTok app credentials, webhook subscriptions and a connected inbox workflow.
+The current implementation provides catalog feeds, website pixel events and social profile links. The Flutter app currently sends first-party shopping events to LarkTribe; native Meta/TikTok app SDK tracking is not enabled yet because it requires app-specific Meta/TikTok application identifiers, native SDK configuration and a separate in-app marketing-consent flow. Pixel IDs alone are not enough for native app events. A unified inbox for Instagram/Facebook messages and comments, TikTok messages/comments, and direct order management through those platforms still requires approved Meta/TikTok app credentials, webhook subscriptions and a connected inbox workflow.
 
 ## 5. WhatsApp
 
