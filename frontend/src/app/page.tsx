@@ -72,7 +72,7 @@ export default async function HomePage() {
           </div>
         )}
 
-        {/* 02 — PILLARS */}}
+        {/* 02 — PILLARS */}
         <section className="w-full bg-surface-container-lowest pt-space-lg pb-space-lg">
           <div className={PAD}>
             <div className="flex items-center justify-between mb-space-md">
