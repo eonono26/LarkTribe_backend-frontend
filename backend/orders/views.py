@@ -102,7 +102,7 @@ class CheckoutView(views.APIView):
             shipping_fee = 0 if subtotal > 5000 else 250
         total = subtotal - combined_discount + shipping_fee
 
-        stripe_payment = None
+        card_payment = None
         with transaction.atomic():
             order = Order.objects.create(
                 user=request.user if request.user.is_authenticated else None,
@@ -153,7 +153,7 @@ class CheckoutView(views.APIView):
                 )
             if method == Order.PaymentMethod.CARD:
                 try:
-                    stripe_payment = card_payments.create_checkout_session(order)
+                    card_payment = card_payments.create_checkout_session(order)
                 except card_payments.CardPaymentError as exc:
                     raise ValidationError(str(exc))
             cart.items.all().delete()
