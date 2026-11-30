@@ -11,6 +11,7 @@ import BlurWords from "@/components/rail/BlurWords";
 import HeroCarousel from "@/components/HeroCarousel";
 import Home3DDecoration from "@/components/Home3DDecoration";
 import NearbyPicks from "@/components/NearbyPicks";
+import ForYouPicks from "@/components/ForYouPicks";
 
 export const revalidate = 60;
 
@@ -157,6 +158,7 @@ export default async function HomePage() {
           </section>
         )}
 
+        <ForYouPicks />
         <NearbyPicks />
 
         {/* 3D SHOWROOM — only with real generated models */}
