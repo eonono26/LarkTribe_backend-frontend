@@ -44,7 +44,7 @@ export default async function HomePage() {
     showroom = (d.showroom_products || []).filter((p) => p.model_glb_url);
   } catch { /* sections hide themselves when empty */ }
 
-  const [a0, a1, a2, a3] = arrivals;
+  const latest = arrivals[0] ?? null;
   // Campaign slides first; if there are fewer than 4, pad with the newest pieces so the hero always slides.
   const heroSlides: Campaign[] = campaigns.filter((c) => c.image).slice(0, 6);
   for (const p of arrivals) {
@@ -110,50 +110,44 @@ export default async function HomePage() {
           </section>
         )}
 
-        {/* 01 — EDITORIAL (from real products) */}
-        {a0 && a1 && (
-          <section className="w-full bg-surface-container-lowest py-space-xl">
+        {/* 01 — LATEST: one clear, API-backed product feature */}
+        {latest && (
+          <section className="w-full bg-surface-container-lowest py-space-xl" id="latest">
             <div className={PAD}>
-              <div className="flex flex-col md:flex-row md:items-baseline justify-between mb-space-xl">
-                <span className="font-label-sm text-label-sm text-secondary uppercase tracking-[0.2em]">01 — Latest</span>
-              </div>
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-gutter items-start">
-                <Link href={`/product/${a0.slug}`} className="lg:col-span-5 flex flex-col space-y-space-md group">
-                  <div className="relative w-full aspect-[3/4] overflow-hidden bg-surface-container-low">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" src={prodImage(a0) || ""} alt={sentenceCase(a0.name)} />
-                    <div className="absolute top-space-md left-space-md bg-surface-container-lowest/90 px-space-sm py-1"><span className="font-label-sm text-label-sm uppercase tracking-widest text-primary">New</span></div>
-                  </div>
-                  <div className="flex flex-col pt-space-xs">
-                    <h3 className="font-headline-md text-headline-md text-primary tracking-tight">{sentenceCase(a0.name)}</h3>
-                    <p className="font-body-md text-body-md text-secondary mt-space-xs max-w-md">{a0.category_name}</p>
-                    <div className="mt-space-md"><span className="inline-flex items-center gap-space-xs font-label-md text-label-md uppercase tracking-[0.2em] text-primary group-hover:underline underline-offset-8"><span>Discover</span>{arrow}</span></div>
-                  </div>
-                </Link>
-                <div className="lg:col-span-7 flex flex-col space-y-space-lg lg:pl-space-lg">
-                  <Link href={`/product/${a1.slug}`} className="relative w-full aspect-[16/10] overflow-hidden bg-surface-container-low group block">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" src={prodImage(a1, 1) || ""} alt={sentenceCase(a1.name)} />
-                    <div className="absolute bottom-space-md right-space-md bg-surface-container-lowest px-space-md py-space-xs"><span className="font-label-sm text-label-sm uppercase tracking-wider text-primary">{a1.category_name}</span></div>
-                  </Link>
-                  {a2 && (
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-gutter pt-space-sm">
-                      <div className="flex flex-col">
-                        <span className="font-label-sm text-label-sm uppercase text-secondary tracking-widest mb-space-xs">Series 02</span>
-                        <h4 className="font-headline-sm text-headline-sm text-primary">{sentenceCase(a2.name)}</h4>
-                        <p className="font-body-sm text-body-sm text-secondary mt-space-xs leading-relaxed">{a2.category_name}</p>
-                        <div className="mt-space-md"><Link href={`/product/${a2.slug}`} className="font-label-md text-label-md uppercase tracking-[0.2em] text-primary hover:underline underline-offset-8">View →</Link></div>
-                      </div>
-                      {a3 && (
-                        <Link href={`/product/${a3.slug}`} className="relative aspect-[3/4] bg-surface-container-low overflow-hidden group block">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-105" src={prodImage(a3) || ""} alt={sentenceCase(a3.name)} />
-                        </Link>
-                      )}
-                    </div>
-                  )}
+              <div className="flex items-end justify-between gap-4 mb-space-lg border-b border-surface-container-high pb-space-sm">
+                <div>
+                  <span className="font-label-sm text-label-sm text-secondary uppercase tracking-[0.2em]">01 — Latest</span>
+                  <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight mt-space-xs">Just added</h2>
                 </div>
+                <Link href="/shop?sort=-created_at" className="font-label-sm text-label-sm uppercase tracking-widest text-primary hover:underline underline-offset-4">View all</Link>
               </div>
+              <article className="grid grid-cols-1 md:grid-cols-2 gap-gutter items-center max-w-6xl mx-auto">
+                <Link href={`/product/${latest.slug}`} aria-label={`Discover ${sentenceCase(latest.name)}`} className="group relative block aspect-[4/5] max-h-[680px] overflow-hidden bg-surface-container-low">
+                  {prodImage(latest) ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={prodImage(latest)!} alt={sentenceCase(latest.name)} loading="eager" fetchPriority="high" decoding="async" className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025]" />
+                  ) : (
+                    <div className="w-full h-full flex items-center justify-center text-secondary text-sm">Image coming soon</div>
+                  )}
+                  <span className="absolute top-space-md left-space-md bg-white/95 px-space-sm py-1 font-label-sm text-label-sm uppercase tracking-widest text-primary">New</span>
+                </Link>
+                <div className="flex flex-col items-start py-space-md md:py-space-xl md:pl-space-lg">
+                  <span className="font-label-sm text-label-sm text-secondary uppercase tracking-[0.2em]">{latest.category_name || "The latest edit"}</span>
+                  <h3 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight mt-space-sm">{sentenceCase(latest.name)}</h3>
+                  <p className="font-body-md text-body-md text-secondary mt-space-sm">
+                    {latest.age_groups?.map((group) => group.name).filter(Boolean).join(" · ") || "Explore the collection"}
+                  </p>
+                  <div className="flex items-baseline gap-3 mt-space-md">
+                    <span className="font-label-md text-label-md text-primary">{`KSh ${Number(latest.price || 0).toLocaleString("en-KE", { maximumFractionDigits: 0 })}`}</span>
+                    {latest.compare_at_price && Number(latest.compare_at_price) > Number(latest.price) && (
+                      <span className="font-body-sm text-secondary line-through">{`KSh ${Number(latest.compare_at_price).toLocaleString("en-KE", { maximumFractionDigits: 0 })}`}</span>
+                    )}
+                  </div>
+                  <Link href={`/product/${latest.slug}`} className="inline-flex items-center gap-space-sm mt-space-lg border-b border-primary pb-2 font-label-sm text-label-sm uppercase tracking-[0.2em] text-primary hover:gap-space-md transition-all">
+                    Discover {arrow}
+                  </Link>
+                </div>
+              </article>
             </div>
           </section>
         )}
