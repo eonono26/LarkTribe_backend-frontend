@@ -13,6 +13,8 @@ export default function Home3DDecoration() {
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     let visible = true;
     let frame = 0;
+    let targetX = 0;
+    let targetY = 0;
     const scene = new THREE.Scene();
     const camera = new THREE.PerspectiveCamera(34, 1, 0.1, 30);
     camera.position.set(0, 0, 7);
@@ -75,10 +77,19 @@ export default function Home3DDecoration() {
     }, { threshold: 0.05 });
     visibility.observe(node);
 
+    const onPointerMove = (event: PointerEvent) => {
+      const rect = node.getBoundingClientRect();
+      targetY = ((event.clientX - rect.left) / Math.max(rect.width, 1) - 0.5) * 0.65;
+      targetX = ((event.clientY - rect.top) / Math.max(rect.height, 1) - 0.5) * -0.45;
+    };
+    const onPointerLeave = () => { targetX = 0; targetY = 0; };
+    node.addEventListener("pointermove", onPointerMove);
+    node.addEventListener("pointerleave", onPointerLeave);
+
     const animate = () => {
       if (!visible || reduced) return;
-      sculpture.rotation.y += 0.0022;
-      sculpture.rotation.x = Math.sin(performance.now() * 0.00025) * 0.08;
+      sculpture.rotation.y += 0.0022 + (targetY - sculpture.rotation.y) * 0.035;
+      sculpture.rotation.x += (targetX - sculpture.rotation.x) * 0.035;
       renderer.render(scene, camera);
       frame = requestAnimationFrame(animate);
     };
@@ -88,6 +99,8 @@ export default function Home3DDecoration() {
     return () => {
       observer.disconnect();
       visibility.disconnect();
+      node.removeEventListener("pointermove", onPointerMove);
+      node.removeEventListener("pointerleave", onPointerLeave);
       if (frame) cancelAnimationFrame(frame);
       sculpture.traverse((object) => {
         if (object instanceof THREE.Mesh) {
@@ -104,7 +117,7 @@ export default function Home3DDecoration() {
 
   return (
     <div aria-hidden="true" className="pointer-events-none absolute right-[2%] top-[8%] z-20 hidden h-[min(28vw,360px)] w-[min(28vw,360px)] opacity-80 xl:block">
-      <div ref={host} className="h-full w-full" />
+      <div ref={host} className="pointer-events-auto h-full w-full cursor-grab active:cursor-grabbing" />
     </div>
   );
 }
