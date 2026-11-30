@@ -54,6 +54,7 @@ def create_checkout_session(order):
                 existing.get("payment_status") == "paid"
                 and paid_amount == int((Decimal(order.total) * 100).quantize(Decimal("1"), rounding=ROUND_HALF_UP))
                 and str(existing.get("currency") or "").lower() == settings.STRIPE_CURRENCY
+                and str((existing.get("metadata") or {}).get("order_number") or "") == order.order_number
             )
             if payment_matches:
                 Order = type(order)
