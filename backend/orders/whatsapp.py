@@ -8,7 +8,7 @@ logger = logging.getLogger(__name__)
 
 
 def _recipient(phone):
-    digits = re.sub(r"\\D", "", str(phone or ""))
+    digits = re.sub(r"\D", "", str(phone or ""))
     if len(digits) == 10 and digits.startswith("0"):
         return "254" + digits[1:]
     if len(digits) == 9 and digits[0] in ("1", "7"):
