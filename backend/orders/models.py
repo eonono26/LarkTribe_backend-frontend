@@ -34,6 +34,7 @@ class Order(models.Model):
     total = models.DecimalField(max_digits=10, decimal_places=2)
     shipping_name = models.CharField(max_length=150)
     shipping_phone = models.CharField(max_length=20)
+    whatsapp_updates_opt_in = models.BooleanField(default=False)
     shipping_address = models.TextField()
     shipping_city = models.CharField(max_length=100)
     shipping_lat = models.DecimalField(max_digits=9, decimal_places=6, null=True, blank=True, help_text="Dropoff coordinate captured from the delivery location picker at checkout.")
