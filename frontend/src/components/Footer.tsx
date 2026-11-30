@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { features } from "@/lib/features-api";
 import { api, apiErrorMessage } from "@/lib/api";
 
 const COLS = [
@@ -38,6 +39,8 @@ function Newsletter() {
 
 export default function Footer() {
   const pathname = usePathname() || "/";
+  const [social, setSocial] = useState<{ instagram: string; facebook: string; tiktok: string } | null>(null);
+  useEffect(() => { features.publicConfig().then((config) => setSocial(config.social)).catch(() => {}); }, []);
   if (pathname.startsWith("/admin") || pathname.startsWith("/vendor") || pathname.startsWith("/driver")) return null;
 
   return (
@@ -47,6 +50,13 @@ export default function Footer() {
           <p className="tracking-[0.22em] uppercase text-xl" style={{ fontFamily: "var(--font-display)" }}>LarkTribe</p>
           <p className="t-body text-[var(--color-stone)] mt-4 max-w-sm">Hear when the rail changes. New pieces, first.</p>
           <Newsletter />
+          {social && Object.values(social).some(Boolean) && (
+            <nav aria-label="Social media" className="mt-5 flex flex-wrap gap-4">
+              {social.instagram && <a href={social.instagram} target="_blank" rel="noopener noreferrer" className="t-label-sm hover:underline">Instagram</a>}
+              {social.facebook && <a href={social.facebook} target="_blank" rel="noopener noreferrer" className="t-label-sm hover:underline">Facebook</a>}
+              {social.tiktok && <a href={social.tiktok} target="_blank" rel="noopener noreferrer" className="t-label-sm hover:underline">TikTok</a>}
+            </nav>
+          )}
         </div>
         {COLS.map((c) => (
           <nav key={c.title} aria-label={c.title}>
