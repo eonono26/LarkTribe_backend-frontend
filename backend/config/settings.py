@@ -219,7 +219,6 @@ DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "no-reply@duka.co.ke")
 
 # Social login (Registration & Login: Email, Phone, Google, Apple)
 GOOGLE_OAUTH_CLIENT_ID = os.environ.get("GOOGLE_OAUTH_CLIENT_ID", "")
-APPLE_OAUTH_CLIENT_ID = os.environ.get("APPLE_OAUTH_CLIENT_ID", "")
 
 # Elasticsearch/OpenSearch (optional — SmartSearchView falls back to Django ORM
 # search + difflib typo-correction when this is not configured).
