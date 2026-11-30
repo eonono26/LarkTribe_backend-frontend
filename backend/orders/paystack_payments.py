@@ -49,8 +49,8 @@ def create_checkout_session(order):
         order.card_reference = ""
         order.save(update_fields=["card_reference", "updated_at"])
     amount = minor_units(order.total)
-    if amount < 100:
-        raise PaystackPaymentError("The card payment amount is below Paystack's minimum.")
+    if amount <= 0:
+        raise PaystackPaymentError("The card payment amount must be greater than zero.")
     reference = f"{order.order_number}-{secrets.token_hex(4)}"
     site_url = settings.PUBLIC_SITE_URL.rstrip("/")
     payload = {
@@ -132,7 +132,7 @@ def verify_transaction(reference):
         response = requests.get(
             f"{PAYSTACK_API}/transaction/verify/{reference}",
             headers={"Authorization": f"Bearer {settings.PAYSTACK_SECRET_KEY}"},
-            timeout=15,
+            timeout=8,
         )
         payload = response.json()
     except (requests.RequestException, ValueError) as exc:
