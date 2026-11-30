@@ -74,6 +74,7 @@ export default function Footer() {
         <span className="flex gap-6">
           <Link href="/privacy" className="hover:text-[var(--color-ink)]">Privacy</Link>
           <Link href="/terms" className="hover:text-[var(--color-ink)]">Terms</Link>
+          <button type="button" onClick={() => window.dispatchEvent(new Event("lt-consent-open"))} className="hover:text-[var(--color-ink)]">Cookie settings</button>
         </span>
       </div>
     </footer>
