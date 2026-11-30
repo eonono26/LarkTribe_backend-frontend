@@ -18,7 +18,7 @@ API routes:
 - `POST /api/tryon/` (authenticated multipart: `selfie`, `photo`, `product`, `consent=true`)
 - `GET /api/tryon/{id}/`
 
-The original uploaded photos are not stored by LarkTribe. They are transmitted to FASHN for generation. Provider-generated image URLs are time-limited; persistent saved-look storage needs a durable image bucket before previews can be guaranteed long term. This feature currently produces a photorealistic 2D try-on image, not a rotatable 3D human avatar. Product 360° viewing remains a separate GLB/turntable feature.
+The original uploaded photos are not stored by LarkTribe. They are transmitted to FASHN for generation. Provider-generated image URLs are time-limited; persistent saved-look storage needs a durable image bucket before previews can be guaranteed long term. This feature currently produces a photorealistic 2D try-on image for one garment at a time; multi-item mix-and-match and a rotatable 3D human avatar are not implemented. Product 360° viewing remains a separate GLB/turntable feature.
 
 ## 2. AI assistant — Gemini
 
