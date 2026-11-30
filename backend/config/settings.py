@@ -124,17 +124,34 @@ else:
     DEFAULT_DB_PATH = BASE_DIR / "db.sqlite3"
     DEFAULT_MEDIA_ROOT = BASE_DIR / "media"
 
-DATABASES = {
-    "default": {
-        "ENGINE": os.environ.get("DB_ENGINE", "django.db.backends.sqlite3"),
-        "NAME": os.environ.get("DB_NAME", str(DEFAULT_DB_PATH)),
-        # Reuse DB connections between requests instead of reconnecting each time.
-        "CONN_MAX_AGE": int(os.environ.get("DB_CONN_MAX_AGE", "60")),
-    }
-}
+DB_ENGINE = os.environ.get("DB_ENGINE", "django.db.backends.sqlite3")
 
-# Cache for anonymous catalog responses (see catalog/caching.py). Set REDIS_URL
-# to share one cache across gunicorn workers; otherwise a per-process LocMem.
+if DB_ENGINE == "django.db.backends.postgresql":
+    DB_OPTIONS = {"sslmode": os.environ.get("DB_SSLMODE", "require")}
+    if os.environ.get("DB_SSLROOTCERT"):
+        DB_OPTIONS["sslrootcert"] = os.environ["DB_SSLROOTCERT"]
+
+    DATABASES = {
+        "default": {
+            "ENGINE": DB_ENGINE,
+            "NAME": os.environ["DB_NAME"],
+            "USER": os.environ["DB_USER"],
+            "PASSWORD": os.environ["DB_PASSWORD"],
+            "HOST": os.environ["DB_HOST"],
+            "PORT": os.environ.get("DB_PORT", "25060"),
+            "CONN_MAX_AGE": int(os.environ.get("DB_CONN_MAX_AGE", "60")),
+            "OPTIONS": DB_OPTIONS,
+        }
+    }
+else:
+    DATABASES = {
+        "default": {
+            "ENGINE": DB_ENGINE,
+            "NAME": os.environ.get("DB_NAME", str(DEFAULT_DB_PATH)),
+            "CONN_MAX_AGE": int(os.environ.get("DB_CONN_MAX_AGE", "60")),
+        }
+    }
+
 if os.environ.get("REDIS_URL"):
     CACHES = {
         "default": {
@@ -186,7 +203,12 @@ SIMPLE_JWT = {
     "REFRESH_TOKEN_LIFETIME": timedelta(days=14),
 }
 
-CORS_ALLOW_ALL_ORIGINS = True
+CORS_ALLOW_ALL_ORIGINS = False
+CORS_ALLOWED_ORIGINS = [
+    origin.strip()
+    for origin in os.environ.get("CORS_ALLOWED_ORIGINS", "").split(",")
+    if origin.strip()
+]
 CORS_ALLOW_CREDENTIALS = True
 
 # Email notifications (console backend for local dev; swap EMAIL_BACKEND for
@@ -275,3 +297,18 @@ FASHN_MODEL = os.environ.get("FASHN_MODEL", "tryon-v1.6")
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
 GEMINI_MAX_DAILY_CALLS = int(os.environ.get("GEMINI_MAX_DAILY_CALLS", "100"))
+
+# Production HTTPS security (Nginx reverse proxy)
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+SECURE_SSL_REDIRECT = not DEBUG
+
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+
+SECURE_CONTENT_TYPE_NOSNIFF = True
+SECURE_REFERRER_POLICY = "same-origin"
+
+# Enable HSTS after HTTPS has been established
+SECURE_HSTS_SECONDS = 31536000 if not DEBUG else 0
+SECURE_HSTS_INCLUDE_SUBDOMAINS = False
+SECURE_HSTS_PRELOAD = False
