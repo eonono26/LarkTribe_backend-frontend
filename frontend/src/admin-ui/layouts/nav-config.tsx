@@ -12,7 +12,7 @@ export const navGroups: NavGroup[] = [
       { title: 'Departments', path: '/admin/departments', icon: 'solar:widget-5-bold-duotone' },
       { title: 'Categories', path: '/admin/categories', icon: 'solar:t-shirt-bold-duotone' },
       { title: 'Brands', path: '/admin/brands', icon: 'solar:star-bold-duotone' },
-      { title: 'Storefront logo', path: '/admin/branding', icon: 'solar:gallery-bold-duotone' },
+      { title: 'Storefront logo', path: '/admin/branding', icon: 'solar:widget-5-bold-duotone' },
       { title: 'Age groups', path: '/admin/age-groups', icon: 'solar:users-group-two-rounded-bold-duotone' },
     ],
   },
