@@ -199,7 +199,7 @@ class TryOnAvatarStatusView(views.APIView):
         look = TryOnLook.objects.filter(
             user_id=request.user.id,
             avatar_url__gt="",
-            avatar_avatar_created_at__gte=timezone.now() - timedelta(days=AVATAR_REUSE_DAYS),
+            avatar_created_at__gte=timezone.now() - timedelta(days=AVATAR_REUSE_DAYS),
         ).order_by("-avatar_created_at").first()
         return Response({
             "has_avatar": bool(look),
