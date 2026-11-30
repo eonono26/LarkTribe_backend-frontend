@@ -78,14 +78,19 @@ class SmartSearchView(views.APIView):
         })
 
 
-def _size_number(value):
-    match = re.search(r"[-+]?\\d+(?:\\.\\d+)?", str(value or ""))
-    return float(match.group(0)) if match else None
+def _measurement_distance(measurement, value):
+    numbers = [float(x) for x in re.findall(r"[-+]?\d+(?:\.\d+)?", str(value or ""))]
+    if not numbers:
+        return None
+    low = min(numbers)
+    high = max(numbers) if len(numbers) > 1 else low
+    gap = 0 if low <= measurement <= high else min(abs(measurement - low), abs(measurement - high))
+    return gap / max(measurement, 1)
 
 
 def _age_range_months(value):
     text = str(value or "").lower().replace("–", "-").replace("to", "-")
-    numbers = [float(x) for x in re.findall(r"\\d+(?:\\.\\d+)?", text)]
+    numbers = [float(x) for x in re.findall(r"\d+(?:\.\d+)?", text)]
     if not numbers:
         return None
     multiplier = 12 if "year" in text or "yr" in text else 1
@@ -145,14 +150,14 @@ class SizeRecommendationView(views.APIView):
                 continue
             score, used = 0.0, 0
             if height is not None and height_idx is not None and height_idx < len(row):
-                target = _size_number(row[height_idx])
-                if target is not None:
-                    score += abs(target - height) / max(height, 1)
+                distance = _measurement_distance(height, row[height_idx])
+                if distance is not None:
+                    score += distance
                     used += 1
             if chest is not None and chest_idx is not None and chest_idx < len(row):
-                target = _size_number(row[chest_idx])
-                if target is not None:
-                    score += abs(target - chest) / max(chest, 1)
+                distance = _measurement_distance(chest, row[chest_idx])
+                if distance is not None:
+                    score += distance
                     used += 1
             if age_months is not None and age_idx is not None and age_idx < len(row):
                 age_range = _age_range_months(row[age_idx])
