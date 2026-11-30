@@ -25,6 +25,7 @@ class BehaviorEvent(models.Model):
         PAGE_TIME = "page_time", "Time spent on page"
         RECOMMENDATION_IMPRESSION = "recommendation_impression", "AI recommendation shown"
         RECOMMENDATION_CLICK = "recommendation_click", "AI recommendation clicked"
+        LOCATION_PING = "location_ping", "Consented coarse location"
 
     class DeviceType(models.TextChoices):
         MOBILE = "mobile", "Mobile"
