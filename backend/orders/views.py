@@ -345,6 +345,40 @@ class PaymentStatusView(views.APIView):
         return Response(_payment_snapshot(order))
 
 
+class PayWithCardView(views.APIView):
+    """Create a fresh hosted Stripe Checkout session for a pending card order."""
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request, order_number):
+        order = get_object_or_404(Order, order_number=order_number)
+        if order.status != Order.Status.PENDING_PAYMENT or order.payment_method != Order.PaymentMethod.CARD:
+            raise ValidationError("This order is not waiting for card payment.")
+        if not cache.add(f"stripe-retry-{order.pk}", 1, timeout=20):
+            raise ValidationError("A card checkout session was just requested. Please wait a moment.")
+        try:
+            payment = stripe_payments.create_checkout_session(order)
+        except stripe_payments.StripePaymentError as exc:
+            raise ValidationError(str(exc))
+        return Response({"payment": payment})
+
+
+class VerifyCardView(views.APIView):
+    """Return the webhook-confirmed card payment state; never trust a browser redirect."""
+    permission_classes = [permissions.AllowAny]
+
+    def post(self, request, order_number):
+        order = get_object_or_404(Order, order_number=order_number)
+        if order.payment_method != Order.PaymentMethod.CARD:
+            raise ValidationError("This order does not use card payment.")
+        if order.status == Order.Status.PAID:
+            state, message = "paid", "Card payment received. Thank you!"
+        elif order.status == Order.Status.CANCELLED:
+            state, message = "expired", "This card payment session expired."
+        else:
+            state, message = "pending", "Waiting for Stripe to confirm the card payment."
+        return Response({"order_status": order.status, "payment_status": state, "message": message})
+
+
 class PayWithMpesaView(views.APIView):
     """(Re)send the PIN prompt for an unpaid M-Pesa order."""
     permission_classes = [permissions.AllowAny]
