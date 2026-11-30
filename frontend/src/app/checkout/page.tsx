@@ -42,6 +42,7 @@ export default function CheckoutPage() {
   const [mpesaPhone, setMpesaPhone] = useState("");
 
   const [deliveryCoords, setDeliveryCoords] = useState<{ lat: number; lng: number } | null>(null);
+  const [deliveryFee, setDeliveryFee] = useState<number | null>(null);
   const [locationMessage, setLocationMessage] = useState("");
   const [couponCode, setCouponCode] = useState("");
   const [discount, setDiscount] = useState(0);
@@ -80,7 +81,7 @@ export default function CheckoutPage() {
 
   const subtotal = parseFloat(cart.total) || 0;
   const memberDiscount = mode === "member" ? Math.round(subtotal * MEMBER_DISCOUNT_PERCENT / 100) : 0;
-  const shippingFee = subtotal > 5000 ? 0 : 250;
+  const shippingFee = deliveryFee ?? (subtotal > 5000 ? 0 : 250);
   const total = Math.max(0, subtotal - discount - memberDiscount + shippingFee);
   const itemCount = cart.items.reduce((s, i) => s + i.quantity, 0);
 
@@ -119,8 +120,16 @@ export default function CheckoutPage() {
     }
     navigator.geolocation.getCurrentPosition(
       (position) => {
-        setDeliveryCoords({ lat: position.coords.latitude, lng: position.coords.longitude });
-        setLocationMessage("Delivery pin saved. Your courier map can use this location.");
+        const lat = position.coords.latitude;
+        const lng = position.coords.longitude;
+        setDeliveryCoords({ lat, lng });
+        features.locationPing(lat, lng).catch(() => {});
+        features.deliveryEstimate(lat, lng, subtotal)
+          .then((quote) => {
+            setDeliveryFee(quote.fee);
+            setLocationMessage(`Delivery estimate updated · ${quote.eta}`);
+          })
+          .catch(() => setLocationMessage("Location saved. Delivery estimate will be confirmed at checkout."));
       },
       () => setLocationMessage("We couldn't access your location. Allow location access or enter your address manually."),
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
