@@ -6,15 +6,18 @@ import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/lib/cart-context";
 import { AUTH_CHANGED_EVENT, isLoggedIn } from "@/lib/auth";
 import { api } from "@/lib/api";
+import { buildTree, MegaPanel, MobileMenuBody, type MenuData } from "@/components/MegaMenu";
 
 /** Category order is fixed by the brief: Babies, Kids, Women, Men. */
 const NAV_LINKS = [
-  { href: "/shop?stage=baby", label: "Babies" },
-  { href: "/shop?stage=kids", label: "Kids" },
-  { href: "/shop?department=women", label: "Women" },
-  { href: "/shop?department=men", label: "Men" },
+  { href: "/shop?stage=baby", label: "Babies", key: "baby" },
+  { href: "/shop?stage=kids", label: "Kids", key: "kids" },
+  { href: "/shop?department=women", label: "Women", key: "women" },
+  { href: "/shop?department=men", label: "Men", key: "men" },
   { href: "/shop", label: "New In" },
 ] as const;
+
+const TRENDING_SEARCHES = ["New arrivals", "Baby essentials", "Kids clothing", "Women's dresses", "Men's essentials"];
 
 export default function Header() {
   const router = useRouter();
@@ -23,6 +26,9 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const [suggestions, setSuggestions] = useState<Awaited<ReturnType<typeof api.smartSearch>>["results"]>([]);
+  const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [menuData, setMenuData] = useState<Record<string, MenuData>>({});
   const [signedIn, setSignedIn] = useState(false);
   const [wishlistCount, setWishlistCount] = useState(0);
   const [mounted, setMounted] = useState(false);
@@ -40,7 +46,40 @@ export default function Header() {
     window.addEventListener(AUTH_CHANGED_EVENT, sync);
     return () => window.removeEventListener(AUTH_CHANGED_EVENT, sync);
   }, []);
-  useEffect(() => { setMenuOpen(false); setSearchOpen(false); }, [pathname]);
+  useEffect(() => { setMenuOpen(false); setSearchOpen(false); setActiveCategory(null); }, [pathname]);
+
+  useEffect(() => {
+    let cancelled = false;
+    api.home().then((home) => {
+      if (cancelled) return;
+      const all = home.categories ?? [];
+      const make = (key: string, scope: string, department?: string): MenuData => {
+        const scoped = department
+          ? all.filter((item) => item.department?.slug?.toLowerCase() === department)
+          : all;
+        return { nodes: buildTree(scope, scoped), quick: [] };
+      };
+      setMenuData({
+        baby: make("baby", "stage=baby"),
+        kids: make("kids", "stage=kids"),
+        women: make("women", "department=women", "women"),
+        men: make("men", "department=men", "men"),
+      });
+    }).catch(() => { /* keep the primary category links usable if menu data is unavailable */ });
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    const q = query.trim();
+    if (!searchOpen || !q) { setSuggestions([]); return; }
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      api.smartSearch(q).then((result) => {
+        if (!cancelled) setSuggestions(result.results.slice(0, 6));
+      }).catch(() => { if (!cancelled) setSuggestions([]); });
+    }, 220);
+    return () => { cancelled = true; window.clearTimeout(timer); };
+  }, [query, searchOpen]);
   useEffect(() => { if (searchOpen) inputRef.current?.focus(); }, [searchOpen]);
   useEffect(() => { document.body.style.overflow = menuOpen ? "hidden" : ""; return () => { document.body.style.overflow = ""; }; }, [menuOpen]);
 
@@ -56,12 +95,14 @@ export default function Header() {
 
   return (
     <>
-      <header style={{ top: "var(--bar-offset, 0px)" }} className="fixed left-0 right-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-md border-b border-surface-container-high">
+      <header style={{ top: "var(--bar-offset, 0px)" }} className="fixed left-0 right-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-md border-b border-surface-container-high" onMouseLeave={() => setActiveCategory(null)}>
         <div className="h-20 w-full page-x flex items-center justify-between">
           <div className="flex items-center space-x-gutter flex-1">
-            <nav className="hidden lg:flex items-center gap-space-lg" aria-label="Categories">
+            <nav className="hidden lg:flex items-center gap-space-lg" aria-label="Categories" onMouseLeave={() => setActiveCategory(null)}>
               {NAV_LINKS.map((l) => (
-                <Link key={l.label} href={l.href} className="font-label-md text-label-md uppercase text-on-surface-variant hover:text-primary transition-colors py-2">{l.label}</Link>
+                <div key={l.label} onMouseEnter={() => setActiveCategory("key" in l ? l.key : null)}>
+                  <Link href={l.href} onFocus={() => setActiveCategory("key" in l ? l.key : null)} className={`font-label-md text-label-md uppercase transition-colors py-2 ${activeCategory === ("key" in l ? l.key : null) ? "text-primary" : "text-on-surface-variant hover:text-primary"}`}>{l.label}</Link>
+                </div>
               ))}
             </nav>
             <button aria-label="Open menu" className="lg:hidden flex items-center text-on-surface" onClick={() => setMenuOpen(true)}>
@@ -90,8 +131,18 @@ export default function Header() {
             </Link>
           </div>
         </div>
+        {activeCategory && menuData[activeCategory] && (
+          <div className="absolute left-0 right-0 top-full bg-white border-b border-stone-200 shadow-xl" onMouseEnter={() => setActiveCategory(activeCategory)} onMouseLeave={() => setActiveCategory(null)}>
+            <MegaPanel
+              label={NAV_LINKS.find((item) => "key" in item && item.key === activeCategory)?.label ?? activeCategory}
+              href={NAV_LINKS.find((item) => "key" in item && item.key === activeCategory)?.href ?? "/shop"}
+              data={menuData[activeCategory]}
+              onNavigate={() => setActiveCategory(null)}
+            />
+          </div>
+        )}
         {searchOpen && (
-          <form onSubmit={submit} className="border-t border-surface-container-high bg-surface-container-lowest">
+          <form onSubmit={submit} className="relative border-t border-surface-container-high bg-white">
             <div className="h-16 w-full page-x flex items-center gap-space-md">
               <span className="material-symbols-outlined text-[20px] text-secondary">search</span>
               <input ref={inputRef} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="SEARCH" aria-label="Search products"
@@ -99,6 +150,25 @@ export default function Header() {
               <Link href="/search" className="font-label-md text-label-md uppercase text-secondary hover:text-primary hidden sm:flex items-center gap-1">
                 <span className="material-symbols-outlined text-[18px]">photo_camera</span> Visual search
               </Link>
+            </div>
+            <div className="page-x pb-4">
+              {query.trim() ? (
+                suggestions.length > 0 ? (
+                  <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+                    {suggestions.map((item) => (
+                      <Link key={item.id} href={`/product/${item.slug}`} onClick={() => setSearchOpen(false)} className="flex items-center gap-3 rounded-md px-2 py-2 hover:bg-stone-50">
+                        {item.image && <img src={item.image} alt="" className="h-12 w-10 object-cover" />}
+                        <span className="min-w-0"><span className="block truncate text-sm text-stone-900">{item.name}</span><span className="text-xs text-stone-500">KES {item.price}</span></span>
+                      </Link>
+                    ))}
+                  </div>
+                ) : <p className="text-xs text-stone-500 py-2">Searching products…</p>
+              ) : (
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="mr-1 text-[10px] uppercase tracking-widest text-stone-400">Trending</span>
+                  {TRENDING_SEARCHES.map((term) => <button key={term} type="button" onClick={() => { setQuery(term); router.push(`/search?q=${encodeURIComponent(term)}`); setSearchOpen(false); }} className="rounded-full border border-stone-200 px-3 py-1.5 text-xs text-stone-600 hover:border-black hover:text-black">{term}</button>)}
+                </div>
+              )}
             </div>
           </form>
         )}
@@ -115,7 +185,12 @@ export default function Header() {
             </div>
             <nav className="px-margin-mobile py-space-lg flex flex-col gap-space-md flex-1">
               {NAV_LINKS.map((l) => (
-                <Link key={l.label} href={l.href} className="font-headline-lg-mobile text-headline-lg-mobile text-primary">{l.label}</Link>
+                "key" in l ? (
+                  <details key={l.label} className="border-b border-stone-100 pb-2">
+                    <summary className="cursor-pointer list-none font-headline-lg-mobile text-headline-lg-mobile text-primary">{l.label}</summary>
+                    {menuData[l.key] && <MobileMenuBody data={menuData[l.key]} href={l.href} label={l.label} onNavigate={() => setMenuOpen(false)} />}
+                  </details>
+                ) : <Link key={l.label} href={l.href} className="font-headline-lg-mobile text-headline-lg-mobile text-primary">{l.label}</Link>
               ))}
               <Link href="/showroom" className="font-label-md text-label-md uppercase text-secondary mt-space-sm">3D Showroom</Link>
             </nav>
