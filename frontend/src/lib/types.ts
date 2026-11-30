@@ -602,7 +602,7 @@ export interface PhoneOTPVerify {
 }
 
 export interface SocialAuthData {
-  provider: 'google' | 'apple';
+  provider: 'google';
   id_token: string;
 }
 
