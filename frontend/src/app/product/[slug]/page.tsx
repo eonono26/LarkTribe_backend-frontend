@@ -11,6 +11,8 @@ import ReviewForm from "@/components/ReviewForm";
 import RecommendedRow from "@/components/RecommendedRow";
 import ProductImageGallery from "@/components/ProductImageGallery";
 import ModelViewer, { VIEWER_HINT } from "@/components/ModelViewer";
+import TryOnModal from "@/components/TryOnModal";
+import { features } from "@/lib/features-api";
 import { sentenceCase } from "@/lib/format";
 import SizeGuideModal from "@/components/SizeGuideModal";
 import ColorSwatch from "@/components/ColorSwatch";
@@ -45,6 +47,12 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
   const [loading, setLoading] = useState(true);
   const [missing, setMissing] = useState(false);
   const [showSizeGuide, setShowSizeGuide] = useState(false);
+  const [showTryOn, setShowTryOn] = useState(false);
+  const [tryOnEnabled, setTryOnEnabled] = useState(false);
+
+  useEffect(() => {
+    features.tryOnConfig().then((config) => setTryOnEnabled(config.enabled)).catch(() => setTryOnEnabled(false));
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -210,6 +218,15 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
                 <WishlistButton productId={product.id} size={20} />
               </div>
 
+              {tryOnEnabled && (
+                <button
+                  type="button"
+                  onClick={() => setShowTryOn(true)}
+                  className="w-full h-12 border border-black text-[11px] uppercase tracking-[.16em] font-medium hover:bg-stone-50 transition"
+                >
+                  Try it on
+                </button>
+              )}
               <AddToCartButton
                 productId={product.id}
                 inStock={inStock}
@@ -310,18 +327,36 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
           <p className="text-[10px] uppercase text-stone-500 line-clamp-2 sm:truncate max-w-[140px]">{product.name}</p>
           <p className="text-lg font-medium">{new Intl.NumberFormat().format(numericPrice)}</p>
         </div>
-        <AddToCartButton
-          productId={product.id}
-          inStock={inStock}
-          variantId={matched?.id ?? null}
-          quantity={qty}
-          requiresSelection={requiresSelection}
-          showError={false}
-        />
+        <div className="flex items-center gap-2">
+          {tryOnEnabled && (
+            <button
+              type="button"
+              onClick={() => setShowTryOn(true)}
+              className="h-11 px-3 border border-black text-[10px] uppercase tracking-wider"
+            >
+              Try on
+            </button>
+          )}
+          <AddToCartButton
+            productId={product.id}
+            inStock={inStock}
+            variantId={matched?.id ?? null}
+            quantity={qty}
+            requiresSelection={requiresSelection}
+            showError={false}
+          />
+        </div>
       </div>
 
       {showSizeGuide && product.size_guide && (
         <SizeGuideModal guide={product.size_guide} onClose={() => setShowSizeGuide(false)} />
+      )}
+      {showTryOn && (
+        <TryOnModal
+          product={{ id: product.id, name: product.name, slug: product.slug, colors }}
+          initialColor={color}
+          onClose={() => setShowTryOn(false)}
+        />
       )}
     </main>
   );
