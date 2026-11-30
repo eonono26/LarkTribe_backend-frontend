@@ -658,6 +658,7 @@ h1, h2, h3, h4, h5, h6, .font-display {
 .page-x, .page-shell, .container-shell, .container-shellheader { padding-inline: var(--page-gutter); }
 .container-shell { width:100%; max-width:1600px; margin-inline:auto; }
 .container-shellheader { width:100%; max-width:1920px; margin-inline:auto; }
+.container-shell > .container-shellheader { padding-inline:0; }
 .page-shell { width:100%; max-width:1920px; margin-inline:auto; }
 main, section, article, aside, nav, header, footer { min-width:0; }
 img, video, canvas, iframe { max-width:100%; }
