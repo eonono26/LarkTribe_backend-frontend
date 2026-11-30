@@ -123,7 +123,7 @@ export default function ChatbotWidget() {
       )}
       <button
         onClick={() => setOpen((o) => !o)}
-        aria-label="Open Client Live Chat"
+        aria-label="Open LarkTribe shopping assistant"
         className="bg-stone-900 hover:bg-black text-stone-100 p-3.5 rounded-full shadow-xl hover:shadow-2xl transition-all duration-200"
       >
         {open ? <X size={20} strokeWidth={1.6} /> : <MessageCircle size={20} strokeWidth={1.6} />}
