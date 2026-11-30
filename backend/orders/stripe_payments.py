@@ -106,7 +106,8 @@ def create_checkout_session(order):
         raise StripePaymentError("Card payment could not be started. Please try again.")
     order.card_provider = "stripe"
     order.card_reference = data.get("id", "")
-    order.save(update_fields=["card_provider", "card_reference", "updated_at"])
+    order.card_redirect_url = ""
+    order.save(update_fields=["card_provider", "card_reference", "card_redirect_url", "updated_at"])
     return {"status": "pending", "provider": "stripe", "reference": data.get("id"), "redirect_url": data["url"], "message": "Continue to the secure card payment page."}
 
 
