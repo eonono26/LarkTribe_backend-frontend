@@ -416,11 +416,14 @@ class VerifyCardView(views.APIView):
         order = get_object_or_404(Order, order_number=order_number)
         if order.payment_method != Order.PaymentMethod.CARD:
             raise ValidationError("This order does not use card payment.")
-        if order.card_provider == "paystack" and order.status == Order.Status.PENDING_PAYMENT:
+        if order.status == Order.Status.PENDING_PAYMENT:
             try:
-                paystack_payments.verify_and_apply_order(order)
+                if order.card_provider == "paystack":
+                    paystack_payments.verify_and_apply_order(order)
+                elif order.card_provider == "stripe":
+                    stripe_payments.verify_and_apply_order(order)
                 order.refresh_from_db()
-            except paystack_payments.PaystackPaymentError:
+            except (paystack_payments.PaystackPaymentError, stripe_payments.StripePaymentError):
                 pass
         if order.status == Order.Status.PAID:
             state, message = "paid", "Card payment received. Thank you!"
