@@ -233,7 +233,7 @@ class TryOnCreateView(views.APIView):
             **owner,
             avatar_url__gt="",
             avatar_created_at__gte=timezone.now() - timedelta(days=AVATAR_REUSE_DAYS),
-        ).order_by("-created_at").first()
+        ).order_by("-avatar_created_at").first()
 
         if existing_avatar:
             prediction_id = _start_fashn({
