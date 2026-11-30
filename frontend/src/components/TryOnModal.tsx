@@ -32,17 +32,18 @@ interface Render { look: TryOnLook; color: string; label: string }
 const POLL_MS = 2000;
 const MAX_POLLS = 60; // ~2 minutes
 
-export default function TryOnModal({ product, initialColor, companions = [], onClose }: Props) {
+export default function TryOnModal({ product, initialColor, onClose }: Props) {
   const pathname = usePathname();
   const [loggedIn, setLoggedIn] = useState(false);
   const [cfg, setCfg] = useState<TryOnConfig | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
+  const [selfieFile, setSelfieFile] = useState<File | null>(null);
+  const [selfiePreview, setSelfiePreview] = useState<string | null>(null);
   const [useProfile, setUseProfile] = useState(false);
   const [profilePhoto, setProfilePhoto] = useState<string | null>(null);
   const [consent, setConsent] = useState(false);
   const [color, setColor] = useState<string>(initialColor || product.colors?.[0] || "");
-  const [extra, setExtra] = useState<number[]>([]);
   const [phase, setPhase] = useState<"setup" | "working" | "result">("setup");
   const [error, setError] = useState("");
   const [renders, setRenders] = useState<Render[]>([]);
@@ -75,20 +76,30 @@ export default function TryOnModal({ product, initialColor, companions = [], onC
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
-  const beforeSrc = preview || (useProfile && profilePhoto ? mediaUrl(profilePhoto) : null);
+  useEffect(() => {
+    if (!selfieFile) { setSelfiePreview(null); return; }
+    const url = URL.createObjectURL(selfieFile);
+    setSelfiePreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [selfieFile]);
+
+  const beforeSrc = preview;
+  const selfieSrc = selfiePreview || (useProfile && profilePhoto ? mediaUrl(profilePhoto) : null);
 
   const run = useCallback(async (forColor: string) => {
     setError("");
     if (!consent) { setError("Please agree to photo processing to continue."); return; }
-    if (!file && !(useProfile && profilePhoto)) { setError("Add a photo of yourself first."); return; }
+    if (!file) { setError("Add a full-body photo first."); return; }
+    if (!selfieFile && !(useProfile && profilePhoto)) { setError("Add a selfie to create your personal avatar."); return; }
     setPhase("working");
     try {
       const fd = new FormData();
       fd.append("product", String(product.id));
       fd.append("consent", "true");
       if (forColor) fd.append("color", forColor);
-      extra.forEach((id) => fd.append("extra_products", String(id)));
-      if (file) fd.append("photo", file); else fd.append("use_profile_photo", "true");
+      fd.append("photo", file);
+      if (selfieFile) fd.append("selfie", selfieFile);
+      else if (useProfile) fd.append("use_profile_photo", "true");
       let look = await features.tryOnCreate(fd);
       for (let i = 0; i < MAX_POLLS && (look.status === "pending" || look.status === "processing"); i++) {
         await new Promise((r) => setTimeout(r, POLL_MS));
@@ -107,7 +118,7 @@ export default function TryOnModal({ product, initialColor, companions = [], onC
       setError(e instanceof Error ? e.message : "Something went wrong.");
       setPhase(renders.length ? "result" : "setup");
     }
-  }, [consent, file, useProfile, profilePhoto, product.id, product.name, extra, renders.length]);
+  }, [consent, file, selfieFile, useProfile, profilePhoto, product.id, product.name, renders.length]);
 
   const active = renders[activeIdx];
 
@@ -141,9 +152,6 @@ export default function TryOnModal({ product, initialColor, companions = [], onC
     setActiveIdx(0);
     if (!next.length) setPhase("setup");
   }
-
-  const toggleExtra = (id: number) =>
-    setExtra((cur) => (cur.includes(id) ? cur.filter((x) => x !== id) : cur.length >= 2 ? cur : [...cur, id]));
 
   return (
     <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/70 p-3 sm:p-6" onClick={onClose} role="dialog" aria-modal="true" aria-label="Virtual try-on">
@@ -255,23 +263,37 @@ export default function TryOnModal({ product, initialColor, companions = [], onC
               <label className="relative block aspect-[3/4] bg-stone-50 border border-dashed border-stone-300 hover:border-black transition cursor-pointer overflow-hidden">
                 {beforeSrc ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={beforeSrc} alt="Your photo" className="absolute inset-0 w-full h-full object-cover" />
+                  <img src={beforeSrc} alt="Full-body photo" className="absolute inset-0 w-full h-full object-cover" />
                 ) : (
                   <span className="absolute inset-0 flex flex-col items-center justify-center text-center px-6 text-stone-500">
                     <Camera size={26} strokeWidth={1.4} className="mb-3" />
-                    <span className="text-sm text-black">Upload a photo</span>
-                    <span className="text-xs mt-1">Full-length, facing the camera, good light, plain background works best</span>
+                    <span className="text-sm text-black">Upload full-body photo</span>
+                    <span className="text-xs mt-1">Stand facing the camera, full length, in good light.</span>
                   </span>
                 )}
                 <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only"
-                  onChange={(e) => { setFile(e.target.files?.[0] || null); setUseProfile(false); }} />
+                  onChange={(e) => setFile(e.target.files?.[0] || null)} />
               </label>
 
               <div className="flex flex-col gap-4">
+                <label className="relative block aspect-[3/4] max-h-56 bg-stone-50 border border-dashed border-stone-300 hover:border-black transition cursor-pointer overflow-hidden">
+                  {selfieSrc ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={selfieSrc} alt="Selfie for avatar" className="absolute inset-0 w-full h-full object-cover" />
+                  ) : (
+                    <span className="absolute inset-0 flex flex-col items-center justify-center text-center px-4 text-stone-500">
+                      <Camera size={23} strokeWidth={1.4} className="mb-2" />
+                      <span className="text-sm text-black">Upload selfie</span>
+                      <span className="text-xs mt-1">A clear face photo, facing the camera.</span>
+                    </span>
+                  )}
+                  <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only"
+                    onChange={(e) => { setSelfieFile(e.target.files?.[0] || null); setUseProfile(false); }} />
+                </label>
                 {profilePhoto && (
                   <label className="flex items-center gap-2 text-sm">
-                    <input type="checkbox" checked={useProfile} onChange={(e) => { setUseProfile(e.target.checked); if (e.target.checked) setFile(null); }} />
-                    Use my profile photo
+                    <input type="checkbox" checked={useProfile} onChange={(e) => { setUseProfile(e.target.checked); if (e.target.checked) setSelfieFile(null); }} />
+                    Use my profile photo as selfie
                   </label>
                 )}
 
@@ -309,7 +331,7 @@ export default function TryOnModal({ product, initialColor, companions = [], onC
                 </label>
 
                 {error && <p className="text-xs text-red-700">{error}</p>}
-                <button onClick={() => run(color)} disabled={!consent || (!file && !(useProfile && profilePhoto))}
+                <button onClick={() => run(color)} disabled={!consent || !file || (!selfieFile && !(useProfile && profilePhoto))}
                   className="w-full py-3.5 bg-black text-white text-[11px] uppercase tracking-widest hover:bg-stone-800 transition disabled:opacity-40">
                   Try it on
                 </button>
