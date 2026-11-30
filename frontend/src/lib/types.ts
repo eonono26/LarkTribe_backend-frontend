@@ -130,6 +130,7 @@ export interface ProductListItem {
   model_3d_poster_url?: string | null;
   ar_generation_status?: "queued" | "processing" | "completed" | "failed" | string | null;
   spin_frames?: SpinFrame[];
+  created_at?: string;
   updated_at?: string;
 }
 
