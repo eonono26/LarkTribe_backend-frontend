@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { features } from "@/lib/features-api";
 import { hasMarketingConsent, MARKETING_CONSENT_KEY } from "@/lib/tracking";
@@ -29,6 +29,7 @@ const tiktokCode = (pixel: string) =>
 export default function MarketingScripts() {
   const pathname = usePathname();
   const [loaded, setLoaded] = useState(false);
+  const previousPath = useRef<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -61,11 +62,16 @@ export default function MarketingScripts() {
 
   // SPA navigation -> page views (the first one is fired by each pixel's own init)
   useEffect(() => {
-    if (!loaded) return;
+    if (!loaded || !pathname) return;
+    if (previousPath.current === null) {
+      previousPath.current = pathname;
+      return;
+    }
+    if (previousPath.current === pathname) return;
+    previousPath.current = pathname;
     const w = window as W;
     try { w.fbq?.("track", "PageView"); w.ttq?.page(); } catch { /* ignore */ }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [pathname]);
+  }, [pathname, loaded]);
 
   return null;
 }
