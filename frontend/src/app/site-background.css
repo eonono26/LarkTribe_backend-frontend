@@ -1,0 +1,15 @@
+/* LarkTribe site-wide page canvas sampled from the supplied product-photo background. */
+:root {
+  --site-page-background: #EBECF0;
+}
+
+html,
+body {
+  background-color: var(--site-page-background) !important;
+}
+
+/* Keep every route's primary page canvas consistent without recoloring product
+   photography, campaign banners, cards, or intentionally contrasting sections. */
+body main {
+  background-color: var(--site-page-background) !important;
+}
