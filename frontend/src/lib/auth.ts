@@ -187,7 +187,7 @@ export const auth = {
     return res.json();
   },
   
-  async socialLogin(provider: "google" | "apple", idToken: string) {
+  async socialLogin(provider: "google", idToken: string) {
     const res = await fetch(`${API_URL}/auth/social/`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
