@@ -89,6 +89,7 @@ export const features = {
 
   // ---- virtual try-on
   tryOnConfig: () => req<TryOnConfig>("/tryon/config/"),
+  tryOnAvatar: () => req<{ has_avatar: boolean; created_at: string | null; reuse_window_days: number }>("/tryon/avatar/"),
   tryOnCreate: (form: FormData) => req<TryOnLook>("/tryon/", { method: "POST", body: form }),
   tryOnGet: (id: number) => req<TryOnLook>(`/tryon/${id}/`),
   tryOnSave: (id: number, saved: boolean) => req<TryOnLook>(`/tryon/${id}/save/`, { method: "POST", body: JSON.stringify({ saved }) }),
