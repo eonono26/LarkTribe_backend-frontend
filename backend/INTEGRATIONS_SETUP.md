@@ -9,7 +9,7 @@ Set:
 - `FASHN_API_KEY`
 - `FASHN_MODEL=tryon-v1.6`
 
-The first try-on asks for one selfie and one full-body photo. FASHN `model-create` uses those references to create the shopper avatar; the product is then rendered with `tryon-v1.6`. The avatar is reused for subsequent products for 2 days, so the shopper does not need to upload both photos again during that window.
+The first try-on asks for one selfie and one full-body photo. FASHN `model-create` uses those references to create the shopper avatar; the product is then rendered with `tryon-v1.6`. The avatar is reused for subsequent products for 2 days, so the shopper does not need to upload both photos again during that window. FASHN's model-create stage is experimental and uses additional provider credits on the first avatar creation; test it with a small group before enabling it for all shoppers.
 
 API routes:
 
