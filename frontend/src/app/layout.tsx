@@ -2,14 +2,36 @@ import type { Metadata } from "next";
 import "./globals.css";
 import RootShell from "@/components/RootShell";
 
+const siteUrl = "https://larktribe.com";
+const siteTitle = "LarkTribe | Premium Fashion for Baby, Kids, Women & Men";
+const siteDescription = "Discover premium fashion for babies, kids, women and men at LarkTribe. Explore new arrivals, curated collections and immersive 3D shopping in Kenya.";
+
 export const metadata: Metadata = {
-  title: "LarkTribe — Baby, Kids, Women & Men | Kenya",
-  description: "Babies, kids, women and men. Premium fashion, in 3D.",
+  metadataBase: new URL(siteUrl),
+  title: { default: siteTitle, template: "%s | LarkTribe" },
+  description: siteDescription,
+  applicationName: "LarkTribe",
+  keywords: ["LarkTribe", "fashion Kenya", "baby clothes", "kids clothing", "women's fashion", "men's fashion", "3D shopping"],
+  alternates: { canonical: "/" },
+  openGraph: {
+    type: "website",
+    url: siteUrl,
+    siteName: "LarkTribe",
+    title: siteTitle,
+    description: siteDescription,
+    locale: "en_KE",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteTitle,
+    description: siteDescription,
+  },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large", "max-snippet": -1, "max-video-preview": -1 } },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en-KE">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
