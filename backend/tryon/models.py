@@ -18,6 +18,7 @@ class TryOnLook(models.Model):
     provider_prediction_id = models.CharField(max_length=120, unique=True)
     stage = models.CharField(max_length=16, default="tryon")
     avatar_url = models.URLField(max_length=1000, blank=True)
+    avatar_created_at = models.DateTimeField(null=True, blank=True)
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.PENDING)
     error = models.TextField(blank=True)
     color = models.CharField(max_length=40, blank=True)
