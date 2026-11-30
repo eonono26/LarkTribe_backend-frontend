@@ -14,6 +14,7 @@ from rest_framework.exceptions import ValidationError
 from catalog.models import Product
 from catalog.serializers import ProductListSerializer
 from analytics.models import BehaviorEvent
+from .utils import haversine_km, delivery_quote
 from orders import mpesa
 
 
@@ -149,15 +150,10 @@ class DeliveryEstimateView(views.APIView):
         if not (-90 <= lat <= 90 and -180 <= lng <= 180) or subtotal < 0:
             raise ValidationError("Delivery location or subtotal is invalid.")
 
-        distance = 0.0
-        if settings.STORE_LATITUDE and settings.STORE_LONGITUDE:
-            distance = _haversine_km(settings.STORE_LATITUDE, settings.STORE_LONGITUDE, lat, lng)
-        standard_fee = settings.DELIVERY_BASE_FEE_KES + (Decimal(str(distance)) * settings.DELIVERY_PER_KM_KES)
-        free = subtotal >= settings.DELIVERY_FREE_THRESHOLD_KES
-        fee = Decimal("0") if free else standard_fee
+        quote = delivery_quote(lat, lng, subtotal)
         pickup_distance = None
         if settings.PICKUP_POINT_LATITUDE and settings.PICKUP_POINT_LONGITUDE:
-            pickup_distance = _haversine_km(settings.PICKUP_POINT_LATITUDE, settings.PICKUP_POINT_LONGITUDE, lat, lng)
+            pickup_distance = haversine_km(settings.PICKUP_POINT_LATITUDE, settings.PICKUP_POINT_LONGITUDE, lat, lng)
 
         pickup = {
             "id": None,
@@ -168,10 +164,10 @@ class DeliveryEstimateView(views.APIView):
             "opening_hours": settings.PICKUP_POINT_OPENING_HOURS,
         }
         return Response({
-            "distance_km": round(distance, 1),
-            "fee": float(fee),
-            "standard_fee": float(standard_fee),
-            "free_shipping": free,
+            "distance_km": quote["distance_km"],
+            "fee": float(quote["fee"]),
+            "standard_fee": float(quote["standard_fee"]),
+            "free_shipping": quote["free_shipping"],
             "eta": settings.DELIVERY_ETA_BASE,
             "city": _city_for_coordinates(lat, lng) or settings.STORE_CITY,
             "pickup_point": pickup,
