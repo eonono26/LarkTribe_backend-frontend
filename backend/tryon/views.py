@@ -157,6 +157,7 @@ def _refresh_provider_status(look):
                         },
                     })
                     look.avatar_url = avatar_url
+                    look.avatar_created_at = timezone.now()
                     look.provider_prediction_id = prediction_id
                     look.stage = "tryon"
                     look.status = TryOnLook.Status.PENDING
@@ -169,7 +170,7 @@ def _refresh_provider_status(look):
         elif provider_status == "failed":
             look.status = TryOnLook.Status.FAILED
             look.error = data.get("error") or "The virtual try-on could not be completed."
-        look.save(update_fields=["status", "result_url", "error", "avatar_url", "provider_prediction_id", "stage"])
+        look.save(update_fields=["status", "result_url", "error", "avatar_url", "avatar_created_at", "provider_prediction_id", "stage"])
     except (requests.RequestException, ValueError):
         pass
     return look
@@ -198,7 +199,7 @@ class TryOnAvatarStatusView(views.APIView):
         look = TryOnLook.objects.filter(
             user_id=request.user.id,
             avatar_url__gt="",
-            created_at__gte=timezone.now() - timedelta(days=AVATAR_REUSE_DAYS),
+            avatar_created_at__gte=timezone.now() - timedelta(days=AVATAR_REUSE_DAYS),
         ).order_by("-created_at").first()
         return Response({
             "has_avatar": bool(look),
@@ -285,6 +286,7 @@ class TryOnCreateView(views.APIView):
             provider_prediction_id=prediction_id,
             stage=stage,
             avatar_url=avatar_url,
+            avatar_created_at=(existing_avatar.avatar_created_at if existing_avatar else None),
             color=str(request.data.get("color", ""))[:40],
             status=TryOnLook.Status.PENDING,
             outfit=[{"id": product.id, "name": product.name, "slug": product.slug}],
