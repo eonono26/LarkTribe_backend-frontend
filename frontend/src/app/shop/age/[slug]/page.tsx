@@ -1,5 +1,6 @@
 import { api } from "@/lib/api";
 import ProductCard from "@/components/ProductCard";
+import Home3DDecoration from "@/components/Home3DDecoration";
 import type { AgeGroup } from "@/lib/types";
 
 const GENDER_LABEL: Record<string, string> = {
@@ -33,14 +34,13 @@ export default async function AgeGroupPage({
 
   return (
     <main className="container-shell py-10">
-      <div className="mb-8">
-        <div className="flex items-center gap-3 mb-1">
-          <h1 className="font-display text-3xl font-black">
-            {ageGroup?.name ?? slug.replace(/-/g, " ")}
-          </h1>
-        </div>
-        <p className="text-sm text-neutral-500">{products.count} products</p>
-      </div>
+      <header className="relative isolate mb-8 flex min-h-[180px] flex-col justify-center overflow-hidden py-8 sm:min-h-[220px]">
+        <Home3DDecoration />
+        <h1 className="relative z-10 max-w-[65%] font-display text-3xl font-black sm:text-4xl">
+          {ageGroup?.name ?? slug.replace(/-/g, " ")}
+        </h1>
+        <p className="relative z-10 mt-2 text-sm text-neutral-500">{products.count} products</p>
+      </header>
 
       {/* Gender — Baby Boys / Baby Girls is a Product.gender filter, not a
           separate category or age group */}
