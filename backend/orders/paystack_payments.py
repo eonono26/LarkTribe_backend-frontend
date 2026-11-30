@@ -153,6 +153,7 @@ def verify_and_apply_order(order):
         and str(data.get("reference") or "") == order.card_reference
         and paid_amount == minor_units(order.total)
         and str(data.get("currency") or "").upper() == settings.PAYSTACK_CURRENCY
+        and str((data.get("metadata") or {}).get("order_number") or "") == order.order_number
     )
     if not valid:
         return False
