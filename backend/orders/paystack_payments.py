@@ -38,6 +38,16 @@ def create_checkout_session(order):
     email = order.guest_email or (order.user.email if order.user_id else "")
     if not email:
         raise PaystackPaymentError("A valid email address is required for card payment.")
+    if order.card_provider == "paystack" and order.card_reference:
+        existing = verify_transaction(order.card_reference)
+        existing_status = str(existing.get("status") or "").lower()
+        if existing_status == "success":
+            verify_and_apply_order(order)
+            raise PaystackPaymentError("This card payment has already been confirmed.")
+        if existing_status in ("pending", "ongoing"):
+            raise PaystackPaymentError("A card payment is already in progress. Complete it or wait for it to expire.")
+        order.card_reference = ""
+        order.save(update_fields=["card_reference", "updated_at"])
     amount = minor_units(order.total)
     if amount < 100:
         raise PaystackPaymentError("The card payment amount is below Paystack's minimum.")
