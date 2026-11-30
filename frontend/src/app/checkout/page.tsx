@@ -10,6 +10,7 @@ import { useLocalization } from "@/lib/localization-context";
 import { auth, isLoggedIn } from "@/lib/auth";
 import CouponField from "@/components/CouponField";
 import VariantBadge from "@/components/VariantBadge";
+import { features } from "@/lib/features-api";
 import { Smartphone, CreditCard, Banknote } from "lucide-react";
 
 const MEMBER_DISCOUNT_PERCENT = 5;
@@ -48,8 +49,10 @@ export default function CheckoutPage() {
   const [error, setError] = useState("");
   const [authError, setAuthError] = useState("");
   const [authBusy, setAuthBusy] = useState(false);
+  const [cardEnabled, setCardEnabled] = useState(false);
 
   useEffect(() => {
+    features.publicConfig().then((config) => setCardEnabled(config.payments.card_providers.includes("stripe"))).catch(() => setCardEnabled(false));
     if (isLoggedIn()) {
       setMode("member");
       setStep("delivery");
@@ -154,6 +157,12 @@ export default function CheckoutPage() {
       // The order is already committed on the server; a failed cart refresh
       // must not make the shopper think checkout failed and submit twice.
       try { await refreshCart(); } catch {}
+      if (form.payment_method === "card") {
+        const redirectUrl = order.payment?.redirect_url;
+        if (!redirectUrl) throw new Error("The secure card payment page could not be opened. Please try again.");
+        window.location.assign(redirectUrl);
+        return;
+      }
       router.push(`/orders/${order.order_number}`);
     } catch (e: any) {
       setError(apiErrorMessage(e, "Could not place order."));
@@ -246,7 +255,7 @@ export default function CheckoutPage() {
                   <div className="grid grid-cols-3 gap-2">
                     {[
                       { value: "mpesa", label: "M-Pesa", icon: Smartphone, disabled: false },
-                      { value: "card", label: "Card", icon: CreditCard, disabled: true },
+                      { value: "card", label: "Card", icon: CreditCard, disabled: !cardEnabled },
                       { value: "cod", label: "Cash on delivery", icon: Banknote, disabled: false },
                     ].map(opt => {
                       const Icon = opt.icon;
@@ -272,14 +281,16 @@ export default function CheckoutPage() {
                     />
                     <p className="text-xs text-[var(--color-stone)]">We&apos;ll send an M-Pesa prompt to this number when you place the order. Enter your PIN to pay.</p>
                   </div>
+                ) : form.payment_method === "card" ? (
+                  <p className="mt-3 text-xs text-[var(--color-stone)]">You will be redirected to secure card checkout.</p>
                 ) : (
-                  <p className="mt-3 text-xs text-[var(--color-stone)]">Pay in cash when your order arrives. Card payments are coming soon.</p>
+                  <p className="mt-3 text-xs text-[var(--color-stone)]">Pay in cash when your order arrives.</p>
                 )}
 
                 {error && <p className="text-sm text-red-700 mt-4">{error}</p>}
 
                 <button onClick={handlePlaceOrder} disabled={placing || !form.shipping_name || !form.shipping_phone || !form.shipping_address} className="hb hb-primary w-full mt-8">
-                  {placing ? "Placing Order…" : form.payment_method === "mpesa" ? `Pay with M-Pesa — ${formatPrice(total)}` : `Place Order — ${formatPrice(total)}`}
+                  {placing ? "Processing…" : form.payment_method === "mpesa" ? `Pay with M-Pesa — ${formatPrice(total)}` : form.payment_method === "card" ? `Pay by card — ${formatPrice(total)}` : `Place Order — ${formatPrice(total)}`}
                 </button>
               </>
             )}
