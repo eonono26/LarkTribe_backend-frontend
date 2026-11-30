@@ -3,6 +3,7 @@
 
 import { usePathname } from "next/navigation";
 import { CartProvider } from "@/lib/cart-context";
+import { WishlistProvider } from "@/lib/wishlist-context";
 import { LocalizationProvider } from "@/lib/localization-context";
 import Header from "@/components/Header";
 import TopBarOffset from "@/components/TopBarOffset";
@@ -27,6 +28,7 @@ export default function RootShell({
   return (
     <LocalizationProvider>
       <CartProvider>
+        <WishlistProvider>
         <TopBarOffset />
         <Header />
         <main className="min-h-[60vh]">{children}</main>
@@ -36,6 +38,7 @@ export default function RootShell({
         <ConsentBanner />
         <WhatsAppChatButton />
         <ChatbotWidget />
+        </WishlistProvider>
       </CartProvider>
     </LocalizationProvider>
   );
