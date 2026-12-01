@@ -221,7 +221,7 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
                     <svg viewBox="0 0 60 26" width="60" height="26"><path d="M30 3c3 0 5 2 5 4.500S32 11 30 13M30 13 4 23.500Q2 25 5 25H55Q58 25 56 23.500Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
                   </span>
                   {src && /* eslint-disable-next-line @next/next/no-img-element */ <img src={src} alt="" draggable={false} decoding="async" loading={i < 3 ? "eager" : "lazy"} />}
-                  {p.model_glb_url && (
+                  {(p.model_glb_url || p.model_3d_url) && (
                     <span className="absolute right-2 top-9 z-10 bg-white/95 px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.16em] text-espresso shadow-sm">
                       3D
                     </span>
