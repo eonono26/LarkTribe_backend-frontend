@@ -124,7 +124,7 @@ export default function Header() {
             </button>
           </div>
 
-          <Link href="/" aria-label="LarkTribe home" className="flex items-center justify-center gap-space-xs">
+          <Link href="/" aria-label="LarkTribe home" className="flex items-center justify-center gap-space-xs max-sm:-translate-x-3 max-sm:mr-2">
             {logoUrl ? <img src={logoUrl} alt="LarkTribe" className="max-h-12 max-w-[180px] object-contain" /> : <span className="font-headline-md text-[22px] md:text-[26px] tracking-[0.22em] uppercase text-primary" style={{ fontFamily: "var(--font-headline-md)" }}>LarkTribe</span>}
           </Link>
 
@@ -168,19 +168,31 @@ export default function Header() {
             <div className="page-x pb-4">
               {query.trim() ? (
                 suggestions.length > 0 ? (
-                  <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-                    {suggestions.map((item) => (
-                      <Link key={item.id} href={`/product/${item.slug}`} onClick={() => setSearchOpen(false)} className="flex items-center gap-3 rounded-md px-2 py-2 hover:bg-stone-50">
-                        {item.image && <img src={item.image} alt="" className="h-12 w-10 object-cover" />}
-                        <span className="min-w-0"><span className="block truncate text-sm text-stone-900">{item.name}</span><span className="text-xs text-stone-500">KES {item.price}</span></span>
+                  <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2">
+                    {suggestions.filter((item) => item.image).map((item) => (
+                      <Link key={item.id} href={`/product/${item.slug}`} onClick={() => setSearchOpen(false)}
+                        aria-label={item.name} title={item.name}
+                        className="group relative block aspect-[3/4] overflow-hidden bg-stone-100">
+                        <img src={item.image!} alt={item.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                       </Link>
                     ))}
                   </div>
                 ) : <p className="text-xs text-stone-500 py-2">Searching products…</p>
               ) : (
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="mr-1 text-[10px] uppercase tracking-widest text-stone-400">Trending</span>
-                  {TRENDING_SEARCHES.map((term) => <button key={term} type="button" onClick={() => { setQuery(term); router.push(`/search?q=${encodeURIComponent(term)}`); setSearchOpen(false); }} className="rounded-full border border-stone-200 px-3 py-1.5 text-xs text-stone-600 hover:border-black hover:text-black">{term}</button>)}
+                <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+                  {[
+                    { term: "New arrivals", image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=500&auto=format&fit=crop" },
+                    { term: "Baby essentials", image: "https://images.unsplash.com/photo-1519689680058-324335c77eba?w=500&auto=format&fit=crop" },
+                    { term: "Kids clothing", image: "https://images.unsplash.com/photo-1503919005314-30d93d07d823?w=500&auto=format&fit=crop" },
+                    { term: "Women's dresses", image: "https://images.unsplash.com/photo-1496747611176-843222e1e57c?w=500&auto=format&fit=crop" },
+                    { term: "Men's essentials", image: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=500&auto=format&fit=crop" },
+                  ].map(({term,image}) => (
+                    <button key={term} type="button" aria-label={term} title={term}
+                      onClick={() => { setQuery(term); router.push("/search?q=" + encodeURIComponent(term)); setSearchOpen(false); }}
+                      className="aspect-[3/4] overflow-hidden bg-stone-100">
+                      <img src={image} alt={term} className="h-full w-full object-cover transition-transform duration-500 hover:scale-105" />
+                    </button>
+                  ))}
                 </div>
               )}
             </div>
