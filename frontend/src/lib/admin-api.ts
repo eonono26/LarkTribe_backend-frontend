@@ -90,6 +90,9 @@ export const adminApi = {
   products: {
     ...crud<T.AdminProduct>(`${AP}/products`),
     stats: () => call<Record<'total' | 'active' | 'pending' | 'draft' | 'rejected' | 'out_of_stock' | 'low_stock', number>>(`${AP}/products/stats/`),
+    arAssets: (id: number) => call<T.ProductARResponse>(`${AP}/products/${id}/ar-assets/`),
+    generateAR: (id: number, color: string, force = false) => call<T.ProductARGenerateResponse>(`${AP}/products/${id}/ar-generate/`, json('POST', { color, force })),
+
     approve: (id: number) => call<T.AdminProduct>(`${AP}/products/${id}/approve/`, { method: 'POST' }),
     reject: (id: number, reason: string) => call<T.AdminProduct>(`${AP}/products/${id}/reject/`, json('POST', { reason })),
     requestChanges: (id: number, feedback: string) => call<T.AdminProduct>(`${AP}/products/${id}/request-changes/`, json('POST', { feedback })),
