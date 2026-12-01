@@ -4,6 +4,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { mediaUrl } from "@/lib/api";
 import type { ProductListItem } from "@/lib/types";
+import Product3DPreview from "@/components/Product3DPreview";
 
 export default function PlpProductCard({ product }: { product: ProductListItem }) {
   const img = product.image ? mediaUrl(product.image) : "";
@@ -15,6 +16,12 @@ export default function PlpProductCard({ product }: { product: ProductListItem }
         ) : (
           <div className="w-full h-full bg-stone-100" />
         )}
+        <Product3DPreview
+          glbUrl={product.model_glb_url || product.model_3d_url}
+          usdzUrl={product.model_usdz_url || product.model_3d_ios_url}
+          poster={img || null}
+          alt={product.name}
+        />
         {product.discount_percent ? (
           <span className="absolute top-2 left-2 bg-black text-white text-[9px] uppercase tracking-wider px-1.5 py-0.5">Sale</span>
         ) : null}
