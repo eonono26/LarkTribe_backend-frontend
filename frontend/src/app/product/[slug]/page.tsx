@@ -100,6 +100,14 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
   const stockLeft = matched ? matched.stock : product.stock;
   const inStock = stockLeft > 0;
   const numericPrice = parseFloat(product.price) || 0;
+  const colourAsset = (product.ar_assets || []).find((asset) =>
+    asset.status === "succeeded" &&
+    asset.color.trim().toLowerCase() === (color || "").trim().toLowerCase()
+  );
+  const arGlbUrl = colourAsset?.model_glb_url || ((product.ar_assets || []).length === 0 ? product.model_glb_url : "");
+  const arUsdzUrl = colourAsset?.model_usdz_url || ((product.ar_assets || []).length === 0 ? product.model_usdz_url : "");
+  const arPosterUrl = colourAsset?.poster_url || product.model_3d_poster_url || images[0]?.image || null;
+  const arGenerating = product.ar_generation_status === "queued" || product.ar_generation_status === "processing";
 
   function selectColor(c: string) {
     setColor(c);
@@ -288,15 +296,20 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
             </div>
 
             {/* Interactive 3D / AR — only when the backend has generated a real model */}
-            {product.model_glb_url && (
-              <section id="3d" aria-label="3D view" className="scroll-mt-28">
+            {arGlbUrl && (
+              <section id="3d" aria-label="3D and augmented reality view" className="scroll-mt-28">
                 <div className="relative h-[60vh] min-h-[380px] bg-[var(--color-gallery)] border hair">
-                  <ModelViewer glbUrl={product.model_glb_url} usdzUrl={product.model_usdz_url}
-                    poster={images[0]?.image ?? null} alt={sentenceCase(product.name)}
-                    className="absolute inset-0 flex flex-col" showHint={false} arLabel="Try on in AR" />
+                  <ModelViewer glbUrl={arGlbUrl} usdzUrl={arUsdzUrl}
+                    poster={arPosterUrl} alt={sentenceCase(product.name)}
+                    className="absolute inset-0 flex flex-col" showHint={false} arLabel="View in your space" />
                 </div>
                 <p className="t-label-sm text-center text-[var(--color-stone)] mt-3">{VIEWER_HINT}</p>
               </section>
+            )}
+            {!arGlbUrl && arGenerating && (
+              <p className="mt-4 text-center text-xs text-stone-500" role="status">
+                3D model is being prepared for this colour. Product photos remain available.
+              </p>
             )}
           </div>
 
