@@ -7,13 +7,13 @@ The catalogue supports one generated 3D asset set per product colour. The same p
 Configure these on the backend runtime (never in the browser or Flutter app):
 
 - `MESHY_API_KEY`: Meshy Developer API key.
-- `AR_STORAGE_ENDPOINT_URL`: Cloudflare R2 S3 API endpoint, for example `https://<account-id>.r2.cloudflarestorage.com`. Do not append the bucket name to this endpoint.
-- `AR_STORAGE_BUCKET_NAME`: R2 bucket name, normally `larktribe-3d-assets`.
-- `AR_STORAGE_REGION_NAME`: `auto`.
-- `AR_STORAGE_ACCESS_KEY_ID` and `AR_STORAGE_SECRET_ACCESS_KEY`: R2 API token credentials with object read/write access to the target bucket.
-- `AR_STORAGE_PUBLIC_BASE_URL`: public HTTPS base URL mapped to the bucket, without a trailing slash (for example a dedicated CDN/custom domain).
+- `AR_STORAGE_ENDPOINT_URL`: DigitalOcean Spaces region endpoint, for example `https://nyc3.digitaloceanspaces.com`. Do not append the Space name to this endpoint. Use the region where you create the Space.
+- `AR_STORAGE_BUCKET_NAME`: DigitalOcean Space name, for example `larktribe-3d-assets`.
+- `AR_STORAGE_REGION_NAME`: your Space region, e.g. `nyc3`, `sfo3`, `ams3` or `sgp1`.
+- `AR_STORAGE_ACCESS_KEY_ID` and `AR_STORAGE_SECRET_ACCESS_KEY`: DigitalOcean Spaces access key and secret key with read/write access to the Space.
+- `AR_STORAGE_PUBLIC_BASE_URL`: public HTTPS Space origin or its DigitalOcean Spaces CDN URL, without a trailing slash. For example `https://larktribe-3d-assets.nyc3.digitaloceanspaces.com` or `https://larktribe-3d-assets.nyc3.cdn.digitaloceanspaces.com`.
 
-The generated GLB is limited to 40 MB to match the storefront's same-origin asset proxy. USDZ is published separately for iOS Quick Look. The bucket must serve the published objects publicly over HTTPS; keep the S3 API credentials private. Configure bucket CORS for public model downloads with `GET` and `HEAD`, allow the storefront and the embedded Flutter WebView origin (or `*` for public read-only objects), and expose `Content-Length`, `Content-Range`, `Accept-Ranges` and `ETag`.
+The generated GLB is limited to 40 MB to match the storefront's same-origin asset proxy. USDZ is published separately for iOS Quick Look. The Space must serve published model objects publicly over HTTPS; keep the access keys private. Enable the DigitalOcean Spaces CDN if desired and configure Space CORS for public model downloads with `GET` and `HEAD`, allow the storefront and the embedded Flutter WebView origin (or `*` for public read-only objects), and expose `Content-Length`, `Content-Range`, `Accept-Ranges` and `ETag`.
 
 ## Product photo requirements
 
@@ -39,7 +39,7 @@ Generation uses Meshy credits. Do not bulk-select the entire catalogue until a s
 
 ## Keep publishing reliable
 
-Run the management command on a schedule so completed Meshy assets are copied into R2 even if no shopper has the product page open:
+Run the management command on a schedule so completed Meshy assets are copied into DigitalOcean Spaces even if no shopper has the product page open:
 
 ```bash
 python manage.py sync_product_3d_assets
