@@ -124,7 +124,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
 
         <div className="grid container-shellheader grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
           {/* ================= INFO — LEFT on desktop, sticky ================= */}
-          <div className="lg:col-span-5 lg:order-2 lg:sticky lg:top-24">
+          <div className="order-2 lg:col-span-5 lg:order-2 lg:sticky lg:top-24">
             <div className="flex flex-col gap-5">
               <div>
                 <h1 className="t-title">
@@ -276,7 +276,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
 
           {/* ================= GALLERY — RIGHT on desktop, capped size ================= */}
          
-          <div className="lg:col-span-7 lg:order-1 flex flex-col gap-10">
+          <div className="order-1 lg:col-span-7 lg:order-1 flex flex-col gap-10">
             <div className="w-full">
               <ProductImageGallery
                 images={images}
