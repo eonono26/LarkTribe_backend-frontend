@@ -8,6 +8,7 @@ import ShopTheLook from "@/components/rail/ShopTheLook";
 import BlurWords from "@/components/rail/BlurWords";
 import HeroCarousel from "@/components/HeroCarousel";
 import Home3DDecoration from "@/components/Home3DDecoration";
+import ProductTile from "@/components/ProductTile";
 
 export const revalidate = 60;
 
@@ -44,6 +45,7 @@ export default async function HomePage() {
   } catch { /* sections hide themselves when empty */ }
 
   const latest = arrivals[0] ?? null;
+  const recommended = arrivals.slice(4, 8);
   // The hero is reserved for admin-managed campaign banners only.
   // Product photography belongs in the interactive collection/rack sections below.
   const heroSlides: Campaign[] = campaigns.filter((c) => c.image).slice(0, 6);
@@ -99,6 +101,26 @@ export default async function HomePage() {
 
         <StoryBar stories={stories} />
 
+        {/* NEW IN — product cards are back on the homepage */}
+        {arrivals.length > 0 && (
+          <section className="w-full bg-surface-container-lowest py-space-xl" id="new-in">
+            <div className={PAD}>
+              <div className="flex items-end justify-between gap-4 mb-space-lg">
+                <div>
+                  <p className="t-label-sm uppercase tracking-[0.2em] text-stone-500">Fresh from the rail</p>
+                  <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary mt-2">New in</h2>
+                </div>
+                <Link href="/shop?sort=-created_at" className="t-label-sm uppercase tracking-widest text-primary hover:underline">Shop all</Link>
+              </div>
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 md:gap-x-6 gap-y-8">
+                {arrivals.slice(0, 4).map((product, index) => (
+                  <ProductTile key={product.id} product={product} priority={index < 2} />
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
         {/* THE RAIL — clothes hang on a rail; drag, tap one to take it off */}
         {arrivals.length > 2 && (
           <section className="w-full bg-surface-container-lowest pt-space-sm pb-space-lg" id="the-rail">
@@ -148,6 +170,21 @@ export default async function HomePage() {
                   </Link>
                 </div>
               </article>
+            </div>
+          </section>
+        )}
+
+        {/* RECOMMENDATIONS — a second edit from the current product feed */}
+        {recommended.length > 0 && (
+          <section className="w-full bg-surface-container-lowest py-space-xl" id="recommendations">
+            <div className={PAD}>
+              <div className="mb-space-lg">
+                <p className="t-label-sm uppercase tracking-[0.2em] text-stone-500">Selected for you</p>
+                <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary mt-2">You may also like</h2>
+              </div>
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 md:gap-x-6 gap-y-8">
+                {recommended.map((product) => <ProductTile key={product.id} product={product} />)}
+              </div>
             </div>
           </section>
         )}
