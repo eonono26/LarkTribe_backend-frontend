@@ -51,9 +51,10 @@ export default function AnnouncementBar() {
           <span className="text-white/70"> · Sign up and shop with us</span>
           {strip?.title && <span className="hidden lg:inline text-white/60"> · {strip.title}</span>}
         </p>
-        <Link href="/register" className="shrink-0 border border-white/70 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-white transition hover:bg-white hover:text-black">
-          Sign up
-        </Link>
+        <div className="shrink-0 flex items-center gap-2">
+          <Link href="/register" className="border border-white/70 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-white transition hover:bg-white hover:text-black">Sign up</Link>
+          <Link href="/shop" className="border border-white/70 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-white transition hover:bg-white hover:text-black">Open app</Link>
+        </div>
         <button aria-label="Dismiss announcement" onClick={() => setDismissed(true)} className="shrink-0 text-white/60 hover:text-white">
           <X className="h-3.5 w-3.5" strokeWidth={1.8} />
         </button>
