@@ -10,7 +10,8 @@ export interface ProductARAsset {
 }
 export interface ProductARResponse { product_id: number; assets: ProductARAsset[]; colors: string[] }
 export interface ProductARGenerateResponse { message: string; asset: ProductARAsset }
-\nexport interface ProductImage { id: number; url: string | null; alt_text: string; color: string; view: ProductImageView; view_display?: string; is_primary: boolean; order: number }
+
+export interface ProductImage { id: number; url: string | null; alt_text: string; color: string; view: ProductImageView; view_display?: string; is_primary: boolean; order: number }
 export interface ProductVariant { id: number; size: string; color: string; stock: number; sku_suffix: string }
 export interface AdminProduct {
   id: number; vendor: number; vendor_name: string; category: number; category_name: string; department_name: string;
