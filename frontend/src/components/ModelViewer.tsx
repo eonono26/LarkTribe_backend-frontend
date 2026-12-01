@@ -77,12 +77,19 @@ export default function ModelViewer({
     );
   }
 
+  // Route remote GLBs through the same-origin bounded proxy. This avoids
+  // relying on bucket CORS headers for WebGL/model-viewer and keeps the
+  // product page, cards, quick views and showroom on one delivery path.
+  const modelSrc = glbUrl.startsWith("/")
+    ? glbUrl
+    : `/api/showroom-asset?u=${encodeURIComponent(glbUrl)}`;
+
   const viewer = ready
     ? createElement(
         "model-viewer",
         {
           ref: viewerRef,
-          src: glbUrl,
+          src: modelSrc,
           "ios-src": usdzUrl || undefined,
           poster: poster || undefined,
           alt,
