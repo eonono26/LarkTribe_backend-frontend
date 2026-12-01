@@ -5,7 +5,7 @@ from catalog.models import Product3DAsset
 
 
 class Command(BaseCommand):
-    help = "Poll pending Meshy jobs and publish completed product AR models to Cloudflare R2."
+    help = "Poll pending Meshy jobs and save completed product AR models to persistent local media storage."
 
     def handle(self, *args, **options):
         pending = Product3DAsset.objects.filter(
