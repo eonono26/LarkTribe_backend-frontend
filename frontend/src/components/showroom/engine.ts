@@ -448,14 +448,29 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
   const ray = new THREE.Raycaster(); const ndc = new THREE.Vector2();
   const setNdc = (e: PointerEvent) => { const r = dom.getBoundingClientRect(); ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1); ray.setFromCamera(ndc, camera); };
   const pickables = () => [...recs.map((r) => r.pick), ...hotspots];
-  let down: { x: number; y: number; moved: boolean } | null = null;
-  const onDown = (e: PointerEvent) => { down = { x: e.clientX, y: e.clientY, moved: false }; dom.setPointerCapture(e.pointerId); if (!insp) tween = null; else insp.auto = false; };
+  let down: { x: number; y: number; moved: boolean; pointerType: string } | null = null;
+  let walkVelocity = 0, turnVelocity = 0;
+  const onDown = (e: PointerEvent) => {
+    down = { x: e.clientX, y: e.clientY, moved: false, pointerType: e.pointerType };
+    dom.setPointerCapture(e.pointerId);
+    if (!insp) tween = null; else insp.auto = false;
+  };
   const onMove = (e: PointerEvent) => {
     if (down) {
       const dx = e.clientX - down.x, dy = e.clientY - down.y;
       if (Math.abs(dx) + Math.abs(dy) > 3) down.moved = true;
-      if (insp) { insp.ry += dx * 0.011; insp.rx = Math.max(-1.45, Math.min(1.45, insp.rx + dy * 0.008)); insp.tryRy = insp.tryRx = null; }
-      else { yaw += dx * 0.0042; pitch = Math.max(-0.9, Math.min(0.9, pitch + dy * 0.0036)); }
+      if (insp) {
+        insp.ry += dx * 0.011;
+        insp.rx = Math.max(-1.45, Math.min(1.45, insp.rx + dy * 0.008));
+        insp.tryRy = insp.tryRx = null;
+      } else if (down.pointerType === "touch" || e.pointerType === "touch") {
+        // One-finger navigation: swipe sideways to look and vertically to walk.
+        turnVelocity += dx * 0.00075;
+        walkVelocity += -dy * 0.018;
+      } else {
+        yaw += dx * 0.0042;
+        pitch = Math.max(-0.9, Math.min(0.9, pitch + dy * 0.0036));
+      }
       down.x = e.clientX; down.y = e.clientY; cb.onHover(null, 0, 0);
     } else if (!insp) {
       setNdc(e); const hit = ray.intersectObjects(pickables(), false)[0];
@@ -473,7 +488,13 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
   };
   dom.addEventListener("pointerdown", onDown); dom.addEventListener("pointermove", onMove); dom.addEventListener("pointerup", onUp);
   dom.addEventListener("pointerleave", () => cb.onHover(null, 0, 0));
-  const onWheel = (e: WheelEvent) => { e.preventDefault(); if (insp) { zoomInspect(-e.deltaY * 0.0012); return; } tween = null; const f = -e.deltaY * 0.004; camera.position.x += -Math.sin(yaw) * f; camera.position.z += -Math.cos(yaw) * f; clampPos(); };
+  const onWheel = (e: WheelEvent) => {
+    e.preventDefault();
+    if (insp) { zoomInspect(-e.deltaY * 0.0012); return; }
+    tween = null;
+    walkVelocity += Math.max(-1.2, Math.min(1.2, -e.deltaY * 0.0018));
+    turnVelocity += Math.max(-0.12, Math.min(0.12, e.deltaX * 0.00045));
+  };
   dom.addEventListener("wheel", onWheel, { passive: false });
 
   const resize = () => { const w = container.clientWidth || 1, h = container.clientHeight || 1; renderer.setSize(w, h, false); dom.style.width = "100%"; dom.style.height = "100%"; camera.aspect = w / h; camera.fov = w / h < 0.8 ? 82 : 68; camera.updateProjectionMatrix(); if (insp) insp.holder.position.copy(inspectOffset()); };
@@ -493,6 +514,15 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
       const str = (keys.has("d") ? 1 : 0) - (keys.has("a") ? 1 : 0);
       const turn = (keys.has("arrowleft") ? 1 : 0) - (keys.has("arrowright") ? 1 : 0);
       if (fwd || str || turn) { tween = null; yaw += turn * dt * 1.6; const sp = 3.4 * dt; camera.position.x += (-Math.sin(yaw) * fwd + Math.cos(yaw) * str) * sp; camera.position.z += (-Math.cos(yaw) * fwd - Math.sin(yaw) * str) * sp; clampPos(); }
+      if (Math.abs(walkVelocity) > 0.002 || Math.abs(turnVelocity) > 0.0002) {
+        tween = null;
+        yaw += turnVelocity;
+        camera.position.x += -Math.sin(yaw) * walkVelocity * dt * 60;
+        camera.position.z += -Math.cos(yaw) * walkVelocity * dt * 60;
+        clampPos();
+        walkVelocity *= Math.pow(0.055, dt);
+        turnVelocity *= Math.pow(0.055, dt);
+      } else { walkVelocity = 0; turnVelocity = 0; }
     }
     camera.rotation.set(pitch, yaw, 0);
     hotspots.forEach((h, i) => { const s = 1 + Math.sin(elapsed * 2.2 + i) * 0.08; h.scale.set(s, s, s); });
