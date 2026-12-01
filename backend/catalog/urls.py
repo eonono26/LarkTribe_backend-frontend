@@ -2,6 +2,7 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from rest_framework.routers import DefaultRouter
+from .ar_views import GenerateProduct3DView, Product3DStatusView
 from .views import (
     DepartmentViewSet, CategoryViewSet, BrandViewSet, ProductViewSet,
     MyProductsViewSet, ReviewViewSet, WishlistViewSet, BrandMediaViewSet, 
@@ -35,6 +36,9 @@ router.register(r"age-group-media", AgeGroupMediaViewSet, basename="agegroup-med
 # URL PATTERNS
 # ==============================================================
 urlpatterns = [
+    path("my-products/<int:product_id>/3d-generate/", GenerateProduct3DView.as_view(), name="product-3d-generate"),
+    path("admin/products/<int:product_id>/3d-generate/", GenerateProduct3DView.as_view(), name="admin-product-3d-generate"),
+    path("products/<slug:slug>/3d-status/", Product3DStatusView.as_view(), name="product-3d-status"),
     path("", include(router.urls)),
     
     # Product reviews
