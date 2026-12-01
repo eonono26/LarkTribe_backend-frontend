@@ -87,6 +87,15 @@ export interface AgeGroupMedia {
 // }
 
 
+export interface Product3DAsset {
+  color: string;
+  status: "queued" | "processing" | "succeeded" | "failed" | string;
+  progress: number;
+  model_glb_url: string;
+  model_usdz_url: string;
+  poster_url: string;
+}
+
 export interface ProductListItem {
   id: string;
   name: string;
@@ -124,6 +133,7 @@ export interface ProductListItem {
   model_glb_url?: string;
   model_usdz_url?: string;
   has_3d?: boolean;
+  ar_assets?: Product3DAsset[];
   // Product detail media fields returned by the catalogue API.
   model_3d_url?: string | null;
   model_3d_ios_url?: string | null;
