@@ -3,8 +3,7 @@
 import { useEffect, useState } from "react";
 import ProductImageGallery from "@/components/ProductImageGallery";
 import Viewer360 from "@/components/Viewer360";
-import Model3DViewer from "@/components/Model3DViewer";
-import { mediaUrl } from "@/lib/api";
+import ModelViewer from "@/components/ModelViewer";
 import type { ProductDetail } from "@/lib/types";
 
 type Tab = "photos" | "360" | "3d";
@@ -20,14 +19,24 @@ export default function ProductMedia({
   const [tab, setTab] = useState<Tab>("photos");
   const frames = (product.spin_frames || []).map((frame) => ({ ...frame, color: frame.color ?? "" }));
   const has360 = frames.length >= 4;
-  const has3d = !!product.model_3d_url;
+  const colourAsset = (product.ar_assets || []).find((asset) =>
+    asset.status === "succeeded" &&
+    asset.color.trim().toLowerCase() === (color || "").trim().toLowerCase()
+  );
+  const modelGlbUrl = colourAsset?.model_glb_url ||
+    ((product.ar_assets || []).length === 0 ? product.model_glb_url || product.model_3d_url : "");
+  const modelUsdzUrl = colourAsset?.model_usdz_url ||
+    ((product.ar_assets || []).length === 0 ? product.model_usdz_url || product.model_3d_ios_url : "");
+  const modelPosterUrl = colourAsset?.poster_url || product.model_3d_poster_url ||
+    (images[0] ? images[0].image : null);
+  const has3d = !!modelGlbUrl;
   const isGenerating = product.ar_generation_status === "queued" || product.ar_generation_status === "processing";
 
   // When the background import finishes, switch straight to the new 3D
   // viewer instead of leaving shoppers on the photo tab.
   useEffect(() => {
     if (has3d) setTab("3d");
-  }, [has3d, product.model_3d_url]);
+  }, [has3d, modelGlbUrl]);
   const tabs: { key: Tab; label: string }[] = [
     { key: "photos", label: "Photos" },
     ...(has360 ? [{ key: "360" as Tab, label: "360°" }] : []),
@@ -51,7 +60,7 @@ export default function ProductMedia({
       )}
       {tab === "360" && has360 && <Viewer360 frames={frames} color={color} alt={product.name} />}
       {tab === "3d" && has3d && (
-        <Model3DViewer src={product.model_3d_url!} iosSrc={product.model_3d_ios_url} poster={product.model_3d_poster_url ? product.model_3d_poster_url : (images[0] ? mediaUrl(images[0].image) : null)} alt={product.name} />
+        <ModelViewer glbUrl={modelGlbUrl} usdzUrl={modelUsdzUrl} poster={modelPosterUrl} alt={product.name} arLabel="View in your space" />
       )}
       {!has3d && isGenerating && (
         <div className="mt-3 border border-stone-200 bg-stone-50 px-4 py-3 text-xs text-stone-600" role="status">
