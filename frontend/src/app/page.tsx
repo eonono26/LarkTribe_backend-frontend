@@ -58,10 +58,21 @@ export default async function HomePage() {
     { id: "3d", label: "In 3D", href: "/showroom", products: showroom },
   ];
   const looks = [0, 1, 2].map((k) => ({ id: `look${k}`, title: ["The weekend", "Out & about", "Dressed up"][k], products: arrivals.slice(k * 3, k * 3 + 3) }));
-  const pillars = PILLARS.map((p) => ({
-    ...p,
-    image: deptImage(departments.find((d) => p.match.some((m) => d.slug.toLowerCase().includes(m) || d.name.toLowerCase() === m))),
-  }));
+  // Match department identity exactly. Substring matching is unsafe:
+  // "men" is contained in "women", which caused the Men tile to reuse Women's image.
+  const normalizeDepartmentKey = (value: string) =>
+    value.toLowerCase().trim().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const pillars = PILLARS.map((p) => {
+    const department = departments.find((d) => {
+      const slug = normalizeDepartmentKey(d.slug || "");
+      const name = normalizeDepartmentKey(d.name || "");
+      return p.match.some((alias) => {
+        const key = normalizeDepartmentKey(alias);
+        return slug === key || name === key;
+      });
+    });
+    return { ...p, image: deptImage(department) };
+  });
 
   return (
     <main className="ds-classic w-full bg-surface-container-lowest min-h-screen">
