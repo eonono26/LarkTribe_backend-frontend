@@ -106,7 +106,7 @@ export default function ModelViewer({
     ? createElement(
         "model-viewer",
         {
-          ref: (element: HTMLElement | null) => { modelElement.current = element; if (typeof viewerRef === "function") viewerRef(element); else if (viewerRef && "current" in viewerRef) (viewerRef as React.MutableRefObject<HTMLElement | null>).current = element; },
+          ref: (element: HTMLElement | null) => { modelElement.current = element; if (typeof viewerRef === "function") viewerRef(element); else if (viewerRef && "current" in viewerRef) (viewerRef as { current: HTMLElement | null }).current = element; },
           src: modelSrc,
           "ios-src": iosModelSrc,
           poster: poster || undefined,
