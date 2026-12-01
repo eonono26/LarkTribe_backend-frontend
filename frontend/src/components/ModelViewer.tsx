@@ -101,7 +101,8 @@ export default function ModelViewer({
     ? url
     : `/api/showroom-asset?u=${encodeURIComponent(url)}`;
   const modelSrc = assetSrc(glbUrl);
-  const iosModelSrc = usdzUrl ? assetSrc(usdzUrl) : undefined;
+  // Quick Look expects a directly reachable .usdz URL; keep its real file URL/extension.
+  const iosModelSrc = usdzUrl || undefined;
 
   const viewer = ready
     ? createElement(
