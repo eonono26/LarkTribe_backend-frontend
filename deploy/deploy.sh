@@ -4,7 +4,8 @@ set -Eeuo pipefail
 APP_DIR="/opt/larktribe"
 BRANCH="master"
 
-exec 9>/tmp/larktribe-deploy.lock
+LOCK_FILE="/tmp/larktribe-deploy-${UID}.lock"
+exec 9>"$LOCK_FILE"
 if ! flock -n 9; then
     echo "Another deployment is already running."
     exit 1
