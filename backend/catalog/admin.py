@@ -89,35 +89,6 @@ class ProductImageInline(admin.TabularInline):
     verbose_name = 'photo'
     verbose_name_plural = 'Product photos - one gallery per colour'
 
-    @admin.action(description="Generate 3D / AR models for selected products (uses Meshy credits)")
-    def generate_3d_ar_assets(self, request, queryset):
-        from .ar_services import ARConfigurationError, ARProviderError, create_meshy_asset
-
-        started = 0
-        skipped = 0
-        errors = []
-        for product in queryset:
-            colors = list(
-                product.variants.exclude(color="")
-                .values_list("color", flat=True).distinct().order_by("color")
-            )
-            # If no colour variants exist, generate the single general model.
-            for color in colors or [""]:
-                try:
-                    asset, created = create_meshy_asset(product, color=color, user=request.user)
-                    started += int(created)
-                    skipped += int(not created)
-                except (ARConfigurationError, ARProviderError) as exc:
-                    errors.append(f"{product.name} [{color or 'default'}]: {exc}")
-        if started:
-            self.message_user(request, f"Started {started} 3D/AR generation task(s). The product page will update when assets are published.")
-        if skipped:
-            self.message_user(request, f"Skipped {skipped} task(s) because a model is already processing or published.")
-        for error in errors[:8]:
-            self.message_user(request, error, level="error")
-        if len(errors) > 8:
-            self.message_user(request, f"{len(errors) - 8} additional product(s) could not be started.", level="error")
-
     def image_preview(self, obj):
         if obj and obj.image:
             return format_html(
@@ -315,6 +286,35 @@ class ProductAdmin(admin.ModelAdmin):
             format_html_join('', '{}', ((r,) for r in rows)),
         )
     photo_gallery_summary.short_description = "Gallery overview"
+
+    @admin.action(description="Generate 3D / AR models for selected products (uses Meshy credits)")
+    def generate_3d_ar_assets(self, request, queryset):
+        from .ar_services import ARConfigurationError, ARProviderError, create_meshy_asset
+
+        started = 0
+        skipped = 0
+        errors = []
+        for product in queryset:
+            colors = list(
+                product.variants.exclude(color="")
+                .values_list("color", flat=True).distinct().order_by("color")
+            )
+            # If no colour variants exist, generate the single general model.
+            for color in colors or [""]:
+                try:
+                    asset, created = create_meshy_asset(product, color=color, user=request.user)
+                    started += int(created)
+                    skipped += int(not created)
+                except (ARConfigurationError, ARProviderError) as exc:
+                    errors.append(f"{product.name} [{color or 'default'}]: {exc}")
+        if started:
+            self.message_user(request, f"Started {started} 3D/AR generation task(s). The product page will update when assets are published.")
+        if skipped:
+            self.message_user(request, f"Skipped {skipped} task(s) because a model is already processing or published.")
+        for error in errors[:8]:
+            self.message_user(request, error, level="error")
+        if len(errors) > 8:
+            self.message_user(request, f"{len(errors) - 8} additional product(s) could not be started.", level="error")
 
     def image_preview(self, obj):
         """Show preview of first product image"""
