@@ -135,7 +135,7 @@ export default async function HomePage() {
         {/* THE RAIL — clothes hang on a rail; drag, tap one to take it off */}
         {arrivals.length > 0 && (
           <section className="w-full bg-[#EBECF0] pt-space-sm pb-space-lg" id="the-rail">
-            <div className={PAD}>
+            <div className="w-full px-2 sm:px-4 lg:px-6">
               <p className="t-label-sm text-stone-500 uppercase tracking-[0.2em] text-center">The rail</p>
               <BlurWords text="Take one off. Turn it around." className="text-center font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight mb-space-sm mt-space-xs" />
               <RackCarousel products={arrivals} label="New arrivals rail" />
