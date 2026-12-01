@@ -5,7 +5,7 @@ from django.db.models import Count
 from .models import (
     Department, Category, Brand, BrandMedia, Product, ProductImage,
     ProductVariant, Review, Wishlist, DepartmentMedia, CategoryMedia,
-    AgeGroup, AgeGroupMedia, SizeGuide
+    AgeGroup, AgeGroupMedia, SizeGuide, Product3DAsset
 )
 
 
@@ -89,6 +89,35 @@ class ProductImageInline(admin.TabularInline):
     verbose_name = 'photo'
     verbose_name_plural = 'Product photos - one gallery per colour'
 
+    @admin.action(description="Generate 3D / AR models for selected products (uses Meshy credits)")
+    def generate_3d_ar_assets(self, request, queryset):
+        from .ar_services import ARConfigurationError, ARProviderError, create_meshy_asset
+
+        started = 0
+        skipped = 0
+        errors = []
+        for product in queryset:
+            colors = list(
+                product.variants.exclude(color="")
+                .values_list("color", flat=True).distinct().order_by("color")
+            )
+            # If no colour variants exist, generate the single general model.
+            for color in colors or [""]:
+                try:
+                    asset, created = create_meshy_asset(product, color=color, user=request.user)
+                    started += int(created)
+                    skipped += int(not created)
+                except (ARConfigurationError, ARProviderError) as exc:
+                    errors.append(f"{product.name} [{color or 'default'}]: {exc}")
+        if started:
+            self.message_user(request, f"Started {started} 3D/AR generation task(s). The product page will update when assets are published.")
+        if skipped:
+            self.message_user(request, f"Skipped {skipped} task(s) because a model is already processing or published.")
+        for error in errors[:8]:
+            self.message_user(request, error, level="error")
+        if len(errors) > 8:
+            self.message_user(request, f"{len(errors) - 8} additional product(s) could not be started.", level="error")
+
     def image_preview(self, obj):
         if obj and obj.image:
             return format_html(
@@ -138,6 +167,15 @@ class ProductVariantInline(admin.TabularInline):
     fields = ['size', 'color', 'stock', 'sku_suffix']
 
 
+class Product3DAssetInline(admin.TabularInline):
+    model = Product3DAsset
+    extra = 0
+    can_delete = False
+    fields = ("color", "status", "progress", "provider_task_id", "model_glb_url", "model_usdz_url", "poster_url", "error_message")
+    readonly_fields = fields
+    ordering = ("color", "-updated_at")
+
+
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
     list_display = [
@@ -149,9 +187,9 @@ class ProductAdmin(admin.ModelAdmin):
     list_editable = ['price', 'stock', 'status', 'is_featured']
     prepopulated_fields = {'slug': ('name',)}
     readonly_fields = ['created_at', 'updated_at', 'rating_avg', 'rating_count', 'photo_gallery_summary', 'three_d_asset_summary']
-    inlines = [ProductImageInline, ProductVariantInline]
+    inlines = [ProductImageInline, ProductVariantInline, Product3DAssetInline]
     filter_horizontal = ['age_groups']
-    actions = ["approve_products", "reject_products"]
+    actions = ["approve_products", "reject_products", "generate_3d_ar_assets"]
     fieldsets = (
         ('Basic Information', {
             'fields': ('vendor', 'category', 'brand', 'name', 'slug', 'description', 'features'),
