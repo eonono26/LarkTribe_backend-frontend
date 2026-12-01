@@ -10,6 +10,7 @@ import { api, apiErrorMessage, mediaUrl } from "@/lib/api";
 import { useCart } from "@/lib/cart-context";
 import { useLocalization } from "@/lib/localization-context";
 import ColorSwatch from "@/components/ColorSwatch";
+import Product3DPreview from "@/components/Product3DPreview";
 import { colorsOf, colorStock, findVariant, galleryForColor, initialColor, pickSize, sizesForColor, tintFor } from "@/lib/variants";
 import type { ProductDetail, ProductListItem } from "@/lib/types";
 
@@ -193,6 +194,12 @@ export default function QuickViewModal({ slug, onClose, initialColor: initialCol
                       className="object-contain"
                       sizes="(max-width: 640px) 100vw, 44vw"
                       priority
+                    />
+                    <Product3DPreview
+                      glbUrl={product.model_glb_url || product.model_3d_url}
+                      usdzUrl={product.model_usdz_url || product.model_3d_ios_url}
+                      poster={mediaUrl(images[Math.min(view, images.length - 1)].image)}
+                      alt={product.name}
                     />
                   </div>
                   {images.length > 1 && (
