@@ -78,6 +78,7 @@ export default function ModelViewer({
     const onError = () => setFailed(true);
     element.addEventListener("load", onLoad);
     element.addEventListener("error", onError);
+    if ((element as HTMLElement & { loaded?: boolean }).loaded) setModelLoaded(true);
     return () => {
       element.removeEventListener("load", onLoad);
       element.removeEventListener("error", onError);
