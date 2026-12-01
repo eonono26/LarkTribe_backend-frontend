@@ -107,8 +107,8 @@ export default function Header() {
 
   return (
     <>
-      <header style={{ top: "var(--bar-offset, 0px)" }} className="fixed left-0 right-0 w-full z-50 bg-surface-container-lowest/95 backdrop-blur-md border-b border-surface-container-high" onMouseLeave={() => setActiveCategory(null)}>
-        <div className="h-20 w-full page-x flex items-center justify-between">
+      <header style={{ top: "var(--bar-offset, 0px)" }} className="fixed left-0 right-0 w-full z-50 bg-surface-container-lowest/95 border-b border-surface-container-high" onMouseLeave={() => setActiveCategory(null)}>
+        <div className="relative h-20 w-full page-x flex items-center justify-between">
           <div className="flex items-center space-x-gutter flex-1">
             <nav className="hidden lg:flex items-center gap-space-lg" aria-label="Categories">
               {NAV_LINKS.map((l) => (
@@ -122,8 +122,8 @@ export default function Header() {
             </button>
           </div>
 
-          <Link href="/" aria-label="LarkTribe home" className="flex items-center justify-center gap-space-xs max-sm:-translate-x-3 max-sm:mr-2">
-            {logoUrl ? <img src={logoUrl} alt="LarkTribe" className="max-h-12 max-w-[180px] object-contain" /> : <span className="font-headline-md text-[22px] md:text-[26px] tracking-[0.22em] uppercase text-primary" style={{ fontFamily: "var(--font-headline-md)" }}>LarkTribe</span>}
+          <Link href="/" aria-label="LarkTribe home" className="flex items-center justify-center gap-space-xs max-sm:absolute max-sm:left-10 max-sm:translate-x-0 max-sm:mr-0 max-sm:max-w-[132px]">
+            {logoUrl ? <img src={logoUrl} alt="LarkTribe" className="max-h-12 max-w-[180px] max-sm:max-w-[132px] object-contain" /> : <span className="font-headline-md text-[22px] md:text-[26px] tracking-[0.22em] uppercase text-primary" style={{ fontFamily: "var(--font-headline-md)" }}>LarkTribe</span>}
           </Link>
 
           <div className="flex items-center justify-end gap-space-md lg:gap-space-lg flex-1">
@@ -154,9 +154,9 @@ export default function Header() {
           </div>
         )}
         {searchOpen && (
-          <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 sm:p-6" role="presentation">
+          <div className="fixed inset-x-0 top-[calc(var(--bar-offset,0px)+5rem)] bottom-0 z-[100] flex items-start justify-center overflow-y-auto p-3 sm:p-6" role="presentation">
             <button type="button" aria-label="Close search" className="absolute inset-0 bg-black/45 backdrop-blur-[2px]" onClick={() => setSearchOpen(false)} />
-            <form onSubmit={submit} className="relative z-[1] w-full max-w-3xl max-h-[85vh] overflow-y-auto bg-white shadow-2xl">
+            <form onSubmit={submit} className="relative z-[1] mt-0 w-full max-w-3xl max-h-[calc(100%-0.75rem)] overflow-y-auto bg-white shadow-2xl">
               <div className="sticky top-0 z-10 flex h-16 items-center gap-3 border-b border-stone-100 bg-white px-4 sm:px-6">
                 <span className="material-symbols-outlined text-[20px] text-secondary">search</span>
                 <input ref={inputRef} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="SEARCH" aria-label="Search products"
