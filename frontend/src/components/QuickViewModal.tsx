@@ -167,6 +167,12 @@ export default function QuickViewModal({ slug, onClose, initialColor: initialCol
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={mediaUrl(fallbackProduct.image_url || fallbackProduct.image || "")} alt={fallbackProduct.name} className="h-full w-full object-contain" />
               )}
+              <Product3DPreview
+                glbUrl={fallbackProduct.model_glb_url || fallbackProduct.model_3d_url}
+                usdzUrl={fallbackProduct.model_usdz_url || fallbackProduct.model_3d_ios_url}
+                poster={fallbackProduct.image_url || fallbackProduct.image || null}
+                alt={fallbackProduct.name}
+              />
             </div>
             <div className="flex min-w-0 flex-col justify-center gap-4 pr-8 sm:pr-0">
               <h2 className="text-base sm:text-lg uppercase text-espresso">{fallbackProduct.name}</h2>
