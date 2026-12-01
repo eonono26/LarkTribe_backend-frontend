@@ -6,6 +6,8 @@ const ALLOWED_TYPES = new Set([
   "model/gltf+json",
   "application/octet-stream",
   "application/json",
+  "model/vnd.usdz+zip",
+  "model/usdz",
 ]);
 
 function allowed(url: URL): boolean {
@@ -19,7 +21,7 @@ function allowed(url: URL): boolean {
   return true;
 }
 
-/** Same-origin, bounded proxy for GLB/glTF assets used by the WebGL showroom. */
+/** Same-origin, bounded proxy for GLB/glTF and USDZ assets used by product viewers and AR. */
 export async function GET(request: Request) {
   const raw = new URL(request.url).searchParams.get("u");
   if (!raw) return new Response("missing u", { status: 400 });
