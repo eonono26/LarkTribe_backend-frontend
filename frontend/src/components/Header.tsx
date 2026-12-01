@@ -18,8 +18,6 @@ const NAV_LINKS = [
   { href: "/shop", label: "New In" },
 ] as const;
 
-const TRENDING_SEARCHES = ["New arrivals", "Baby essentials", "Kids clothing", "Women's dresses", "Men's essentials"];
-
 export default function Header() {
   const router = useRouter();
   const pathname = usePathname() || "/";
