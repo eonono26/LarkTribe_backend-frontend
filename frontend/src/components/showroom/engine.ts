@@ -14,13 +14,13 @@ export type InspectView = "front" | "right" | "back" | "left" | "top";
 
 /* -------------------------------------------------------------- constants */
 const HALL_W = 16;
-const HALL_H = 5.2;
+const HALL_H = 5.8;
 const EYE = 1.6;
 const MIN_BAY_DEPTH = 12.8;   // minimum dedicated category zone depth
 const PRODUCT_ROW_DEPTH = 3.35;
 const GATE = 6;              // lead-in before the first bay of a wing
 const AISLE_HALF = 4.2;      // walkable half-width
-const ITEM_H = 2.1;
+const ITEM_H = 2.35;
 const LAYERS = 6;
 const DEPTH = 0.055;
 
@@ -227,7 +227,7 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
 
     info.bays.forEach(({ z, side, bay }, bi) => {
       const cat = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.55), new THREE.MeshBasicMaterial({ map: signTex(bay.title.toUpperCase(), { w: 1024, h: 256, size: 100, spacing: 12, fg: "#" + col.getHexString(), weight: 500 }), transparent: true }));
-      cat.position.set(side * 6.1, 4.35, z); cat.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2; scene.add(cat);
+      cat.position.set(side * 6.1, 4.8, z); cat.rotation.y = side < 0 ? Math.PI / 2 : -Math.PI / 2; scene.add(cat);
       if (bi % 2 === 0) mkHotspot(0, z, { wing: wi, bay: bi });
 
       // Products face the central aisle in a one-by-one sequence on both sides.
@@ -250,9 +250,9 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
         // Individual compact gallery plinths with clear gaps between neighbouring pieces.
         const plinth = new THREE.Group();
         plinth.position.set(displayX, 0, lz);
-        const plinthBase = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.14, 1.02), new THREE.MeshStandardMaterial({ color: 0xaaa39b, roughness: 0.78 }));
+        const plinthBase = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.14, 1.12), new THREE.MeshStandardMaterial({ color: 0xaaa39b, roughness: 0.78 }));
         plinthBase.position.y = 0.08;
-        const plinthTop = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.055, 0.98), new THREE.MeshStandardMaterial({ color: 0xf5f2ed, roughness: 0.48 }));
+        const plinthTop = new THREE.Mesh(new THREE.BoxGeometry(1.34, 0.055, 1.08), new THREE.MeshStandardMaterial({ color: 0xf5f2ed, roughness: 0.48 }));
         plinthTop.position.y = 0.17;
         plinth.add(plinthBase, plinthTop); scene.add(plinth);
 
@@ -273,7 +273,7 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
         const displayName = item.name.charAt(0).toUpperCase() + item.name.slice(1).toLowerCase();
         const labelText = displayName.length > 22 ? displayName.slice(0, 21) + "…" : displayName;
         const label = new THREE.Mesh(
-          new THREE.PlaneGeometry(1.16, 0.18),
+          new THREE.PlaneGeometry(1.34, 0.21),
           new THREE.MeshBasicMaterial({
             map: signTex(`${labelText} · ${item.priceLabel}`, {
               w: 1024, h: 144, size: 43, fg: "#29231d", bg: "#fffdf8", spacing: 1, weight: 500
@@ -281,12 +281,12 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
             transparent: true
           })
         );
-        label.position.set(0, ITEM_H + 0.22, 0.31);
+        label.position.set(0, ITEM_H + 0.25, 0.31);
         holder.add(label);
 
         // Clickable placeholder until the real API product photo is loaded.
         const pick = new THREE.Mesh(
-          new THREE.PlaneGeometry(1.5, ITEM_H),
+          new THREE.PlaneGeometry(1.7, ITEM_H),
           new THREE.MeshBasicMaterial({ color: 0xe4e0d8, toneMapped: false, side: THREE.DoubleSide })
         );
         pick.position.y = ITEM_H / 2;
