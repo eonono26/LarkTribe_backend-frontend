@@ -1137,7 +1137,7 @@ class ProductViewSet(
                             F("compare_at_price")
                             - F("price")
                         )
-                        * 100.0
+                        * Value(100, output_field=DecimalField(max_digits=5, decimal_places=0))
                         / F("compare_at_price"),
                         0,
                     ),
@@ -1426,7 +1426,7 @@ class MyProductsViewSet(viewsets.ModelViewSet):
                     compare_at_price__isnull=False,
                     compare_at_price__gt=F('price'),
                     then=Round(
-                        (F('compare_at_price') - F('price')) * 100.0 / F('compare_at_price'),
+                        (F('compare_at_price') - F('price')) * Value(100, output_field=DecimalField(max_digits=5, decimal_places=0)) / F('compare_at_price'),
                         0
                     )
                 ),
@@ -1569,7 +1569,7 @@ class AdminProductModerationViewSet(viewsets.ModelViewSet):
                     compare_at_price__isnull=False,
                     compare_at_price__gt=F('price'),
                     then=Round(
-                        (F('compare_at_price') - F('price')) * 100.0 / F('compare_at_price'),
+                        (F('compare_at_price') - F('price')) * Value(100, output_field=DecimalField(max_digits=5, decimal_places=0)) / F('compare_at_price'),
                         0
                     )
                 ),
