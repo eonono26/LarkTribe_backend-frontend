@@ -145,9 +145,9 @@ export default function ShowroomExperience({ wings }: { wings: StoreWing[] }) {
           <span />
           <button type="button" aria-label="Move forward" onClick={() => engine.current?.move("forward")} className="h-12 w-12 rounded-md flex items-center justify-center bg-white text-stone-900 shadow-md active:bg-stone-200 transition"><ArrowUp size={18} /></button>
           <span />
-          <button type="button" aria-label="Move left" onClick={() => engine.current?.move("left")} className="h-11 w-11 flex items-center justify-center bg-white/90 text-stone-900 shadow"><ArrowLeft size={18} /></button>
-          <button type="button" aria-label="Move backward" onClick={() => engine.current?.move("back")} className="h-11 w-11 flex items-center justify-center bg-white/90 text-stone-900 shadow"><ArrowDown size={18} /></button>
-          <button type="button" aria-label="Move right" onClick={() => engine.current?.move("right")} className="h-11 w-11 flex items-center justify-center bg-white/90 text-stone-900 shadow"><ArrowRight size={18} /></button>
+          <button type="button" aria-label="Move left" onClick={() => engine.current?.move("left")} className="h-12 w-12 rounded-md flex items-center justify-center bg-white text-stone-900 shadow-md active:bg-stone-200 transition"><ArrowLeft size={18} /></button>
+          <button type="button" aria-label="Move backward" onClick={() => engine.current?.move("back")} className="h-12 w-12 rounded-md flex items-center justify-center bg-white text-stone-900 shadow-md active:bg-stone-200 transition"><ArrowDown size={18} /></button>
+          <button type="button" aria-label="Move right" onClick={() => engine.current?.move("right")} className="h-12 w-12 rounded-md flex items-center justify-center bg-white text-stone-900 shadow-md active:bg-stone-200 transition"><ArrowRight size={18} /></button>
         </div>
       )}
 
