@@ -1,6 +1,6 @@
 "use client";
 
-import { createElement, useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
+import { createElement, useEffect, useImperativeHandle, useState, type Ref } from "react";
 import { Box } from "lucide-react";
 
 const MV_SRC = "https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js";
@@ -60,7 +60,7 @@ export default function ModelViewer({
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
   const [modelLoaded, setModelLoaded] = useState(false);
-  const modelElement = useRef<HTMLElement | null>(null);
+  const [modelElement, setModelElement] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!glbUrl) return;
@@ -69,11 +69,11 @@ export default function ModelViewer({
     return () => { alive = false; };
   }, [glbUrl]);
 
-  useImperativeHandle(viewerRef, () => modelElement.current as HTMLElement, [ready, viewerRef]);
+  useImperativeHandle(viewerRef, () => modelElement as HTMLElement, [modelElement, viewerRef]);
 
   useEffect(() => {
-    if (!ready || !modelElement.current) return;
-    const element = modelElement.current;
+    if (!ready || !modelElement) return;
+    const element = modelElement;
     const onLoad = () => setModelLoaded(true);
     const onError = () => setFailed(true);
     element.addEventListener("load", onLoad);
@@ -82,7 +82,7 @@ export default function ModelViewer({
       element.removeEventListener("load", onLoad);
       element.removeEventListener("error", onError);
     };
-  }, [ready, glbUrl]);
+  }, [ready, glbUrl, modelElement]);
 
   if (!glbUrl) return null;
 
@@ -109,7 +109,7 @@ export default function ModelViewer({
     ? createElement(
         "model-viewer",
         {
-          ref: modelElement,
+          ref: setModelElement,
           src: modelSrc,
           "ios-src": iosModelSrc,
           poster: poster || undefined,
