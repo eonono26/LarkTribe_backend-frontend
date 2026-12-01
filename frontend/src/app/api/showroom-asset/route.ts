@@ -8,6 +8,7 @@ const ALLOWED_TYPES = new Set([
   "application/json",
   "model/vnd.usdz+zip",
   "model/usdz",
+  "application/zip",
 ]);
 
 function allowed(url: URL): boolean {
