@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useLocalization } from "@/lib/localization-context";
@@ -8,8 +8,7 @@ import { API_BASE_URL } from "@/lib/config";
 import { sentenceCase } from "@/lib/format";
 import type { ProductListItem } from "@/lib/types";
 import WishlistButton from "@/components/WishlistButton";
-import dynamic from "next/dynamic";
-const QuickViewModal = dynamic(() => import("@/components/QuickViewModal"), { ssr: false });
+import QuickViewModal from "@/components/QuickViewModal";
 
 function full(path?: string | null): string | null {
   if (!path) return null;
@@ -27,6 +26,7 @@ export default function ProductTile({ product, priority = false }: { product: Pr
   const [quick, setQuick] = useState(false);
   // The hover photo is only fetched once the shopper shows interest (halves image requests on long grids).
   const [peek, setPeek] = useState(false);
+  const closeQuickView = useCallback(() => setQuick(false), []);
 
   const [first, second] = useMemo(() => {
     const urls: string[] = [];
@@ -68,15 +68,15 @@ export default function ProductTile({ product, priority = false }: { product: Pr
           <span className="w-9 h-9 bg-white flex items-center justify-center"><WishlistButton productId={product.id} size={16} /></span>
         </div>
 
-        <div className={`absolute bottom-0 inset-x-0 p-2 bg-white/95 backdrop-blur-sm flex items-center justify-between gap-2 ${bar}`}>
-          <button type="button" onClick={() => setQuick(true)} className="font-label-sm text-label-sm uppercase tracking-wider text-primary hover:underline">Quick view</button>
+        <div className={`absolute z-20 bottom-0 inset-x-0 p-2 bg-white/95 backdrop-blur-sm flex items-center justify-between gap-2 ${bar}`}>
+          <button type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setQuick(true); }} className="font-label-sm text-label-sm uppercase tracking-wider text-primary hover:underline">Quick view</button>
           <div className="flex items-center gap-2">
             {product.has_3d && (
               <Link href={`${href}#3d`} aria-label="View in 3D" title="View in 3D" className="h-9 w-9 flex items-center justify-center text-primary hover:bg-stone-100">
                 <span className="material-symbols-outlined text-[18px]">view_in_ar</span>
               </Link>
             )}
-            <button type="button" onClick={() => setQuick(true)} aria-label={`Choose options and add ${sentenceCase(product.name)} to cart`} title="Add to cart"
+            <button type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setQuick(true); }} aria-label={`Choose options and add ${sentenceCase(product.name)} to cart`} title="Add to cart"
               className="h-9 w-9 flex items-center justify-center bg-primary text-on-primary hover:bg-stone-700 transition-colors">
               <Plus size={19} strokeWidth={1.8} />
             </button>
@@ -92,7 +92,7 @@ export default function ProductTile({ product, priority = false }: { product: Pr
         <span className="font-body-sm text-body-sm text-secondary mt-0.5 line-clamp-1">{product.category_name || product.vendor_name}</span>
       </Link>
 
-      {quick && <QuickViewModal slug={product.slug} onClose={() => setQuick(false)} />}
+      {quick && <QuickViewModal slug={product.slug} onClose={closeQuickView} />}
     </article>
   );
 }
