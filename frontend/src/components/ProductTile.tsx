@@ -92,7 +92,7 @@ export default function ProductTile({ product, priority = false }: { product: Pr
         <span className="font-body-sm text-body-sm text-secondary mt-0.5 line-clamp-1">{product.category_name || product.vendor_name}</span>
       </Link>
 
-      {quick && <QuickViewModal slug={product.slug} onClose={closeQuickView} />}
+      {quick && <QuickViewModal slug={product.slug} fallbackProduct={product} onClose={closeQuickView} />}
     </article>
   );
 }
