@@ -13,7 +13,7 @@ Configure these on the backend runtime (never in the browser or Flutter app):
 - `AR_STORAGE_ACCESS_KEY_ID` and `AR_STORAGE_SECRET_ACCESS_KEY`: R2 API token credentials with object read/write access to the target bucket.
 - `AR_STORAGE_PUBLIC_BASE_URL`: public HTTPS base URL mapped to the bucket, without a trailing slash (for example a dedicated CDN/custom domain).
 
-The generated GLB is limited to 40 MB to match the storefront's same-origin asset proxy. USDZ is published separately for iOS Quick Look. The bucket must serve the published objects publicly over HTTPS; keep the S3 API credentials private.
+The generated GLB is limited to 40 MB to match the storefront's same-origin asset proxy. USDZ is published separately for iOS Quick Look. The bucket must serve the published objects publicly over HTTPS; keep the S3 API credentials private. Configure bucket CORS for public model downloads with `GET` and `HEAD`, allow the storefront and the embedded Flutter WebView origin (or `*` for public read-only objects), and expose `Content-Length`, `Content-Range`, `Accept-Ranges` and `ETag`.
 
 ## Product photo requirements
 
@@ -29,7 +29,7 @@ AI-generated garment geometry is a visual approximation. It is not a body-fit me
 
 ## Start generation
 
-1. Confirm the backend environment above is configured and install backend requirements (including `boto3`).
+1. Confirm the backend environment above is configured, install backend requirements (including `boto3`), and apply migrations with `python manage.py migrate`.
 2. Open Django Admin → Products.
 3. Select the products, then choose **Generate 3D / AR models for selected products (uses Meshy credits)**.
 4. The action creates a separate Meshy task for each colour. The product detail page and clients expose the current state and available assets.
