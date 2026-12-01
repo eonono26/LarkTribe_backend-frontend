@@ -133,7 +133,7 @@ export default async function HomePage() {
         )}
 
         {/* THE RAIL — clothes hang on a rail; drag, tap one to take it off */}
-        {arrivals.length > 2 && (
+        {arrivals.length > 0 && (
           <section className="w-full bg-surface-container-lowest pt-space-sm pb-space-lg" id="the-rail">
             <div className={PAD}>
               <p className="t-label-sm text-stone-500 uppercase tracking-[0.2em] text-center">The rail</p>
@@ -201,7 +201,7 @@ export default async function HomePage() {
         )}
 
         {/* KIDS RING — pieces spin on a ring */}
-        {kidsPieces.length > 3 && (
+        {kidsPieces.length > 0 && (
           <section className="w-full bg-surface-container-low py-space-xl" id="kids-ring">
             <div className={PAD}>
               <p className="font-label-sm text-label-sm text-secondary uppercase tracking-[0.2em] text-center">Babies &amp; kids</p>
@@ -212,7 +212,7 @@ export default async function HomePage() {
         )}
 
         {/* TRY THE LOOK */}
-        {arrivals.length >= 6 && (
+        {arrivals.length > 0 && (
           <section className="w-full bg-surface-container-lowest py-space-xl" id="looks">
             <div className={PAD}>
               <p className="font-label-sm text-label-sm text-secondary uppercase tracking-[0.2em] mb-space-xs">Try the look</p>
