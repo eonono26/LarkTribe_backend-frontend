@@ -35,27 +35,26 @@ export default function AnnouncementBar() {
   const { strip, coupon } = data ?? { strip: null, coupon: null };
 
   return (
-    <div className="bg-white text-stone-700 border-b border-stone-200 px-4 py-1 font-sans">
-      <div className="mx-auto flex min-h-7 max-w-screen-2xl items-center justify-center gap-3 text-[10px] sm:text-[11px]">
-        <p className="min-w-0 flex-1 truncate text-center tracking-wide">
-          {strip ? (
-            strip.link_url ? (
-              <Link href={strip.link_url} className="hover:underline">
-                {strip.title}{strip.description && <> · {strip.description}</>}{strip.cta_label && <> · {strip.cta_label}</>}
-              </Link>
-            ) : (
-              <>{strip.title}{strip.description && <> · {strip.description}</>}</>
-            )
-          ) : coupon ? (
-            <>A little something for your next order: {coupon.percent_off ? `${coupon.percent_off}% off` : coupon.amount_off ? `${formatPrice(Number(coupon.amount_off))} off` : "special savings"} · Code {coupon.code}</>
-          ) : (
-            <>Discover the LarkTribe experience on the app.</>
-          )}
+    <div className="bg-[#111111] text-white border-b border-white/10 px-3 sm:px-5 py-1.5 font-sans">
+      <div className="mx-auto flex min-h-7 max-w-screen-2xl items-center gap-3 text-[9px] sm:text-[10px]">
+        {coupon && (
+          <div className="shrink-0 flex items-center gap-2 border-r border-white/25 pr-3">
+            <span className="uppercase tracking-[0.16em] text-white/65 hidden sm:inline">Use code</span>
+            <span className="font-semibold tracking-[0.14em] text-white">{coupon.code}</span>
+            <span className="text-white/70">
+              {coupon.percent_off ? String(coupon.percent_off) + "% OFF" : coupon.amount_off ? formatPrice(Number(coupon.amount_off)) + " OFF" : "OFFER"}
+            </span>
+          </div>
+        )}
+        <p className="min-w-0 flex-1 text-center uppercase tracking-[0.12em] leading-relaxed">
+          <span className="font-semibold">Get 5% off your first order</span>
+          <span className="text-white/70"> · Sign up and shop with us</span>
+          {strip?.title && <span className="hidden lg:inline text-white/60"> · {strip.title}</span>}
         </p>
-        <Link href="/download" className="shrink-0 border border-stone-900 px-3 py-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-stone-900 transition hover:bg-stone-900 hover:text-white">
-          Open the app
+        <Link href="/register" className="shrink-0 border border-white/70 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-white transition hover:bg-white hover:text-black">
+          Sign up
         </Link>
-        <button aria-label="Dismiss announcement" onClick={() => setDismissed(true)} className="shrink-0 text-stone-400 hover:text-black">
+        <button aria-label="Dismiss announcement" onClick={() => setDismissed(true)} className="shrink-0 text-white/60 hover:text-white">
           <X className="h-3.5 w-3.5" strokeWidth={1.8} />
         </button>
       </div>
