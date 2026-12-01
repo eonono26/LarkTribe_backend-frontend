@@ -208,6 +208,7 @@ export const api = {
     return request<Paginated<ProductListItem>>(`/catalog/products/baby/${qs ? `?${qs}` : ""}`);
   },
   product: (slug: string) => request<ProductDetail>(`/catalog/products/${slug}/`),
+  product3DStatus: (slug: string) => request<{ ar_generation_status: string; assets: Product3DAsset[] }>(`/catalog/products/${slug}/3d-status/`),
 
   // Brands
   brands: (params: Record<string, string> = {}) => {
