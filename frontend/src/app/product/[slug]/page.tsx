@@ -55,6 +55,30 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
     features.tryOnConfig().then((config) => setTryOnEnabled(config.enabled)).catch(() => setTryOnEnabled(false));
   }, []);
 
+  // A product page can remain open while its vendor's 3D generation finishes.
+  // Poll the public status endpoint, which also imports completed Meshy assets
+  // into permanent R2 storage, then refresh the canonical product payload.
+  useEffect(() => {
+    if (!product || !["queued", "processing"].includes(product.ar_generation_status || "")) return;
+    let cancelled = false;
+    let timer: ReturnType<typeof setTimeout>;
+    const poll = async () => {
+      try {
+        await api.product3DStatus(slug);
+        const refreshed = await api.product(slug);
+        if (cancelled) return;
+        setProduct(refreshed);
+        if (["queued", "processing"].includes(refreshed.ar_generation_status || "")) {
+          timer = setTimeout(poll, 15000);
+        }
+      } catch {
+        if (!cancelled) timer = setTimeout(poll, 20000);
+      }
+    };
+    timer = setTimeout(poll, 5000);
+    return () => { cancelled = true; clearTimeout(timer); };
+  }, [slug, product?.ar_generation_status]);
+
   useEffect(() => {
     let cancelled = false;
     async function load() {
