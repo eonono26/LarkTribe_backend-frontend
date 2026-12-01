@@ -1,19 +1,19 @@
 # LarkTribe product 3D and augmented reality
 
-The catalogue supports one generated 3D asset set per product colour. The same public asset URLs are returned by the Django API to the Next.js storefront and Flutter app.
+The catalogue supports one generated 3D asset set per product colour. Generated GLB/USDZ/poster files are saved on the DigitalOcean Droplet filesystem under Django MEDIA_ROOT. The same HTTPS API media URLs are returned to the Next.js storefront and Flutter app.
 
 ## Required backend environment
 
-Configure these on the backend runtime (never in the browser or Flutter app):
+Only the Meshy generation key is required for this workflow:
 
-- `MESHY_API_KEY`: Meshy Developer API key.
-- `AR_STORAGE_ENDPOINT_URL`: DigitalOcean Spaces region endpoint, for example `https://nyc3.digitaloceanspaces.com`. Do not append the Space name to this endpoint. Use the region where you create the Space.
-- `AR_STORAGE_BUCKET_NAME`: DigitalOcean Space name, for example `larktribe-3d-assets`.
-- `AR_STORAGE_REGION_NAME`: your Space region, e.g. `nyc3`, `sfo3`, `ams3` or `sgp1`.
-- `AR_STORAGE_ACCESS_KEY_ID` and `AR_STORAGE_SECRET_ACCESS_KEY`: DigitalOcean Spaces access key and secret key with read/write access to the Space.
-- `AR_STORAGE_PUBLIC_BASE_URL`: public HTTPS Space origin or its DigitalOcean Spaces CDN URL, without a trailing slash. For example `https://larktribe-3d-assets.nyc3.digitaloceanspaces.com` or `https://larktribe-3d-assets.nyc3.cdn.digitaloceanspaces.com`.
+- `MESHY_API_KEY`: Meshy Developer API key, kept only on the backend.
+- `PUBLIC_BACKEND_URL` (optional): public HTTPS base URL for the Django API. It defaults to `https://api.larktribe.com`. Set it only if the API uses a different hostname.
 
-The generated GLB is limited to 40 MB to match the storefront's same-origin asset proxy. USDZ is published separately for iOS Quick Look. The Space must serve published model objects publicly over HTTPS; keep the access keys private. Enable the DigitalOcean Spaces CDN if desired and configure Space CORS for public model downloads with `GET` and `HEAD`, allow the storefront and the embedded Flutter WebView origin (or `*` for public read-only objects), and expose `Content-Length`, `Content-Range`, `Accept-Ranges` and `ETag`.
+No DigitalOcean Spaces, Cloudflare R2, AWS S3, or storage access keys are used. DigitalOcean Droplet storage is used directly through Django's `MEDIA_ROOT`.
+
+The production Compose configuration mounts `/opt/larktribe-data/media` into the backend at `/app/data/media` and mounts that same host directory read-only into Nginx for public `/media/` delivery. This keeps generated files across container rebuilds. Ensure the host directory exists and is writable by the backend container's application user.
+
+GLB files are limited to 40 MB and USDZ files to 100 MB. Nginx allows large model delivery and supports byte-range requests for model viewers.
 
 ## Product photo requirements
 
@@ -29,17 +29,17 @@ AI-generated garment geometry is a visual approximation. It is not a body-fit me
 
 ## Start generation
 
-1. Confirm the backend environment above is configured, install backend requirements (including `boto3`), and apply migrations with `python manage.py migrate`.
+1. Confirm the backend environment above is configured, install backend requirements, and apply migrations with `python manage.py migrate`.
 2. Open Django Admin → Products.
 3. Select the products, then choose **Generate 3D / AR models for selected products (uses Meshy credits)**.
 4. The action creates a separate Meshy task for each colour. The product detail page and clients expose the current state and available assets.
-5. Open the product page to see the status update; the product API's `/3d-status/` endpoint also imports finished assets into R2.
+5. Open the product page to see the status update; the product API's `/3d-status/` endpoint also imports finished assets into persistent local media storage.
 
 Generation uses Meshy credits. Do not bulk-select the entire catalogue until a small group of representative garments has passed visual review.
 
 ## Keep publishing reliable
 
-Run the management command on a schedule so completed Meshy assets are copied into DigitalOcean Spaces even if no shopper has the product page open:
+Run the management command on a schedule so completed Meshy assets are saved to the Droplet media volume even if no shopper has the product page open:
 
 ```bash
 python manage.py sync_product_3d_assets
@@ -51,7 +51,7 @@ For the Docker Compose production backend, schedule it on the host (adjust the c
 */5 * * * * cd /opt/larktribe && docker compose --env-file /etc/larktribe/larktribe.env exec -T backend python manage.py sync_product_3d_assets >> /var/log/larktribe-ar-sync.log 2>&1
 ```
 
-The command is safe to rerun: it checks only queued/processing jobs and publishes to stable object keys for each product/colour.
+The command is safe to rerun: it checks only queued/processing jobs and writes to stable filesystem paths for each product/colour.
 
 ## Client behaviour
 
