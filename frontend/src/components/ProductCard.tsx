@@ -227,7 +227,7 @@ export default function ProductCard({ product, className = "" }: ProductCardProp
 
   return (
     <div
-      className={`group relative bg-white border border-stone-200 ${className}`}
+      className={`group relative bg-transparent border-0 shadow-none ${className}`}
       onMouseEnter={() => setIsHovering(true)}
       onMouseLeave={() => {
         setIsHovering(false);
@@ -361,7 +361,7 @@ export default function ProductCard({ product, className = "" }: ProductCardProp
       )}
 
       {showQuickView && (
-        <QuickViewModal slug={slug} initialColor={selectedColor} onClose={() => setShowQuickView(false)} />
+        <QuickViewModal slug={slug} fallbackProduct={product} initialColor={selectedColor} onClose={() => setShowQuickView(false)} />
       )}
     </div>
   );
