@@ -69,8 +69,6 @@ export default function ModelViewer({
     return () => { alive = false; };
   }, [glbUrl]);
 
-  if (!glbUrl) return null;
-
   useEffect(() => {
     if (!ready || !modelElement.current) return;
     const element = modelElement.current;
@@ -84,6 +82,8 @@ export default function ModelViewer({
       element.removeEventListener("error", onError);
     };
   }, [ready, glbUrl]);
+
+  if (!glbUrl) return null;
 
   if (failed) {
     return (
