@@ -17,7 +17,7 @@ export default function ShopTheLook({ looks }: { looks: Look[] }) {
   const [i, setI] = useState(0);
   const [open, setOpen] = useState<ProductListItem | null>(null);
   const [lit, setLit] = useState(0);
-  const valid = looks.filter((l) => l.products.length >= 2);
+  const valid = looks.filter((l) => l.products.length >= 1);
   if (valid.length === 0) return null;
   const look = valid[Math.min(i, valid.length - 1)];
   const total = look.products.reduce((n, p) => n + Number(p.price), 0);
