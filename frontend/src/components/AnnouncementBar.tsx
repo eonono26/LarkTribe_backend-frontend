@@ -35,7 +35,7 @@ export default function AnnouncementBar() {
   const { strip, coupon } = data ?? { strip: null, coupon: null };
 
   return (
-    <div className="bg-[#111111] text-white border-b border-white/10 px-3 sm:px-5 py-1.5 font-sans">
+    <div className="bg-[#D97757] text-white border-b border-[#D97757] px-3 sm:px-5 py-1.5 font-sans">
       <div className="mx-auto flex min-h-7 max-w-screen-2xl items-center gap-3 text-[9px] sm:text-[10px]">
         {coupon && (
           <div className="shrink-0 flex items-center gap-2 border-r border-white/25 pr-3">
