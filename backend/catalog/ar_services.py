@@ -101,15 +101,20 @@ def create_meshy_asset(product, color="", user=None, force=False):
         detail = getattr(getattr(exc, "response", None), "text", "")[:500]
         raise ARProviderError(f"Meshy could not start the 3D task. {detail or str(exc)}") from exc
 
-    asset, _ = Product3DAsset.objects.update_or_create(
-        product=product, color=color,
-        defaults={
-            "provider": "meshy", "provider_task_id": task_id,
-            "status": Product3DAsset.Status.QUEUED, "progress": 0,
-            "model_glb_url": "", "model_usdz_url": "", "poster_url": "",
-            "error_message": "", "created_by": user,
-        },
-    )
+    defaults = {
+        "provider": "meshy", "provider_task_id": task_id,
+        "status": Product3DAsset.Status.QUEUED, "progress": 0,
+        "model_glb_url": "", "model_usdz_url": "", "poster_url": "",
+        "error_message": "", "created_by": user,
+    }
+    if existing:
+        for field, value in defaults.items():
+            setattr(existing, field, value)
+        existing.color = color or existing.color
+        existing.save()
+        asset = existing
+    else:
+        asset = Product3DAsset.objects.create(product=product, color=color, **defaults)
     return asset, True
 
 
