@@ -45,7 +45,7 @@ export default function Footer() {
   if (pathname.startsWith("/admin") || pathname.startsWith("/vendor") || pathname.startsWith("/driver")) return null;
 
   return (
-    <footer className="border-t hair bg-white pb-20 lg:pb-0">
+    <footer className="border-t hair bg-white pb-safe">
       <div className="page-x py-10 md:py-14 grid gap-8 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <Link href="/" aria-label="LarkTribe home" className="inline-flex min-h-10 items-center">
