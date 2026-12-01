@@ -233,8 +233,12 @@ def sync_meshy_asset(asset):
         asset.error_message = ""
         asset.save()
         product = asset.product
+        update_fields = ["updated_at"]
         if not product.model_glb_url:
             product.model_glb_url = glb
             product.model_usdz_url = usdz
-            product.save(update_fields=["model_glb_url", "model_usdz_url", "updated_at"])
+            update_fields.extend(["model_glb_url", "model_usdz_url"])
+        # Bump the product timestamp so storefront caches refresh when a new
+        # colour model is published, even when the legacy default model exists.
+        product.save(update_fields=update_fields)
     return asset
