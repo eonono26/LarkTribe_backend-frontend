@@ -3,7 +3,14 @@ export interface Page<T> { count: number; next: string | null; previous: string 
 export type ProductImageView = 'front' | 'back' | 'side' | 'detail' | 'other';
 // Photos belong to a colour gallery: `view` = angle shown, `order` = position inside the colour's gallery,
 // `is_primary` = the colour's lead photo (one per colour; '' colour = general shots).
-export interface ProductImage { id: number; url: string | null; alt_text: string; color: string; view: ProductImageView; view_display?: string; is_primary: boolean; order: number }
+export interface ProductARAsset {
+  id: number; color: string; status: 'queued' | 'processing' | 'succeeded' | 'failed';
+  progress: number; model_glb_url: string; model_usdz_url: string; poster_url: string;
+  error_message: string; updated_at: string;
+}
+export interface ProductARResponse { product_id: number; assets: ProductARAsset[]; colors: string[] }
+export interface ProductARGenerateResponse { message: string; asset: ProductARAsset }
+\nexport interface ProductImage { id: number; url: string | null; alt_text: string; color: string; view: ProductImageView; view_display?: string; is_primary: boolean; order: number }
 export interface ProductVariant { id: number; size: string; color: string; stock: number; sku_suffix: string }
 export interface AdminProduct {
   id: number; vendor: number; vendor_name: string; category: number; category_name: string; department_name: string;
