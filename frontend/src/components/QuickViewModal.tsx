@@ -61,7 +61,7 @@ export default function QuickViewModal({ slug, onClose, initialColor: initialCol
     return () => {
       cancelled = true;
     };
-  }, [slug]);
+  }, [slug, initialColor_]);
 
   // Lock page scroll while the modal is open, and let Escape close it.
   useEffect(() => {
@@ -133,7 +133,7 @@ export default function QuickViewModal({ slug, onClose, initialColor: initialCol
     >
       <div
         ref={modalContentRef}
-        className="relative bg-white w-full sm:max-w-5xl h-full sm:h-auto sm:max-h-[90vh] overflow-y-auto overscroll-contain"
+        className="relative z-[91] bg-white w-full sm:max-w-5xl h-full sm:h-auto sm:max-h-[90vh] overflow-y-auto overscroll-contain"
         onClick={(e) => e.stopPropagation()}
       >
         <button
