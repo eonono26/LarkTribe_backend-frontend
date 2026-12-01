@@ -31,9 +31,8 @@ def _whole(value) -> Decimal:
 class CheckoutView(views.APIView):
     """
     Guest checkout: only guest_email required, no auth.
-    Member checkout: request.user is authenticated, guest_email ignored, and gets
-    an automatic MEMBER_DISCOUNT_PERCENT off the subtotal — the incentive to
-    register/sign in instead of checking out as a guest.
+    Member checkout: request.user is authenticated, guest_email ignored, and eligible
+    first-time customers receive MEMBER_DISCOUNT_PERCENT off the subtotal.
     Mirrors the "Member Login / Guest Checkout" toggle on the storefront.
     """
     permission_classes = [permissions.AllowAny]
@@ -87,8 +86,14 @@ class CheckoutView(views.APIView):
             except Coupon.DoesNotExist:
                 raise ValidationError("Invalid coupon code.")
 
+        # Welcome incentive: award 5% only on the customer's first order.
+        # Guests are not eligible; existing customers cannot repeatedly reuse it.
+        is_first_order = (
+            request.user.is_authenticated
+            and not Order.objects.filter(user=request.user).exists()
+        )
         member_discount = (
-            _whole(subtotal * MEMBER_DISCOUNT_PERCENT / 100) if request.user.is_authenticated else Decimal("0")
+            _whole(subtotal * MEMBER_DISCOUNT_PERCENT / 100) if is_first_order else Decimal("0")
         )
         # Store coupon and member discounts separately; the order detail page
         # renders both rows, so combining them here would display the member
