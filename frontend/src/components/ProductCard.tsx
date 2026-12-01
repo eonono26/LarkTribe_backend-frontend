@@ -304,14 +304,25 @@ export default function ProductCard({ product, className = "" }: ProductCardProp
                 isHovering || isMobile ? "opacity-100" : "[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:pointer-events-none"
               }`}
             >
-              <button
-                type="button"
-                onClick={handlePrimaryAction}
-                disabled={adding}
-                className="w-full bg-white py-2 text-[11px] uppercase tracking-widest text-espresso hover:bg-white transition-colors disabled:opacity-60"
-              >
-                {adding ? "Adding…" : canQuickAdd ? "Quick add" : "Quick view"}
-              </button>
+              <div className="flex w-full items-center gap-2">
+                <button
+                  type="button"
+                  onClick={(e) => { e.preventDefault(); e.stopPropagation(); setShowQuickView(true); }}
+                  className="flex-1 bg-white py-2 text-[11px] uppercase tracking-widest text-espresso hover:bg-stone-50 transition-colors"
+                >
+                  Quick view
+                </button>
+                {canQuickAdd && (
+                  <button
+                    type="button"
+                    onClick={handlePrimaryAction}
+                    disabled={adding}
+                    className="flex-1 bg-white py-2 text-[11px] uppercase tracking-widest text-espresso hover:bg-stone-50 transition-colors disabled:opacity-60"
+                  >
+                    {adding ? "Adding…" : "Quick add"}
+                  </button>
+                )}
+              </div>
             </div>
           )}
         </div>
