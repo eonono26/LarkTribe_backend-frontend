@@ -71,7 +71,7 @@ def home_data(request):
     ).select_related(
         'vendor', 'category', 'category__department', 'brand'
     ).prefetch_related(
-        'images', 'variants', 'age_groups__media_files'
+        'images', 'variants', 'age_groups__media_files', 'ar_assets'
     ).order_by('-updated_at')[:12]
 
     # Products that already have a generated 3D model (GLB). Empty until the
@@ -81,7 +81,7 @@ def home_data(request):
     ).exclude(model_glb_url='').select_related(
         'vendor', 'category', 'category__department', 'brand'
     ).prefetch_related(
-        'images', 'variants', 'age_groups__media_files'
+        'images', 'variants', 'age_groups__media_files', 'ar_assets'
     ).order_by('-updated_at')[:8]
 
     # Build quick category trees for mega-menu pre-fetch
@@ -379,6 +379,7 @@ class AgeGroupViewSet(PublicCacheMixin, viewsets.ReadOnlyModelViewSet):
                 "images",
                 "variants",
                 "age_groups__media_files",
+                "ar_assets",
             )
         )
 
@@ -656,6 +657,7 @@ class CategoryViewSet(
                 "images",
                 "variants",
                 "age_groups__media_files",
+                "ar_assets",
             )
         )
 
@@ -1034,6 +1036,7 @@ class ProductViewSet(
                 "images",
                 "variants",
                 "age_groups__media_files",
+                "ar_assets",
             )
         )
 
