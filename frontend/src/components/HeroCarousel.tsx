@@ -78,7 +78,6 @@ export default function HeroCarousel({
         w-full
         overflow-hidden
         bg-white
-        px-2 sm:px-4 lg:px-6
       "
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
