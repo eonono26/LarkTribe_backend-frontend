@@ -1,4 +1,4 @@
-"""Meshy generation and durable Cloudflare R2 publishing for product AR assets."""
+"""Meshy generation and durable DigitalOcean Spaces publishing for product AR assets."""
 import base64
 import mimetypes
 import os
@@ -132,24 +132,36 @@ def _r2_client():
         )
     try:
         import boto3
+        from botocore.config import Config
     except ImportError as exc:
         raise ARConfigurationError("boto3 is missing; install backend requirements before enabling AR publishing.") from exc
 
     bucket = os.environ["AR_STORAGE_BUCKET_NAME"]
     endpoint = os.environ["AR_STORAGE_ENDPOINT_URL"].rstrip("/")
-    # Accept a pasted endpoint that accidentally includes the bucket suffix.
     if endpoint.endswith("/" + bucket):
         endpoint = endpoint[:-(len(bucket) + 1)]
+    parsed_endpoint = urlparse(endpoint)
+    if parsed_endpoint.scheme != "https" or not (parsed_endpoint.hostname or "").endswith(".digitaloceanspaces.com"):
+        raise ARConfigurationError(
+            "AR_STORAGE_ENDPOINT_URL must be the HTTPS endpoint of your DigitalOcean Spaces region, "
+            "for example https://nyc3.digitaloceanspaces.com."
+        )
+    region = os.environ.get("AR_STORAGE_REGION_NAME", "").strip()
+    if not region or region.lower() == "auto":
+        raise ARConfigurationError(
+            "Set AR_STORAGE_REGION_NAME to your DigitalOcean Spaces region, e.g. nyc3, sfo3, ams3 or sgp1."
+        )
     try:
         client = boto3.client(
             "s3",
             endpoint_url=endpoint,
             aws_access_key_id=os.environ["AR_STORAGE_ACCESS_KEY_ID"],
             aws_secret_access_key=os.environ["AR_STORAGE_SECRET_ACCESS_KEY"],
-            region_name=os.environ.get("AR_STORAGE_REGION_NAME", "auto"),
+            region_name=region,
+            config=Config(signature_version="s3v4", s3={"addressing_style": "virtual"}),
         )
     except Exception as exc:
-        raise ARConfigurationError(f"Could not initialise R2 storage: {exc}") from exc
+        raise ARConfigurationError(f"Could not initialise DigitalOcean Spaces storage: {exc}") from exc
     return client, bucket, os.environ["AR_STORAGE_PUBLIC_BASE_URL"].rstrip("/")
 
 
@@ -178,7 +190,7 @@ def _publish_url(source_url, key, content_type, max_bytes):
                 CacheControl="public, max-age=31536000, immutable",
             )
         except Exception as exc:
-            raise ARProviderError(f"Could not upload the generated asset to R2: {exc}") from exc
+            raise ARProviderError(f"Could not upload the generated asset to DigitalOcean Spaces: {exc}") from exc
         return f"{public_base}/{key}"
     except requests.RequestException as exc:
         raise ARProviderError(f"Could not download the generated asset: {exc}") from exc
