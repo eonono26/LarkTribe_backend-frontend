@@ -11,15 +11,16 @@ import { useCart } from "@/lib/cart-context";
 import { useLocalization } from "@/lib/localization-context";
 import ColorSwatch from "@/components/ColorSwatch";
 import { colorsOf, colorStock, findVariant, galleryForColor, initialColor, pickSize, sizesForColor, tintFor } from "@/lib/variants";
-import type { ProductDetail } from "@/lib/types";
+import type { ProductDetail, ProductListItem } from "@/lib/types";
 
 interface QuickViewModalProps {
   slug: string;
   onClose: () => void;
   initialColor?: string | null;
+  fallbackProduct?: ProductListItem;
 }
 
-export default function QuickViewModal({ slug, onClose, initialColor: initialColor_ }: QuickViewModalProps) {
+export default function QuickViewModal({ slug, onClose, initialColor: initialColor_, fallbackProduct }: QuickViewModalProps) {
   const { addItem, openDrawer } = useCart();
   const { formatPrice } = useLocalization();
 
@@ -155,6 +156,23 @@ export default function QuickViewModal({ slug, onClose, initialColor: initialCol
         {!loading && missing && (
           <div className="p-16 text-center text-stone-400 text-sm">
             Sorry, we couldn't load this product.
+          </div>
+        )}
+
+        {!loading && !product && fallbackProduct && (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 p-5 sm:p-8">
+            <div className="relative aspect-[4/5] bg-stone-50 overflow-hidden">
+              {(fallbackProduct.image_url || fallbackProduct.image) && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={mediaUrl(fallbackProduct.image_url || fallbackProduct.image || "")} alt={fallbackProduct.name} className="h-full w-full object-contain" />
+              )}
+            </div>
+            <div className="flex min-w-0 flex-col justify-center gap-4 pr-8 sm:pr-0">
+              <h2 className="text-base sm:text-lg uppercase text-espresso">{fallbackProduct.name}</h2>
+              <p className="text-sm text-espresso">{formatPrice(Number(fallbackProduct.price) || 0)}</p>
+              <p className="text-xs leading-relaxed text-stone-500">Product options are temporarily unavailable. You can still open the full product page to view available sizes, colours and purchase options.</p>
+              <Link href={`/product/${fallbackProduct.slug}`} className="inline-flex w-fit bg-espresso px-6 py-3 text-xs uppercase tracking-widest text-white">View product</Link>
+            </div>
           </div>
         )}
 
