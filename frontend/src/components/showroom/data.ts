@@ -20,7 +20,7 @@ function wingKey(d: Department): string | null {
   if (/\bbab(y|ies)\b/.test(s) || s.includes("baby")) return "baby";
   if (/\bkids?\b/.test(s) || s.includes("kids")) return "kids";
   if (/\bwom[ae]n\b/.test(s)) return "women";
-  if (/\bmen\b/.test(s) || s.includes("men")) return "men";
+  if (/\bmen\b/.test(s)) return "men";
   return null;
 }
 
