@@ -300,8 +300,8 @@ export default function ProductCard({ product, className = "" }: ProductCardProp
               else "Quick view" so the shopper can finish picking options. */}
           {isInStock && (
             <div
-              className={`absolute inset-x-0 bottom-0 flex items-center justify-center pb-0 bg-white/0 transition-opacity duration-200 ${
-                isHovering ? "opacity-100" : "[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:pointer-events-none"
+              className={`absolute z-20 inset-x-0 bottom-0 flex items-center justify-center pb-0 bg-white/0 transition-opacity duration-200 ${
+                isHovering || isMobile ? "opacity-100" : "[@media(hover:hover)]:opacity-0 [@media(hover:hover)]:pointer-events-none"
               }`}
             >
               <button
