@@ -12,27 +12,30 @@ fi
 
 cd "$APP_DIR"
 
+# Load production environment for Compose interpolation (including frontend build args).
+COMPOSE=(docker compose --env-file /etc/larktribe/larktribe.env)
+
 echo "========== FETCH LATEST SOURCE =========="
 git fetch origin "$BRANCH"
 git reset --hard "origin/$BRANCH"
 
 echo "========== VALIDATE DOCKER COMPOSE =========="
-docker compose config --quiet
+"${COMPOSE[@]}" config --quiet
 
 echo "========== BUILD AND RESTART APPLICATION =========="
-docker compose up -d --build --remove-orphans
+"${COMPOSE[@]}" up -d --build --remove-orphans
 
 echo "========== APPLY DATABASE MIGRATIONS =========="
-docker compose exec -T backend python manage.py migrate --noinput
+"${COMPOSE[@]}" exec -T backend python manage.py migrate --noinput
 
 echo "========== COLLECT STATIC FILES =========="
-docker compose exec -T backend python manage.py collectstatic --noinput
+"${COMPOSE[@]}" exec -T backend python manage.py collectstatic --noinput
 
 echo "========== VALIDATE NGINX =========="
-docker compose exec -T nginx nginx -t
+"${COMPOSE[@]}" exec -T nginx nginx -t
 
 echo "========== RELOAD NGINX =========="
-docker compose exec -T nginx nginx -s reload
+"${COMPOSE[@]}" exec -T nginx nginx -s reload
 
 echo "========== DEPLOYMENT COMPLETE =========="
-docker compose ps
+"${COMPOSE[@]}" ps
