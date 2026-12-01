@@ -6,10 +6,19 @@ import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/lib/cart-context";
 import { AUTH_CHANGED_EVENT, isLoggedIn } from "@/lib/auth";
 import { api } from "@/lib/api";
+import { API_BASE_URL } from "@/lib/config";
 import { features } from "@/lib/features-api";
 import { buildTree, MegaPanel, MobileMenuBody, type MenuData } from "@/components/MegaMenu";
 
 /** Category order is fixed by the brief: Babies, Kids, Women, Men. */
+function getSearchSuggestionImage(item: { image?: string | null; image_url?: string | null }): string | null {
+  const source = item.image_url || item.image;
+  if (!source) return null;
+  if (/^https?:\\/\\//i.test(source) || source.startsWith("data:") || source.startsWith("blob:")) return source;
+  if (source.startsWith("//")) return `${typeof window !== "undefined" ? window.location.protocol : "https:"}${source}`;
+  return `${API_BASE_URL}/${source.replace(/^\\/+/, "")}`;
+}
+
 const NAV_LINKS = [
   { href: "/shop?stage=baby", label: "Babies", key: "baby" },
   { href: "/shop?stage=kids", label: "Kids", key: "kids" },
@@ -172,13 +181,19 @@ export default function Header() {
                 {query.trim() ? (
                   suggestions.length > 0 ? (
                     <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2">
-                      {suggestions.filter((item) => item.image).map((item) => (
-                        <Link key={item.id} href={`/product/${item.slug}`} onClick={() => setSearchOpen(false)}
-                          aria-label={item.name} title={item.name}
-                          className="group relative block aspect-[3/4] overflow-hidden bg-stone-100">
-                          <img src={item.image!} alt={item.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                        </Link>
-                      ))}
+                      {suggestions.map((item) => {
+                        const imageSrc = getSearchSuggestionImage(item);
+                        if (!imageSrc) return null;
+                        return (
+                          <Link key={item.id} href={`/product/${item.slug}`} onClick={() => setSearchOpen(false)}
+                            aria-label={item.name} title={item.name}
+                            className="group relative block aspect-[3/4] overflow-hidden bg-stone-100">
+                            <img src={imageSrc} alt={item.name} loading="lazy"
+                              className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                              onError={(event) => { event.currentTarget.style.visibility = "hidden"; }} />
+                          </Link>
+                        );
+                      })}
                     </div>
                   ) : <p className="py-3 text-xs text-stone-500">Searching products…</p>
                 ) : (
