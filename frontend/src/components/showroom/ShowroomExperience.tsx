@@ -67,8 +67,12 @@ export default function ShowroomExperience({ wings }: { wings: StoreWing[] }) {
       const spinFrames = (d.spin_frames ?? [])
         .filter((frame) => !frame.color || frame.color === color)
         .map((frame) => frame.url);
-      const has360 = Boolean(d.model_3d_url || spinFrames.length > 1);
-      if (has360) engine.current?.inspect(id, d.model_3d_url, spinFrames);
+      // ProductDetailSerializer exposes the canonical GLB field as model_glb_url.
+      // The previous model_3d_url lookup was not part of the API response, so
+      // generated product models silently fell back to flat photo slabs.
+      const glbUrl = d.model_glb_url || d.model_3d_url || null;
+      const has360 = Boolean(glbUrl || spinFrames.length > 1);
+      if (has360) engine.current?.inspect(id, glbUrl, spinFrames);
     }).catch(() => {});
     return () => { alive = false; };
   }, [selected]);
