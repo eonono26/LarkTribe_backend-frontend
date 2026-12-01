@@ -154,47 +154,53 @@ export default function Header() {
           </div>
         )}
         {searchOpen && (
-          <form onSubmit={submit} className="relative border-t border-surface-container-high bg-white">
-            <div className="h-16 w-full page-x flex items-center gap-space-md">
-              <span className="material-symbols-outlined text-[20px] text-secondary">search</span>
-              <input ref={inputRef} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="SEARCH" aria-label="Search products"
-                className="flex-1 bg-transparent outline-none font-label-lg text-label-lg uppercase placeholder:text-outline" />
-              <Link href="/search" className="font-label-md text-label-md uppercase text-secondary hover:text-primary hidden sm:flex items-center gap-1">
-                <span className="material-symbols-outlined text-[18px]">photo_camera</span> Visual search
-              </Link>
-            </div>
-            <div className="page-x pb-4">
-              {query.trim() ? (
-                suggestions.length > 0 ? (
-                  <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2">
-                    {suggestions.filter((item) => item.image).map((item) => (
-                      <Link key={item.id} href={`/product/${item.slug}`} onClick={() => setSearchOpen(false)}
-                        aria-label={item.name} title={item.name}
-                        className="group relative block aspect-[3/4] overflow-hidden bg-stone-100">
-                        <img src={item.image!} alt={item.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
-                      </Link>
+          <div className="fixed inset-0 z-[70] flex items-center justify-center p-4 sm:p-6" role="presentation">
+            <button type="button" aria-label="Close search" className="absolute inset-0 bg-black/45 backdrop-blur-[2px]" onClick={() => setSearchOpen(false)} />
+            <form onSubmit={submit} className="relative z-[1] w-full max-w-3xl max-h-[85vh] overflow-y-auto bg-white shadow-2xl">
+              <div className="sticky top-0 z-10 flex h-16 items-center gap-3 border-b border-stone-100 bg-white px-4 sm:px-6">
+                <span className="material-symbols-outlined text-[20px] text-secondary">search</span>
+                <input ref={inputRef} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="SEARCH" aria-label="Search products"
+                  className="min-w-0 flex-1 border-0 bg-transparent p-0 outline-none ring-0 shadow-none focus:border-0 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 font-label-lg text-label-lg uppercase placeholder:text-outline" />
+                <Link href="/search" onClick={() => setSearchOpen(false)} className="font-label-md text-label-md uppercase text-secondary hover:text-primary hidden sm:flex items-center gap-1">
+                  <span className="material-symbols-outlined text-[18px]">photo_camera</span> Visual search
+                </Link>
+                <button type="button" aria-label="Close search" onClick={() => setSearchOpen(false)} className="ml-1 text-secondary hover:text-primary">
+                  <span className="material-symbols-outlined">close</span>
+                </button>
+              </div>
+              <div className="px-4 py-4 sm:px-6 sm:py-5">
+                {query.trim() ? (
+                  suggestions.length > 0 ? (
+                    <div className="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2">
+                      {suggestions.filter((item) => item.image).map((item) => (
+                        <Link key={item.id} href={`/product/${item.slug}`} onClick={() => setSearchOpen(false)}
+                          aria-label={item.name} title={item.name}
+                          className="group relative block aspect-[3/4] overflow-hidden bg-stone-100">
+                          <img src={item.image!} alt={item.name} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+                        </Link>
+                      ))}
+                    </div>
+                  ) : <p className="py-3 text-xs text-stone-500">Searching products…</p>
+                ) : (
+                  <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+                    {[
+                      { term: "New arrivals", image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=500&auto=format&fit=crop" },
+                      { term: "Baby essentials", image: "https://images.unsplash.com/photo-1519689680058-324335c77eba?w=500&auto=format&fit=crop" },
+                      { term: "Kids clothing", image: "https://images.unsplash.com/photo-1503919005314-30d93d07d823?w=500&auto=format&fit=crop" },
+                      { term: "Women's dresses", image: "https://images.unsplash.com/photo-1496747611176-843222e1e57c?w=500&auto=format&fit=crop" },
+                      { term: "Men's essentials", image: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=500&auto=format&fit=crop" },
+                    ].map(({term,image}) => (
+                      <button key={term} type="button" aria-label={term} title={term}
+                        onClick={() => { setQuery(term); router.push("/search?q=" + encodeURIComponent(term)); setSearchOpen(false); }}
+                        className="aspect-[3/4] overflow-hidden bg-stone-100">
+                        <img src={image} alt={term} className="h-full w-full object-cover transition-transform duration-500 hover:scale-105" />
+                      </button>
                     ))}
                   </div>
-                ) : <p className="text-xs text-stone-500 py-2">Searching products…</p>
-              ) : (
-                <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
-                  {[
-                    { term: "New arrivals", image: "https://images.unsplash.com/photo-1483985988355-763728e1935b?w=500&auto=format&fit=crop" },
-                    { term: "Baby essentials", image: "https://images.unsplash.com/photo-1519689680058-324335c77eba?w=500&auto=format&fit=crop" },
-                    { term: "Kids clothing", image: "https://images.unsplash.com/photo-1503919005314-30d93d07d823?w=500&auto=format&fit=crop" },
-                    { term: "Women's dresses", image: "https://images.unsplash.com/photo-1496747611176-843222e1e57c?w=500&auto=format&fit=crop" },
-                    { term: "Men's essentials", image: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?w=500&auto=format&fit=crop" },
-                  ].map(({term,image}) => (
-                    <button key={term} type="button" aria-label={term} title={term}
-                      onClick={() => { setQuery(term); router.push("/search?q=" + encodeURIComponent(term)); setSearchOpen(false); }}
-                      className="aspect-[3/4] overflow-hidden bg-stone-100">
-                      <img src={image} alt={term} className="h-full w-full object-cover transition-transform duration-500 hover:scale-105" />
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-          </form>
+                )}
+              </div>
+            </form>
+          </div>
         )}
       </header>
       <div aria-hidden className="h-20" />
