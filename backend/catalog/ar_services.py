@@ -1,11 +1,13 @@
-"""Meshy generation and durable DigitalOcean Spaces publishing for product AR assets."""
+"""Meshy generation and persistent local-filesystem publishing for product AR assets."""
 import base64
 import mimetypes
 import os
+import tempfile
+from pathlib import Path
 import re
-from urllib.parse import urlparse
 
 import requests
+from django.conf import settings
 from django.db import transaction
 from django.utils.text import slugify
 
@@ -118,83 +120,55 @@ def create_meshy_asset(product, color="", user=None, force=False):
     return asset, True
 
 
-def _r2_client():
-    required = (
-        "AR_STORAGE_ENDPOINT_URL", "AR_STORAGE_BUCKET_NAME",
-        "AR_STORAGE_ACCESS_KEY_ID", "AR_STORAGE_SECRET_ACCESS_KEY",
-        "AR_STORAGE_PUBLIC_BASE_URL",
-    )
-    missing = [key for key in required if not os.environ.get(key, "").strip()]
-    if missing:
-        raise ARConfigurationError(
-            "AR storage is not fully configured. Missing backend environment variables: "
-            + ", ".join(missing)
-        )
-    try:
-        import boto3
-        from botocore.config import Config
-    except ImportError as exc:
-        raise ARConfigurationError("boto3 is missing; install backend requirements before enabling AR publishing.") from exc
-
-    bucket = os.environ["AR_STORAGE_BUCKET_NAME"]
-    endpoint = os.environ["AR_STORAGE_ENDPOINT_URL"].rstrip("/")
-    if endpoint.endswith("/" + bucket):
-        endpoint = endpoint[:-(len(bucket) + 1)]
-    parsed_endpoint = urlparse(endpoint)
-    if parsed_endpoint.scheme != "https" or not (parsed_endpoint.hostname or "").endswith(".digitaloceanspaces.com"):
-        raise ARConfigurationError(
-            "AR_STORAGE_ENDPOINT_URL must be the HTTPS endpoint of your DigitalOcean Spaces region, "
-            "for example https://nyc3.digitaloceanspaces.com."
-        )
-    region = os.environ.get("AR_STORAGE_REGION_NAME", "").strip()
-    if not region or region.lower() == "auto":
-        raise ARConfigurationError(
-            "Set AR_STORAGE_REGION_NAME to your DigitalOcean Spaces region, e.g. nyc3, sfo3, ams3 or sgp1."
-        )
-    try:
-        client = boto3.client(
-            "s3",
-            endpoint_url=endpoint,
-            aws_access_key_id=os.environ["AR_STORAGE_ACCESS_KEY_ID"],
-            aws_secret_access_key=os.environ["AR_STORAGE_SECRET_ACCESS_KEY"],
-            region_name=region,
-            config=Config(signature_version="s3v4", s3={"addressing_style": "virtual"}),
-        )
-    except Exception as exc:
-        raise ARConfigurationError(f"Could not initialise DigitalOcean Spaces storage: {exc}") from exc
-    return client, bucket, os.environ["AR_STORAGE_PUBLIC_BASE_URL"].rstrip("/")
-
-
 def _publish_url(source_url, key, content_type, max_bytes):
+    """Download a generated asset into persistent MEDIA_ROOT and return its public URL."""
     if not source_url:
         return ""
-    client, bucket, public_base = _r2_client()
+
+    media_root = Path(settings.MEDIA_ROOT).resolve()
+    relative_key = Path("ar") / key
+    destination = (media_root / relative_key).resolve()
+    if not destination.is_relative_to(media_root):
+        raise ARConfigurationError("Invalid local AR asset path.")
+
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    temporary_path = None
     try:
         response = requests.get(source_url, stream=True, timeout=TIMEOUT)
         response.raise_for_status()
-        chunks = []
         size = 0
-        for chunk in response.iter_content(chunk_size=1024 * 1024):
-            if not chunk:
-                continue
-            size += len(chunk)
-            if size > max_bytes:
-                raise ARProviderError(f"Generated asset exceeds the {max_bytes // (1024 * 1024)} MB publishing limit.")
-            chunks.append(chunk)
-        body = b"".join(chunks)
-        if not body:
+        with tempfile.NamedTemporaryFile(
+            mode="wb", dir=destination.parent, prefix=".ar-upload-", suffix=".part",
+            delete=False,
+        ) as output:
+            temporary_path = Path(output.name)
+            for chunk in response.iter_content(chunk_size=1024 * 1024):
+                if not chunk:
+                    continue
+                size += len(chunk)
+                if size > max_bytes:
+                    raise ARProviderError(
+                        f"Generated asset exceeds the {max_bytes // (1024 * 1024)} MB publishing limit."
+                    )
+                output.write(chunk)
+            output.flush()
+            os.fsync(output.fileno())
+
+        if size == 0:
             raise ARProviderError("Meshy returned an empty 3D asset.")
-        try:
-            client.put_object(
-                Bucket=bucket, Key=key, Body=body, ContentType=content_type,
-                CacheControl="public, max-age=31536000, immutable",
-            )
-        except Exception as exc:
-            raise ARProviderError(f"Could not upload the generated asset to DigitalOcean Spaces: {exc}") from exc
-        return f"{public_base}/{key}"
+        os.replace(temporary_path, destination)
+        temporary_path = None
     except requests.RequestException as exc:
         raise ARProviderError(f"Could not download the generated asset: {exc}") from exc
+    except OSError as exc:
+        raise ARProviderError(f"Could not save the generated asset to persistent media storage: {exc}") from exc
+    finally:
+        if temporary_path and temporary_path.exists():
+            temporary_path.unlink(missing_ok=True)
 
+    public_base = os.environ.get("PUBLIC_BACKEND_URL", "https://api.larktribe.com").rstrip("/")
+    media_url = "/" + str(settings.MEDIA_URL).strip("/") + "/"
+    return f"{public_base}{media_url}{relative_key.as_posix()}"
 
 def sync_meshy_asset(asset):
     if not asset.provider_task_id or asset.status in (Product3DAsset.Status.SUCCEEDED, Product3DAsset.Status.FAILED):
