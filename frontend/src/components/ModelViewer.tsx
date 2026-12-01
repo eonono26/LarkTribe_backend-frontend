@@ -1,6 +1,6 @@
 "use client";
 
-import { createElement, useEffect, useRef, useState, type Ref } from "react";
+import { createElement, useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import { Box } from "lucide-react";
 
 const MV_SRC = "https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js";
@@ -69,6 +69,8 @@ export default function ModelViewer({
     return () => { alive = false; };
   }, [glbUrl]);
 
+  useImperativeHandle(viewerRef, () => modelElement.current as HTMLElement, [ready, viewerRef]);
+
   useEffect(() => {
     if (!ready || !modelElement.current) return;
     const element = modelElement.current;
@@ -76,7 +78,6 @@ export default function ModelViewer({
     const onError = () => setFailed(true);
     element.addEventListener("load", onLoad);
     element.addEventListener("error", onError);
-    if ((element as HTMLElement & { loaded?: boolean }).loaded) setModelLoaded(true);
     return () => {
       element.removeEventListener("load", onLoad);
       element.removeEventListener("error", onError);
@@ -108,7 +109,7 @@ export default function ModelViewer({
     ? createElement(
         "model-viewer",
         {
-          ref: (element: HTMLElement | null) => { modelElement.current = element; if (typeof viewerRef === "function") viewerRef(element); else if (viewerRef && "current" in viewerRef) (viewerRef as { current: HTMLElement | null }).current = element; },
+          ref: modelElement,
           src: modelSrc,
           "ios-src": iosModelSrc,
           poster: poster || undefined,
