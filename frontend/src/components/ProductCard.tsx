@@ -295,7 +295,7 @@ export default function ProductCard({ product, className = "" }: ProductCardProp
 
           <button
             onClick={handleWishlist}
-            className={`absolute top-2.5 right-2.5 text-espresso transition-opacity ${
+            className={`absolute top-2.5 ${product.model_glb_url || product.model_3d_url ? "right-12" : "right-2.5"} text-espresso transition-opacity ${
               isHovering || isMobile ? "opacity-100" : "opacity-0"
             }`}
             aria-label="Add to wishlist"
