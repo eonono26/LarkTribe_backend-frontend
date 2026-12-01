@@ -1,6 +1,6 @@
 "use client";
 
-import { createElement, useEffect, useState, type Ref } from "react";
+import { createElement, useEffect, useRef, useState, type Ref } from "react";
 import { Box } from "lucide-react";
 
 const MV_SRC = "https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js";
@@ -59,6 +59,8 @@ export default function ModelViewer({
 }: Props) {
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [modelLoaded, setModelLoaded] = useState(false);
+  const modelElement = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     if (!glbUrl) return;
@@ -69,10 +71,24 @@ export default function ModelViewer({
 
   if (!glbUrl) return null;
 
+  useEffect(() => {
+    if (!ready || !modelElement.current) return;
+    const element = modelElement.current;
+    const onLoad = () => setModelLoaded(true);
+    const onError = () => setFailed(true);
+    element.addEventListener("load", onLoad);
+    element.addEventListener("error", onError);
+    return () => {
+      element.removeEventListener("load", onLoad);
+      element.removeEventListener("error", onError);
+    };
+  }, [ready, glbUrl]);
+
   if (failed) {
     return (
-      <div className={`flex items-center justify-center bg-[var(--color-gallery)] ${className}`}>
-        <p className="t-label text-[var(--color-stone)]">3D viewer could not load</p>
+      <div className={`relative flex items-center justify-center overflow-hidden bg-[var(--color-gallery)] ${className}`}>
+        {poster && <img src={poster} alt="" className="absolute inset-0 h-full w-full object-contain opacity-70" />}
+        <p className="relative z-10 bg-white/90 px-3 py-2 text-center t-label text-[var(--color-stone)]">3D view could not load. Product photos are still available.</p>
       </div>
     );
   }
@@ -90,7 +106,7 @@ export default function ModelViewer({
     ? createElement(
         "model-viewer",
         {
-          ref: viewerRef,
+          ref: (element: HTMLElement | null) => { modelElement.current = element; if (typeof viewerRef === "function") viewerRef(element); else if (viewerRef && "current" in viewerRef) (viewerRef as React.MutableRefObject<HTMLElement | null>).current = element; },
           src: modelSrc,
           "ios-src": iosModelSrc,
           poster: poster || undefined,
@@ -124,7 +140,12 @@ export default function ModelViewer({
       <div className="relative w-full h-full">
         {viewer ?? (
           <div className="absolute inset-0 flex items-center justify-center">
-            <span className="t-label text-[var(--color-stone)]">Loading 3D…</span>
+            <span className="t-label text-[var(--color-stone)]">Loading 3D viewer…</span>
+          </div>
+        )}
+        {ready && !modelLoaded && (
+          <div className="pointer-events-none absolute inset-0 flex items-end justify-center pb-5">
+            <span className="bg-white/90 px-3 py-1.5 t-label text-[var(--color-stone)]">Loading product model…</span>
           </div>
         )}
       </div>
