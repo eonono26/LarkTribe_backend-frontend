@@ -135,14 +135,22 @@ def _r2_client():
     except ImportError as exc:
         raise ARConfigurationError("boto3 is missing; install backend requirements before enabling AR publishing.") from exc
 
-    client = boto3.client(
-        "s3",
-        endpoint_url=os.environ["AR_STORAGE_ENDPOINT_URL"].rstrip("/"),
-        aws_access_key_id=os.environ["AR_STORAGE_ACCESS_KEY_ID"],
-        aws_secret_access_key=os.environ["AR_STORAGE_SECRET_ACCESS_KEY"],
-        region_name=os.environ.get("AR_STORAGE_REGION_NAME", "auto"),
-    )
-    return client, os.environ["AR_STORAGE_BUCKET_NAME"], os.environ["AR_STORAGE_PUBLIC_BASE_URL"].rstrip("/")
+    bucket = os.environ["AR_STORAGE_BUCKET_NAME"]
+    endpoint = os.environ["AR_STORAGE_ENDPOINT_URL"].rstrip("/")
+    # Accept a pasted endpoint that accidentally includes the bucket suffix.
+    if endpoint.endswith("/" + bucket):
+        endpoint = endpoint[:-(len(bucket) + 1)]
+    try:
+        client = boto3.client(
+            "s3",
+            endpoint_url=endpoint,
+            aws_access_key_id=os.environ["AR_STORAGE_ACCESS_KEY_ID"],
+            aws_secret_access_key=os.environ["AR_STORAGE_SECRET_ACCESS_KEY"],
+            region_name=os.environ.get("AR_STORAGE_REGION_NAME", "auto"),
+        )
+    except Exception as exc:
+        raise ARConfigurationError(f"Could not initialise R2 storage: {exc}") from exc
+    return client, bucket, os.environ["AR_STORAGE_PUBLIC_BASE_URL"].rstrip("/")
 
 
 def _publish_url(source_url, key, content_type, max_bytes):
@@ -164,10 +172,13 @@ def _publish_url(source_url, key, content_type, max_bytes):
         body = b"".join(chunks)
         if not body:
             raise ARProviderError("Meshy returned an empty 3D asset.")
-        client.put_object(
-            Bucket=bucket, Key=key, Body=body, ContentType=content_type,
-            CacheControl="public, max-age=31536000, immutable",
-        )
+        try:
+            client.put_object(
+                Bucket=bucket, Key=key, Body=body, ContentType=content_type,
+                CacheControl="public, max-age=31536000, immutable",
+            )
+        except Exception as exc:
+            raise ARProviderError(f"Could not upload the generated asset to R2: {exc}") from exc
         return f"{public_base}/{key}"
     except requests.RequestException as exc:
         raise ARProviderError(f"Could not download the generated asset: {exc}") from exc
