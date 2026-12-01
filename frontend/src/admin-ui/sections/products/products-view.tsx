@@ -184,7 +184,7 @@ export function ProductsView() {
         <RowActions
           actions={[
             { label: 'Edit', icon: 'solar:pen-bold', onClick: () => router.push(`/admin/products/${p.id}`) },
-            { label: '3D / AR generation', icon: 'solar:box-bold', onClick: () => openAR(p) },
+            { label: '3D / AR generation', icon: 'solar:box-bold-duotone', onClick: () => openAR(p) },
             { label: 'Approve', icon: 'solar:check-circle-bold', hidden: p.status === 'active', onClick: () => approve([p.id]) },
             { label: 'Reject…', icon: 'solar:close-circle-bold', hidden: p.status === 'rejected', onClick: () => setRejecting([p.id]) },
             { label: 'Delete', icon: 'solar:trash-bin-trash-bold', color: 'error', dividerBefore: true, onClick: () => remove(p) },
