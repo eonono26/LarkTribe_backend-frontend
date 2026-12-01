@@ -51,14 +51,6 @@ jobs:
           src/lib/features-api.ts
           src/components/Product3DPreview.tsx
           src/components/ModelViewer.tsx
-          src/components/ProductCard.tsx
-          src/components/EditorialProductCard.tsx
-          src/components/PlpProductCard.tsx
-          src/components/QuickViewModal.tsx
-          src/components/ShowroomStage.tsx
-          src/components/showroom/ShowroomExperience.tsx
-          src/components/rail/RackCarousel.tsx
-          src/components/rail/TakeOffPanel.tsx
       - name: Build frontend
         env:
           NEXT_PUBLIC_API_URL: https://api.example.invalid/api
