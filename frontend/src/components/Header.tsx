@@ -14,9 +14,9 @@ import { buildTree, MegaPanel, MobileMenuBody, type MenuData } from "@/component
 function getSearchSuggestionImage(item: { image?: string | null; image_url?: string | null }): string | null {
   const source = item.image_url || item.image;
   if (!source) return null;
-  if (/^https?:\\/\\//i.test(source) || source.startsWith("data:") || source.startsWith("blob:")) return source;
+  if (/^https?:\/\//i.test(source) || source.startsWith("data:") || source.startsWith("blob:")) return source;
   if (source.startsWith("//")) return `${typeof window !== "undefined" ? window.location.protocol : "https:"}${source}`;
-  return `${API_BASE_URL}/${source.replace(/^\\/+/, "")}`;
+  return `${API_BASE_URL}/${source.replace(/^\/+/, "")}`;
 }
 
 const NAV_LINKS = [
