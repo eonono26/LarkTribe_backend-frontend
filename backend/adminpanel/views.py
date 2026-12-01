@@ -340,14 +340,6 @@ class AdminProductViewSet(AdminBase, viewsets.ModelViewSet):
             },
         }, status=status.HTTP_202_ACCEPTED if started else status.HTTP_200_OK)
 
-    @action(detail=True, methods=["post"], url_path="ar-retry")
-    def ar_retry(self, request, pk=None):
-        request.data._mutable = True if hasattr(request.data, "_mutable") else None
-        payload = request.data.copy()
-        payload["force"] = True
-        request._full_data = payload
-        return self.ar_generate(request, pk=pk)
-
     # --- images ---
     @action(detail=True, methods=["post"], url_path="images", parser_classes=[parsers.MultiPartParser, parsers.FormParser])
     def upload_images(self, request, pk=None):
