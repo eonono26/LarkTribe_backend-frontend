@@ -59,6 +59,11 @@ export function ProductsView() {
   const [rejecting, setRejecting] = useState<number[] | null>(null);
   const [reason, setReason] = useState('');
   const [busy, setBusy] = useState(false);
+  const [arProduct, setArProduct] = useState<AdminProduct | null>(null);
+  const [arData, setArData] = useState<import('@/lib/admin-types').ProductARResponse | null>(null);
+  const [arColor, setArColor] = useState('');
+  const [arLoading, setArLoading] = useState(false);
+  const [arBusy, setArBusy] = useState(false);
 
   // ?status=pending deep link (from the dashboard)
   useEffect(() => {
@@ -98,6 +103,38 @@ export function ProductsView() {
       setRejecting(null); setReason(''); setSelected([]);
       refresh();
     } catch (e) { toast.error(errorMessage(e)); } finally { setBusy(false); }
+  };
+
+
+  const openAR = async (product: AdminProduct) => {
+    setArProduct(product);
+    setArLoading(true);
+    setArData(null);
+    try {
+      const data = await adminApi.products.arAssets(product.id);
+      setArData(data);
+      setArColor(data.colors[0] ?? '');
+    } catch (e) { toast.error(errorMessage(e)); }
+    finally { setArLoading(false); }
+  };
+
+  const refreshAR = async () => {
+    if (!arProduct) return;
+    setArLoading(true);
+    try { setArData(await adminApi.products.arAssets(arProduct.id)); }
+    catch (e) { toast.error(errorMessage(e)); }
+    finally { setArLoading(false); }
+  };
+
+  const generateAR = async (force = false) => {
+    if (!arProduct) return;
+    setArBusy(true);
+    try {
+      const result = await adminApi.products.generateAR(arProduct.id, arColor, force);
+      toast.success(result.message);
+      await refreshAR();
+    } catch (e) { toast.error(errorMessage(e)); }
+    finally { setArBusy(false); }
   };
 
   const remove = async (p: AdminProduct) => {
@@ -147,6 +184,7 @@ export function ProductsView() {
         <RowActions
           actions={[
             { label: 'Edit', icon: 'solar:pen-bold', onClick: () => router.push(`/admin/products/${p.id}`) },
+            { label: '3D / AR generation', icon: 'solar:box-bold', onClick: () => openAR(p) },
             { label: 'Approve', icon: 'solar:check-circle-bold', hidden: p.status === 'active', onClick: () => approve([p.id]) },
             { label: 'Reject…', icon: 'solar:close-circle-bold', hidden: p.status === 'rejected', onClick: () => setRejecting([p.id]) },
             { label: 'Delete', icon: 'solar:trash-bin-trash-bold', color: 'error', dividerBefore: true, onClick: () => remove(p) },
@@ -217,6 +255,40 @@ export function ProductsView() {
           emptyText="No products match these filters."
         />
       </Card>
+
+
+      <Dialog open={!!arProduct} onClose={() => { if (!arBusy) setArProduct(null); }} maxWidth="sm" fullWidth>
+        <DialogTitle>3D / AR · {arProduct?.name}</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+            Generate a textured 3D model for a product colour. Front and back photos for that colour should be uploaded before starting. Generation uses Meshy credits.
+          </Typography>
+          {arLoading && <Typography variant="body2">Loading AR assets…</Typography>}
+          {arData && <>
+            <TextField select fullWidth size="small" label="Product colour" value={arColor} onChange={(e) => setArColor(e.target.value)} sx={{ mb: 2 }}>
+              {arData.colors.length === 0 && <MenuItem value="">Default / unassigned photos</MenuItem>}
+              {arData.colors.map((color) => <MenuItem key={color} value={color}>{color}</MenuItem>)}
+            </TextField>
+            {arData.assets.map((asset) => <Box key={asset.id} sx={{ p: 1.5, mb: 1.5, border: 1, borderColor: 'divider', borderRadius: 1 }}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', gap: 2 }}>
+                <Typography variant="subtitle2">{asset.color || 'Default colour'}</Typography>
+                <Label color={asset.status === 'succeeded' ? 'success' : asset.status === 'failed' ? 'error' : 'warning'}>{asset.status} · {asset.progress}%</Label>
+              </Box>
+              {asset.error_message && <Alert severity="error" sx={{ mt: 1 }}>{asset.error_message}</Alert>}
+              {asset.status === 'succeeded' && <Box sx={{ display: 'flex', gap: 2, mt: 1 }}>
+                {asset.model_glb_url && <Typography component="a" href={asset.model_glb_url} target="_blank" rel="noreferrer" variant="caption">Open GLB</Typography>}
+                {asset.model_usdz_url && <Typography component="a" href={asset.model_usdz_url} target="_blank" rel="noreferrer" variant="caption">Open USDZ</Typography>}
+              </Box>}
+            </Box>)}
+            <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+              <Button variant="contained" disabled={arBusy || arLoading} onClick={() => generateAR(false)}>Generate 3D model</Button>
+              <Button variant="outlined" disabled={arBusy || arLoading || !arData.assets.some((a) => a.color === arColor && a.status === 'failed')} onClick={() => generateAR(true)}>Retry failed generation</Button>
+              <Button color="inherit" disabled={arBusy || arLoading} onClick={refreshAR}>Refresh status</Button>
+            </Box>
+          </>}
+        </DialogContent>
+        <DialogActions><Button color="inherit" disabled={arBusy} onClick={() => setArProduct(null)}>Close</Button></DialogActions>
+      </Dialog>
 
       <Dialog open={!!rejecting} onClose={() => setRejecting(null)} maxWidth="sm" fullWidth>
         <DialogTitle>Reject {rejecting && rejecting.length > 1 ? `${rejecting.length} products` : 'product'}</DialogTitle>
