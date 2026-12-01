@@ -63,6 +63,7 @@ class Product3DStatusView(APIView):
                 except (ARConfigurationError, ARProviderError) as exc:
                     # Keep the last known task state; the next poll can retry.
                     asset.error_message = str(exc)
+                    asset.save(update_fields=["error_message", "updated_at"])
         states = [asset.status for asset in assets]
         if any(state in (Product3DAsset.Status.QUEUED, Product3DAsset.Status.PROCESSING) for state in states):
             overall = "processing"
