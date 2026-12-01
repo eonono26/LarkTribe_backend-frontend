@@ -105,7 +105,7 @@ export default function ShowroomExperience({ wings }: { wings: StoreWing[] }) {
 
   const canQuickAdd = selected && !selected.needs_size && (selected.colors?.length ? selected.color_variant_ids?.[selected.colors[0]] != null : true);
   const chip = "px-4 py-2 text-[10px] uppercase tracking-widest whitespace-nowrap transition";
-  const views: { k: InspectView; label: string }[] = [{ k: "front", label: "Front" }, { k: "right", label: "Side" }, { k: "back", label: "Back" }, { k: "left", label: "Side" }, { k: "top", label: "Top" }];
+  const views: { k: InspectView; label: string }[] = [{ k: "front", label: "Front" }, { k: "right", label: "Right" }, { k: "back", label: "Back" }, { k: "left", label: "Left" }, { k: "top", label: "Top" }];
 
   return (
     <div className="relative w-full h-[calc(100vh-var(--header-h,72px))] min-h-[520px] bg-stone-200 overflow-hidden select-none">
@@ -129,21 +129,21 @@ export default function ShowroomExperience({ wings }: { wings: StoreWing[] }) {
         )}
       </div>
 
-      <Link href="/shop" className="absolute bottom-4 right-4 z-10 bg-white/90 backdrop-blur px-4 py-3 text-[10px] uppercase tracking-widest hover:bg-white shadow-sm sm:bottom-auto sm:top-3 sm:right-3">Grid view</Link>
+      <Link href="/shop" className="absolute top-3 right-3 z-20 bg-white/95 backdrop-blur px-4 py-3 text-[10px] uppercase tracking-widest hover:bg-white shadow-md">Grid view</Link>
 
       {loading && <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-10 bg-white/90 px-4 py-2 text-[11px] tracking-wide shadow-sm">Loading · {Math.round((progress.done / progress.total) * 100)}%</div>}
 
       {hint && !loading && !selected && (
-        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-10 bg-black/75 text-white px-5 py-3 text-xs text-center max-w-[90vw]" onClick={() => setHint(false)}>
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 bg-black/80 text-white px-4 py-2.5 text-[11px] text-center max-w-[calc(100vw-9rem)] sm:max-w-[90vw] shadow-lg cursor-pointer" onClick={() => setHint(false)}>
           Drag to explore · Select a piece to inspect
         </div>
       )}
 
       {/* Touch navigation: mobile users should not need a physical keyboard or mouse wheel. */}
       {!selected && (
-        <div className="absolute bottom-4 left-4 z-10 grid grid-cols-3 gap-1.5 sm:hidden" aria-label="Showroom movement controls">
+        <div className="absolute bottom-4 left-4 z-10 grid grid-cols-3 gap-1.5 rounded-lg bg-white/35 p-1.5 backdrop-blur-sm sm:hidden" aria-label="Showroom movement controls">
           <span />
-          <button type="button" aria-label="Move forward" onClick={() => engine.current?.move("forward")} className="h-11 w-11 flex items-center justify-center bg-white/90 text-stone-900 shadow"><ArrowUp size={18} /></button>
+          <button type="button" aria-label="Move forward" onClick={() => engine.current?.move("forward")} className="h-12 w-12 rounded-md flex items-center justify-center bg-white text-stone-900 shadow-md active:bg-stone-200 transition"><ArrowUp size={18} /></button>
           <span />
           <button type="button" aria-label="Move left" onClick={() => engine.current?.move("left")} className="h-11 w-11 flex items-center justify-center bg-white/90 text-stone-900 shadow"><ArrowLeft size={18} /></button>
           <button type="button" aria-label="Move backward" onClick={() => engine.current?.move("back")} className="h-11 w-11 flex items-center justify-center bg-white/90 text-stone-900 shadow"><ArrowDown size={18} /></button>
@@ -169,19 +169,21 @@ export default function ShowroomExperience({ wings }: { wings: StoreWing[] }) {
             <p className="mt-1 text-lg">{formatPrice(parseFloat(selected.price) || 0)}</p>
 
             <p className="mt-5 mb-2 text-[10px] uppercase tracking-widest text-stone-500 flex items-center gap-1.5"><RotateCw size={12} /> Turn it · drag the product in any direction</p>
-            <div className="flex flex-wrap gap-1.5">
-              {views.map((v, i) => <button key={i} onClick={() => { setView(v.k); engine.current?.setInspectView(v.k); }} className={`px-3 py-1.5 text-[10px] uppercase tracking-wider border ${view === v.k ? "bg-black text-white border-black" : "border-stone-200 hover:border-stone-500"}`}>{v.label}</button>)}
-              <button onClick={() => engine.current?.zoomInspect(-0.25)} aria-label="Zoom out" className="px-2.5 border border-stone-200 hover:border-stone-500"><Minus size={13} /></button>
-              <button onClick={() => engine.current?.zoomInspect(0.25)} aria-label="Zoom in" className="px-2.5 border border-stone-200 hover:border-stone-500"><Plus size={13} /></button>
+            <div className="grid grid-cols-3 gap-2">
+              {views.map((v, i) => <button key={i} onClick={() => { setView(v.k); engine.current?.setInspectView(v.k); }} className={`min-h-10 px-2 py-2 text-[10px] uppercase tracking-wider border transition ${view === v.k ? "bg-black text-white border-black" : "border-stone-200 bg-white hover:border-stone-500"}`}>{v.label}</button>)}
+            </div>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <button onClick={() => engine.current?.zoomInspect(-0.25)} aria-label="Zoom out" className="min-h-10 flex items-center justify-center gap-2 border border-stone-200 bg-white text-xs hover:border-stone-500"><Minus size={14} /> Zoom out</button>
+              <button onClick={() => engine.current?.zoomInspect(0.25)} aria-label="Zoom in" className="min-h-10 flex items-center justify-center gap-2 border border-stone-200 bg-white text-xs hover:border-stone-500"><Plus size={14} /> Zoom in</button>
             </div>
 
-            <div className="mt-6 space-y-2">
-              <button onClick={() => setQuick(selected)} className="w-full py-3.5 border border-black text-[11px] uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-black hover:text-white transition"><Eye size={14} /> Quick view · size &amp; colour</button>
+            <div className="mt-5 grid grid-cols-1 gap-2.5">
+              <button onClick={() => setQuick(selected)} className="w-full min-h-12 px-4 py-3 border border-black text-[11px] uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-black hover:text-white transition"><Eye size={14} /> Quick view · size &amp; colour</button>
               {canQuickAdd && (
-                <button onClick={add} disabled={adding} className="w-full py-3.5 bg-black text-white text-[11px] uppercase tracking-widest flex items-center justify-center gap-2 disabled:opacity-60"><ShoppingBag size={14} /> {added ? "Added to bag ✓" : adding ? "Adding…" : "Add to bag"}</button>
+                <button onClick={add} disabled={adding} className="w-full min-h-12 px-4 py-3 bg-black text-white text-[11px] uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-stone-800 transition disabled:opacity-60"><ShoppingBag size={14} /> {added ? "Added to bag ✓" : adding ? "Adding…" : "Add to bag"}</button>
               )}
               <TryOnButton variant="solid" product={{ id: selected.id, name: selected.name, slug: selected.slug, colors: selected.colors }} />
-              <Link href={`/product/${selected.slug}`} className="block text-center text-[11px] uppercase tracking-widest underline underline-offset-4 pt-2">Full details</Link>
+              <Link href={`/product/${selected.slug}`} className="flex min-h-11 items-center justify-center border border-stone-200 text-[11px] uppercase tracking-widest hover:border-black transition">View full details</Link>
               {err && <p className="text-xs text-red-700">{err}</p>}
             </div>
           </div>
