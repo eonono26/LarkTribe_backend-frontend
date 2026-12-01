@@ -8,6 +8,7 @@ import { useCart } from "@/lib/cart-context";
 import { apiErrorMessage } from "@/lib/api";
 import QuickViewModal from "@/components/QuickViewModal";
 import ColorSwatch from "@/components/ColorSwatch";
+import Product3DPreview from "@/components/Product3DPreview";
 import { TintDefs, tintStyle, cardTint } from "@/components/ColorTint";
 import { API_BASE_URL } from "@/lib/config";
 import type { ProductListItem } from "@/lib/types";
@@ -176,6 +177,13 @@ export default function EditorialProductCard({
           ) : (
             <div className="w-full h-full flex items-center justify-center text-stone-400 text-xs">No image</div>
           )}
+
+          <Product3DPreview
+            glbUrl={product.model_glb_url || product.model_3d_url}
+            usdzUrl={product.model_usdz_url || product.model_3d_ios_url}
+            poster={activeImage?.url || null}
+            alt={product.name}
+          />
 
           {isHovering && galleryImages.length > 1 && (
             <div className="absolute bottom-2 inset-x-0 flex items-center justify-center gap-1">
