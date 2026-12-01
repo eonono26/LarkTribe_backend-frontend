@@ -70,7 +70,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,300,0..1,0&icon_names=arrow_forward,close,favorite,menu,person,photo_camera,rotate_left,rotate_right,search,shopping_bag,view_in_ar,zoom_in&display=block"
         />
       </head>
-      <body className="antialiased bg-white text-black pb-16 lg:pb-0">
+      <body className="antialiased bg-white text-black ">
         <RootShell>{children}</RootShell>
       </body>
     </html>
