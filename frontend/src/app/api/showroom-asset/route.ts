@@ -8,7 +8,6 @@ const ALLOWED_TYPES = new Set([
   "application/json",
   "model/vnd.usdz+zip",
   "model/usdz",
-  "application/zip",
 ]);
 
 function allowed(url: URL): boolean {
@@ -34,7 +33,8 @@ export async function GET(request: Request) {
   try {
     const response = await fetch(target.toString(), { redirect: "error", next: { revalidate: 3600 } });
     const contentType = (response.headers.get("content-type") || "").split(";")[0].trim().toLowerCase();
-    if (!response.ok || !ALLOWED_TYPES.has(contentType)) {
+    const isUsdzZip = target.pathname.toLowerCase().endsWith(".usdz") && contentType === "application/zip";
+    if (!response.ok || (!ALLOWED_TYPES.has(contentType) && !isUsdzZip)) {
       return new Response("not a supported 3D asset", { status: 404 });
     }
     const buffer = await response.arrayBuffer();
