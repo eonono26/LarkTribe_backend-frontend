@@ -297,6 +297,57 @@ class AdminProductViewSet(AdminBase, viewsets.ModelViewSet):
                 product.save(update_fields=["status", "updated_at"])
         return Response({"updated": len(products)})
 
+    # --- website-admin 3D / AR controls ---
+    @action(detail=True, methods=["get"], url_path="ar-assets")
+    def ar_assets(self, request, pk=None):
+        from catalog.models import Product3DAsset
+        product = self.get_object()
+        assets = Product3DAsset.objects.filter(product=product).order_by("color", "-updated_at")
+        return Response({
+            "product_id": product.pk,
+            "assets": [{
+                "id": a.pk, "color": a.color, "status": a.status,
+                "progress": a.progress, "model_glb_url": a.model_glb_url,
+                "model_usdz_url": a.model_usdz_url, "poster_url": a.poster_url,
+                "error_message": a.error_message, "updated_at": a.updated_at.isoformat(),
+            } for a in assets],
+            "colors": sorted(set(
+                list(product.variants.exclude(color="").values_list("color", flat=True)) +
+                list(product.images.exclude(color="").values_list("color", flat=True))
+            ), key=str.lower),
+        })
+
+    @action(detail=True, methods=["post"], url_path="ar-generate")
+    def ar_generate(self, request, pk=None):
+        from catalog.ar_services import ARConfigurationError, ARProviderError, create_meshy_asset
+        from catalog.models import Product3DAsset
+        product = self.get_object()
+        color = str(request.data.get("color") or "").strip()
+        force = str(request.data.get("force", "")).lower() in ("1", "true", "yes")
+        try:
+            asset, started = create_meshy_asset(product, color=color, user=request.user, force=force)
+        except ARConfigurationError as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
+        except ARProviderError as exc:
+            return Response({"detail": str(exc)}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({
+            "message": "3D generation started." if started else "An existing generation or published model is available.",
+            "asset": {
+                "id": asset.pk, "color": asset.color, "status": asset.status,
+                "progress": asset.progress, "model_glb_url": asset.model_glb_url,
+                "model_usdz_url": asset.model_usdz_url, "poster_url": asset.poster_url,
+                "error_message": asset.error_message, "updated_at": asset.updated_at.isoformat(),
+            },
+        }, status=status.HTTP_202_ACCEPTED if started else status.HTTP_200_OK)
+
+    @action(detail=True, methods=["post"], url_path="ar-retry")
+    def ar_retry(self, request, pk=None):
+        request.data._mutable = True if hasattr(request.data, "_mutable") else None
+        payload = request.data.copy()
+        payload["force"] = True
+        request._full_data = payload
+        return self.ar_generate(request, pk=pk)
+
     # --- images ---
     @action(detail=True, methods=["post"], url_path="images", parser_classes=[parsers.MultiPartParser, parsers.FormParser])
     def upload_images(self, request, pk=None):
