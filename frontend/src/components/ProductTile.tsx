@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import { Plus } from "lucide-react";
 import Link from "next/link";
 import { useLocalization } from "@/lib/localization-context";
 import { API_BASE_URL } from "@/lib/config";
@@ -67,15 +68,19 @@ export default function ProductTile({ product, priority = false }: { product: Pr
           <span className="w-9 h-9 bg-white flex items-center justify-center"><WishlistButton productId={product.id} size={16} /></span>
         </div>
 
-        <div className={`absolute bottom-0 inset-x-0 p-space-sm bg-white flex items-center justify-between ${bar}`}>
+        <div className={`absolute bottom-0 inset-x-0 p-2 bg-white/95 backdrop-blur-sm flex items-center justify-between gap-2 ${bar}`}>
           <button type="button" onClick={() => setQuick(true)} className="font-label-sm text-label-sm uppercase tracking-wider text-primary hover:underline">Quick view</button>
-          {product.has_3d ? (
-            <Link href={`${href}#3d`} className="font-label-sm text-label-sm uppercase tracking-widest text-primary hover:underline flex items-center gap-1">
-              <span className="material-symbols-outlined text-[14px]">view_in_ar</span> View in 3D
-            </Link>
-          ) : (
-            product.colors?.length > 0 && <span className="font-label-sm text-label-sm uppercase tracking-widest text-secondary">{product.colors.length} {product.colors.length === 1 ? "colour" : "colours"}</span>
-          )}
+          <div className="flex items-center gap-2">
+            {product.has_3d && (
+              <Link href={`${href}#3d`} aria-label="View in 3D" title="View in 3D" className="h-9 w-9 flex items-center justify-center text-primary hover:bg-stone-100">
+                <span className="material-symbols-outlined text-[18px]">view_in_ar</span>
+              </Link>
+            )}
+            <button type="button" onClick={() => setQuick(true)} aria-label={`Choose options and add ${sentenceCase(product.name)} to cart`} title="Add to cart"
+              className="h-9 w-9 flex items-center justify-center bg-primary text-on-primary hover:bg-stone-700 transition-colors">
+              <Plus size={19} strokeWidth={1.8} />
+            </button>
+          </div>
         </div>
       </div>
 
