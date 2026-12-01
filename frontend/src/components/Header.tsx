@@ -160,7 +160,7 @@ export default function Header() {
               <div className="sticky top-0 z-10 flex h-16 items-center gap-3 border-b border-stone-100 bg-white px-4 sm:px-6">
                 <span className="material-symbols-outlined text-[20px] text-secondary">search</span>
                 <input ref={inputRef} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="SEARCH" aria-label="Search products"
-                  className="min-w-0 flex-1 border-0 bg-transparent p-0 outline-none ring-0 shadow-none focus:border-0 focus:outline-none focus:ring-0 focus-visible:outline-none focus-visible:ring-0 font-label-lg text-label-lg uppercase placeholder:text-outline" />
+                  className="!min-w-0 !flex-1 !border-0 !bg-transparent !p-0 !outline-none !ring-0 !shadow-none focus:!border-0 focus:!outline-none focus:!ring-0 focus:!shadow-none focus-visible:!outline-none focus-visible:!ring-0 appearance-none font-label-lg text-label-lg uppercase placeholder:text-outline" style={{ border: "0", outline: "none", boxShadow: "none" }} />
                 <Link href="/search" onClick={() => setSearchOpen(false)} className="font-label-md text-label-md uppercase text-secondary hover:text-primary hidden sm:flex items-center gap-1">
                   <span className="material-symbols-outlined text-[18px]">photo_camera</span> Visual search
                 </Link>
