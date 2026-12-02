@@ -61,9 +61,12 @@ class Product3DStatusView(APIView):
                     sync_meshy_asset(asset)
                     asset.refresh_from_db()
                 except (ARConfigurationError, ARProviderError) as exc:
-                    # Keep the last known task state; the next poll can retry.
+                    # Meshy may have succeeded while publishing failed (for example,
+                    # an asset could not be reduced below the publishing size limit).
+                    # Mark that terminal processing failure instead of polling forever at 99%.
+                    asset.status = Product3DAsset.Status.FAILED
                     asset.error_message = str(exc)
-                    asset.save(update_fields=["error_message", "updated_at"])
+                    asset.save(update_fields=["status", "error_message", "updated_at"])
         states = [asset.status for asset in assets]
         if any(state in (Product3DAsset.Status.QUEUED, Product3DAsset.Status.PROCESSING) for state in states):
             overall = "processing"
