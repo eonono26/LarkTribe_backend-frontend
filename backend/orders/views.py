@@ -180,7 +180,10 @@ class CheckoutView(views.APIView):
                     card_payment = card_payments.create_checkout_session(order)
                 except card_payments.CardPaymentError as exc:
                     raise ValidationError(str(exc))
-            cart.items.all().delete()
+            # Keep the shopper's bag intact until an external payment has actually started.
+            # COD and hosted card sessions are ready at this point; M-Pesa is started below.
+            if method != Order.PaymentMethod.MPESA:
+                cart.items.all().delete()
 
         # AI fraud check (rule-based; see ai_services.engines.fraud) — flags high-risk
         # orders for the admin AI dashboard without blocking checkout.
@@ -214,6 +217,9 @@ class CheckoutView(views.APIView):
         body = OrderSerializer(order).data
         if method == Order.PaymentMethod.MPESA:
             body["payment"] = _start_mpesa_payment(order, mpesa_phone)
+            if body["payment"].get("status") == "pending":
+                # Only clear the bag after Safaricom accepts the STK request.
+                cart.items.all().delete()
         elif method == Order.PaymentMethod.CARD:
             body["payment"] = card_payment
         return Response(body, status=status.HTTP_201_CREATED)
@@ -224,14 +230,19 @@ def _start_mpesa_payment(order, phone):
         tx = mpesa.initiate_stk_push(order, phone)
         return {"status": "pending", "phone": tx.phone, "message": "Check your phone and enter your M-Pesa PIN."}
     except mpesa.MpesaError as exc:
-        return {"status": "error", "message": str(exc)}
+        # Safaricom did not accept the prompt: cancel this pending checkout, release
+        # its reserved stock, and leave the shopper's cart untouched for a retry.
+        from .services import cancel_unpaid_order
+        cancel_unpaid_order(order, reason=str(exc))
+        return {"status": "error", "message": str(exc), "order_status": "cancelled"}
     except Exception:
-        # The order is already committed. Never return 500 and prompt a shopper
-        # to submit checkout again when only STK initiation failed.
         logger.exception("Unexpected M-Pesa initiation failure for order %s", order.order_number)
+        from .services import cancel_unpaid_order
+        cancel_unpaid_order(order, reason="Unexpected STK initiation failure")
         return {
             "status": "error",
-            "message": "Your order was created, but the M-Pesa prompt could not be started. Please open your order and retry payment.",
+            "order_status": "cancelled",
+            "message": "M-Pesa could not start the payment. Your bag is unchanged; please try again.",
         }
 
 
