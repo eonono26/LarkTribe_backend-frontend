@@ -88,11 +88,19 @@ class CheckoutView(views.APIView):
         coupon_discount = Decimal("0")
         coupon_code = data.get("coupon_code", "")
         if coupon_code:
-            try:
-                coupon = Coupon.objects.get(code=coupon_code, active=True)
-                coupon_discount = _whole(coupon.amount_off or (subtotal * coupon.percent_off / 100))
-            except Coupon.DoesNotExist:
+            coupon = Coupon.objects.filter(code=coupon_code.strip(), active=True).first()
+            if not coupon:
                 raise ValidationError("Invalid coupon code.")
+            if coupon.valid_until and coupon.valid_until <= timezone.now():
+                raise ValidationError("This coupon has expired.")
+            if coupon.amount_off is not None:
+                coupon_discount = _whole(coupon.amount_off)
+            elif coupon.percent_off is not None:
+                coupon_discount = _whole(subtotal * Decimal(coupon.percent_off) / Decimal("100"))
+            else:
+                logger.error("Active coupon %s has no discount configured", coupon.code)
+                raise ValidationError("This coupon is not configured correctly. Please remove it or contact support.")
+            coupon_discount = min(max(coupon_discount, Decimal("0")), subtotal)
 
         # Welcome incentive: award 5% only on the customer's first order.
         # Guests are not eligible; existing customers cannot repeatedly reuse it.
@@ -106,14 +114,17 @@ class CheckoutView(views.APIView):
         # Store coupon and member discounts separately; the order detail page
         # renders both rows, so combining them here would display the member
         # discount twice even though the charged total is correct.
-        combined_discount = coupon_discount + member_discount
+        combined_discount = min(coupon_discount + member_discount, subtotal)
+        # Keep the separately displayed discount rows consistent with the amount
+        # actually deducted from the order.
+        member_discount = max(Decimal("0"), combined_discount - coupon_discount)
 
         if data.get("shipping_lat") is not None and data.get("shipping_lng") is not None:
             from integrations.utils import delivery_quote
             shipping_fee = delivery_quote(data["shipping_lat"], data["shipping_lng"], subtotal)["fee"]
         else:
             shipping_fee = 0 if subtotal > 5000 else 250
-        total = subtotal - combined_discount + shipping_fee
+        total = max(Decimal("0"), subtotal - combined_discount) + Decimal(str(shipping_fee))
 
         card_payment = None
         with transaction.atomic():
@@ -186,14 +197,19 @@ class CheckoutView(views.APIView):
 
         # Order-confirmation notification (in-app / email per user preference).
         if order.user_id:
-            from notifications.utils import notify
-            from notifications.models import Notification
-            notify(
-                order.user, title=f"Order {order.order_number} placed",
-                body=f"Your order of KES {order.total} has been received.",
-                category=Notification.Category.ORDER, channel=Notification.Channel.IN_APP,
-                link=f"/orders/{order.order_number}",
-            )
+            try:
+                from notifications.utils import notify
+                from notifications.models import Notification
+                notify(
+                    order.user, title=f"Order {order.order_number} placed",
+                    body=f"Your order of KES {order.total} has been received.",
+                    category=Notification.Category.ORDER, channel=Notification.Channel.IN_APP,
+                    link=f"/orders/{order.order_number}",
+                )
+            except Exception:
+                # A notification failure must never turn a successfully-created
+                # order into an HTTP 500 or make the shopper retry payment.
+                logger.exception("Order %s created but its notification failed", order.order_number)
 
         body = OrderSerializer(order).data
         if method == Order.PaymentMethod.MPESA:
@@ -209,6 +225,14 @@ def _start_mpesa_payment(order, phone):
         return {"status": "pending", "phone": tx.phone, "message": "Check your phone and enter your M-Pesa PIN."}
     except mpesa.MpesaError as exc:
         return {"status": "error", "message": str(exc)}
+    except Exception:
+        # The order is already committed. Never return 500 and prompt a shopper
+        # to submit checkout again when only STK initiation failed.
+        logger.exception("Unexpected M-Pesa initiation failure for order %s", order.order_number)
+        return {
+            "status": "error",
+            "message": "Your order was created, but the M-Pesa prompt could not be started. Please open your order and retry payment.",
+        }
 
 
 class StripeWebhookView(views.APIView):
