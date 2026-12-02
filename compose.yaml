@@ -16,6 +16,21 @@ services:
     expose:
       - "8000"
 
+  checkout-expiry:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: larktribe-checkout-expiry
+    restart: unless-stopped
+    env_file:
+      - /etc/larktribe/larktribe.env
+    environment:
+      DATA_DIR: /app/data
+      MEDIA_ROOT: /app/data/media
+    depends_on:
+      - backend
+    command: ["sh", "-c", "while true; do python manage.py expire_unpaid_orders || true; sleep 300; done"]
+
   frontend:
     build:
       context: ./frontend
