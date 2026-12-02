@@ -20,6 +20,7 @@ class Order(models.Model):
         COD = "cod", "Cash on Delivery"
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="orders")
+    cart = models.ForeignKey("cart.Cart", on_delete=models.SET_NULL, null=True, blank=True, related_name="orders")
     guest_email = models.EmailField(null=True, blank=True)  # supports guest checkout
     order_number = models.CharField(max_length=32, unique=True)
     status = models.CharField(max_length=20, choices=Status.choices, default=Status.PENDING_PAYMENT)
