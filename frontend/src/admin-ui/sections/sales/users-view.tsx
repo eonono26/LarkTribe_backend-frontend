@@ -69,7 +69,7 @@ export function UsersView() {
         </Box>
       ),
     },
-    { id: 'contact', label: 'Contact', render: (u) => (<><Typography variant="body2">{u.email || '—'}</Typography><Typography variant="caption" color="text.secondary">{u.phone}</Typography></>) },
+    { id: 'contact', label: 'Contact', render: (u) => (<><Typography variant="body2">{u.email || '—'}</Typography><Typography variant="caption" color="text.secondary">{u.phone || 'No phone added'}{u.phone ? ` · ${u.is_phone_verified ? 'Verified' : 'Unverified'}` : ''}</Typography><Typography variant="caption" display="block" color="text.secondary">{u.preferred_language.toUpperCase()} · {u.preferred_currency}</Typography></>) },
     { id: 'role', label: 'Role', render: (u) => <Label color={ROLE_COLOR[u.role]}>{u.role}</Label> },
     { id: 'orders', label: 'Orders', sortKey: 'orders_count', align: 'center', render: (u) => u.orders_count },
     { id: 'joined', label: 'Joined', sortKey: 'date_joined', render: (u) => dateOnly(u.date_joined) },
