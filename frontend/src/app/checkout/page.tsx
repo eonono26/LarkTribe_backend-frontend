@@ -52,9 +52,15 @@ export default function CheckoutPage() {
   const [authError, setAuthError] = useState("");
   const [authBusy, setAuthBusy] = useState(false);
   const [cardEnabled, setCardEnabled] = useState(false);
+  const [mpesaEnabled, setMpesaEnabled] = useState(false);
+  const [cardProviders, setCardProviders] = useState<string[]>([]);
 
   useEffect(() => {
-    features.publicConfig().then((config) => setCardEnabled(config.payments.card_providers.length > 0)).catch(() => setCardEnabled(false));
+    features.publicConfig().then((config) => {
+      setCardProviders(config.payments.card_providers || []);
+      setCardEnabled((config.payments.card_providers || []).length > 0);
+      setMpesaEnabled(Boolean(config.payments.mpesa));
+    }).catch(() => { setCardEnabled(false); setMpesaEnabled(false); setCardProviders([]); });
     if (isLoggedIn()) {
       setMode("member");
       setStep("delivery");
@@ -269,8 +275,8 @@ export default function CheckoutPage() {
                   <p className="text-[11px] uppercase tracking-widest text-[var(--color-stone)] font-medium mb-3">Payment</p>
                   <div className="grid grid-cols-3 gap-2">
                     {[
-                      { value: "mpesa", label: "M-Pesa", icon: Smartphone, disabled: false },
-                      { value: "card", label: "Card", icon: CreditCard, disabled: !cardEnabled },
+                      { value: "mpesa", label: "M-Pesa", icon: Smartphone, disabled: !mpesaEnabled },
+                      { value: "card", label: "Visa / Mastercard", icon: CreditCard, disabled: !cardEnabled },
                       { value: "cod", label: "Cash on delivery", icon: Banknote, disabled: false },
                     ].map(opt => {
                       const Icon = opt.icon;
@@ -279,7 +285,8 @@ export default function CheckoutPage() {
                         <button key={opt.value} type="button" disabled={opt.disabled} onClick={() => !opt.disabled && setForm({ ...form, payment_method: opt.value })} className={`flex flex-col items-center gap-1.5 border py-3 text-[11px] font-medium uppercase tracking-wide transition ${active ? "border-[#0B0B0B] bg-[#0B0B0B] text-white" : "border-[#E5E5E5]"} ${opt.disabled ? "cursor-not-allowed opacity-45" : "hover:border-stone-400"}`}>
                           <Icon size={18} strokeWidth={1.5} />
                           {opt.label}
-                          {opt.disabled && <span className="text-[9px] normal-case tracking-normal">Coming soon</span>}
+                          {opt.disabled && <span className="text-[9px] normal-case tracking-normal">Currently unavailable</span>}
+                          {opt.value === "card" && !opt.disabled && <span className="text-[9px] normal-case tracking-normal">{cardProviders.includes("stripe") ? "Securely via Stripe" : "Securely via Paystack"}</span>}
                         </button>
                       );
                     })}
@@ -297,7 +304,7 @@ export default function CheckoutPage() {
                     <p className="text-xs text-[var(--color-stone)]">We&apos;ll send an M-Pesa prompt to this number when you place the order. Enter your PIN to pay.</p>
                   </div>
                 ) : form.payment_method === "card" ? (
-                  <p className="mt-3 text-xs text-[var(--color-stone)]">You will be redirected to secure card checkout.</p>
+                  <p className="mt-3 text-xs text-[var(--color-stone)]">Pay securely with your Visa or Mastercard. {cardProviders.includes("stripe") ? "Checkout is powered by Stripe." : "Checkout is powered by Paystack."} Your card details are entered on the secure payment provider page, not stored by LarkTribe.</p>
                 ) : (
                   <p className="mt-3 text-xs text-[var(--color-stone)]">Pay in cash when your order arrives.</p>
                 )}
