@@ -199,7 +199,7 @@ class CheckoutView(views.APIView):
             pass
 
         # Order-confirmation notification (in-app / email per user preference).
-        if order.user_id:
+        if order.user_id and order.status != Order.Status.PENDING_PAYMENT:
             try:
                 from notifications.utils import notify
                 from notifications.models import Notification
@@ -220,6 +220,9 @@ class CheckoutView(views.APIView):
             if body["payment"].get("status") == "pending":
                 # Only clear the bag after Safaricom accepts the STK request.
                 cart.items.all().delete()
+            else:
+                order.refresh_from_db()
+                body["status"] = order.status
         elif method == Order.PaymentMethod.CARD:
             body["payment"] = card_payment
         return Response(body, status=status.HTTP_201_CREATED)
