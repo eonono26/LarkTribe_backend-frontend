@@ -52,7 +52,8 @@ export default function CheckoutPage() {
   const [authError, setAuthError] = useState("");
   const [authBusy, setAuthBusy] = useState(false);
   const [cardEnabled, setCardEnabled] = useState(false);
-  const [mpesaEnabled, setMpesaEnabled] = useState(false);\n  const [codEnabled, setCodEnabled] = useState(true);
+  const [mpesaEnabled, setMpesaEnabled] = useState(false);
+  const [codEnabled, setCodEnabled] = useState(true);
   const [cardProviders, setCardProviders] = useState<string[]>([]);
 
   useEffect(() => {
@@ -327,7 +328,8 @@ export default function CheckoutPage() {
                   <p className="mt-3 text-xs text-[var(--color-stone)]">Pay in cash when your order arrives.</p>
                 )}
 
-                {!mpesaEnabled && !cardEnabled && !codEnabled && <p className="text-sm text-red-700 mt-4">Checkout is temporarily unavailable. Please contact support.</p>}\n                {error && <p className="text-sm text-red-700 mt-4">{error}</p>}
+                {!mpesaEnabled && !cardEnabled && !codEnabled && <p className="text-sm text-red-700 mt-4">Checkout is temporarily unavailable. Please contact support.</p>}
+                {error && <p className="text-sm text-red-700 mt-4">{error}</p>}
 
                 <button onClick={handlePlaceOrder} disabled={placing || !form.payment_method || (!mpesaEnabled && !cardEnabled && !codEnabled) || !form.shipping_name || !form.shipping_phone || !form.shipping_address} className="hb hb-primary w-full mt-8">
                   {placing ? "Processing…" : form.payment_method === "mpesa" ? `Pay with M-Pesa — ${formatPrice(total)}` : form.payment_method === "card" ? `Pay by card — ${formatPrice(total)}` : `Place Order — ${formatPrice(total)}`}
