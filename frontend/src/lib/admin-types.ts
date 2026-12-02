@@ -31,12 +31,15 @@ export interface OrderItem { id: number; product: number; product_name: string; 
 export interface AdminOrder {
   id: number; order_number: string; status: string; status_display: string; payment_method: string; payment_method_display: string;
   subtotal: string; shipping_fee: string; discount_total: string; member_discount_total: string; total: string;
-  shipping_name: string; shipping_phone: string; shipping_address: string; shipping_city: string; coupon_code: string; mpesa_receipt: string;
+  shipping_name: string; shipping_phone: string; shipping_address: string; shipping_city: string;
+  shipping_lat: string | null; shipping_lng: string | null; whatsapp_updates_opt_in: boolean;
+  mpesa_phone: string; coupon_code: string; mpesa_receipt: string;
   guest_email: string | null; customer: { id: number | null; username: string | null; name: string; email: string; is_guest: boolean };
   items?: OrderItem[]; items_count: number; created_at: string; updated_at: string;
 }
 export interface AdminUser {
   id: number; username: string; email: string; first_name: string; last_name: string; phone: string;
+  is_phone_verified: boolean; preferred_currency: string; preferred_language: string;
   role: 'customer' | 'vendor' | 'driver' | 'admin'; is_active: boolean; is_staff: boolean; date_joined: string;
   last_login: string | null; orders_count: number; profile_picture_url: string | null;
 }
