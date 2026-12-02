@@ -130,6 +130,7 @@ class CheckoutView(views.APIView):
         with transaction.atomic():
             order = Order.objects.create(
                 user=request.user if request.user.is_authenticated else None,
+                cart=cart,
                 guest_email=data.get("guest_email") if not request.user.is_authenticated else None,
                 order_number=uuid.uuid4().hex[:10].upper(),
                 status=(Order.Status.PROCESSING if data["payment_method"] == Order.PaymentMethod.COD else Order.Status.PENDING_PAYMENT),
@@ -180,10 +181,6 @@ class CheckoutView(views.APIView):
                     card_payment = card_payments.create_checkout_session(order)
                 except card_payments.CardPaymentError as exc:
                     raise ValidationError(str(exc))
-            # Keep the shopper's bag intact until an external payment has actually started.
-            # COD and hosted card sessions are ready at this point; M-Pesa is started below.
-            if method != Order.PaymentMethod.MPESA:
-                cart.items.all().delete()
 
         # AI fraud check (rule-based; see ai_services.engines.fraud) — flags high-risk
         # orders for the admin AI dashboard without blocking checkout.
@@ -217,12 +214,8 @@ class CheckoutView(views.APIView):
         body = OrderSerializer(order).data
         if method == Order.PaymentMethod.MPESA:
             body["payment"] = _start_mpesa_payment(order, mpesa_phone)
-            if body["payment"].get("status") == "pending":
-                # Only clear the bag after Safaricom accepts the STK request.
-                cart.items.all().delete()
-            else:
-                order.refresh_from_db()
-                body["status"] = order.status
+            order.refresh_from_db()
+            body["status"] = order.status
         elif method == Order.PaymentMethod.CARD:
             body["payment"] = card_payment
         return Response(body, status=status.HTTP_201_CREATED)
