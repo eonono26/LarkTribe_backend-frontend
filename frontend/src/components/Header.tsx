@@ -153,8 +153,10 @@ export default function Header() {
               <span className="material-symbols-outlined text-[20px]">shopping_bag</span>
               {mounted && itemCount > 0 && <span className={badge}>{itemCount > 99 ? "99+" : itemCount}</span>}
             </button>
-            <Link href={signedIn ? "/account" : "/login"} aria-label="Account" className="w-8 h-8 rounded-full bg-primary flex items-center justify-center ml-space-xs">
-              <span className="material-symbols-outlined text-on-primary text-[18px]">person</span>
+            <Link href={signedIn ? "/account" : "/login"} aria-label="Account" className="w-8 h-8 rounded-full bg-primary overflow-hidden flex items-center justify-center ml-space-xs">
+              {signedIn && profilePictureUrl ? (
+                <img key={profilePictureUrl} src={profilePictureUrl} alt="Your profile" className="h-full w-full object-cover" />
+              ) : <span className="material-symbols-outlined text-on-primary text-[18px]">person</span>}
             </Link>
           </div>
         </div>
