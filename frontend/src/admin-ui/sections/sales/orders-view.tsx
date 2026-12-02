@@ -139,10 +139,13 @@ function OrderDrawer({ id, statuses, onClose, onChanged }: { id: number | null; 
               <Typography variant="subtitle2" sx={{ mb: 1 }}>Delivery</Typography>
               <Typography variant="body2">{order.shipping_name} · {order.shipping_phone}</Typography>
               <Typography variant="body2" color="text.secondary">{order.shipping_address}, {order.shipping_city}</Typography>
+              {order.shipping_lat && order.shipping_lng && <Typography variant="caption" color="text.secondary">Drop-off coordinates: {order.shipping_lat}, {order.shipping_lng}</Typography>}
             </Box>
             <Box>
               <Typography variant="subtitle2" sx={{ mb: 1 }}>Payment</Typography>
               <Typography variant="body2">{order.payment_method_display}{order.mpesa_receipt ? ` · receipt ${order.mpesa_receipt}` : ''}</Typography>
+              {order.mpesa_phone && <Typography variant="body2" color="text.secondary">M-Pesa phone: {order.mpesa_phone}</Typography>}
+              <Typography variant="body2" color="text.secondary">WhatsApp order updates: {order.whatsapp_updates_opt_in ? 'Opted in' : 'Not opted in'}</Typography>
               {order.coupon_code && <Typography variant="body2" color="text.secondary">Coupon {order.coupon_code}</Typography>}
             </Box>
 
