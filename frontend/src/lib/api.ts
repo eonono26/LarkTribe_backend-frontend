@@ -461,6 +461,25 @@ export function mediaUrl(path: string | null): string {
   return `${base}${path}`;
 }
 
+/** Return a WebP sibling only for homepage assets that have been converted.
+ * Keep all other media URLs unchanged so products and AR assets are unaffected.
+ */
+export function webpMediaUrl(url: string | null): string {
+  if (!url) return "";
+  const variants: Record<string, string> = {
+    "Gemini_Generated_Image_dqmsthdqmsthdqms_7GsEUpp.jpeg": "Gemini_Generated_Image_dqmsthdqmsthdqms_7GsEUpp.webp",
+    "Gemini_Generated_Image_lxiet7lxiet7lxie_llfvusW.jpeg": "Gemini_Generated_Image_lxiet7lxiet7lxie_llfvusW.webp",
+    "Pastel_Baby_Boutique_Collection_5tokkJY.png": "Pastel_Baby_Boutique_Collection_5tokkJY.webp",
+    "Smiling_Kids_Fashion_Collection_ZzSn9P9.png": "Smiling_Kids_Fashion_Collection_ZzSn9P9.webp",
+    "Elegant_Spring_Fashion_Showcase_YIhUirC.png": "Elegant_Spring_Fashion_Showcase_YIhUirC.webp",
+    "Smart-Casual_Menswear_Showcase_amGhA97.png": "Smart-Casual_Menswear_Showcase_amGhA97.webp",
+  };
+  for (const [original, optimized] of Object.entries(variants)) {
+    if (url.includes(original)) return url.replace(original, optimized);
+  }
+  return url;
+}
+
 /**
  * Turns the "API 400: {...}" errors thrown by request() into a sentence a
  * shopper can read (e.g. "Only 2 of Linen Shirt (White / M) left in stock.").
