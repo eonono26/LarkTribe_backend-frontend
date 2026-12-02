@@ -43,6 +43,13 @@ class CheckoutView(views.APIView):
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
         method = data["payment_method"]
+        payment_settings = PaymentSettings.current()
+        if method == Order.PaymentMethod.MPESA and not payment_settings.mpesa_enabled:
+            raise ValidationError("M-Pesa is currently disabled. Please choose another payment method.")
+        if method == Order.PaymentMethod.CARD and not payment_settings.card_enabled:
+            raise ValidationError("Card payments are currently disabled. Please choose another payment method.")
+        if method == Order.PaymentMethod.COD and not payment_settings.cod_enabled:
+            raise ValidationError("Cash on Delivery is currently disabled. Please choose another payment method.")
         if method == Order.PaymentMethod.CARD and not card_payments.is_configured():
             raise ValidationError("Card payments are not configured yet. Please choose M-Pesa or Cash on Delivery.")
 
