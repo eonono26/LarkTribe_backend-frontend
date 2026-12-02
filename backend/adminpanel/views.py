@@ -419,7 +419,7 @@ class AdminProductViewSet(AdminBase, viewsets.ModelViewSet):
 class AdminOrderViewSet(AdminBase, viewsets.ReadOnlyModelViewSet):
     filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
     filterset_fields = ["status", "payment_method"]
-    search_fields = ["order_number", "shipping_name", "shipping_phone", "guest_email", "user__email", "user__username"]
+    search_fields = ["order_number", "shipping_name", "shipping_phone", "guest_email", "user__email", "user__username", "user__phone", "mpesa_transactions__phone"]
     ordering_fields = ["created_at", "total", "status"]
     ordering = ["-created_at"]
 
@@ -427,7 +427,7 @@ class AdminOrderViewSet(AdminBase, viewsets.ReadOnlyModelViewSet):
         return AdminOrderListSerializer if self.action == "list" else AdminOrderSerializer
 
     def get_queryset(self):
-        return Order.objects.select_related("user").prefetch_related("items", "items__product", "items__variant")
+        return Order.objects.select_related("user").prefetch_related("items", "items__product", "items__variant", "mpesa_transactions")
 
     @action(detail=True, methods=["post"], url_path="set-status")
     def set_status(self, request, pk=None):
