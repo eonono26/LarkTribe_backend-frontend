@@ -11,7 +11,7 @@ from rest_framework import permissions, status, views
 from rest_framework.response import Response
 from rest_framework.exceptions import ValidationError
 
-from .models import SiteBranding
+from .models import SiteBranding, PaymentSettings
 from rest_framework.parsers import MultiPartParser, FormParser
 from PIL import Image
 from catalog.models import Product
@@ -19,6 +19,7 @@ from catalog.serializers import ProductListSerializer
 from analytics.models import BehaviorEvent
 from .utils import haversine_km, delivery_quote
 from orders import mpesa, card_payments
+from adminpanel.permissions import IsPlatformAdmin
 
 
 def _haversine_km(lat1, lon1, lat2, lon2):
@@ -263,3 +264,38 @@ class PopularNearView(views.APIView):
             "city": city or None,
             "results": ProductListSerializer(products, many=True, context={"request": request}).data,
         })
+
+
+class AdminPaymentSettingsView(views.APIView):
+    permission_classes = [IsPlatformAdmin]
+
+    @staticmethod
+    def _payload():
+        config = PaymentSettings.current()
+        providers = card_payments.available_providers()
+        mpesa_ready = mpesa.is_configured()
+        return {
+            "enabled": {"mpesa": config.mpesa_enabled, "card": config.card_enabled, "cod": config.cod_enabled},
+            "configured": {"mpesa": mpesa_ready, "card": bool(providers)},
+            "available": {
+                "mpesa": bool(config.mpesa_enabled and mpesa_ready),
+                "card": bool(config.card_enabled and providers),
+                "cod": config.cod_enabled,
+            },
+            "updated_at": config.updated_at.isoformat(),
+        }
+
+    def get(self, request):
+        return Response(self._payload())
+
+    def patch(self, request):
+        fields = {"mpesa": "mpesa_enabled", "card": "card_enabled", "cod": "cod_enabled"}
+        config = PaymentSettings.current()
+        for key, field in fields.items():
+            if key in request.data:
+                value = request.data[key]
+                if not isinstance(value, bool):
+                    raise ValidationError({key: "A boolean value is required."})
+                setattr(config, field, value)
+        config.save()
+        return Response(self._payload())
