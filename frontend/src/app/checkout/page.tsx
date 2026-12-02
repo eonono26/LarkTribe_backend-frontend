@@ -183,7 +183,7 @@ export default function CheckoutPage() {
         whatsapp_updates_opt_in: whatsappUpdates,
         shipping_address: form.shipping_address,
         shipping_city: form.shipping_city,
-        ...(deliveryCoords ? { shipping_lat: deliveryCoords.lat, shipping_lng: deliveryCoords.lng } : {}),
+        ...(deliveryCoords ? { shipping_lat: Number(deliveryCoords.lat.toFixed(6)), shipping_lng: Number(deliveryCoords.lng.toFixed(6)) } : {}),
         payment_method: form.payment_method,
         ...(form.payment_method === "mpesa" ? { mpesa_phone: mpesaPhone || form.shipping_phone } : {}),
         coupon_code: couponCode || undefined,
@@ -302,7 +302,11 @@ export default function CheckoutPage() {
                       const active = form.payment_method === opt.value;
                       return (
                         <button key={opt.value} type="button" disabled={opt.disabled} onClick={() => !opt.disabled && setForm({ ...form, payment_method: opt.value })} className={`flex flex-col items-center gap-1.5 border py-3 text-[11px] font-medium uppercase tracking-wide transition ${active ? "border-[#0B0B0B] bg-[#0B0B0B] text-white" : "border-[#E5E5E5]"} ${opt.disabled ? "cursor-not-allowed opacity-45" : "hover:border-stone-400"}`}>
-                          <Icon size={18} strokeWidth={1.5} />
+                          {opt.value === "mpesa" ? (
+                            <img src="https://safaricom-staging.scanad.com/corporate-upgrade/images/lifeimages/M-PESA-logo-2.png" alt="M-PESA" width={66} height={34} className="h-[30px] w-auto object-contain" />
+                          ) : (
+                            <Icon size={18} strokeWidth={1.5} />
+                          )}
                           {opt.label}
                           {opt.disabled && <span className="text-[9px] normal-case tracking-normal">Currently unavailable</span>}
                           {opt.value === "card" && !opt.disabled && <span className="text-[9px] normal-case tracking-normal">{cardProviders.includes("stripe") ? "Securely via Stripe" : "Securely via Paystack"}</span>}
@@ -320,7 +324,7 @@ export default function CheckoutPage() {
                       inputMode="tel"
                       className={inputClass}
                     />
-                    <p className="text-xs text-[var(--color-stone)]">We&apos;ll send an M-Pesa prompt to this number when you place the order. Enter your PIN to pay.</p>
+                    <p className="text-xs text-[var(--color-stone)]">We&apos;ll send an M-Pesa STK Push to this number when you place the order. Check your phone and enter your M-Pesa PIN to complete payment.</p>
                   </div>
                 ) : form.payment_method === "card" ? (
                   <p className="mt-3 text-xs text-[var(--color-stone)]">Pay securely with your Visa or Mastercard. {cardProviders.includes("stripe") ? "Checkout is powered by Stripe." : "Checkout is powered by Paystack."} Your card details are entered on the secure payment provider page, not stored by LarkTribe.</p>
