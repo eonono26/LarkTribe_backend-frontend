@@ -19,7 +19,8 @@ export const navGroups: NavGroup[] = [
   {
     subheader: 'Sales',
     items: [
-      { title: 'Orders', path: '/admin/orders', icon: 'solar:cart-large-2-bold-duotone' },\n      { title: 'Payment settings', path: '/admin/payments', icon: 'solar:wallet-money-bold-duotone' },
+      { title: 'Orders', path: '/admin/orders', icon: 'solar:cart-large-2-bold-duotone' },
+      { title: 'Payment settings', path: '/admin/payments', icon: 'solar:wallet-money-bold-duotone' },
       { title: 'Customers & staff', path: '/admin/users', icon: 'solar:users-group-rounded-bold-duotone' },
       { title: 'Dispatch', path: '/admin/dispatch', icon: 'solar:delivery-bold-duotone' },
     ],
