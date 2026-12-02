@@ -28,8 +28,10 @@ def notify_on_status_change(sender, instance, **kwargs):
 
 @receiver(post_save, sender=Order)
 def send_whatsapp_order_update(sender, instance, created, **kwargs):
-    """Send a transactional template only after an opted-in order is committed."""
+    """Send transactional updates only after a confirmed/fulfillable order exists."""
     previous_status = getattr(instance, "_previous_status", None)
+    if instance.status == Order.Status.PENDING_PAYMENT:
+        return
     if not created and previous_status == instance.status:
         return
     from .whatsapp import send_order_update
