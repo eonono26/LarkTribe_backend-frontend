@@ -8,7 +8,7 @@ import {
 } from "react";
 import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { mediaUrl } from "@/lib/api";
+import { mediaUrl, webpMediaUrl } from "@/lib/api";
 import type { Campaign } from "@/lib/types";
 
 export default function HeroCarousel({
@@ -171,8 +171,10 @@ export default function HeroCarousel({
                 "
               >
                 {imageSrc ? (
-                  /* eslint-disable-next-line @next/next/no-img-element */
-                  <img
+                  <picture>
+                    <source srcSet={webpMediaUrl(imageSrc)} type="image/webp" />
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
                     src={imageSrc}
                     alt={campaign.title || ""}
                     draggable={false}
@@ -205,6 +207,7 @@ export default function HeroCarousel({
                       }
                     `}
                   />
+                  </picture>
                 ) : (
                   <div
                     className="absolute inset-0 h-full w-full"
