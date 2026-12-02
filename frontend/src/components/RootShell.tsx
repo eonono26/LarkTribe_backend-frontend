@@ -1,18 +1,20 @@
-
 "use client";
 
+import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { usePathname } from "next/navigation";
 import { CartProvider } from "@/lib/cart-context";
 import { WishlistProvider } from "@/lib/wishlist-context";
 import { LocalizationProvider } from "@/lib/localization-context";
 import Header from "@/components/Header";
 import TopBarOffset from "@/components/TopBarOffset";
-import CartDrawer from "@/components/CartDrawer";
 import Footer from "@/components/Footer";
-import MarketingScripts from "@/components/MarketingScripts";
-import ConsentBanner from "@/components/ConsentBanner";
-import WhatsAppChatButton from "@/components/WhatsAppChatButton";
-import ChatbotWidget from "@/components/ChatbotWidget";
+
+const CartDrawer = dynamic(() => import("@/components/CartDrawer"), { ssr: false });
+const MarketingScripts = dynamic(() => import("@/components/MarketingScripts"), { ssr: false });
+const ConsentBanner = dynamic(() => import("@/components/ConsentBanner"), { ssr: false });
+const WhatsAppChatButton = dynamic(() => import("@/components/WhatsAppChatButton"), { ssr: false });
+const ChatbotWidget = dynamic(() => import("@/components/ChatbotWidget"), { ssr: false });
 
 export default function RootShell({
   children,
@@ -20,6 +22,14 @@ export default function RootShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const [optionalToolsReady, setOptionalToolsReady] = useState(false);
+
+  useEffect(() => {
+    // Keep third-party scripts and floating support widgets out of the critical
+    // first render. They remain available shortly after the storefront appears.
+    const timer = window.setTimeout(() => setOptionalToolsReady(true), 1800);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   if (pathname?.startsWith("/admin")) {
     return <>{children}</>;
@@ -29,15 +39,19 @@ export default function RootShell({
     <LocalizationProvider>
       <CartProvider>
         <WishlistProvider>
-        <TopBarOffset />
-        <Header />
-        <main className="min-h-[60vh]">{children}</main>
-        <Footer />
-        <CartDrawer />
-        <MarketingScripts />
-        <ConsentBanner />
-        <WhatsAppChatButton />
-        <ChatbotWidget />
+          <TopBarOffset />
+          <Header />
+          <main className="min-h-[60vh]">{children}</main>
+          <Footer />
+          <CartDrawer />
+          {optionalToolsReady && (
+            <>
+              <MarketingScripts />
+              <ConsentBanner />
+              <WhatsAppChatButton />
+              <ChatbotWidget />
+            </>
+          )}
         </WishlistProvider>
       </CartProvider>
     </LocalizationProvider>
