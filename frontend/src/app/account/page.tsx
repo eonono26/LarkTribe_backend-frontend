@@ -150,8 +150,8 @@ export default function AccountProfilePage() {
       <div className="account-page">
       <p className="t-label-sm text-[var(--color-stone)] mb-6">Private client</p>
       <div className="flex items-center gap-5 mb-8">
-        <div className="w-16 h-16 rounded-full bg-[var(--color-ink)] text-white flex items-center justify-center t-title !text-[1.5rem] uppercase shrink-0">
-          {(user?.first_name?.[0] || user?.username?.[0] || "?")}{user?.last_name?.[0] || ""}
+        <div className="relative w-16 h-16 rounded-full bg-[var(--color-ink)] text-white overflow-hidden flex items-center justify-center t-title !text-[1.5rem] uppercase shrink-0">
+          {user?.profile_picture_url ? <img key={user.profile_picture_url} src={user.profile_picture_url} alt="Profile picture" className="absolute inset-0 h-full w-full object-cover" /> : <span>{(user?.first_name?.[0] || user?.username?.[0] || "?")}{user?.last_name?.[0] || ""}</span>}
         </div>
         <div className="min-w-0">
           <h1 className="t-headline truncate">{user ? `${user.first_name || user.username} ${user.last_name || ""}`.trim() : "My account"}</h1>
@@ -183,6 +183,7 @@ export default function AccountProfilePage() {
                   src={profilePicturePreview}
                   alt="Profile"
                   fill
+                  unoptimized
                   className="object-cover"
                 />
               ) : (
