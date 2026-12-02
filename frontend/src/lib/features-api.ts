@@ -82,11 +82,9 @@ export interface DeliveryQuote {
   pickup_point: { id: number | null; name: string; address: string; city: string; distance_km: number | null; opening_hours: string } | null;
 }
 
-let cfgPromise: Promise<PublicConfig> | null = null;
-
 export const features = {
   recommendedForYou: (limit = 8) => req<ProductListItem[]>("/ai/recommended-for-you/?limit=" + limit),
-  publicConfig: () => (cfgPromise ??= req<PublicConfig>("/integrations/public-config/").catch((e) => { cfgPromise = null; throw e; })),
+  publicConfig: () => req<PublicConfig>("/integrations/public-config/"),
 
   // ---- virtual try-on
   tryOnConfig: () => req<TryOnConfig>("/tryon/config/"),
