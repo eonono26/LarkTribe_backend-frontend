@@ -9,6 +9,7 @@ import { LocalizationProvider } from "@/lib/localization-context";
 import Header from "@/components/Header";
 import TopBarOffset from "@/components/TopBarOffset";
 import Footer from "@/components/Footer";
+import ComingSoonModal from "@/components/ComingSoonModal";
 
 const CartDrawer = dynamic(() => import("@/components/CartDrawer"), { ssr: false });
 const MarketingScripts = dynamic(() => import("@/components/MarketingScripts"), { ssr: false });
@@ -42,6 +43,7 @@ export default function RootShell({
           <TopBarOffset />
           <Header />
           <main className="min-h-[60vh]">{children}</main>
+          <ComingSoonModal />
           <Footer />
           <CartDrawer />
           {optionalToolsReady && (
