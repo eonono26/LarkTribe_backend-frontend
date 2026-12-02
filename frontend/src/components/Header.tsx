@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/lib/cart-context";
-import { AUTH_CHANGED_EVENT, isLoggedIn } from "@/lib/auth";
+import { AUTH_CHANGED_EVENT, auth, isLoggedIn } from "@/lib/auth";
 import { api } from "@/lib/api";
 import { API_BASE_URL } from "@/lib/config";
 import { features } from "@/lib/features-api";
@@ -40,6 +40,7 @@ export default function Header() {
   const [signedIn, setSignedIn] = useState(false);
   const [logoUrl, setLogoUrl] = useState("");
   const [wishlistCount, setWishlistCount] = useState(0);
+  const [profilePictureUrl, setProfilePictureUrl] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -56,8 +57,13 @@ export default function Header() {
     const sync = async () => {
       const ok = isLoggedIn();
       setSignedIn(ok);
-      if (!ok) { setWishlistCount(0); return; }
-      try { const r = await api.wishlist(); setWishlistCount(r.count ?? r.results?.length ?? 0); } catch { /* never break the header */ }
+      if (!ok) { setWishlistCount(0); setProfilePictureUrl(null); return; }
+      try {
+        const [r, user] = await Promise.all([api.wishlist(), auth.me()]);
+        setWishlistCount(r.count ?? r.results?.length ?? 0);
+        const photo = user.profile_picture_url || null;
+        setProfilePictureUrl(photo ? `${photo}${photo.includes("?") ? "&" : "?"}v=${encodeURIComponent(photo)}` : null);
+      } catch { /* never break the header */ }
     };
     sync();
     window.addEventListener(AUTH_CHANGED_EVENT, sync);
