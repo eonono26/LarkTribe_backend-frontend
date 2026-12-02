@@ -97,8 +97,16 @@ def _access_token() -> str:
     except (requests.RequestException, ValueError) as exc:
         logger.error("M-Pesa auth failed: %s", exc)
         raise MpesaError("Could not reach M-Pesa. Please try again in a moment.")
-    _token_cache["value"] = data["access_token"]
-    _token_cache["expires"] = time.time() + int(data.get("expires_in", 3599))
+    access_token = data.get("access_token") if isinstance(data, dict) else None
+    if not access_token:
+        logger.error("M-Pesa auth response did not contain an access token: %s", data)
+        raise MpesaError("M-Pesa authentication failed. Please try again or choose another payment method.")
+    _token_cache["value"] = access_token
+    try:
+        expires_in = int(data.get("expires_in", 3599))
+    except (TypeError, ValueError):
+        expires_in = 3599
+    _token_cache["expires"] = time.time() + max(expires_in, 60)
     return _token_cache["value"]
 
 
