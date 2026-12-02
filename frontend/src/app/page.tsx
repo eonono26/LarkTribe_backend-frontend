@@ -1,6 +1,6 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
-import { api, mediaUrl } from "@/lib/api";
+import { api, mediaUrl, webpMediaUrl } from "@/lib/api";
 import { sentenceCase } from "@/lib/format";
 import type { Campaign, Department, ProductListItem } from "@/lib/types";
 const RackCarousel = dynamic(() => import("@/components/rail/RackCarousel"));
@@ -96,8 +96,11 @@ export default async function HomePage() {
               {pillars.map((t) => (
                 <Link key={t.label} href={t.href} className="group relative flex flex-col overflow-hidden bg-stone-50 aspect-[3/5]">
                   {t.image && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img className="w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-105" src={t.image} alt="" loading="lazy" decoding="async" fetchPriority="low" />
+                    <picture>
+                      <source srcSet={webpMediaUrl(t.image)} type="image/webp" />
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img className="w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-105" src={t.image} alt="" loading="lazy" decoding="async" fetchPriority="low" />
+                    </picture>
                   )}
                   <div className="absolute inset-0 bg-gradient-to-t from-primary/80 via-primary/20 to-transparent" />
                   <div className="absolute bottom-0 inset-x-0 p-space-md flex flex-col">
