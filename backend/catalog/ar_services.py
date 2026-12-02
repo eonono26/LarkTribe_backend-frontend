@@ -331,6 +331,10 @@ def _publish_url(source_url, key, content_type, max_bytes):
             raise ARProviderError(
                 f"Generated asset exceeds the {max_bytes // (1024 * 1024)} MB publishing limit."
             )
+        # NamedTemporaryFile creates mode 0600. Nginx serves this media from a
+        # separate container, so make published assets world-readable before
+        # the atomic rename (the parent media directories are traversable).
+        os.chmod(temporary_path, 0o644)
         os.replace(temporary_path, destination)
         temporary_path = None
     except requests.RequestException as exc:
