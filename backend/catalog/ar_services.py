@@ -120,6 +120,141 @@ def create_meshy_asset(product, color="", user=None, force=False):
     return asset, True
 
 
+
+def _optimize_glb(source_path, output_path, max_texture_dimension):
+    """Downscale embedded GLB textures while preserving geometry and PBR maps."""
+    import io
+    import json
+    import struct
+    from PIL import Image
+
+    raw_file = Path(source_path).read_bytes()
+    if len(raw_file) < 20:
+        return False
+    magic, version, declared_length = struct.unpack_from("<4sII", raw_file, 0)
+    if magic != b"glTF" or version != 2 or declared_length > len(raw_file):
+        return False
+
+    chunks = []
+    offset = 12
+    while offset + 8 <= declared_length:
+        chunk_length, chunk_type = struct.unpack_from("<II", raw_file, offset)
+        offset += 8
+        chunk_data = raw_file[offset:offset + chunk_length]
+        if len(chunk_data) != chunk_length:
+            return False
+        chunks.append((chunk_type, chunk_data))
+        offset += chunk_length
+
+    json_index = next((i for i, item in enumerate(chunks) if item[0] == 0x4E4F534A), None)
+    bin_index = next((i for i, item in enumerate(chunks) if item[0] == 0x004E4942), None)
+    if json_index is None or bin_index is None:
+        return False
+
+    try:
+        document = json.loads(chunks[json_index][1].rstrip(b" \t\r\n\0").decode("utf-8"))
+    except (ValueError, UnicodeDecodeError):
+        return False
+
+    binary = chunks[bin_index][1]
+    views = document.get("bufferViews") or []
+    replacements = {}
+    for image in document.get("images") or []:
+        view_index = image.get("bufferView")
+        if not isinstance(view_index, int) or view_index < 0 or view_index >= len(views):
+            continue
+        view = views[view_index]
+        if view.get("buffer", 0) != 0:
+            continue
+        start = int(view.get("byteOffset", 0))
+        length = int(view.get("byteLength", 0))
+        if start < 0 or length <= 0 or start + length > len(binary):
+            continue
+        mime = image.get("mimeType", "")
+        if mime not in ("image/png", "image/jpeg"):
+            continue
+        try:
+            with Image.open(io.BytesIO(binary[start:start + length])) as source_image:
+                source_image.load()
+                if max(source_image.size) <= max_texture_dimension:
+                    continue
+                resized = source_image.copy()
+                resized.thumbnail(
+                    (max_texture_dimension, max_texture_dimension),
+                    Image.Resampling.LANCZOS,
+                )
+                output = io.BytesIO()
+                if mime == "image/jpeg":
+                    if resized.mode not in ("RGB", "L"):
+                        resized = resized.convert("RGB")
+                    resized.save(output, format="JPEG", quality=84, optimize=True, progressive=True)
+                else:
+                    resized.save(output, format="PNG", optimize=True, compress_level=9)
+                encoded = output.getvalue()
+                if encoded and len(encoded) < length:
+                    replacements[view_index] = encoded
+        except Exception:
+            continue
+
+    if not replacements:
+        return False
+
+    # Rebuild the binary buffer in original order, updating image bufferView offsets.
+    ordered_views = []
+    for index, view in enumerate(views):
+        if view.get("buffer", 0) != 0:
+            continue
+        start = int(view.get("byteOffset", 0))
+        length = int(view.get("byteLength", 0))
+        if start >= 0 and length >= 0 and start + length <= len(binary):
+            ordered_views.append((start, start + length, index))
+    ordered_views.sort()
+
+    rebuilt = bytearray()
+    cursor = 0
+    for start, end, index in ordered_views:
+        if start < cursor:
+            # Overlapping bufferViews are unusual; leave this model untouched rather than corrupt it.
+            return False
+        rebuilt.extend(binary[cursor:start])
+        views[index]["byteOffset"] = len(rebuilt)
+        replacement = replacements.get(index)
+        if replacement is None:
+            rebuilt.extend(binary[start:end])
+        else:
+            rebuilt.extend(replacement)
+            views[index]["byteLength"] = len(replacement)
+        cursor = end
+    rebuilt.extend(binary[cursor:])
+    if not rebuilt:
+        return False
+
+    buffers = document.get("buffers") or []
+    if buffers:
+        buffers[0]["byteLength"] = len(rebuilt)
+
+    new_chunks = []
+    for index, (chunk_type, chunk_data) in enumerate(chunks):
+        if index == json_index:
+            encoded_json = json.dumps(document, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+            encoded_json += b" " * ((-len(encoded_json)) % 4)
+            new_chunks.append((chunk_type, encoded_json))
+        elif index == bin_index:
+            encoded_bin = bytes(rebuilt)
+            encoded_bin += b"\0" * ((-len(encoded_bin)) % 4)
+            new_chunks.append((chunk_type, encoded_bin))
+        else:
+            new_chunks.append((chunk_type, chunk_data))
+
+    body = bytearray()
+    for chunk_type, chunk_data in new_chunks:
+        body.extend(struct.pack("<II", len(chunk_data), chunk_type))
+        body.extend(chunk_data)
+    total_length = 12 + len(body)
+    Path(output_path).write_bytes(struct.pack("<4sII", b"glTF", 2, total_length) + body)
+    return True
+
+
 def _publish_url(source_url, key, content_type, max_bytes):
     """Download a generated asset into persistent MEDIA_ROOT and return its public URL."""
     if not source_url:
@@ -142,13 +277,14 @@ def _publish_url(source_url, key, content_type, max_bytes):
             delete=False,
         ) as output:
             temporary_path = Path(output.name)
+            download_limit = max_bytes * 10 if content_type == "model/gltf-binary" else max_bytes
             for chunk in response.iter_content(chunk_size=1024 * 1024):
                 if not chunk:
                     continue
                 size += len(chunk)
-                if size > max_bytes:
+                if size > download_limit:
                     raise ARProviderError(
-                        f"Generated asset exceeds the {max_bytes // (1024 * 1024)} MB publishing limit."
+                        f"Generated asset is larger than the safe processing limit of {download_limit // (1024 * 1024)} MB."
                     )
                 output.write(chunk)
             output.flush()
@@ -156,6 +292,45 @@ def _publish_url(source_url, key, content_type, max_bytes):
 
         if size == 0:
             raise ARProviderError("Meshy returned an empty 3D asset.")
+
+        if size > max_bytes and content_type == "model/gltf-binary":
+            # Keep the untouched Meshy output outside the public media directory for recovery.
+            archive_root = Path(settings.MEDIA_ROOT).resolve().parent / "ar-originals"
+            archive_path = (archive_root / key).resolve()
+            archive_path.parent.mkdir(parents=True, exist_ok=True)
+            if not archive_path.exists():
+                import shutil
+                shutil.copy2(temporary_path, archive_path)
+
+            # Reduce embedded textures in stages; geometry and garment shape remain intact.
+            for dimension in (2048, 1536, 1024):
+                optimized_path = temporary_path.with_name(
+                    temporary_path.stem + f".{dimension}.glb"
+                )
+                try:
+                    if _optimize_glb(temporary_path, optimized_path, dimension):
+                        if optimized_path.stat().st_size < temporary_path.stat().st_size:
+                            os.replace(optimized_path, temporary_path)
+                        else:
+                            optimized_path.unlink(missing_ok=True)
+                finally:
+                    if optimized_path.exists():
+                        optimized_path.unlink(missing_ok=True)
+                size = temporary_path.stat().st_size
+                if size <= max_bytes:
+                    break
+
+            if size > max_bytes:
+                raise ARProviderError(
+                    f"The generated model is still {size / (1024 * 1024):.1f} MB after texture optimization; "
+                    f"the publishing limit is {max_bytes // (1024 * 1024)} MB. "
+                    "The original model has been retained for a higher-quality processing pass."
+                )
+
+        if size > max_bytes:
+            raise ARProviderError(
+                f"Generated asset exceeds the {max_bytes // (1024 * 1024)} MB publishing limit."
+            )
         os.replace(temporary_path, destination)
         temporary_path = None
     except requests.RequestException as exc:
