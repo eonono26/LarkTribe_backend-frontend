@@ -11,6 +11,7 @@ from rest_framework.response import Response
 from rest_framework.exceptions import ValidationError, NotFound
 from . import mpesa, stripe_payments, card_payments, paystack_payments
 from .models import Order, OrderItem, Coupon, MpesaTransaction
+from integrations.models import PaymentSettings
 from .serializers import OrderSerializer, CheckoutSerializer
 from cart.views import get_or_create_cart
 from catalog.models import Product, ProductVariant
