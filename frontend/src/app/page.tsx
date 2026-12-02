@@ -97,7 +97,7 @@ export default async function HomePage() {
                 <Link key={t.label} href={t.href} className="group relative flex flex-col overflow-hidden bg-stone-50 aspect-[3/5]">
                   {t.image && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img className="w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-105" src={t.image} alt="" />
+                    <img className="w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-105" src={t.image} alt="" loading="lazy" decoding="async" fetchPriority="low" />
                   )}
                   <div className="absolute inset-0 bg-gradient-to-t from-primary/80 via-primary/20 to-transparent" />
                   <div className="absolute bottom-0 inset-x-0 p-space-md flex flex-col">
@@ -159,7 +159,7 @@ export default async function HomePage() {
                 <Link href={`/product/${latest.slug}`} aria-label={`Discover ${sentenceCase(latest.name)}`} className="group relative block aspect-[4/5] max-h-[680px] overflow-hidden bg-surface-container-low">
                   {prodImage(latest) ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={prodImage(latest)!} alt={sentenceCase(latest.name)} loading="eager" fetchPriority="high" decoding="async" className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025]" />
+                    <img src={prodImage(latest)!} alt={sentenceCase(latest.name)} loading="lazy" fetchPriority="low" decoding="async" className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025]" />
                   ) : (
                     <div className="w-full h-full flex items-center justify-center text-stone-500 text-sm">Image coming soon</div>
                   )}
