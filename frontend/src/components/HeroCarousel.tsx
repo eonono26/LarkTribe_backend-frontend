@@ -176,6 +176,9 @@ export default function HeroCarousel({
                     src={imageSrc}
                     alt={campaign.title || ""}
                     draggable={false}
+                    loading={isActive ? "eager" : "lazy"}
+                    fetchPriority={isActive ? "high" : "low"}
+                    decoding="async"
                     className={`
                       absolute
                       inset-0
