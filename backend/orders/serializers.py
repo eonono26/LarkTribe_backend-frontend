@@ -78,7 +78,7 @@ class CheckoutSerializer(serializers.Serializer):
     def validate_shipping_phone(self, value):
         import re
         value = value.strip()
-        digits = re.sub(r"\\D", "", value)
+        digits = re.sub(r"\D", "", value)
         # Accept international E.164-style input and common local formats, but
         # reject accidental names, too-short values and impossible long numbers.
         if not 7 <= len(digits) <= 15:
