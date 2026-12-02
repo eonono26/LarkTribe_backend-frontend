@@ -52,27 +52,32 @@ export default function CheckoutPage() {
   const [authError, setAuthError] = useState("");
   const [authBusy, setAuthBusy] = useState(false);
   const [cardEnabled, setCardEnabled] = useState(false);
-  const [mpesaEnabled, setMpesaEnabled] = useState(false);
+  const [mpesaEnabled, setMpesaEnabled] = useState(false);\n  const [codEnabled, setCodEnabled] = useState(true);
   const [cardProviders, setCardProviders] = useState<string[]>([]);
 
   useEffect(() => {
     features.publicConfig().then((config) => {
       const providers = config.payments.card_providers || [];
       const mpesaAvailable = Boolean(config.payments.mpesa);
+      const codAvailable = Boolean(config.payments.cod);
       setCardProviders(providers);
       setCardEnabled(providers.length > 0);
       setMpesaEnabled(mpesaAvailable);
-      if (!mpesaAvailable) {
-        setForm((current) => ({
-          ...current,
-          payment_method: providers.length > 0 ? "card" : "cod",
-        }));
-      }
+      setCodEnabled(codAvailable);
+      setForm((current) => {
+        const available = [
+          ...(mpesaAvailable ? ["mpesa"] : []),
+          ...(providers.length > 0 ? ["card"] : []),
+          ...(codAvailable ? ["cod"] : []),
+        ];
+        return { ...current, payment_method: available.includes(current.payment_method) ? current.payment_method : (available[0] || "") };
+      });
     }).catch(() => {
       setCardEnabled(false);
       setMpesaEnabled(false);
+      setCodEnabled(false);
       setCardProviders([]);
-      setForm((current) => ({ ...current, payment_method: "cod" }));
+      setForm((current) => ({ ...current, payment_method: "" }));
     });
     if (isLoggedIn()) {
       setMode("member");
@@ -290,7 +295,7 @@ export default function CheckoutPage() {
                     {[
                       { value: "mpesa", label: "M-Pesa", icon: Smartphone, disabled: !mpesaEnabled },
                       { value: "card", label: "Visa / Mastercard", icon: CreditCard, disabled: !cardEnabled },
-                      { value: "cod", label: "Cash on delivery", icon: Banknote, disabled: false },
+                      { value: "cod", label: "Cash on delivery", icon: Banknote, disabled: !codEnabled },
                     ].map(opt => {
                       const Icon = opt.icon;
                       const active = form.payment_method === opt.value;
@@ -322,9 +327,9 @@ export default function CheckoutPage() {
                   <p className="mt-3 text-xs text-[var(--color-stone)]">Pay in cash when your order arrives.</p>
                 )}
 
-                {error && <p className="text-sm text-red-700 mt-4">{error}</p>}
+                {!mpesaEnabled && !cardEnabled && !codEnabled && <p className="text-sm text-red-700 mt-4">Checkout is temporarily unavailable. Please contact support.</p>}\n                {error && <p className="text-sm text-red-700 mt-4">{error}</p>}
 
-                <button onClick={handlePlaceOrder} disabled={placing || !form.shipping_name || !form.shipping_phone || !form.shipping_address} className="hb hb-primary w-full mt-8">
+                <button onClick={handlePlaceOrder} disabled={placing || !form.payment_method || (!mpesaEnabled && !cardEnabled && !codEnabled) || !form.shipping_name || !form.shipping_phone || !form.shipping_address} className="hb hb-primary w-full mt-8">
                   {placing ? "Processing…" : form.payment_method === "mpesa" ? `Pay with M-Pesa — ${formatPrice(total)}` : form.payment_method === "card" ? `Pay by card — ${formatPrice(total)}` : `Place Order — ${formatPrice(total)}`}
                 </button>
               </>
