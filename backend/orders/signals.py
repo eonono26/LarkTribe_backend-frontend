@@ -69,3 +69,20 @@ def create_delivery_for_new_order(sender, instance, created, **kwargs):
             Delivery.Status.UNASSIGNED,
             note="Payment confirmed; order is ready for dispatch.",
         )
+
+
+@receiver(post_save, sender=Order)
+def clear_cart_after_order_confirmation(sender, instance, created, **kwargs):
+    """Keep cart lines during payment; clear them only once the order is confirmed."""
+    previous_status = getattr(instance, "_previous_status", None)
+    confirmed_now = (
+        created and instance.status == Order.Status.PROCESSING
+    ) or (
+        not created
+        and previous_status == Order.Status.PENDING_PAYMENT
+        and instance.status in (Order.Status.PAID, Order.Status.PROCESSING)
+    )
+    if not confirmed_now or not instance.cart_id:
+        return
+    from cart.models import CartItem
+    CartItem.objects.filter(cart_id=instance.cart_id).delete()
