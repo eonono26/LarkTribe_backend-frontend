@@ -57,10 +57,23 @@ export default function CheckoutPage() {
 
   useEffect(() => {
     features.publicConfig().then((config) => {
-      setCardProviders(config.payments.card_providers || []);
-      setCardEnabled((config.payments.card_providers || []).length > 0);
-      setMpesaEnabled(Boolean(config.payments.mpesa));
-    }).catch(() => { setCardEnabled(false); setMpesaEnabled(false); setCardProviders([]); });
+      const providers = config.payments.card_providers || [];
+      const mpesaAvailable = Boolean(config.payments.mpesa);
+      setCardProviders(providers);
+      setCardEnabled(providers.length > 0);
+      setMpesaEnabled(mpesaAvailable);
+      if (!mpesaAvailable) {
+        setForm((current) => ({
+          ...current,
+          payment_method: providers.length > 0 ? "card" : "cod",
+        }));
+      }
+    }).catch(() => {
+      setCardEnabled(false);
+      setMpesaEnabled(false);
+      setCardProviders([]);
+      setForm((current) => ({ ...current, payment_method: "cod" }));
+    });
     if (isLoggedIn()) {
       setMode("member");
       setStep("delivery");
