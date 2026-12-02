@@ -211,8 +211,12 @@ class AdminOrderSerializer(serializers.ModelSerializer):
     items = OrderItemSerializer(many=True, read_only=True)
     items_count = serializers.SerializerMethodField()
     customer = serializers.SerializerMethodField()
+    mpesa_phone = serializers.SerializerMethodField()
     status_display = serializers.CharField(source="get_status_display", read_only=True)
     payment_method_display = serializers.CharField(source="get_payment_method_display", read_only=True)
+
+    def get_mpesa_phone(self, obj):
+        return obj.mpesa_transactions.order_by("-created_at").values_list("phone", flat=True).first() or ""
 
     class Meta:
         model = Order
@@ -220,7 +224,8 @@ class AdminOrderSerializer(serializers.ModelSerializer):
             "id", "order_number", "status", "status_display", "payment_method",
             "payment_method_display", "subtotal", "shipping_fee", "discount_total",
             "member_discount_total", "total", "shipping_name", "shipping_phone",
-            "shipping_address", "shipping_city", "coupon_code", "mpesa_receipt", "guest_email",
+            "shipping_address", "shipping_city", "shipping_lat", "shipping_lng",
+            "whatsapp_updates_opt_in", "coupon_code", "mpesa_receipt", "mpesa_phone", "guest_email",
             "customer", "items", "items_count", "created_at", "updated_at",
         ]
         read_only_fields = fields
