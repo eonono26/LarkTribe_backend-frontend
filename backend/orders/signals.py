@@ -39,9 +39,18 @@ def send_whatsapp_order_update(sender, instance, created, **kwargs):
 
 @receiver(post_save, sender=Order)
 def create_delivery_for_new_order(sender, instance, created, **kwargs):
-    """Every newly placed order enters dispatch immediately with a trackable timeline."""
-    if not created:
+    """Only paid/confirmed orders enter dispatch; unpaid checkouts stay out of fulfilment."""
+    previous_status = getattr(instance, "_previous_status", None)
+    became_fulfillable = (
+        not created
+        and previous_status == Order.Status.PENDING_PAYMENT
+        and instance.status in (Order.Status.PAID, Order.Status.PROCESSING)
+    )
+    if instance.status == Order.Status.PENDING_PAYMENT:
         return
+    if not created and not became_fulfillable:
+        return
+
     from delivery.models import Delivery
     delivery, was_created = Delivery.objects.get_or_create(
         order=instance,
@@ -56,5 +65,5 @@ def create_delivery_for_new_order(sender, instance, created, **kwargs):
     if was_created:
         delivery.log(
             Delivery.Status.UNASSIGNED,
-            note="Order received; waiting for dispatch assignment.",
+            note="Payment confirmed; order is ready for dispatch.",
         )
