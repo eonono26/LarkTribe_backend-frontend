@@ -123,9 +123,9 @@ class PublicConfigView(views.APIView):
                 "tiktok": settings.TIKTOK_URL,
             },
             "payments": {
-                "mpesa": mpesa.is_configured(),
-                "card_providers": card_payments.available_providers(),
-                "cod": True,
+                "mpesa": bool(PaymentSettings.current().mpesa_enabled and mpesa.is_configured()),
+                "card_providers": card_payments.available_providers() if PaymentSettings.current().card_enabled else [],
+                "cod": bool(PaymentSettings.current().cod_enabled),
             },
             "features": {
                 "tryon": bool(settings.FASHN_API_KEY),
