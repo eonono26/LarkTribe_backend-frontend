@@ -1,13 +1,14 @@
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { api, mediaUrl } from "@/lib/api";
 import { sentenceCase } from "@/lib/format";
 import type { Campaign, Department, ProductListItem } from "@/lib/types";
-import RackCarousel from "@/components/rail/RackCarousel";
+const RackCarousel = dynamic(() => import("@/components/rail/RackCarousel"));
 import StoryBar from "@/components/rail/StoryBar";
-import ShopTheLook from "@/components/rail/ShopTheLook";
-import BlurWords from "@/components/rail/BlurWords";
+const ShopTheLook = dynamic(() => import("@/components/rail/ShopTheLook"));
+const BlurWords = dynamic(() => import("@/components/rail/BlurWords"));
 import HeroCarousel from "@/components/HeroCarousel";
-import Home3DDecoration from "@/components/Home3DDecoration";
+import DeferredHome3DDecoration from "@/components/DeferredHome3DDecoration";
 import ProductTile from "@/components/ProductTile";
 
 export const revalidate = 60;
@@ -81,7 +82,7 @@ export default async function HomePage() {
         {heroSlides.length > 0 && (
           <div className="relative w-full">
             <HeroCarousel campaigns={heroSlides} />
-            <Home3DDecoration />
+            <DeferredHome3DDecoration />
           </div>
         )}
 
