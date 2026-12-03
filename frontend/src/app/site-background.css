@@ -22,14 +22,14 @@ body main {
   background: transparent;
 }
 
-/* The fixed navigation is a quiet, warm gallery surface. */
+/* Match the admin-uploaded logo's white canvas with a clean white header. */
 .lt-site-header {
-  background: rgba(250, 248, 244, 0.96) !important;
+  background: #fff !important;
   color: var(--site-ink) !important;
   border-bottom: 1px solid var(--site-line) !important;
   box-shadow: 0 5px 24px rgba(31, 27, 22, 0.045);
-  -webkit-backdrop-filter: blur(18px);
-  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 .lt-site-header-inner {
