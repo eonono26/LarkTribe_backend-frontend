@@ -261,13 +261,9 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
 
         const holder = new THREE.Group();
         holder.position.set(displayX, 0.2, lz);
-        holder.rotation.y = productSide < 0 ? Math.PI / 2 : -Math.PI / 2;
+        holder.rotation.y = 0;
         scene.add(holder);
 
-        // Keep the catalogue photo clear; no mannequin geometry should show through garment openings.
-        const standPole = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.92, 8), new THREE.MeshStandardMaterial({ color: 0x252321, metalness: 0.65, roughness: 0.38 }));
-        standPole.position.set(0, 0.48, -0.16);
-        holder.add(standPole);
 
         // Always-visible product name and price, sourced from the catalogue API.
         const displayName = item.name.charAt(0).toUpperCase() + item.name.slice(1).toLowerCase();
@@ -287,7 +283,7 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
         // Clickable placeholder until the real API product photo is loaded.
         const pick = new THREE.Mesh(
           new THREE.PlaneGeometry(1.7, ITEM_H),
-          new THREE.MeshBasicMaterial({ color: 0xe4e0d8, toneMapped: false, side: THREE.DoubleSide })
+          new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide })
         );
         pick.position.y = ITEM_H / 2;
         pick.userData = { item: item.id };
