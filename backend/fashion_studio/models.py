@@ -47,3 +47,24 @@ class ARScene(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+
+class OutfitTryOnJob(models.Model):
+    """Separate experimental FASHN Agent run; stable single-item TryOnLook is untouched."""
+    class Status(models.TextChoices):
+        PENDING = "pending", "Pending"
+        PROCESSING = "processing", "Processing"
+        DONE = "done", "Done"
+        FAILED = "failed", "Failed"
+
+    user_id = models.PositiveBigIntegerField(db_index=True)
+    provider_run_id = models.CharField(max_length=120, unique=True)
+    product_ids = models.JSONField(default=list)
+    product_names = models.JSONField(default=list)
+    status = models.CharField(max_length=16, choices=Status.choices, default=Status.PENDING)
+    result_urls = models.JSONField(default=list, blank=True)
+    error = models.TextField(blank=True)
+    credits_used = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
