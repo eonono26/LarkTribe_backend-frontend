@@ -38,7 +38,7 @@ export default function FAQPage() {
   const [open, setOpen] = useState<number | null>(0);
 
   return (
-    <main className="container-shell py-12 max-w-3xl">
+    <main className="spatial-atelier container-shell py-12 max-w-3xl">
       <h1 className="font-display text-3xl font-black mb-2">Frequently asked questions</h1>
       <p className="text-sm text-neutral-500 mb-8">Answers to the things shoppers ask us most.</p>
 
