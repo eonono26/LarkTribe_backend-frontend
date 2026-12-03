@@ -17,8 +17,8 @@ def sync_product_ar_scenes(product):
 
     for asset in assets:
         color_slug = slugify(asset.color) or "default"
-        slug = f"product-{product.pk}-{color_slug}"[:160]
-        marker = f"product-{product.pk}-{color_slug}"[:100]
+        slug = f"product-{product.pk}-{color_slug}-{asset.pk}"[:160]
+        marker = f"product-{product.pk}-{color_slug}-{asset.pk}"[:100]
         label = f" — {asset.color}" if asset.color else ""
         ARScene.objects.update_or_create(
             slug=slug,
@@ -55,4 +55,6 @@ def sync_product_ar_scenes(product):
             },
         )
         published += 1
+    elif not assets.exists():
+        ARScene.objects.filter(product_id=product.pk, slug__startswith=f"product-{product.pk}-").update(active=False)
     return published
