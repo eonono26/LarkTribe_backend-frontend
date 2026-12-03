@@ -8,7 +8,6 @@ import StoryBar from "@/components/rail/StoryBar";
 const ShopTheLook = dynamic(() => import("@/components/rail/ShopTheLook"));
 const BlurWords = dynamic(() => import("@/components/rail/BlurWords"));
 import HeroCarousel from "@/components/HeroCarousel";
-import DeferredHome3DDecoration from "@/components/DeferredHome3DDecoration";
 import ProductTile from "@/components/ProductTile";
 
 export const revalidate = 60;
@@ -82,7 +81,6 @@ export default async function HomePage() {
         {heroSlides.length > 0 && (
           <div className="relative w-full">
             <HeroCarousel campaigns={heroSlides} />
-            <DeferredHome3DDecoration />
           </div>
         )}
 

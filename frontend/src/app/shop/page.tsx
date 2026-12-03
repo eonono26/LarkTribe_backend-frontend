@@ -2,7 +2,6 @@ import Link from "next/link";
 import { api } from "@/lib/api";
 import ShopProductGrid from "@/components/ShopProductGrid";
 import ShopFilters from "@/components/ShopFilters";
-import Home3DDecoration from "@/components/Home3DDecoration";
 import GrowthChart from "@/components/rail/GrowthChart";
 import type { Category, Brand, Department, ProductListItem, AgeGroup, AgeGroupStage } from "@/lib/types";
 
@@ -93,7 +92,6 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       )} */}
 
       <header className="relative overflow-hidden pt-10 pb-6 xl:min-h-[220px]">
-        <Home3DDecoration />
         <p className="relative z-10 t-label-sm text-[var(--color-stone)] mb-3">{totalCount} {totalCount === 1 ? "piece" : "pieces"}</p>
         <h1 className="relative z-10 max-w-[65%] t-display !text-[clamp(2rem,5vw,3.5rem)]">{heading}</h1>
       </header>
