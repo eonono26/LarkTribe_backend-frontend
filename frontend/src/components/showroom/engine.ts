@@ -203,7 +203,7 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.42, 40), new THREE.MeshBasicMaterial({ color: 0x1a1a1a, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false }));
     ring.rotation.x = -Math.PI / 2; ring.position.set(x, 0.02, z); ring.userData = data; scene.add(ring); hotspots.push(ring);
   };
-  interface Rec { item: ShowItem; wing: number; bay: number; holder: THREE.Group; front?: THREE.Mesh; state: "idle" | "loading" | "ready" | "failed"; pos: THREE.Vector3; pick: THREE.Mesh }
+  interface Rec { item: ShowItem; wing: number; bay: number; holder: THREE.Group; model?: THREE.Object3D; front?: THREE.Mesh; state: "idle" | "loading" | "ready" | "failed"; pos: THREE.Vector3; pick: THREE.Mesh }
   const recs: Rec[] = []; const byId = new Map<number, Rec>();
   let productTotal = 0, done = 0;
   wings.forEach((w) => w.bays.forEach((b) => (productTotal += Math.min(12, b.items.length))));
@@ -312,7 +312,7 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
       rec.holder.remove(rec.pick); rec.pick.geometry.dispose();
       const hitWidth = Math.max(1.1, Math.min(2.2, (size.x || size.z || 1) * scale + 0.25));
       const hit = new THREE.Mesh(new THREE.PlaneGeometry(hitWidth, ITEM_H), new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide }));
-      hit.position.y = ITEM_H / 2; hit.userData = { item: rec.item.id }; rec.holder.add(object, hit); rec.pick = hit; rec.state = "ready";
+      hit.position.y = ITEM_H / 2; hit.userData = { item: rec.item.id }; rec.model = object; rec.holder.add(object, hit); rec.pick = hit; rec.state = "ready";
     } catch { rec.state = "failed"; rec.holder.visible = false; }
     finally { inflight--; done++; cb.onProgress(Math.min(done, initialLoadTotal), initialLoadTotal); }
   }
@@ -488,7 +488,7 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
     }
     camera.rotation.set(pitch, yaw, 0);
     hotspots.forEach((h, i) => { const s = 1 + Math.sin(elapsed * 2.2 + i) * 0.08; h.scale.set(s, s, s); });
-    recs.forEach((r) => { r.holder.scale.set(1, 1, 1); });
+    recs.forEach((r) => { r.holder.scale.set(1, 1, 1); if (!reduced && r.state === "ready" && r.model) r.model.rotation.y += dt * 0.42; });
     if (insp) {
       const mat = dim.material as THREE.MeshBasicMaterial; mat.opacity += (0.5 - mat.opacity) * 0.15;
       if (insp.auto) insp.ry += dt * 0.7;
