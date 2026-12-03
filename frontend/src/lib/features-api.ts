@@ -138,10 +138,10 @@ export const features = {
   sharedOutfit: (token: string) => req<{ id: number; name: string; description: string; products: ProductListItem[] }>(
     `/fashion-studio/outfits/shared/${token}/`
   ),
-  arScenes: (marker?: string) => req<Array<{ id: number; title: string; slug: string; description: string; product_id: number | null; marker_code: string; model_url: string; video_url: string; poster_url: string; cta_label: string }>>(
+  arScenes: (marker?: string) => req<Array<{ id: number; title: string; slug: string; description: string; product_id: number | null; product_slug?: string | null; marker_code: string; model_url: string; video_url: string; poster_url: string; cta_label: string }>>(
     `/fashion-studio/ar/scenes/${marker ? `?marker=${encodeURIComponent(marker)}` : ""}`
   ),
-  qrResolve: (code: string) => req<{ type: "product" | "ar_scene"; product?: ProductListItem; product_url?: string; ar_available?: boolean; scene?: { id: number; title: string; slug: string; description: string; model_url: string; video_url: string; poster_url: string; cta_label: string; marker_code: string } }>(
+  qrResolve: (code: string) => req<{ type: "product" | "ar_scene"; product?: ProductListItem; product_url?: string; ar_available?: boolean; scene?: { id: number; title: string; slug: string; description: string; product_slug?: string | null; model_url: string; video_url: string; poster_url: string; cta_label: string; marker_code: string } }>(
     `/fashion-studio/qr/resolve/?code=${encodeURIComponent(code)}`
   ),
   studioSearch: (query: string) => req<{ results: ProductListItem[] }>(
