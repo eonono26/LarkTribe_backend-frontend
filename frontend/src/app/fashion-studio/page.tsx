@@ -16,6 +16,8 @@ export default function FashionStudioPage() {
   const [loggedIn, setLoggedIn] = useState(false);
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<ProductListItem[]>([]);
+  const [collectionProducts, setCollectionProducts] = useState<ProductListItem[]>([]);
+  const [collectionLoading, setCollectionLoading] = useState(true);
   const [selected, setSelected] = useState<ProductListItem[]>([]);
   const [wardrobe, setWardrobe] = useState<WardrobeEntry[]>([]);
   const [outfits, setOutfits] = useState<OutfitEntry[]>([]);
@@ -50,6 +52,7 @@ export default function FashionStudioPage() {
 
   useEffect(() => {
     setLoggedIn(isLoggedIn());
+    features.studioProducts().then((data) => setCollectionProducts(data.results || [])).catch(() => setCollectionProducts([])).finally(() => setCollectionLoading(false));
     features.arScenes().then(setScenes).catch(() => setScenes([]));
     features.studioConfig().then(setStudioConfig).catch(() => setStudioConfig(null));
     refreshPersonal().catch((e) => setMessage(e instanceof Error ? e.message : "Could not load your studio."));
@@ -252,11 +255,11 @@ export default function FashionStudioPage() {
             <div><p className="text-[10px] uppercase tracking-widest text-stone-500">01 · Mix and match</p><h2 className="mt-2 font-editorial text-3xl">Outfit builder</h2></div>
             <span className="text-xs text-stone-500">{selected.length}/5 pieces selected</span>
           </div>
-          <form onSubmit={searchProducts} className="flex max-w-2xl gap-2">
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search the LarkTribe collection" className="min-w-0 flex-1 border border-stone-300 bg-white px-4 py-3 text-sm outline-none focus:border-black" />
-            <button disabled={busy} className="bg-black px-6 text-xs uppercase tracking-widest text-white disabled:opacity-50">Search</button>
-          </form>
-          {results.length > 0 && <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">{results.map((p) => <ProductTile key={p.id} product={p} selected={selected.some((x) => x.id === p.id)} onSelect={() => toggleProduct(p)} onWardrobe={() => addWardrobe(p)} />)}</div>}
+          <div className="mt-5 flex flex-wrap items-end justify-between gap-2">
+            <div><h3 className="font-editorial text-2xl">Choose your pieces</h3><p className="mt-1 text-xs text-stone-500">Tap a photo to add it to your look. Choose up to five pieces.</p></div>
+            <span className="text-[10px] uppercase tracking-widest text-stone-500">{collectionProducts.length} latest pieces</span>
+          </div>
+          {collectionLoading ? <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">{Array.from({length:8},(_,i)=><div key={i} className="aspect-[3/4] animate-pulse bg-stone-100" />)}</div> : collectionProducts.length ? <div className="mt-5 grid grid-cols-2 gap-x-3 gap-y-7 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4 xl:grid-cols-5">{collectionProducts.map((p) => <ProductTile key={p.id} product={p} selected={selected.some((x) => x.id === p.id)} onSelect={() => toggleProduct(p)} onWardrobe={() => addWardrobe(p)} />)}</div> : <p className="mt-5 text-sm text-stone-500">The collection could not be loaded. Please refresh to try again.</p>}
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <input value={name} onChange={(e) => setName(e.target.value)} aria-label="Outfit name" className="border border-stone-300 bg-white px-3 py-2 text-sm" />
             <button onClick={saveOutfit} disabled={busy || !loggedIn || !selected.length} className="bg-black px-5 py-3 text-xs uppercase tracking-widest text-white disabled:opacity-40">Save outfit</button>
