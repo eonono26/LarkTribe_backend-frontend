@@ -52,7 +52,12 @@ export interface TryOnLook {
   created_at: string;
 }
 
-export interface OutfitTryOnJob {\n  id: number; status: "pending" | "processing" | "done" | "failed";\n  product_ids: number[]; product_names: string[]; result_urls: string[]; error: string; credits_used: number; created_at: string;\n}\n\nexport interface TryOnConfig {
+export interface OutfitTryOnJob {
+  id: number; status: "pending" | "processing" | "done" | "failed";
+  product_ids: number[]; product_names: string[]; result_urls: string[]; error: string; credits_used: number; created_at: string;
+}
+
+export interface TryOnConfig {
   enabled: boolean;
   provider: string;
   photorealistic: boolean;
