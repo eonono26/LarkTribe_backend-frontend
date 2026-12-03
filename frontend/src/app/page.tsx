@@ -87,16 +87,12 @@ export default async function HomePage() {
         {/* 02 — PILLARS */}
         <section className="w-full bg-surface-container-lowest pt-space-lg pb-space-lg">
           <div className={PAD}>
-            <div className="flex items-end justify-between gap-4 mb-space-lg">
-              <div>
-                <p className="t-label-sm uppercase tracking-[0.2em] text-stone-500">Explore the collection</p>
-                <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary mt-2">Shop by category</h2>
-              </div>
-              <Link href="/shop" className="t-label-sm uppercase tracking-widest text-primary hover:underline underline-offset-4">Shop all</Link>
+            <div className="flex items-center justify-between mb-space-md">
+              <span className="t-label-sm uppercase tracking-[0.2em] text-stone-500">Shop by category</span>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-5">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-gutter-mobile md:gap-gutter">
               {pillars.map((t) => (
-                <Link key={t.label} href={t.href} className="group relative flex flex-col overflow-hidden bg-stone-50 aspect-[4/5]">
+                <Link key={t.label} href={t.href} className="group relative flex flex-col overflow-hidden bg-stone-50 aspect-[3/5]">
                   {t.image && (
                     <picture>
                       <source srcSet={webpMediaUrl(t.image)} type="image/webp" />
@@ -105,7 +101,7 @@ export default async function HomePage() {
                     </picture>
                   )}
                   <div className="absolute inset-0 bg-gradient-to-t from-primary/80 via-primary/20 to-transparent" />
-                  <div className="absolute bottom-0 inset-x-0 p-4 md:p-5 flex flex-col">
+                  <div className="absolute bottom-0 inset-x-0 p-space-md flex flex-col">
                     <h4 className="font-headline-sm text-headline-sm text-on-primary mt-1">{t.label}</h4>
                     <div className="h-[1px] w-0 bg-on-primary group-hover:w-full transition-all duration-300 mt-space-xs" />
                   </div>
@@ -128,7 +124,7 @@ export default async function HomePage() {
                 </div>
                 <Link href="/shop?sort=-created_at" className="t-label-sm uppercase tracking-widest text-primary hover:underline">Shop all</Link>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-x-3 md:gap-x-4 gap-y-8">
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 md:gap-x-6 gap-y-8">
                 {arrivals.slice(0, 4).map((product, index) => (
                   <ProductTile key={product.id} product={product} priority={index < 2} />
                 ))}
@@ -195,7 +191,7 @@ export default async function HomePage() {
                 <p className="t-label-sm uppercase tracking-[0.2em] text-stone-500">The edit</p>
                 <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary mt-2">More to love</h2>
               </div>
-              <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-x-3 md:gap-x-4 gap-y-8">
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 md:gap-x-6 gap-y-8">
                 {recommended.map((product) => <ProductTile key={product.id} product={product} />)}
               </div>
             </div>
