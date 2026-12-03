@@ -154,7 +154,7 @@ export default function FashionStudioPage() {
     if (!selected.length) { setMessage("Choose at least one product first."); return; }
     setBusy(true);
     try {
-      const saved = await features.outfitSave({ name: name.trim() || "My outfit", product_ids: selected.map((p) => Number(p.id)), is_public: true });
+      await features.outfitSave({ name: name.trim() || "My outfit", product_ids: selected.map((p) => Number(p.id)), is_public: true });
       setMessage("Outfit saved. Your selected pieces are still ready for try-on.");
       await refreshPersonal();
     } catch (err) { setMessage(err instanceof Error ? err.message : "Could not save this outfit."); }
