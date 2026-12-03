@@ -12,7 +12,7 @@ export default async function ShowroomPage() {
   const wings = await loadStore().catch(() => []);
 
   return (
-    <main className="w-full bg-white text-black">
+    <main className="spatial-atelier w-full bg-white text-black">
       <header className="container-shell flex items-center justify-between gap-4 py-4">
         <div>
           <p className="text-[10px] uppercase tracking-[0.24em] text-stone-500">LarkTribe · Interactive showroom</p>
