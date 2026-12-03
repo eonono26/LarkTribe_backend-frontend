@@ -85,7 +85,7 @@ export default async function HomePage() {
         )}
 
         {/* 02 — PILLARS */}
-        <section className="w-full bg-surface-container-lowest pt-space-lg pb-space-lg">
+        <section className="spatial-category-section w-full bg-surface-container-lowest pt-space-lg pb-space-lg">
           <div className={PAD}>
             <div className="flex items-center justify-between mb-space-md">
               <span className="t-label-sm uppercase tracking-[0.2em] text-stone-500">Shop by category</span>
@@ -115,7 +115,7 @@ export default async function HomePage() {
 
         {/* NEW IN — product cards are back on the homepage */}
         {arrivals.length > 0 && (
-          <section className="w-full bg-surface-container-lowest py-space-xl" id="new-in">
+          <section className="spatial-new-in w-full bg-surface-container-lowest py-space-xl" id="new-in">
             <div className={PAD}>
               <div className="flex items-end justify-between gap-4 mb-space-lg">
                 <div>

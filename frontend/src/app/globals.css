@@ -772,3 +772,35 @@ button, a, input, select, textarea { min-width:0; }
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Selective homepage treatment: only category tiles and New In are restyled.
+   Hero carousel, shared header, stories, The Rail, editorial, Kids' Ring,
+   recommendations and styled-together sections keep their current design. */
+.spatial-category-section {
+  background: #F7FAF8;
+}
+.spatial-category-section :where(a) {
+  border-radius: 16px;
+  overflow: hidden;
+}
+.spatial-category-section :where(a img) {
+  transition: transform 700ms cubic-bezier(.2,0,0,1);
+}
+.spatial-category-section :where(a:hover img) {
+  transform: scale(1.035);
+}
+.spatial-category-section :where(h4) {
+  font-family: "Syne", var(--font-display), sans-serif;
+  letter-spacing: -.025em;
+}
+.spatial-new-in {
+  background: #F7FAF8;
+}
+.spatial-new-in :where(h2) {
+  font-family: "Syne", var(--font-display), sans-serif;
+  letter-spacing: -.035em;
+}
+.spatial-new-in :where(img) {
+  border-radius: 16px;
+}
