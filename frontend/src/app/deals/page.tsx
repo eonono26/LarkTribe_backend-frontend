@@ -25,12 +25,12 @@ export default async function DealsPage({
   const topDiscount = Math.max(0, ...products.map((p) => p.discount_percent || 0));
 
   return (
-    <main className="pb-10">
+    <main className="spatial-atelier pb-10">
       {/* Editorial sale hero — red takeover band, matches the homepage promo strip */}
-      <div className="relative overflow-hidden bg-[var(--color-flag)] text-white">
+      <div className="relative overflow-hidden bg-[var(--atelier-primary)] text-white">
         <Home3DDecoration />
         <div className="container-shell py-8 sm:py-12">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur-sm border border-white/30 px-3 py-1 text-[10px] sm:text-xs font-bold uppercase tracking-[0.15em] mb-3">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 backdrop-blur-sm border border-white/25 px-3 py-1 text-[10px] sm:text-xs font-bold uppercase tracking-[0.15em] mb-3">
             Baby · Kids · Women · Men
           </span>
           <h1 className="font-display text-3xl sm:text-5xl font-black leading-tight">
