@@ -1,7 +1,7 @@
 import * as THREE from "three";
 
 /* ------------------------------------------------------------------ types */
-export interface ShowItem { id: number; slug: string; name: string; priceLabel: string; imageUrl: string; backUrl?: string }
+export interface ShowItem { id: number; slug: string; name: string; priceLabel: string; modelUrl: string }
 export interface ShowBay { title: string; items: ShowItem[] }
 export interface ShowWing { title: string; subtitle: string; accent: number; bays: ShowBay[] }
 export interface EngineCallbacks {
@@ -203,7 +203,7 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.3, 0.42, 40), new THREE.MeshBasicMaterial({ color: 0x1a1a1a, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false }));
     ring.rotation.x = -Math.PI / 2; ring.position.set(x, 0.02, z); ring.userData = data; scene.add(ring); hotspots.push(ring);
   };
-  interface Rec { item: ShowItem; wing: number; bay: number; holder: THREE.Group; front?: THREE.Mesh; state: "idle" | "loading" | "ready" | "failed"; textures?: { front: THREE.Texture; back: THREE.Texture; aspect: number }; pos: THREE.Vector3; pick: THREE.Mesh }
+  interface Rec { item: ShowItem; wing: number; bay: number; holder: THREE.Group; front?: THREE.Mesh; state: "idle" | "loading" | "ready" | "failed"; pos: THREE.Vector3; pick: THREE.Mesh }
   const recs: Rec[] = []; const byId = new Map<number, Rec>();
   let productTotal = 0, done = 0;
   wings.forEach((w) => w.bays.forEach((b) => (productTotal += Math.min(12, b.items.length))));
@@ -301,39 +301,24 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
   });
   cb.onProgress(0, initialLoadTotal);
 
-  /* ---- lazy photo loading, nearest first */
-  let inflight = 0; const MAX_INFLIGHT = 4;
-  async function ensureTextures(rec: Rec): Promise<NonNullable<Rec["textures"]>> {
-    if (rec.textures) return rec.textures;
-    const img = await loadImage(rec.item.imageUrl);
-    // Preserve the catalogue image exactly as uploaded: no background removal,
-    // cropping, edge trimming or forced aspect ratio.
-    const front = new THREE.Texture(img);
-    front.colorSpace = THREE.SRGBColorSpace;
-    front.anisotropy = 4;
-    front.needsUpdate = true;
-    let back: THREE.Texture;
-    if (rec.item.backUrl) {
-      try {
-        const backImage = await loadImage(rec.item.backUrl);
-        back = new THREE.Texture(backImage);
-        back.colorSpace = THREE.SRGBColorSpace;
-        back.anisotropy = 4;
-        back.needsUpdate = true;
-      } catch { back = mirrored(front); }
-    } else back = mirrored(front);
-    rec.textures = { front, back, aspect: img.width / img.height }; return rec.textures;
-  }
-  function mirrored(t: THREE.Texture) { const m = t.clone(); m.wrapS = THREE.RepeatWrapping; m.repeat.x = -1; m.offset.x = 1; m.needsUpdate = true; return m; }
-  function loadRec(rec: Rec) {
+  /* ---- lazy loading of generated GLB models, nearest first */
+  let inflight = 0; const MAX_INFLIGHT = 3;
+  async function loadRec(rec: Rec) {
     rec.state = "loading"; inflight++;
-    ensureTextures(rec).then((tx) => {
-      const { group, meshes } = buildSlab(tx.front, tx.back, tx.aspect, ITEM_H, false);
-      group.rotation.x = -0.07; rec.holder.remove(rec.pick); rec.pick.geometry.dispose();
-      const hit = new THREE.Mesh(new THREE.PlaneGeometry(group.userData.w, ITEM_H), new THREE.MeshBasicMaterial({ visible: false }));
-      hit.position.y = ITEM_H / 2; hit.userData = { item: rec.item.id }; group.position.y = ITEM_H / 2;
-      rec.holder.add(group); rec.holder.add(hit); rec.pick = hit; rec.front = meshes[0]; rec.state = "ready";
-    }).catch(() => { rec.state = "failed"; }).finally(() => { inflight--; done++; cb.onProgress(Math.min(done, initialLoadTotal), initialLoadTotal); });
+    try {
+      const { GLTFLoader } = await import("three/examples/jsm/loaders/GLTFLoader.js");
+      const gltf = await new GLTFLoader().loadAsync(proxiedAsset(rec.item.modelUrl));
+      const object = gltf.scene; const bounds = new THREE.Box3().setFromObject(object);
+      const size = bounds.getSize(new THREE.Vector3()); const center = bounds.getCenter(new THREE.Vector3());
+      const scale = ITEM_H / (size.y || Math.max(size.x, size.z) || 1); object.scale.setScalar(scale);
+      object.position.set(-center.x * scale, -bounds.min.y * scale + 0.2, -center.z * scale);
+      object.traverse((node) => { const mesh = node as THREE.Mesh; if (mesh.isMesh) { mesh.castShadow = true; mesh.receiveShadow = true; if (Array.isArray(mesh.material)) mesh.material = mesh.material.map((m) => m.clone()); else mesh.material = mesh.material.clone(); } });
+      rec.holder.remove(rec.pick); rec.pick.geometry.dispose();
+      const hitWidth = Math.max(1.1, Math.min(2.2, (size.x || size.z || 1) * scale + 0.25));
+      const hit = new THREE.Mesh(new THREE.PlaneGeometry(hitWidth, ITEM_H), new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide }));
+      hit.position.y = ITEM_H / 2; hit.userData = { item: rec.item.id }; rec.holder.add(object, hit); rec.pick = hit; rec.state = "ready";
+    } catch { rec.state = "failed"; rec.holder.visible = false; }
+    finally { inflight--; done++; cb.onProgress(Math.min(done, initialLoadTotal), initialLoadTotal); }
   }
   let loadTimer = 0;
   const pump = () => {
@@ -410,28 +395,9 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
           // Fall through to turntable frames or the photo-based inspection fallback.
         }
       }
-      if (spinFrameUrls.length > 1) {
-        const frames = await Promise.all(spinFrameUrls.map(async (url) => cutout(await loadImage(url))));
-        if (insp !== mine) { frames.forEach((frame) => frame.tex.dispose()); return; }
-        const first = frames[0];
-        const material = new THREE.MeshBasicMaterial({
-          map: first.tex, transparent: true, alphaTest: 0.04,
-          side: THREE.DoubleSide, toneMapped: false
-        });
-        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.95 * first.aspect, 0.95), material);
-        turn.add(mesh);
-        mine.frames = frames.map((frame) => frame.tex);
-        mine.frameMesh = mesh;
-        mine.frameIndex = 0;
-        return;
-      }
-      const tx = await ensureTextures(rec);
-      if (insp !== mine) return;
-      const { group } = buildSlab(tx.front, tx.back, tx.aspect, 0.95, true);
-      group.position.y = 0; turn.add(group);
-      // make the slab visibly thicker while inspecting so side views read as an object
-      group.scale.z = 3.2;
-    } catch { /* leave the grey placeholder */ }
+      // Generated GLB only: never substitute a flat photograph.
+      if (!glbUrl) throw new Error("Generated 3D model unavailable");
+    } catch { if (insp === mine) closeInspect(); }
   }
   function closeInspect() {
     if (!insp) return;
