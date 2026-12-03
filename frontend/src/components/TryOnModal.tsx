@@ -4,10 +4,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Camera, Check, Copy, Heart, Loader2, ShieldCheck, Trash2, X } from "lucide-react";
-import { auth, isLoggedIn } from "@/lib/auth";
+import { isLoggedIn } from "@/lib/auth";
 import { features, type TryOnConfig, type TryOnLook } from "@/lib/features-api";
 import { trackEvent } from "@/lib/tracking";
-import { mediaUrl } from "@/lib/api";
 import BeforeAfterSlider from "@/components/BeforeAfterSlider";
 import ColorSwatch from "@/components/ColorSwatch";
 import type { ProductListItem } from "@/lib/types";
@@ -38,11 +37,6 @@ export default function TryOnModal({ product, initialColor, onClose }: Props) {
   const [cfg, setCfg] = useState<TryOnConfig | null>(null);
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
-  const [selfieFile, setSelfieFile] = useState<File | null>(null);
-  const [selfiePreview, setSelfiePreview] = useState<string | null>(null);
-  const [useProfile, setUseProfile] = useState(false);
-  const [profilePhoto, setProfilePhoto] = useState<string | null>(null);
-  const [hasAvatar, setHasAvatar] = useState(false);
   const [consent, setConsent] = useState(false);
   const [color, setColor] = useState<string>(initialColor || product.colors?.[0] || "");
   const [phase, setPhase] = useState<"setup" | "working" | "result">("setup");
@@ -58,8 +52,6 @@ export default function TryOnModal({ product, initialColor, onClose }: Props) {
     setLoggedIn(isLoggedIn());
     features.tryOnConfig().then((value) => { if (!cancelled.current) setCfg(value); }).catch(() => {});
     if (isLoggedIn()) {
-      auth.me().then((u) => { if (!cancelled.current) setProfilePhoto((u as { profile_picture_url?: string | null }).profile_picture_url || null); }).catch(() => {});
-      features.tryOnAvatar().then((value) => { if (!cancelled.current) setHasAvatar(value.has_avatar); }).catch(() => { if (!cancelled.current) setHasAvatar(false); });
     }
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
@@ -78,30 +70,19 @@ export default function TryOnModal({ product, initialColor, onClose }: Props) {
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
-  useEffect(() => {
-    if (!selfieFile) { setSelfiePreview(null); return; }
-    const url = URL.createObjectURL(selfieFile);
-    setSelfiePreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [selfieFile]);
-
   const beforeSrc = preview;
-  const selfieSrc = selfiePreview || (useProfile && profilePhoto ? mediaUrl(profilePhoto) : null);
 
   const run = useCallback(async (forColor: string) => {
     setError("");
     if (!consent) { setError("Please agree to photo processing to continue."); return; }
-    if (!hasAvatar && !file) { setError("Add a full-body photo first."); return; }
-    if (!hasAvatar && !selfieFile && !(useProfile && profilePhoto)) { setError("Add a selfie to create your personal avatar."); return; }
+    if (!file) { setError("Add a full-body photo first."); return; }
     setPhase("working");
     try {
       const fd = new FormData();
       fd.append("product", String(product.id));
       fd.append("consent", "true");
       if (forColor) fd.append("color", forColor);
-      if (file) fd.append("photo", file);
-      if (selfieFile) fd.append("selfie", selfieFile);
-      else if (!hasAvatar && useProfile) fd.append("use_profile_photo", "true");
+      fd.append("photo", file);
       let look = await features.tryOnCreate(fd);
       for (let i = 0; i < MAX_POLLS && (look.status === "pending" || look.status === "processing"); i++) {
         await new Promise((r) => setTimeout(r, POLL_MS));
@@ -113,7 +94,6 @@ export default function TryOnModal({ product, initialColor, onClose }: Props) {
       }
       const label = [forColor, ...look.outfit.map((o) => o.name)].filter(Boolean).join(" + ") || product.name;
       setRenders((r) => { setActiveIdx(r.length); return [...r, { look, color: forColor, label }]; });
-      setHasAvatar(true);
       setPhase("result");
       trackEvent("TryOn", { id: product.id, name: product.name });
     } catch (e) {
@@ -121,7 +101,7 @@ export default function TryOnModal({ product, initialColor, onClose }: Props) {
       setError(e instanceof Error ? e.message : "Something went wrong.");
       setPhase(renders.length ? "result" : "setup");
     }
-  }, [consent, file, selfieFile, useProfile, profilePhoto, hasAvatar, product.id, product.name, renders.length]);
+  }, [consent, file, product.id, product.name, renders.length]);
 
   const active = renders[activeIdx];
 
@@ -244,51 +224,26 @@ export default function TryOnModal({ product, initialColor, onClose }: Props) {
             </div>
           ) : (
             <div className="grid sm:grid-cols-2 gap-6 mt-4">
-              {hasAvatar ? (
-                <div className="sm:col-span-2 flex min-h-40 flex-col justify-center bg-stone-50 p-6">
-                  <p className="text-sm font-medium text-black">Your personal avatar is ready.</p>
-                  <p className="text-xs text-stone-500 mt-1">Try other products without uploading your photos again.</p>
-                </div>
-              ) : (
               <label className="relative block aspect-[3/4] bg-stone-50 border border-dashed border-stone-300 hover:border-black transition cursor-pointer overflow-hidden">
                 {beforeSrc ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={beforeSrc} alt="Full-body photo" className="absolute inset-0 w-full h-full object-cover" />
+                  <img src={beforeSrc} alt="Your full-body photo" className="absolute inset-0 w-full h-full object-cover" />
                 ) : (
                   <span className="absolute inset-0 flex flex-col items-center justify-center text-center px-6 text-stone-500">
                     <Camera size={26} strokeWidth={1.4} className="mb-3" />
-                    <span className="text-sm text-black">Upload full-body photo</span>
-                    <span className="text-xs mt-1">Stand facing the camera, full length, in good light.</span>
+                    <span className="text-sm text-black">Upload your full-body photo</span>
+                    <span className="text-xs mt-1">Use a clear, front-facing photo with your full outfit visible.</span>
                   </span>
                 )}
                 <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only"
                   onChange={(e) => setFile(e.target.files?.[0] || null)} />
               </label>
-              )}
 
-              <div className={`flex flex-col gap-4 ${hasAvatar ? "sm:col-span-2" : ""}`}>
-                {!hasAvatar && <>
-                <label className="relative block aspect-[3/4] max-h-56 bg-stone-50 border border-dashed border-stone-300 hover:border-black transition cursor-pointer overflow-hidden">
-                  {selfieSrc ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={selfieSrc} alt="Selfie for avatar" className="absolute inset-0 w-full h-full object-cover" />
-                  ) : (
-                    <span className="absolute inset-0 flex flex-col items-center justify-center text-center px-4 text-stone-500">
-                      <Camera size={23} strokeWidth={1.4} className="mb-2" />
-                      <span className="text-sm text-black">Upload selfie</span>
-                      <span className="text-xs mt-1">A clear face photo, facing the camera.</span>
-                    </span>
-                  )}
-                  <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only"
-                    onChange={(e) => { setSelfieFile(e.target.files?.[0] || null); setUseProfile(false); }} />
-                </label>
-                {profilePhoto && (
-                  <label className="flex items-center gap-2 text-sm">
-                    <input type="checkbox" checked={useProfile} onChange={(e) => { setUseProfile(e.target.checked); if (e.target.checked) setSelfieFile(null); }} />
-                    Use my profile photo as selfie
-                  </label>
-                )}
-                </>}
+              <div className="flex flex-col gap-4">
+                <div className="bg-stone-50 p-4">
+                  <p className="text-sm font-medium text-black">Your photo. Your look.</p>
+                  <p className="text-xs text-stone-600 mt-1">We use your actual photo for each preview, rather than creating a replacement avatar. Upload a new photo whenever you want to change it.</p>
+                </div>
 
                 {(product.colors?.length ?? 0) > 1 && (
                   <div>
@@ -309,7 +264,7 @@ export default function TryOnModal({ product, initialColor, onClose }: Props) {
 
                 {cfg && !cfg.enabled && <p className="text-xs text-stone-500">Virtual try-on is not configured yet.</p>}
                 {error && <p className="text-xs text-red-700">{error}</p>}
-                <button onClick={() => run(color)} disabled={!cfg?.enabled || !consent || (!hasAvatar && (!file || (!selfieFile && !(useProfile && profilePhoto))))}
+                <button onClick={() => run(color)} disabled={!cfg?.enabled || !consent || !file}
                   className="w-full py-3.5 bg-black text-white text-[11px] uppercase tracking-widest hover:bg-stone-800 transition disabled:opacity-40">
                   Try it on
                 </button>
