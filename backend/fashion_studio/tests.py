@@ -1,3 +1,4 @@
+from django.test import override_settings
 from rest_framework.test import APITestCase
 
 from .models import ARScene
@@ -39,3 +40,27 @@ class FashionStudioEndpointTests(APITestCase):
             {"code": "LARKTRIBE-AR:unpublished-01"},
         )
         self.assertEqual(response.status_code, 404)
+
+
+    def test_active_ar_scene_has_downloadable_qr_artwork(self):
+        scene = ARScene.objects.create(
+            title="Product AR",
+            slug="product-ar",
+            marker_code="product-42-default",
+            active=True,
+            model_url="https://assets.example.test/product.glb",
+            model_usdz_url="https://assets.example.test/product.usdz",
+        )
+        response = self.client.get(f"/api/fashion-studio/ar/scenes/{scene.slug}/qr.svg")
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response["Content-Type"], "image/svg+xml")
+        self.assertIn("attachment;", response["Content-Disposition"])
+
+    @override_settings(FASHN_WEBHOOK_SECRET="server-only-secret")
+    def test_fashn_webhook_rejects_invalid_token(self):
+        response = self.client.post(
+            "/api/fashion-studio/outfit-tryon/webhook/?token=wrong",
+            {"id": "unknown-run", "status": "completed"},
+            format="json",
+        )
+        self.assertEqual(response.status_code, 403)
