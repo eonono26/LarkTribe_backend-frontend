@@ -38,8 +38,7 @@ export default function FashionStudioPage() {
   const [tryOnPhoto, setTryOnPhoto] = useState<File | null>(null);
   const [photoConsent, setPhotoConsent] = useState(false);
   const [outfitPreview, setOutfitPreview] = useState<string[]>([]);
-  const [savedOutfitPreview, setSavedOutfitPreview] = useState<{ name: string; products: ProductListItem[] } | null>(null);
-  const savedPreviewRef = useRef<HTMLElement>(null);
+  const autoTryOnKeyRef = useRef<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const frameRef = useRef<number>(0);
@@ -155,12 +154,9 @@ export default function FashionStudioPage() {
     if (!selected.length) { setMessage("Choose at least one product first."); return; }
     setBusy(true);
     try {
-      const saved = await features.outfitSave({ name: name.trim() || "My outfit", product_ids: selected.map((p) => Number(p.id)), is_public: true });
-      setSavedOutfitPreview({ name: saved.name || name.trim() || "My outfit", products: saved.products?.length ? saved.products : [...selected] });
-      setMessage("Outfit saved");
-      setSelected([]);
+      await features.outfitSave({ name: name.trim() || "My outfit", product_ids: selected.map((p) => Number(p.id)), is_public: true });
+      setMessage("Outfit saved. Your selected pieces are still ready for try-on.");
       await refreshPersonal();
-      requestAnimationFrame(() => savedPreviewRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
     } catch (err) { setMessage(err instanceof Error ? err.message : "Could not save this outfit."); }
     finally { setBusy(false); }
   }
@@ -191,6 +187,31 @@ export default function FashionStudioPage() {
     } catch (err) { setMessage(err instanceof Error ? err.message : "Multi-item try-on failed."); }
     finally { setBusy(false); }
   }
+
+  useEffect(() => {
+    if (
+      !loggedIn ||
+      !isLoggedIn() ||
+      !studioConfig?.multi_garment_ai_tryon ||
+      selected.length < 2 ||
+      selected.length > 5 ||
+      !tryOnPhoto ||
+      !photoConsent ||
+      busy
+    ) return;
+
+    const key = [
+      tryOnPhoto.name,
+      tryOnPhoto.size,
+      tryOnPhoto.lastModified,
+      selected.map((product) => product.id).join(","),
+    ].join(":");
+    if (autoTryOnKeyRef.current === key) return;
+
+    // Start once when the photo, consent, and 2–5 selected garments are all ready.
+    autoTryOnKeyRef.current = key;
+    void runOutfitTryOn();
+  }, [loggedIn, studioConfig, selected, tryOnPhoto, photoConsent, busy]);
 
   async function refreshOutfitJob(id: number) {
     try {
@@ -254,8 +275,6 @@ export default function FashionStudioPage() {
       <div className="mx-auto max-w-7xl space-y-14 px-5 py-10 sm:px-10">
         {message && <div role="status" className="border border-stone-300 bg-white px-4 py-3 text-sm">{message}</div>}
 
-        {savedOutfitPreview && <section ref={savedPreviewRef} className="scroll-mt-8 border border-stone-200 bg-white p-4 sm:p-7"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] uppercase tracking-widest text-stone-500">Your look is ready</p><h2 className="mt-1 font-editorial text-3xl">{savedOutfitPreview.name}</h2></div><button onClick={() => setSavedOutfitPreview(null)} className="text-xs underline">Close preview</button></div><div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{savedOutfitPreview.products.map((p) => <Link key={p.id} href={`/product/${p.slug}`} className="block"><div className="aspect-[3/4] bg-stone-100">{p.image_url && <img src={p.image_url} alt={p.name} className="h-full w-full object-cover" />}</div><p className="mt-2 line-clamp-1 text-xs">{p.name}</p><p className="mt-1 text-xs text-stone-500">KES {p.price}</p></Link>)}</div><div className="mt-5 flex flex-wrap gap-3"><a href="#outfit-builder" className="bg-black px-5 py-3 text-xs uppercase tracking-widest text-white">Create another look</a><a href="#saved-outfits" className="border border-stone-300 px-5 py-3 text-xs uppercase tracking-widest">Saved outfits</a></div></section>}
-
         <section id="outfit-builder">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div><p className="text-[10px] uppercase tracking-widest text-stone-500">01 · Mix and match</p><h2 className="mt-2 font-editorial text-3xl">Outfit builder</h2></div>
@@ -276,11 +295,11 @@ export default function FashionStudioPage() {
             <h3 className="mt-2 font-editorial text-2xl">Try the complete outfit on your photo</h3>
             <p className="mt-2 text-sm leading-6 text-stone-600">{studioConfig?.multi_garment_note || "Checking multi-item try-on availability…"}</p>
             <div className="mt-4 flex flex-wrap items-center gap-3">
-              <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setTryOnPhoto(e.target.files?.[0] || null)} className="max-w-full text-xs" />
-              <label className="flex items-start gap-2 text-xs text-stone-600"><input type="checkbox" checked={photoConsent} onChange={(e) => setPhotoConsent(e.target.checked)} /> I consent to sending my photo and selected garment images to FASHN to create this preview.</label>
-              <button onClick={runOutfitTryOn} disabled={busy || !loggedIn || !studioConfig?.multi_garment_ai_tryon || selected.length < 2 || selected.length > 5 || !tryOnPhoto || !photoConsent} className="bg-black px-5 py-3 text-xs uppercase tracking-widest text-white disabled:opacity-40">Generate full outfit preview</button>
+              <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setTryOnPhoto(e.target.files?.[0] || null)} className="max-w-full text-xs" aria-label="Upload a full-body photo" />
+              <label className="flex items-start gap-2 text-xs text-stone-600"><input type="checkbox" checked={photoConsent} onChange={(e) => setPhotoConsent(e.target.checked)} /> I consent to sending my photo and selected garment images to FASHN.</label>
               {!loggedIn && <Link href="/login?next=%2Ffashion-studio" className="text-xs underline">Sign in to use AI outfit try-on</Link>}
             </div>
+            <p role="status" aria-live="polite" className="mt-3 text-xs text-stone-600">{busy ? "Creating your full-outfit preview…" : !studioConfig?.multi_garment_ai_tryon ? "AI outfit try-on is currently unavailable." : selected.length < 2 ? "Select at least two garments to begin." : !tryOnPhoto ? "Upload your photo to create the preview." : !photoConsent ? "Give consent to start your preview." : outfitPreview.length ? "Your full-outfit preview is ready." : "Preparing your preview…"}</p>
             {outfitPreview.map((url) => <img key={url} src={url} alt="AI-generated complete outfit preview" className="mt-4 max-h-[620px] w-auto max-w-full object-contain" />)}
             {outfitJobs.length > 0 && <div className="mt-6 border-t border-stone-200 pt-4"><h4 className="text-xs uppercase tracking-widest">Your generated outfit previews</h4><div className="mt-3 grid gap-4 sm:grid-cols-2">{outfitJobs.map((job) => <article key={job.id} className="border border-stone-200 p-3"><p className="text-xs">{job.product_names.join(" + ")}</p><p className="mt-1 text-[10px] uppercase tracking-widest text-stone-500">{job.status} · {new Date(job.created_at).toLocaleString()}</p>{job.result_urls.map((url) => <img key={url} src={url} alt="Saved AI outfit preview" className="mt-3 max-h-80 w-auto max-w-full object-contain" />)}{(job.status === "pending" || job.status === "processing") && <button onClick={() => refreshOutfitJob(job.id)} className="mt-3 text-xs underline">Refresh preview</button>}{job.error && <p className="mt-2 text-xs text-red-700">{job.error}</p>}</article>)}</div></div>}
             <p className="mt-3 text-[11px] leading-5 text-stone-500">AI-generated visual simulation only; not a reliable representation of garment fit, measurements or colour. Your original photo is sent to FASHN for this request and is not saved by LarkTribe.</p>
