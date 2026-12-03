@@ -110,8 +110,8 @@ class FashionStudioConfigView(views.APIView):
             "catalogue_stylist": True,
             "qr_product_discovery": True,
             "curated_ar_scenes": True,
-            "multi_garment_ai_tryon": bool(settings.FASHN_API_KEY and settings.FASHN_AGENT_ENABLED),
-            "multi_garment_note": "Multi-item outfit try-on uses the experimental FASHN Agent and is opt-in via FASHN_AGENT_ENABLED=true. It can consume provider credits. Single-item try-on remains unchanged.",
+            "multi_garment_ai_tryon": bool(settings.FASHN_API_KEY and settings.FASHN_AGENT_ENABLED and settings.FASHN_WEBHOOK_SECRET),
+            "multi_garment_note": "Full-outfit previews use FASHN Agent Images. The provider currently labels this API experimental and charges credits for generated outputs. Results are copied into LarkTribe storage; customer photo consent is required.",
             "physical_rfid_mirror": False,
         })
 
@@ -310,8 +310,8 @@ class OutfitTryOnCreateView(views.APIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request):
-        if not settings.FASHN_API_KEY or not settings.FASHN_AGENT_ENABLED:
-            raise ValidationError("Multi-item AI try-on is not configured for this store.")
+        if not settings.FASHN_API_KEY or not settings.FASHN_AGENT_ENABLED or not settings.FASHN_WEBHOOK_SECRET:
+            raise ValidationError("Multi-item AI try-on is not fully configured for this store.")
         if str(request.data.get("consent", "")).lower() not in ("true", "1", "yes"):
             raise ValidationError("Consent is required before processing your photo.")
         try:
@@ -405,6 +405,14 @@ class OutfitTryOnCreateView(views.APIView):
             "credits_used": job.credits_used,
             "created_at": job.created_at.isoformat(),
         }
+
+
+class OutfitTryOnListView(views.APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        jobs = OutfitTryOnJob.objects.filter(user_id=request.user.id)[:20]
+        return Response([OutfitTryOnCreateView.serialize(job) for job in jobs])
 
 
 class OutfitTryOnWebhookView(views.APIView):
