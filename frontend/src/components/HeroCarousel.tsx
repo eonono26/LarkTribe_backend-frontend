@@ -73,12 +73,7 @@ export default function HeroCarousel({
 
   return (
     <section
-      className="
-        relative
-        w-full
-        overflow-hidden
-        bg-white
-      "
+      className="lt-hero-shell relative w-full overflow-hidden bg-white"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onTouchStart={(event) => {
@@ -116,16 +111,7 @@ export default function HeroCarousel({
           the section background underneath it.
           ===================================================== */}
       <div
-        className="
-          relative
-          w-full
-          aspect-[16/6]
-          sm:aspect-[16/6]
-          md:aspect-[16/6]
-          lg:aspect-[16/6]
-          xl:aspect-[16/6]
-          overflow-hidden
-        "
+        className="lt-hero-frame relative w-full aspect-[16/6] overflow-hidden"
       >
         {slides.map((campaign, i) => {
           const isActive = i === activeIndex;
