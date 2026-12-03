@@ -1,3 +1,6 @@
+import requests
+from django.conf import settings
+from django.utils import timezone
 from django.shortcuts import get_object_or_404
 from rest_framework import permissions, status, views
 from rest_framework.exceptions import ValidationError
@@ -5,8 +8,9 @@ from rest_framework.response import Response
 
 from catalog.models import Product
 from catalog.serializers import ProductListSerializer
-from .models import ARScene, OutfitBoard, WardrobeItem
+from .models import ARScene, OutfitBoard, OutfitTryOnJob, WardrobeItem
 from .serializers import ARSceneSerializer, OutfitBoardSerializer, WardrobeItemSerializer
+from tryon.views import _garment_data_uri, _upload_data_uri
 
 
 def _products(ids, request):
@@ -30,8 +34,8 @@ class FashionStudioConfigView(views.APIView):
             "catalogue_stylist": True,
             "qr_product_discovery": True,
             "curated_ar_scenes": True,
-            "multi_garment_ai_tryon": False,
-            "multi_garment_note": "Multi-garment generation is not enabled until the configured try-on provider supports a verified multi-garment request. Single-item try-on remains available.",
+            "multi_garment_ai_tryon": bool(settings.FASHN_API_KEY and settings.FASHN_AGENT_ENABLED),
+            "multi_garment_note": "Multi-item outfit try-on uses the experimental FASHN Agent and is opt-in via FASHN_AGENT_ENABLED=true. It can consume provider credits. Single-item try-on remains unchanged.",
             "physical_rfid_mirror": False,
         })
 
@@ -192,3 +196,117 @@ class PublicOutfitView(views.APIView):
             **OutfitBoardSerializer(board).data,
             "products": _product_data(_products(board.product_ids, request), request),
         })
+
+
+class OutfitTryOnCreateView(views.APIView):
+    """Opt-in async multi-garment generation via FASHN Agent; separate from stable v1.6."""
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request):
+        if not settings.FASHN_API_KEY or not settings.FASHN_AGENT_ENABLED:
+            raise ValidationError("Multi-item AI try-on is not enabled by the store yet.")
+        if str(request.data.get("consent", "")).lower() not in ("true", "1", "yes"):
+            raise ValidationError("Consent is required before processing your photo.")
+        try:
+            raw_ids = request.data.get("product_ids", [])
+            if isinstance(raw_ids, str):
+                import json
+                raw_ids = json.loads(raw_ids)
+            product_ids = list(dict.fromkeys(int(value) for value in raw_ids))
+        except (TypeError, ValueError):
+            raise ValidationError("Choose valid catalogue products.")
+        if not 2 <= len(product_ids) <= 5:
+            raise ValidationError("Choose between 2 and 5 garments for a complete outfit.")
+        if OutfitTryOnJob.objects.filter(user_id=request.user.id, created_at__date=timezone.localdate()).count() >= 3:
+            raise ValidationError("You have reached today's 3 multi-item outfit try-on limit.")
+        photo = request.FILES.get("photo")
+        if not photo:
+            raise ValidationError("Upload a full-body photo first.")
+        images = [_upload_data_uri(photo)]
+        products = _products(product_ids, request)
+        if len(products) != len(product_ids):
+            raise ValidationError("One or more selected products are unavailable.")
+        for product in products:
+            garment, _ = _garment_data_uri(product.id)
+            images.append(garment)
+        prompt = (
+            "Create one realistic full-body virtual fashion try-on. Image 1 is the customer's own person photo. "
+            "Images 2 onward are the exact selected LarkTribe garments. Dress the person in a coordinated complete outfit "
+            "using all selected garments together, not as separate looks. Preserve the person's identity, face, body shape, "
+            "skin tone, pose and original framing. Keep the garment colours, silhouette, patterns and visible details faithful "
+            "to the reference product photos. Do not add unrelated clothing, logos, accessories or text. Use a clean neutral background."
+        )
+        try:
+            response = requests.post(
+                "https://api.fashn.ai/v1/agent/images/run",
+                json={"prompt": prompt, "images": images, "aspect_ratio": "3:4", "generation_mode": "balanced"},
+                headers={"Authorization": f"Bearer {settings.FASHN_API_KEY}", "Content-Type": "application/json"},
+                timeout=45,
+            )
+            data = response.json()
+        except (requests.RequestException, ValueError) as exc:
+            raise ValidationError("The outfit try-on service is temporarily unavailable.") from exc
+        if not response.ok or not data.get("id"):
+            error = data.get("error") if isinstance(data, dict) else None
+            if isinstance(error, dict):
+                error = error.get("message") or error.get("name")
+            raise ValidationError(str(error or "The outfit try-on could not be started."))
+        job = OutfitTryOnJob.objects.create(
+            user_id=request.user.id,
+            provider_run_id=data["id"],
+            product_ids=[p.id for p in products],
+            product_names=[p.name for p in products],
+            status=OutfitTryOnJob.Status.PENDING,
+        )
+        return Response(self.serialize(job), status=status.HTTP_201_CREATED)
+
+    @staticmethod
+    def serialize(job):
+        return {
+            "id": job.id,
+            "status": job.status,
+            "product_ids": job.product_ids,
+            "product_names": job.product_names,
+            "result_urls": job.result_urls,
+            "error": job.error,
+            "credits_used": job.credits_used,
+            "created_at": job.created_at.isoformat(),
+        }
+
+
+class OutfitTryOnDetailView(views.APIView):
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request, pk):
+        job = get_object_or_404(OutfitTryOnJob, pk=pk, user_id=request.user.id)
+        if job.status in (OutfitTryOnJob.Status.PENDING, OutfitTryOnJob.Status.PROCESSING):
+            try:
+                response = requests.get(
+                    f"https://api.fashn.ai/v1/agent/status/{job.provider_run_id}",
+                    headers={"Authorization": f"Bearer {settings.FASHN_API_KEY}"},
+                    timeout=20,
+                )
+                data = response.json()
+                if response.ok:
+                    provider_status = data.get("status")
+                    if provider_status == "processing":
+                        job.status = OutfitTryOnJob.Status.PROCESSING
+                    elif provider_status == "completed":
+                        urls = []
+                        for prediction in data.get("predictions") or []:
+                            if prediction.get("status") == "completed":
+                                urls.extend(prediction.get("results") or [])
+                        job.result_urls = urls
+                        job.credits_used = int(data.get("credits_used") or 0)
+                        job.status = OutfitTryOnJob.Status.DONE if urls else OutfitTryOnJob.Status.FAILED
+                        if not urls:
+                            job.error = "The provider completed without returning an image."
+                    elif provider_status == "failed":
+                        error = data.get("error") or {}
+                        job.error = str(error.get("message") or error.get("name") or "The outfit preview failed.")
+                        job.credits_used = int(data.get("credits_used") or 0)
+                        job.status = OutfitTryOnJob.Status.FAILED
+                    job.save(update_fields=["status", "result_urls", "credits_used", "error"])
+            except (requests.RequestException, ValueError, TypeError):
+                pass
+        return Response(OutfitTryOnCreateView.serialize(job))
