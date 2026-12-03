@@ -382,7 +382,6 @@ export default function FashionStudioPage() {
     </main>
   );
 }
-}
 
 function ProductTile({ product, selected, onSelect, onWardrobe }: { product: ProductListItem; selected: boolean; onSelect: () => void; onWardrobe: () => void }) {
   return <article className="group min-w-0">
