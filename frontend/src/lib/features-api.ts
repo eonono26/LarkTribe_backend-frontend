@@ -141,7 +141,7 @@ export const features = {
   arScenes: (marker?: string) => req<Array<{ id: number; title: string; slug: string; description: string; product_id: number | null; marker_code: string; model_url: string; video_url: string; poster_url: string; cta_label: string }>>(
     `/fashion-studio/ar/scenes/${marker ? `?marker=${encodeURIComponent(marker)}` : ""}`
   ),
-  qrResolve: (code: string) => req<{ product: ProductListItem; product_url: string; ar_available: boolean }>(
+  qrResolve: (code: string) => req<{ type: "product" | "ar_scene"; product?: ProductListItem; product_url?: string; ar_available?: boolean; scene?: { id: number; title: string; slug: string; description: string; model_url: string; video_url: string; poster_url: string; cta_label: string; marker_code: string } }>(
     `/fashion-studio/qr/resolve/?code=${encodeURIComponent(code)}`
   ),
   studioSearch: (query: string) => req<{ results: ProductListItem[] }>(
