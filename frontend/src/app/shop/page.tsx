@@ -79,7 +79,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const activeFilterCount = ["gender", "age_group", "price_range", "size", "category", "brand", "on_sale"].filter((k) => params[k]).length;
 
   return (
-    <main className="bg-white page-shell text-black min-h-screen">
+    <main className="spatial-atelier bg-white page-shell text-black min-h-screen">
       {/* Slim department band — image only for adult depts */}
       {/* {isAdultDept && (
         <div className="relative h-40 lg:h-56 overflow-hidden">
