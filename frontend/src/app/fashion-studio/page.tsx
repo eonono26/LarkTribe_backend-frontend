@@ -9,6 +9,7 @@ import ModelViewer from "@/components/ModelViewer";
 
 type WardrobeEntry = { id: number; product_id: number; color: string; note: string; product: ProductListItem };
 type OutfitEntry = { id: number; name: string; description: string; product_ids: number[]; is_public: boolean; share_token: string | null; products: ProductListItem[] };
+type OutfitTryOnJob = { id: number; status: "pending" | "processing" | "done" | "failed"; product_ids: number[]; product_names: string[]; result_urls: string[]; error: string; credits_used: number; created_at: string };
 type Scene = { id: number; title: string; slug: string; description: string; product_id: number | null; product_slug?: string | null; marker_code: string; model_url: string; model_usdz_url: string; video_url: string; poster_url: string; cta_label: string };
 
 export default function FashionStudioPage() {
@@ -18,6 +19,7 @@ export default function FashionStudioPage() {
   const [selected, setSelected] = useState<ProductListItem[]>([]);
   const [wardrobe, setWardrobe] = useState<WardrobeEntry[]>([]);
   const [outfits, setOutfits] = useState<OutfitEntry[]>([]);
+  const [outfitJobs, setOutfitJobs] = useState<OutfitTryOnJob[]>([]);
   const [scenes, setScenes] = useState<Scene[]>([]);
   const [name, setName] = useState("My outfit");
   const [occasion, setOccasion] = useState("Everyday");
@@ -40,9 +42,10 @@ export default function FashionStudioPage() {
 
   const refreshPersonal = useCallback(async () => {
     if (!isLoggedIn()) return;
-    const [w, o] = await Promise.all([features.wardrobe(), features.outfits()]);
+    const [w, o, jobs] = await Promise.all([features.wardrobe(), features.outfits(), features.outfitTryOnJobs()]);
     setWardrobe(w);
     setOutfits(o);
+    setOutfitJobs(jobs);
   }, []);
 
   useEffect(() => {
@@ -160,15 +163,29 @@ export default function FashionStudioPage() {
       form.append("product_ids", JSON.stringify(selected.map((p) => Number(p.id))));
       form.append("consent", "true");
       let job = await features.outfitTryOnCreate(form);
+      setOutfitJobs((items) => [job, ...items.filter((item) => item.id !== job.id)]);
       for (let i = 0; i < 180 && (job.status === "pending" || job.status === "processing"); i++) {
         await new Promise((resolve) => setTimeout(resolve, 10000));
         job = await features.outfitTryOnGet(job.id);
+        setOutfitJobs((items) => [job, ...items.filter((item) => item.id !== job.id)]);
       }
       if (job.status !== "done" || !job.result_urls.length) throw new Error(job.error || "Your preview is still processing. Please return to Fashion Studio and refresh your job status.");
       setOutfitPreview(job.result_urls);
+      setOutfitJobs((items) => [job, ...items.filter((item) => item.id !== job.id)]);
       setMessage(`Outfit preview ready. Provider credits used: ${job.credits_used}.`);
     } catch (err) { setMessage(err instanceof Error ? err.message : "Multi-item try-on failed."); }
     finally { setBusy(false); }
+  }
+
+  async function refreshOutfitJob(id: number) {
+    try {
+      const job = await features.outfitTryOnGet(id);
+      setOutfitJobs((items) => [job, ...items.filter((item) => item.id !== job.id)]);
+      if (job.status === "done") setOutfitPreview(job.result_urls);
+      if (job.status === "failed") setMessage(job.error || "The outfit preview failed.");
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : "Could not refresh the outfit preview.");
+    }
   }
 
   async function getStyling() {
@@ -247,6 +264,7 @@ export default function FashionStudioPage() {
               <button onClick={runOutfitTryOn} disabled={busy || !studioConfig?.multi_garment_ai_tryon || selected.length < 2 || !tryOnPhoto || !photoConsent} className="bg-black px-5 py-3 text-xs uppercase tracking-widest text-white disabled:opacity-40">Generate full outfit preview</button>
             </div>
             {outfitPreview.map((url) => <img key={url} src={url} alt="AI-generated complete outfit preview" className="mt-4 max-h-[620px] w-auto max-w-full object-contain" />)}
+            {outfitJobs.length > 0 && <div className="mt-6 border-t border-stone-200 pt-4"><h4 className="text-xs uppercase tracking-widest">Your generated outfit previews</h4><div className="mt-3 grid gap-4 sm:grid-cols-2">{outfitJobs.map((job) => <article key={job.id} className="border border-stone-200 p-3"><p className="text-xs">{job.product_names.join(" + ")}</p><p className="mt-1 text-[10px] uppercase tracking-widest text-stone-500">{job.status} · {new Date(job.created_at).toLocaleString()}</p>{job.result_urls.map((url) => <img key={url} src={url} alt="Saved AI outfit preview" className="mt-3 max-h-80 w-auto max-w-full object-contain" />)}{(job.status === "pending" || job.status === "processing") && <button onClick={() => refreshOutfitJob(job.id)} className="mt-3 text-xs underline">Refresh preview</button>}{job.error && <p className="mt-2 text-xs text-red-700">{job.error}</p>}</article>)}</div></div>}
             <p className="mt-3 text-[11px] leading-5 text-stone-500">AI-generated visual simulation only; not a reliable representation of garment fit, measurements or colour. Your original photo is sent to FASHN for this request and is not saved by LarkTribe.</p>
           </div>
           {selected.length > 0 && <div className="mt-4 flex flex-wrap gap-2">{selected.map((p) => <button key={p.id} onClick={() => toggleProduct(p)} className="border border-stone-300 bg-white px-3 py-2 text-xs">{p.name} ×</button>)}</div>}
