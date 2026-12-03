@@ -9,7 +9,8 @@ import ModelViewer from "@/components/ModelViewer";
 
 type WardrobeEntry = { id: number; product_id: number; color: string; note: string; product: ProductListItem };
 type OutfitEntry = { id: number; name: string; description: string; product_ids: number[]; is_public: boolean; share_token: string | null; products: ProductListItem[] };
-type OutfitTryOnJob = { id: number; status: "pending" | "processing" | "done" | "failed"; product_ids: number[]; product_names: string[]; result_urls: string[]; error: string; credits_used: number; created_at: string };
+type OutfitTryOnResult = { product_id: number; product_name: string; status: string; result_url: string; error: string };
+type OutfitTryOnJob = { id: number; status: "pending" | "processing" | "done" | "failed"; product_ids: number[]; product_names: string[]; results?: OutfitTryOnResult[]; result_urls: string[]; error: string; credits_used: number; created_at: string };
 type Scene = { id: number; title: string; slug: string; description: string; product_id: number | null; product_slug?: string | null; marker_code: string; model_url: string; model_usdz_url: string; video_url: string; poster_url: string; cta_label: string };
 
 export default function FashionStudioPage() {
@@ -176,7 +177,7 @@ export default function FashionStudioPage() {
       let job = await features.outfitTryOnCreate(form);
       setOutfitJobs((items) => [job, ...items.filter((item) => item.id !== job.id)]);
       for (let i = 0; i < 180 && (job.status === "pending" || job.status === "processing"); i++) {
-        await new Promise((resolve) => setTimeout(resolve, 10000));
+        await new Promise((resolve) => setTimeout(resolve, 2000));
         job = await features.outfitTryOnGet(job.id);
         setOutfitJobs((items) => [job, ...items.filter((item) => item.id !== job.id)]);
       }
@@ -292,16 +293,16 @@ export default function FashionStudioPage() {
           </div>
           <div className="mt-8 border border-stone-200 bg-white p-4 sm:p-6">
             <p className="text-[10px] uppercase tracking-widest text-stone-500">AI outfit try-on · Provider credits apply</p>
-            <h3 className="mt-2 font-editorial text-2xl">Try the complete outfit on your photo</h3>
-            <p className="mt-2 text-sm leading-6 text-stone-600">{studioConfig?.multi_garment_note || "Checking multi-item try-on availability…"}</p>
+            <h3 className="mt-2 font-editorial text-2xl">See yourself wearing every piece</h3>
+            <p className="mt-2 text-sm leading-6 text-stone-600">{studioConfig?.multi_garment_note || "Checking AI try-on availability…"}</p>
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setTryOnPhoto(e.target.files?.[0] || null)} className="max-w-full text-xs" aria-label="Upload a full-body photo" />
               <label className="flex items-start gap-2 text-xs text-stone-600"><input type="checkbox" checked={photoConsent} onChange={(e) => setPhotoConsent(e.target.checked)} /> I consent to sending my photo and selected garment images to FASHN.</label>
               {!loggedIn && <Link href="/login?next=%2Ffashion-studio" className="text-xs underline">Sign in to use AI outfit try-on</Link>}
             </div>
-            <p role="status" aria-live="polite" className="mt-3 text-xs text-stone-600">{busy ? "Creating your full-outfit preview…" : !studioConfig?.multi_garment_ai_tryon ? "AI outfit try-on is currently unavailable." : selected.length < 2 ? "Select at least two garments to begin." : !tryOnPhoto ? "Upload your photo to create the preview." : !photoConsent ? "Give consent to start your preview." : outfitPreview.length ? "Your full-outfit preview is ready." : "Preparing your preview…"}</p>
-            {outfitPreview.map((url) => <img key={url} src={url} alt="AI-generated complete outfit preview" className="mt-4 max-h-[620px] w-auto max-w-full object-contain" />)}
-            {outfitJobs.length > 0 && <div className="mt-6 border-t border-stone-200 pt-4"><h4 className="text-xs uppercase tracking-widest">Your generated outfit previews</h4><div className="mt-3 grid gap-4 sm:grid-cols-2">{outfitJobs.map((job) => <article key={job.id} className="border border-stone-200 p-3"><p className="text-xs">{job.product_names.join(" + ")}</p><p className="mt-1 text-[10px] uppercase tracking-widest text-stone-500">{job.status} · {new Date(job.created_at).toLocaleString()}</p>{job.result_urls.map((url) => <img key={url} src={url} alt="Saved AI outfit preview" className="mt-3 max-h-80 w-auto max-w-full object-contain" />)}{(job.status === "pending" || job.status === "processing") && <button onClick={() => refreshOutfitJob(job.id)} className="mt-3 text-xs underline">Refresh preview</button>}{job.error && <p className="mt-2 text-xs text-red-700">{job.error}</p>}</article>)}</div></div>}
+            <p role="status" aria-live="polite" className="mt-3 text-xs text-stone-600">{busy ? `Creating ${selected.length} individual product previews in parallel…` : !studioConfig?.multi_garment_ai_tryon ? "AI try-on is currently unavailable." : selected.length < 2 ? "Select at least two products. You will receive one separate image per product." : !tryOnPhoto ? "Upload your photo to see yourself wearing each selected product." : !photoConsent ? "Give consent to start your previews." : outfitPreview.length ? "Your individual product previews are ready." : "Preparing your individual previews…"}</p>
+            {outfitPreview.filter(Boolean).map((url, index) => <img key={`${url}-${index}`} src={url} alt={`AI try-on preview ${index + 1}`} className="mt-4 max-h-[620px] w-auto max-w-full object-contain" />)}
+            {outfitJobs.length > 0 && <div className="mt-6 border-t border-stone-200 pt-4"><h4 className="text-xs uppercase tracking-widest">Your generated outfit previews</h4><div className="mt-3 grid gap-4 sm:grid-cols-2">{outfitJobs.map((job) => <article key={job.id} className="border border-stone-200 p-3"><p className="text-xs">{job.product_names.join(" + ")}</p><p className="mt-1 text-[10px] uppercase tracking-widest text-stone-500">{job.status} · {new Date(job.created_at).toLocaleString()}</p>{job.results?.length ? <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">{job.results.map((result, index) => <div key={`${job.id}-${result.product_id}`} className="min-w-0"><p className="mb-2 text-[10px]">{result.product_name}</p>{result.result_url ? <img src={result.result_url} alt={`You wearing ${result.product_name}`} className="aspect-[3/4] w-full object-contain bg-stone-50" /> : <div className="flex aspect-[3/4] items-center justify-center bg-stone-50 p-2 text-center text-[10px] text-stone-500">{result.status === "failed" ? result.error || "Preview failed" : "Generating preview…"}</div>}</div>)}</div> : job.result_urls.filter(Boolean).map((url) => <img key={url} src={url} alt="Saved AI outfit preview" className="mt-3 max-h-80 w-auto max-w-full object-contain" />)}{(job.status === "pending" || job.status === "processing") && <button onClick={() => refreshOutfitJob(job.id)} className="mt-3 text-xs underline">Refresh preview</button>}{job.error && <p className="mt-2 text-xs text-red-700">{job.error}</p>}</article>)}</div></div>}
             <p className="mt-3 text-[11px] leading-5 text-stone-500">AI-generated visual simulation only; not a reliable representation of garment fit, measurements or colour. Your original photo is sent to FASHN for this request and is not saved by LarkTribe.</p>
           </div>
           {selected.length > 0 && <div className="mt-4 flex flex-wrap gap-2">{selected.map((p) => <button key={p.id} onClick={() => toggleProduct(p)} className="border border-stone-300 bg-white px-3 py-2 text-xs">{p.name} ×</button>)}</div>}
@@ -356,7 +357,7 @@ export default function FashionStudioPage() {
             {!scenes.length && <p className="mt-4 text-sm text-stone-500">No AR campaign scenes have been published yet.</p>}
           </div>
         </section>
-        <p className="border-t border-stone-200 pt-5 text-xs leading-6 text-stone-500">AI try-on previews are visual simulations, not size or fit guarantees. The existing single-product try-on and product AR viewer remain available on product pages. Multi-garment AI previews use the FASHN Agent and require customer photo consent. AI previews are visual simulations, not fit guarantees.</p>
+        <p className="border-t border-stone-200 pt-5 text-xs leading-6 text-stone-500">AI try-on previews are visual simulations, not size or fit guarantees. The existing single-product try-on and product AR viewer remain available on product pages. Individual product previews use FASHN Virtual Try-On and require customer photo consent. AI previews are visual simulations, not fit guarantees.</p>
       </div>
     </main>
   );
