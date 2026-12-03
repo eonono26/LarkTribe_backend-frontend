@@ -292,6 +292,8 @@ PICKUP_POINT_OPENING_HOURS = os.environ.get("PICKUP_POINT_OPENING_HOURS", "")
 # FASHN virtual try-on is enabled only when its server-side API key is set.
 FASHN_API_KEY = os.environ.get("FASHN_API_KEY", "")
 FASHN_MODEL = os.environ.get("FASHN_MODEL", "tryon-v1.6")
+# Experimental multi-item outfit try-on is opt-in to protect provider credits.
+FASHN_AGENT_ENABLED = os.environ.get("FASHN_AGENT_ENABLED", "False").lower() in ("1", "true", "yes")
 
 # Optional LLM fallback for the storefront assistant (server-side key only).
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
