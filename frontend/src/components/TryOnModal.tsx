@@ -51,8 +51,6 @@ export default function TryOnModal({ product, initialColor, onClose }: Props) {
     cancelled.current = false;
     setLoggedIn(isLoggedIn());
     features.tryOnConfig().then((value) => { if (!cancelled.current) setCfg(value); }).catch(() => {});
-    if (isLoggedIn()) {
-    }
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
     window.addEventListener("keydown", onKey);
     document.body.style.overflow = "hidden";
