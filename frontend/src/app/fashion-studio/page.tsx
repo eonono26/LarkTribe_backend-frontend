@@ -267,10 +267,11 @@ export default function FashionStudioPage() {
 
   return (
     <main className="min-h-screen bg-[#f8f6f2] text-[#1b1916]">
-      <header className="border-b border-stone-200 px-5 py-12 sm:px-10">
-        <p className="text-[10px] uppercase tracking-[.28em] text-stone-500">LarkTribe · Digital fashion experience</p>
-        <h1 className="mt-3 font-editorial text-4xl sm:text-6xl">Fashion Studio</h1>
-        <p className="mt-4 max-w-2xl text-sm leading-7 text-stone-600">Build looks from the live collection, keep a digital wardrobe, discover products through QR codes and explore curated AR moments.</p>
+      <header className="border-b border-stone-200 px-5 py-7 sm:px-10">
+        <div className="mx-auto flex max-w-7xl items-end justify-between gap-4">
+          <div><p className="text-[9px] uppercase tracking-[.3em] text-stone-500">LarkTribe / Studio</p><h1 className="mt-2 font-editorial text-4xl sm:text-5xl">The fitting room</h1></div>
+          <Link href="/shop" className="border-b border-black pb-1 text-[10px] uppercase tracking-widest">Shop collection</Link>
+        </div>
       </header>
 
       <div className="mx-auto max-w-7xl space-y-14 px-5 py-10 sm:px-10">
@@ -291,19 +292,34 @@ export default function FashionStudioPage() {
             <button onClick={saveOutfit} disabled={busy || !loggedIn || !selected.length} className="bg-black px-5 py-3 text-xs uppercase tracking-widest text-white disabled:opacity-40">Save outfit</button>
             {!loggedIn && <Link href="/login?next=%2Ffashion-studio" className="text-xs underline">Sign in to save your looks</Link>}
           </div>
-          <div className="mt-8 border border-stone-200 bg-white p-4 sm:p-6">
-            <p className="text-[10px] uppercase tracking-widest text-stone-500">AI outfit try-on · Provider credits apply</p>
-            <h3 className="mt-2 font-editorial text-2xl">See yourself wearing every piece</h3>
-            <p className="mt-2 text-sm leading-6 text-stone-600">{studioConfig?.multi_garment_note || "Checking AI try-on availability…"}</p>
-            <div className="mt-4 flex flex-wrap items-center gap-3">
-              <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setTryOnPhoto(e.target.files?.[0] || null)} className="max-w-full text-xs" aria-label="Upload a full-body photo" />
-              <label className="flex items-start gap-2 text-xs text-stone-600"><input type="checkbox" checked={photoConsent} onChange={(e) => setPhotoConsent(e.target.checked)} /> I consent to sending my photo and selected garment images to FASHN.</label>
-              {!loggedIn && <Link href="/login?next=%2Ffashion-studio" className="text-xs underline">Sign in to use AI outfit try-on</Link>}
+          <div className="mt-8 grid overflow-hidden border border-stone-200 bg-white lg:grid-cols-[.85fr_1.15fr]">
+            <div className="p-5 sm:p-7">
+              <p className="text-[9px] uppercase tracking-[.25em] text-stone-500">Virtual fitting room</p>
+              <h3 className="mt-2 font-editorial text-3xl">Your look, on you.</h3>
+              <p className="mt-2 text-xs text-stone-500">Choose 2–5 pieces, add your photo.</p>
+              <label className="mt-6 flex min-h-44 cursor-pointer flex-col items-center justify-center border border-dashed border-stone-300 bg-[#faf9f6] p-5 text-center transition hover:border-black">
+                <span className="text-3xl text-stone-400">＋</span>
+                <span className="mt-2 text-xs uppercase tracking-widest">{tryOnPhoto ? "Change photo" : "Add your photo"}</span>
+                <span className="mt-1 max-w-52 truncate text-[10px] text-stone-500">{tryOnPhoto?.name || "Full-length photo · JPG, PNG or WEBP"}</span>
+                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setTryOnPhoto(e.target.files?.[0] || null)} className="sr-only" aria-label="Upload a full-body photo" />
+              </label>
+              <label className="mt-4 flex items-start gap-2 text-[10px] leading-4 text-stone-500"><input type="checkbox" checked={photoConsent} onChange={(e) => setPhotoConsent(e.target.checked)} className="mt-0.5 accent-black" /> I agree to send my photo and selected items to FASHN for this try-on.</label>
+              <div className="mt-5 flex items-center justify-between gap-3">
+                <span className="text-[10px] uppercase tracking-widest text-stone-500">{selected.length} pieces selected</span>
+                <span className="text-[10px] text-stone-500">{busy ? "Creating your look…" : !studioConfig?.multi_garment_ai_tryon ? "Temporarily unavailable" : "Preview starts automatically"}</span>
+              </div>
+              {!loggedIn && <Link href="/login?next=%2Ffashion-studio" className="mt-4 inline-block text-[10px] uppercase tracking-widest underline">Sign in to try on</Link>}
             </div>
-            <p role="status" aria-live="polite" className="mt-3 text-xs text-stone-600">{busy ? `Creating ${selected.length} individual product previews in parallel…` : !studioConfig?.multi_garment_ai_tryon ? "AI try-on is currently unavailable." : selected.length < 2 ? "Select at least two products. You will receive one separate image per product." : !tryOnPhoto ? "Upload your photo to see yourself wearing each selected product." : !photoConsent ? "Give consent to start your previews." : outfitPreview.length ? "Your individual product previews are ready." : "Preparing your individual previews…"}</p>
-            
-            {outfitJobs.length > 0 && <div className="mt-6 border-t border-stone-200 pt-4"><h4 className="text-xs uppercase tracking-widest">Your individual product previews</h4><div className="mt-3 grid gap-4 sm:grid-cols-2">{outfitJobs.map((job) => <article key={job.id} className="border border-stone-200 p-3"><p className="text-xs">{job.results?.length ? `${job.results.length} separate product previews` : job.product_names.join(" + ")}</p><p className="mt-1 text-[10px] uppercase tracking-widest text-stone-500">{job.status} · {new Date(job.created_at).toLocaleString()}</p>{job.results?.length ? <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">{job.results.map((result, index) => <div key={`${job.id}-${result.product_id}`} className="min-w-0"><p className="mb-2 text-[10px]">{result.product_name}</p>{result.result_url ? <img src={result.result_url} alt={`You wearing ${result.product_name}`} className="aspect-[3/4] w-full object-contain bg-stone-50" /> : <div className="flex aspect-[3/4] items-center justify-center bg-stone-50 p-2 text-center text-[10px] text-stone-500">{result.status === "failed" ? result.error || "Preview failed" : "Generating preview…"}</div>}</div>)}</div> : job.result_urls.filter(Boolean).map((url) => <img key={url} src={url} alt="Saved AI outfit preview" className="mt-3 max-h-80 w-auto max-w-full object-contain" />)}{(job.status === "pending" || job.status === "processing") && <button onClick={() => refreshOutfitJob(job.id)} className="mt-3 text-xs underline">Refresh preview</button>}{job.error && <p className="mt-2 text-xs text-red-700">{job.error}</p>}</article>)}</div></div>}
-            <p className="mt-3 text-[11px] leading-5 text-stone-500">AI-generated visual simulation only; not a reliable representation of garment fit, measurements or colour. Your original photo is sent to FASHN for this request and is not saved by LarkTribe.</p>
+            <div className="border-t border-stone-200 bg-[#f5f3ef] p-4 sm:p-6 lg:border-l lg:border-t-0">
+              <div className="flex items-center justify-between"><p className="text-[9px] uppercase tracking-[.25em] text-stone-500">Your previews</p><span className="text-[9px] text-stone-400">AI fitting</span></div>
+              {outfitJobs.length ? <div className="mt-4 space-y-6">{outfitJobs.map((job) => <article key={job.id}>
+                <div className="mb-3 flex items-center justify-between"><span className="text-[10px] uppercase tracking-widest">{job.status === "done" ? "Look ready" : job.status === "failed" ? "Could not create look" : "Creating your look"}</span><span className="text-[9px] text-stone-500">{job.results?.filter((r) => r.result_url).length || 0}/{job.product_ids.length}</span></div>
+                {job.results?.length ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{job.results.map((result) => <div key={`${job.id}-${result.product_id}`} className="min-w-0"><div className="overflow-hidden bg-white">{result.result_url ? <img src={result.result_url} alt={`You wearing ${result.product_name}`} className="aspect-[3/4] w-full object-cover" /> : <div className="flex aspect-[3/4] items-center justify-center p-2 text-center text-[10px] text-stone-500">{result.status === "failed" ? "Try again later" : "Preparing…"}</div>}</div><p className="mt-2 line-clamp-1 text-[9px] uppercase tracking-wide">{result.product_name}</p></div>)}</div> : <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{job.product_names.map((productName) => <div key={productName} className="aspect-[3/4] animate-pulse bg-stone-200" />)}</div>}
+                {(job.status === "pending" || job.status === "processing") && <button onClick={() => refreshOutfitJob(job.id)} className="mt-3 text-[9px] uppercase tracking-widest underline">Refresh</button>}
+                {job.error && <p className="mt-2 text-xs text-red-700">{job.error}</p>}
+              </article>)}</div> : <div className="flex min-h-64 flex-col items-center justify-center text-center"><div className="grid w-full max-w-xs grid-cols-3 gap-2">{[0,1,2].map((n) => <div key={n} className="aspect-[3/4] bg-[#e9e6e0]" />)}</div><p className="mt-5 text-[10px] uppercase tracking-widest text-stone-500">Your look will appear here</p></div>}
+            </div>
+            <p className="border-t border-stone-200 px-5 py-3 text-[9px] leading-4 text-stone-400 lg:col-span-2">AI-generated styling preview. Garment fit, measurements and colour may vary.</p>
           </div>
           {selected.length > 0 && <div className="mt-4 flex flex-wrap gap-2">{selected.map((p) => <button key={p.id} onClick={() => toggleProduct(p)} className="border border-stone-300 bg-white px-3 py-2 text-xs">{p.name} ×</button>)}</div>}
         </section>
@@ -364,13 +380,13 @@ export default function FashionStudioPage() {
 }
 
 function ProductTile({ product, selected, onSelect, onWardrobe }: { product: ProductListItem; selected: boolean; onSelect: () => void; onWardrobe: () => void }) {
-  return <article className="min-w-0">
-    <Link href={`/product/${product.slug}`} className="block bg-stone-100">{product.image_url && <img src={product.image_url} alt={product.name} className="aspect-[3/4] w-full object-cover" />}</Link>
-    <p className="mt-2 line-clamp-1 text-xs">{product.name}</p>
-    <p className="mt-1 text-xs text-stone-500">KES {product.price}</p>
-    <div className="mt-2 flex flex-wrap gap-2">
-      <button onClick={onSelect} className={`border px-2 py-1 text-[9px] uppercase tracking-wider ${selected ? "border-black bg-black text-white" : "border-stone-300"}`}>{selected ? "Selected" : "Add to outfit"}</button>
-      <button onClick={onWardrobe} className="px-1 py-1 text-[9px] uppercase tracking-wider underline">Wardrobe +</button>
+  return <article className="group min-w-0">
+    <div className="relative overflow-hidden bg-[#efede8]">
+      <Link href={`/product/${product.slug}`} className="block">{product.image_url && <img src={product.image_url} alt={product.name} className="aspect-[3/4] w-full object-cover transition duration-500 group-hover:scale-[1.025]" />}</Link>
+      <button onClick={onSelect} aria-label={selected ? "Remove from outfit" : "Add to outfit"} className={`absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full text-xl shadow-sm transition ${selected ? "bg-black text-white" : "bg-white text-black hover:bg-black hover:text-white"}`}>{selected ? "✓" : "+"}</button>
+      <button onClick={onWardrobe} aria-label="Save to wardrobe" className="absolute left-3 top-3 flex h-8 w-8 items-center justify-center rounded-full bg-white/90 text-sm">♡</button>
     </div>
+    <p className="mt-2 line-clamp-1 text-[10px] uppercase tracking-wide">{product.name}</p>
+    <p className="mt-1 text-[11px] text-stone-600">KES {product.price}</p>
   </article>;
 }
