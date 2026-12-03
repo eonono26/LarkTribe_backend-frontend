@@ -46,7 +46,14 @@ export async function loadStore(): Promise<StoreWing[]> {
         Promise.all([1, 2, 3, 4, 5].map((n) => api.products({ department: d.slug, page: String(n) }).then((r) => r.results).catch(() => [] as ProductListItem[]))),
       ]);
       const seen = new Set<number>();
-      const products = pages.flat().filter((p) => (seen.has(Number(p.id)) ? false : (seen.add(Number(p.id)), true)) && (p.image || p.image_url));
+      const products = pages.flat().filter((p) => {
+        if (seen.has(Number(p.id))) return false;
+        seen.add(Number(p.id));
+        const generated = (p.ar_assets || []).some((asset) => ["succeeded", "completed"].includes(String(asset.status).toLowerCase()) && Boolean(asset.model_glb_url));
+        const glb = p.model_glb_url || p.model_3d_url || "";
+        const status = String(p.ar_generation_status || "").toLowerCase();
+        return Boolean(glb) && (generated || p.has_3d === true || status === "completed" || status === "succeeded");
+      });
       const groups = new Map<string, ProductListItem[]>();
       products.forEach((p) => { const k = p.category_name || "More"; groups.set(k, [...(groups.get(k) || []), p]); });
       const rank = (name: string) => { const i = cats.findIndex((c) => c.name === name); return i === -1 ? 999 : i; };
