@@ -45,13 +45,13 @@ export default function Footer() {
   if (pathname.startsWith("/admin") || pathname.startsWith("/vendor") || pathname.startsWith("/driver")) return null;
 
   return (
-    <footer className="border-t hair bg-white pb-safe">
-      <div className="page-x py-10 md:py-14 grid gap-8 md:grid-cols-[1.4fr_1fr_1fr]">
+    <footer className="lt-footer border-t hair bg-white pb-safe">
+      <div className="lt-footer-main page-x py-10 md:py-14 grid gap-8 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <Link href="/" aria-label="LarkTribe home" className="inline-flex min-h-10 items-center">
             {logoUrl ? <img src={logoUrl} alt="LarkTribe" className="max-h-12 max-w-[190px] object-contain" /> : <span className="tracking-[0.22em] uppercase text-xl" style={{ fontFamily: "var(--font-display)" }}>LarkTribe</span>}
           </Link>
-          <p className="t-body text-[var(--color-stone)] mt-4 max-w-sm">Hear when the rail changes. New pieces, first.</p>
+          <p className="t-body text-[var(--color-stone)] mt-4 max-w-sm">Thoughtful pieces for every generation. Discover a more considered way to dress.</p>
           <Newsletter />
           {social && Object.values(social).some(Boolean) && (
             <nav aria-label="Social media" className="mt-5 flex flex-wrap gap-4">
@@ -72,7 +72,7 @@ export default function Footer() {
           </nav>
         ))}
       </div>
-      <div className="page-x border-t hair py-6 flex flex-col sm:flex-row justify-between gap-3 t-label-sm text-[var(--color-stone)]">
+      <div className="lt-footer-bottom page-x border-t hair py-6 flex flex-col sm:flex-row justify-between gap-3 t-label-sm text-[var(--color-stone)]">
         <span>© {new Date().getFullYear()} LarkTribe</span>
         <span className="flex gap-6">
           <Link href="/privacy" className="hover:text-[var(--color-ink)]">Privacy</Link>
