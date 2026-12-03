@@ -27,7 +27,7 @@ export default function FashionStudioPage() {
   const [qrCode, setQrCode] = useState("");
   const [qrProduct, setQrProduct] = useState<ProductListItem | null>(null);
   const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);\n  const [studioConfig, setStudioConfig] = useState<{ multi_garment_ai_tryon: boolean; multi_garment_note: string } | null>(null);\n  const [tryOnPhoto, setTryOnPhoto] = useState<File | null>(null);\n  const [photoConsent, setPhotoConsent] = useState(false);\n  const [outfitPreview, setOutfitPreview] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);\n  const [scanning, setScanning] = useState(false);\n  const [studioConfig, setStudioConfig] = useState<{ multi_garment_ai_tryon: boolean; multi_garment_note: string } | null>(null);\n  const [tryOnPhoto, setTryOnPhoto] = useState<File | null>(null);\n  const [photoConsent, setPhotoConsent] = useState(false);\n  const [outfitPreview, setOutfitPreview] = useState<string[]>([]);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const frameRef = useRef<number>(0);
@@ -63,7 +63,7 @@ export default function FashionStudioPage() {
         return;
       }
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
-      streamRef.current = stream;
+      streamRef.current = stream;\n      setScanning(true);
       if (!videoRef.current) return;
       videoRef.current.srcObject = stream;
       await videoRef.current.play();
@@ -82,7 +82,7 @@ export default function FashionStudioPage() {
       };
       frameRef.current = requestAnimationFrame(scan);
     } catch {
-      setMessage("Camera access was unavailable. You can still enter the QR code manually.");
+      setScanning(false);\n      setMessage("Camera access was unavailable. You can still enter the QR code manually.");
     }
   }
 
@@ -249,8 +249,8 @@ export default function FashionStudioPage() {
             <p className="text-[10px] uppercase tracking-widest text-stone-500">05 · Scan to discover</p>
             <h2 className="mt-2 font-editorial text-3xl">QR fashion discovery</h2>
             <p className="mt-3 text-sm leading-6 text-stone-600">Scan a LarkTribe product QR code or paste its product URL / slug. Camera access is requested only when you start scanning.</p>
-            <button onClick={startScanner} className="mt-5 border border-black px-5 py-3 text-xs uppercase tracking-widest">Open camera scanner</button>
-            <video ref={videoRef} muted playsInline className="mt-4 max-h-64 w-full bg-black" />
+            <button onClick={scanning ? () => { setScanning(false); stopScanner(); } : startScanner} className="mt-5 border border-black px-5 py-3 text-xs uppercase tracking-widest">{scanning ? "Close camera scanner" : "Open camera scanner"}</button>
+            <video ref={videoRef} muted playsInline className={`mt-4 max-h-64 w-full bg-black ${scanning ? "" : "hidden"}`} />
             <form onSubmit={resolveQr} className="mt-4 flex gap-2">
               <input value={qrCode} onChange={(e) => setQrCode(e.target.value)} placeholder="Paste QR code or product slug" className="min-w-0 flex-1 border border-stone-300 bg-white px-3 py-3 text-sm" />
               <button disabled={busy} className="bg-black px-5 text-xs uppercase tracking-widest text-white">Find</button>
