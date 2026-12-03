@@ -9,7 +9,8 @@ import ModelViewer from "@/components/ModelViewer";
 
 type WardrobeEntry = { id: number; product_id: number; color: string; note: string; product: ProductListItem };
 type OutfitEntry = { id: number; name: string; description: string; product_ids: number[]; is_public: boolean; share_token: string | null; products: ProductListItem[] };
-type Scene = { id: number; title: string; slug: string; description: string; product_id: number | null; product_slug?: string | null; marker_code: string; model_url: string; video_url: string; poster_url: string; cta_label: string };
+type OutfitTryOnJob = { id: number; status: "pending" | "processing" | "done" | "failed"; product_ids: number[]; product_names: string[]; result_urls: string[]; error: string; credits_used: number; created_at: string };
+type Scene = { id: number; title: string; slug: string; description: string; product_id: number | null; product_slug?: string | null; marker_code: string; model_url: string; model_usdz_url: string; video_url: string; poster_url: string; cta_label: string };
 
 export default function FashionStudioPage() {
   const [loggedIn, setLoggedIn] = useState(false);
@@ -18,6 +19,7 @@ export default function FashionStudioPage() {
   const [selected, setSelected] = useState<ProductListItem[]>([]);
   const [wardrobe, setWardrobe] = useState<WardrobeEntry[]>([]);
   const [outfits, setOutfits] = useState<OutfitEntry[]>([]);
+  const [outfitJobs, setOutfitJobs] = useState<OutfitTryOnJob[]>([]);
   const [scenes, setScenes] = useState<Scene[]>([]);
   const [name, setName] = useState("My outfit");
   const [occasion, setOccasion] = useState("Everyday");
@@ -40,9 +42,10 @@ export default function FashionStudioPage() {
 
   const refreshPersonal = useCallback(async () => {
     if (!isLoggedIn()) return;
-    const [w, o] = await Promise.all([features.wardrobe(), features.outfits()]);
+    const [w, o, jobs] = await Promise.all([features.wardrobe(), features.outfits(), features.outfitTryOnJobs()]);
     setWardrobe(w);
     setOutfits(o);
+    setOutfitJobs(jobs);
   }, []);
 
   useEffect(() => {
@@ -53,6 +56,23 @@ export default function FashionStudioPage() {
   }, [refreshPersonal]);
 
   useEffect(() => () => stopScanner(), []);
+
+  useEffect(() => {
+    const incomingCode = new URLSearchParams(window.location.search).get("qr");
+    if (!incomingCode) return;
+    setQrCode(incomingCode);
+    setBusy(true);
+    features.qrResolve(incomingCode).then((data) => {
+      if (data.type === "ar_scene" && data.scene) {
+        setQrScene(data.scene as Scene);
+        setMessage("Your LarkTribe AR experience is ready.");
+      } else if (data.product) {
+        setQrProduct(data.product);
+        setMessage("Your LarkTribe product is ready to view.");
+      }
+    }).catch((err) => setMessage(err instanceof Error ? err.message : "This AR code could not be opened."))
+      .finally(() => setBusy(false));
+  }, []);
 
   function stopScanner() {
     if (frameRef.current) cancelAnimationFrame(frameRef.current);
@@ -143,15 +163,29 @@ export default function FashionStudioPage() {
       form.append("product_ids", JSON.stringify(selected.map((p) => Number(p.id))));
       form.append("consent", "true");
       let job = await features.outfitTryOnCreate(form);
-      for (let i = 0; i < 75 && (job.status === "pending" || job.status === "processing"); i++) {
-        await new Promise((resolve) => setTimeout(resolve, 4000));
+      setOutfitJobs((items) => [job, ...items.filter((item) => item.id !== job.id)]);
+      for (let i = 0; i < 180 && (job.status === "pending" || job.status === "processing"); i++) {
+        await new Promise((resolve) => setTimeout(resolve, 10000));
         job = await features.outfitTryOnGet(job.id);
+        setOutfitJobs((items) => [job, ...items.filter((item) => item.id !== job.id)]);
       }
-      if (job.status !== "done" || !job.result_urls.length) throw new Error(job.error || "The outfit preview did not finish. Please try again.");
+      if (job.status !== "done" || !job.result_urls.length) throw new Error(job.error || "Your preview is still processing. Please return to Fashion Studio and refresh your job status.");
       setOutfitPreview(job.result_urls);
+      setOutfitJobs((items) => [job, ...items.filter((item) => item.id !== job.id)]);
       setMessage(`Outfit preview ready. Provider credits used: ${job.credits_used}.`);
     } catch (err) { setMessage(err instanceof Error ? err.message : "Multi-item try-on failed."); }
     finally { setBusy(false); }
+  }
+
+  async function refreshOutfitJob(id: number) {
+    try {
+      const job = await features.outfitTryOnGet(id);
+      setOutfitJobs((items) => [job, ...items.filter((item) => item.id !== job.id)]);
+      if (job.status === "done") setOutfitPreview(job.result_urls);
+      if (job.status === "failed") setMessage(job.error || "The outfit preview failed.");
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : "Could not refresh the outfit preview.");
+    }
   }
 
   async function getStyling() {
@@ -221,7 +255,7 @@ export default function FashionStudioPage() {
             {!loggedIn && <Link href="/login?next=%2Ffashion-studio" className="text-xs underline">Sign in to save your looks</Link>}
           </div>
           <div className="mt-8 border border-stone-200 bg-white p-4 sm:p-6">
-            <p className="text-[10px] uppercase tracking-widest text-stone-500">Experimental AI · Provider credits apply</p>
+            <p className="text-[10px] uppercase tracking-widest text-stone-500">AI outfit try-on · Provider credits apply</p>
             <h3 className="mt-2 font-editorial text-2xl">Try the complete outfit on your photo</h3>
             <p className="mt-2 text-sm leading-6 text-stone-600">{studioConfig?.multi_garment_note || "Checking multi-item try-on availability…"}</p>
             <div className="mt-4 flex flex-wrap items-center gap-3">
@@ -230,6 +264,7 @@ export default function FashionStudioPage() {
               <button onClick={runOutfitTryOn} disabled={busy || !studioConfig?.multi_garment_ai_tryon || selected.length < 2 || !tryOnPhoto || !photoConsent} className="bg-black px-5 py-3 text-xs uppercase tracking-widest text-white disabled:opacity-40">Generate full outfit preview</button>
             </div>
             {outfitPreview.map((url) => <img key={url} src={url} alt="AI-generated complete outfit preview" className="mt-4 max-h-[620px] w-auto max-w-full object-contain" />)}
+            {outfitJobs.length > 0 && <div className="mt-6 border-t border-stone-200 pt-4"><h4 className="text-xs uppercase tracking-widest">Your generated outfit previews</h4><div className="mt-3 grid gap-4 sm:grid-cols-2">{outfitJobs.map((job) => <article key={job.id} className="border border-stone-200 p-3"><p className="text-xs">{job.product_names.join(" + ")}</p><p className="mt-1 text-[10px] uppercase tracking-widest text-stone-500">{job.status} · {new Date(job.created_at).toLocaleString()}</p>{job.result_urls.map((url) => <img key={url} src={url} alt="Saved AI outfit preview" className="mt-3 max-h-80 w-auto max-w-full object-contain" />)}{(job.status === "pending" || job.status === "processing") && <button onClick={() => refreshOutfitJob(job.id)} className="mt-3 text-xs underline">Refresh preview</button>}{job.error && <p className="mt-2 text-xs text-red-700">{job.error}</p>}</article>)}</div></div>}
             <p className="mt-3 text-[11px] leading-5 text-stone-500">AI-generated visual simulation only; not a reliable representation of garment fit, measurements or colour. Your original photo is sent to FASHN for this request and is not saved by LarkTribe.</p>
           </div>
           {selected.length > 0 && <div className="mt-4 flex flex-wrap gap-2">{selected.map((p) => <button key={p.id} onClick={() => toggleProduct(p)} className="border border-stone-300 bg-white px-3 py-2 text-xs">{p.name} ×</button>)}</div>}
@@ -273,18 +308,18 @@ export default function FashionStudioPage() {
               <input value={qrCode} onChange={(e) => setQrCode(e.target.value)} placeholder="Paste QR code or product slug" className="min-w-0 flex-1 border border-stone-300 bg-white px-3 py-3 text-sm" />
               <button disabled={busy} className="bg-black px-5 text-xs uppercase tracking-widest text-white">Find</button>
             </form>
-            {qrScene && <article className="mt-4 border border-stone-200 bg-white p-3"><h3 className="font-editorial text-xl">{qrScene.title}</h3><p className="mt-1 text-xs text-stone-500">{qrScene.description}</p>{qrScene.model_url && <ModelViewer glbUrl={qrScene.model_url} poster={qrScene.poster_url || null} alt={qrScene.title} autoplay className="mt-3 h-72 w-full bg-stone-50" />}{qrScene.video_url && <video src={qrScene.video_url} poster={qrScene.poster_url || undefined} controls playsInline className="mt-3 max-h-80 w-full bg-black" />}</article>}
+            {qrScene && <article className="mt-4 border border-stone-200 bg-white p-3"><h3 className="font-editorial text-xl">{qrScene.title}</h3><p className="mt-1 text-xs text-stone-500">{qrScene.description}</p>{qrScene.model_url && <ModelViewer glbUrl={qrScene.model_url} usdzUrl={qrScene.model_usdz_url || null} poster={qrScene.poster_url || null} alt={qrScene.title} autoplay className="mt-3 h-72 w-full bg-stone-50" />}{qrScene.video_url && <video src={qrScene.video_url} poster={qrScene.poster_url || undefined} controls playsInline className="mt-3 max-h-80 w-full bg-black" />}</article>}
             {qrProduct && <div className="mt-4 flex items-center gap-4 border border-stone-200 bg-white p-3">{qrProduct.image_url && <img src={qrProduct.image_url} alt={qrProduct.name} className="h-24 w-20 object-cover" />}<div><p className="text-sm">{qrProduct.name}</p><Link href={`/product/${qrProduct.slug}`} className="mt-2 inline-block text-xs underline">Open product and 3D / AR viewer</Link></div></div>}
           </div>
           <div>
             <p className="text-[10px] uppercase tracking-widest text-stone-500">06 · Curated experiences</p>
             <h2 className="mt-2 font-editorial text-3xl">AR fashion moments</h2>
-            <p className="mt-3 text-sm leading-6 text-stone-600">Campaign scenes are managed separately from product GLB/USDZ assets. Publish a GLB with embedded animation or a campaign video in the admin area. Scene QR payload: LARKTRIBE-AR:marker-code.</p>
-            <div className="mt-5 space-y-5">{scenes.map((scene) => <article key={scene.id} className="border border-stone-200 bg-white p-4"><h3 className="font-editorial text-xl">{scene.title}</h3><p className="mt-1 text-sm text-stone-600">{scene.description}</p>{scene.model_url && <ModelViewer glbUrl={scene.model_url} poster={scene.poster_url || null} alt={scene.title} className="mt-3 h-72 w-full bg-stone-50" />}{scene.video_url && <video src={scene.video_url} poster={scene.poster_url || undefined} controls playsInline className="mt-3 max-h-80 w-full bg-black" />}{scene.marker_code && <button onClick={() => navigator.clipboard.writeText(`LARKTRIBE-AR:${scene.marker_code}`)} className="mt-3 mr-4 text-xs underline">Copy AR QR payload</button>}{scene.product_slug && <Link href={`/product/${scene.product_slug}`} className="mt-3 inline-block text-xs underline">{scene.cta_label}</Link>}</article>)}</div>
+            <p className="mt-3 text-sm leading-6 text-stone-600">Real product GLB/USDZ assets are automatically published here as AR scenes. Each scene has a printable QR code that opens the live experience.</p>
+            <div className="mt-5 space-y-5">{scenes.map((scene) => <article key={scene.id} className="border border-stone-200 bg-white p-4"><h3 className="font-editorial text-xl">{scene.title}</h3><p className="mt-1 text-sm text-stone-600">{scene.description}</p>{scene.model_url && <ModelViewer glbUrl={scene.model_url} usdzUrl={scene.model_usdz_url || null} poster={scene.poster_url || null} alt={scene.title} className="mt-3 h-72 w-full bg-stone-50" />}{scene.video_url && <video src={scene.video_url} poster={scene.poster_url || undefined} controls playsInline className="mt-3 max-h-80 w-full bg-black" />}{scene.marker_code && <><a href={features.arSceneQrUrl(scene.slug)} download={`${scene.slug}-qr.svg`} className="mt-3 mr-4 inline-block text-xs underline">Download printable QR</a><button onClick={() => navigator.clipboard.writeText(`LARKTRIBE-AR:${scene.marker_code}`)} className="mt-3 mr-4 text-xs underline">Copy AR payload</button></>}{scene.product_slug && <Link href={`/product/${scene.product_slug}`} className="mt-3 inline-block text-xs underline">{scene.cta_label}</Link>}</article>)}</div>
             {!scenes.length && <p className="mt-4 text-sm text-stone-500">No AR campaign scenes have been published yet.</p>}
           </div>
         </section>
-        <p className="border-t border-stone-200 pt-5 text-xs leading-6 text-stone-500">AI try-on previews are visual simulations, not size or fit guarantees. The existing single-product try-on and product AR viewer remain available on product pages. Multi-garment AI generation and physical RFID mirrors are not advertised as active until their provider / hardware requirements are verified.</p>
+        <p className="border-t border-stone-200 pt-5 text-xs leading-6 text-stone-500">AI try-on previews are visual simulations, not size or fit guarantees. The existing single-product try-on and product AR viewer remain available on product pages. Multi-garment AI previews use the FASHN Agent and require customer photo consent. AI previews are visual simulations, not fit guarantees.</p>
       </div>
     </main>
   );

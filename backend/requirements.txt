@@ -28,3 +28,6 @@ requests>=2.31
 
 # PostgreSQL production driver
 psycopg[binary]>=3.2,<4
+
+# QR code generation for printable product AR campaign links
+qrcode>=8.0,<9.0

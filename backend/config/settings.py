@@ -294,6 +294,8 @@ FASHN_API_KEY = os.environ.get("FASHN_API_KEY", "")
 FASHN_MODEL = os.environ.get("FASHN_MODEL", "tryon-v1.6")
 # Experimental multi-item outfit try-on is opt-in to protect provider credits.
 FASHN_AGENT_ENABLED = os.environ.get("FASHN_AGENT_ENABLED", "False").lower() in ("1", "true", "yes")
+FASHN_WEBHOOK_SECRET = os.environ.get("FASHN_WEBHOOK_SECRET", "")
+FASHN_WEBHOOK_URL = os.environ.get("FASHN_WEBHOOK_URL", "https://api.larktribe.com/api/fashion-studio/outfit-tryon/webhook/")
 
 # Optional LLM fallback for the storefront assistant (server-side key only).
 GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY", "")
