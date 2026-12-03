@@ -70,7 +70,8 @@ export default function ShowroomExperience({ wings }: { wings: StoreWing[] }) {
       // ProductDetailSerializer exposes the canonical GLB field as model_glb_url.
       // The previous model_3d_url lookup was not part of the API response, so
       // generated product models silently fell back to flat photo slabs.
-      const glbUrl = d.model_glb_url || d.model_3d_url || null;
+      const generatedAsset = (d.ar_assets || []).find((asset) => ["succeeded", "completed"].includes(String(asset.status).toLowerCase()) && asset.model_glb_url);
+      const glbUrl = d.model_glb_url || d.model_3d_url || generatedAsset?.model_glb_url || null;
       const has360 = Boolean(glbUrl || spinFrames.length > 1);
       if (has360) engine.current?.inspect(id, glbUrl, spinFrames);
     }).catch(() => {});
