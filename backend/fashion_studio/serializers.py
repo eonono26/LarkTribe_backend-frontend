@@ -26,7 +26,15 @@ class OutfitBoardSerializer(serializers.ModelSerializer):
 
 
 class ARSceneSerializer(serializers.ModelSerializer):
+    product_slug = serializers.SerializerMethodField()
+
+    def get_product_slug(self, obj):
+        if not obj.product_id:
+            return None
+        from catalog.models import Product
+        return Product.objects.filter(pk=obj.product_id, status=Product.Status.ACTIVE).values_list("slug", flat=True).first()
+
     class Meta:
         model = ARScene
-        fields = ("id", "title", "slug", "description", "product_id", "marker_code",
+        fields = ("id", "title", "slug", "description", "product_id", "product_slug", "marker_code",
                   "model_url", "video_url", "poster_url", "cta_label", "active")
