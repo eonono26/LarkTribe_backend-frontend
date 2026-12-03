@@ -9,7 +9,7 @@ import ModelViewer from "@/components/ModelViewer";
 
 type WardrobeEntry = { id: number; product_id: number; color: string; note: string; product: ProductListItem };
 type OutfitEntry = { id: number; name: string; description: string; product_ids: number[]; is_public: boolean; share_token: string | null; products: ProductListItem[] };
-type Scene = { id: number; title: string; slug: string; description: string; product_id: number | null; marker_code: string; model_url: string; video_url: string; poster_url: string; cta_label: string };
+type Scene = { id: number; title: string; slug: string; description: string; product_id: number | null; product_slug?: string | null; marker_code: string; model_url: string; video_url: string; poster_url: string; cta_label: string };
 
 export default function FashionStudioPage() {
   const [loggedIn, setLoggedIn] = useState(false);
@@ -272,7 +272,7 @@ export default function FashionStudioPage() {
             <p className="text-[10px] uppercase tracking-widest text-stone-500">06 · Curated experiences</p>
             <h2 className="mt-2 font-editorial text-3xl">AR fashion moments</h2>
             <p className="mt-3 text-sm leading-6 text-stone-600">Campaign scenes are managed separately from product GLB/USDZ assets. Publish a GLB with embedded animation or a campaign video in the admin area. Scene QR payload: LARKTRIBE-AR:marker-code.</p>
-            <div className="mt-5 space-y-5">{scenes.map((scene) => <article key={scene.id} className="border border-stone-200 bg-white p-4"><h3 className="font-editorial text-xl">{scene.title}</h3><p className="mt-1 text-sm text-stone-600">{scene.description}</p>{scene.model_url && <ModelViewer glbUrl={scene.model_url} poster={scene.poster_url || null} alt={scene.title} className="mt-3 h-72 w-full bg-stone-50" />}{scene.video_url && <video src={scene.video_url} poster={scene.poster_url || undefined} controls playsInline className="mt-3 max-h-80 w-full bg-black" />}{scene.product_id && <Link href="/shop" className="mt-3 inline-block text-xs underline">{scene.cta_label}</Link>}</article>)}</div>
+            <div className="mt-5 space-y-5">{scenes.map((scene) => <article key={scene.id} className="border border-stone-200 bg-white p-4"><h3 className="font-editorial text-xl">{scene.title}</h3><p className="mt-1 text-sm text-stone-600">{scene.description}</p>{scene.model_url && <ModelViewer glbUrl={scene.model_url} poster={scene.poster_url || null} alt={scene.title} className="mt-3 h-72 w-full bg-stone-50" />}{scene.video_url && <video src={scene.video_url} poster={scene.poster_url || undefined} controls playsInline className="mt-3 max-h-80 w-full bg-black" />}{scene.product_slug && <Link href={`/product/${scene.product_slug}`} className="mt-3 inline-block text-xs underline">{scene.cta_label}</Link>}</article>)}</div>
             {!scenes.length && <p className="mt-4 text-sm text-stone-500">No AR campaign scenes have been published yet.</p>}
           </div>
         </section>
