@@ -115,7 +115,7 @@ export default async function HomePage() {
 
         {/* NEW IN — product cards are back on the homepage */}
         {arrivals.length > 0 && (
-          <section className="spatial-new-in w-full bg-surface-container-lowest py-space-xl" id="new-in">
+          <section className="spatial-new-in w-full bg-[#f7f5f0] py-space-xl" id="new-in">
             <div className={PAD}>
               <div className="flex items-end justify-between gap-4 mb-space-lg">
                 <div>
@@ -135,7 +135,7 @@ export default async function HomePage() {
 
         {/* THE RAIL — clothes hang on a rail; drag, tap one to take it off */}
         {arrivals.length > 0 && (
-          <section className="w-full bg-[#EBECF0] pt-space-sm pb-space-lg" id="the-rail">
+          <section className="w-full bg-[#eeece7] pt-space-sm pb-space-lg" id="the-rail">
             <div className="w-full px-2 sm:px-4 lg:px-6">
               <div className="mb-space-md">
                 <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">The rail</h2>
@@ -185,7 +185,7 @@ export default async function HomePage() {
 
         {/* RECOMMENDATIONS — a second edit from the current product feed */}
         {recommended.length > 0 && (
-          <section className="w-full bg-surface-container-lowest py-space-xl" id="recommendations">
+          <section className="w-full bg-white py-space-xl" id="recommendations">
             <div className={PAD}>
               <div className="mb-space-lg">
                 <p className="t-label-sm uppercase tracking-[0.2em] text-stone-500">The edit</p>
@@ -200,7 +200,7 @@ export default async function HomePage() {
 
         {/* KIDS RING — pieces spin on a ring */}
         {kidsPieces.length > 0 && (
-          <section className="w-full bg-surface-container-low py-space-xl" id="kids-ring">
+          <section className="w-full bg-[#eeece7] py-space-xl" id="kids-ring">
             <div className={PAD}>
               <div className="mb-space-md">
                 <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">Little ones</h2>
