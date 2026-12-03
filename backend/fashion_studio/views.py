@@ -1,4 +1,3 @@
-from django.db import IntegrityError
 from django.shortcuts import get_object_or_404
 from rest_framework import permissions, status, views
 from rest_framework.exceptions import ValidationError
@@ -6,7 +5,6 @@ from rest_framework.response import Response
 
 from catalog.models import Product
 from catalog.serializers import ProductListSerializer
-from ai_services.engines import recommendations
 from .models import ARScene, OutfitBoard, WardrobeItem
 from .serializers import ARSceneSerializer, OutfitBoardSerializer, WardrobeItemSerializer
 
@@ -105,7 +103,8 @@ class OutfitListCreateView(views.APIView):
         products = _products(product_ids, request)
         if len(products) != len(set(product_ids)):
             raise ValidationError("One or more selected products are unavailable.")
-        board = serializer.save(user_id=request.user.id)
+        import uuid
+        board = serializer.save(user_id=request.user.id, share_token=uuid.uuid4() if serializer.validated_data.get("is_public") else None)
         return Response({
             **OutfitBoardSerializer(board).data,
             "products": _product_data(products, request),
@@ -140,7 +139,6 @@ class QRProductResolveView(views.APIView):
         if not code or len(code) > 240:
             raise ValidationError("Scan a valid LarkTribe product QR code.")
         # Accept a product slug or a URL ending in /product/<slug> or /products/<slug>.
-        from urllib.parse import urlparse
         candidate = code.rstrip("/").split("/")[-1] if "://" in code else code
         product = get_object_or_404(Product, slug=candidate, status=Product.Status.ACTIVE)
         return Response({
