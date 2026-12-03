@@ -1,23 +1,151 @@
-/* LarkTribe cool gallery canvas — sampled from the supplied reference image. */
+/* LarkTribe — warm editorial canvas. Individual sections retain their own
+   intentional surfaces; avoid globally repainting nested cards and media. */
 :root {
-  --site-page-background: #EBECF0;
+  --site-page-background: #f7f5f0;
+  --site-ink: #211e1a;
+  --site-muted: #77716a;
+  --site-line: rgba(33, 30, 26, 0.13);
+  --site-accent: #9a5947;
 }
 
 html,
-body,
-body > div,
-body main,
-body main section,
-body main article,
-body main aside,
-body main header,
-body main footer {
-  background-color: var(--site-page-background) !important;
+body {
+  background: var(--site-page-background);
+  color: var(--site-ink);
 }
 
-/* Make section surfaces consistent across every route, including nested sections.
-   Media, images, videos, and decorative background images are not recolored. */
-body main section,
-body main [data-page-section="true"] {
-  background-color: var(--site-page-background) !important;
+body > div {
+  background: transparent;
+}
+
+body main {
+  background: transparent;
+}
+
+/* The fixed navigation is a quiet, warm gallery surface. */
+.lt-site-header {
+  background: rgba(250, 248, 244, 0.96) !important;
+  color: var(--site-ink) !important;
+  border-bottom: 1px solid var(--site-line) !important;
+  box-shadow: 0 5px 24px rgba(31, 27, 22, 0.045);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+}
+
+.lt-site-header-inner {
+  min-height: 76px;
+}
+
+.lt-site-header a,
+.lt-site-header button {
+  transition: color 180ms ease, opacity 180ms ease;
+}
+
+/* Hero banners sit inside a deliberate frame rather than touching the viewport. */
+.lt-hero-shell {
+  padding: clamp(10px, 1.8vw, 26px) clamp(10px, 2.4vw, 36px);
+  background: var(--site-page-background) !important;
+}
+
+.lt-hero-frame {
+  width: 100%;
+  max-width: 1840px;
+  margin-inline: auto;
+  aspect-ratio: 16 / 7 !important;
+  background: #e9e4dc;
+  box-shadow: 0 12px 34px rgba(38, 31, 24, 0.08);
+}
+
+@media (max-width: 639px) {
+  .lt-hero-shell {
+    padding: 8px 8px 14px;
+  }
+
+  .lt-hero-frame {
+    aspect-ratio: 4 / 3 !important;
+  }
+}
+
+/* Editorial type system: Bodoni for statements, Inter for navigation and detail. */
+html,
+body,
+button,
+input,
+textarea,
+select {
+  font-family: "Inter", system-ui, -apple-system, sans-serif;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.font-display,
+.font-editorial {
+  font-family: "Bodoni Moda", "Playfair Display", Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
+
+.lt-site-header nav a {
+  letter-spacing: 0.13em;
+  font-size: 0.68rem;
+}
+
+/* A deep espresso footer gives the storefront a confident, memorable close. */
+.lt-footer {
+  background: #211e1a !important;
+  color: #f7f3ec !important;
+  border-top: 0 !important;
+}
+
+.lt-footer-main {
+  padding-top: clamp(42px, 5vw, 76px) !important;
+  padding-bottom: clamp(42px, 5vw, 76px) !important;
+}
+
+.lt-footer .t-body,
+.lt-footer .t-small,
+.lt-footer .t-label,
+.lt-footer .t-label-sm,
+.lt-footer p,
+.lt-footer h3,
+.lt-footer a,
+.lt-footer button {
+  color: inherit;
+}
+
+.lt-footer .t-body,
+.lt-footer p {
+  color: rgba(247, 243, 236, 0.72);
+}
+
+.lt-footer a:hover,
+.lt-footer button:hover {
+  color: #d9b79a;
+}
+
+.lt-footer input {
+  color: #fff;
+  border-color: rgba(247, 243, 236, 0.34);
+}
+
+.lt-footer input::placeholder {
+  color: rgba(247, 243, 236, 0.48);
+}
+
+.lt-footer-main nav h3 {
+  color: #d9b79a;
+}
+
+.lt-footer-bottom {
+  border-color: rgba(247, 243, 236, 0.18) !important;
+  color: rgba(247, 243, 236, 0.62) !important;
+}
+
+.lt-footer-bottom a,
+.lt-footer-bottom button {
+  color: rgba(247, 243, 236, 0.78);
 }
