@@ -145,7 +145,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
   }
 
   return (
-    <main className="bg-white text-black font-sans">
+    <main className="spatial-atelier bg-white text-black font-sans">
       <div className="container-shell pt-2 pb-16">
         {/* Breadcrumb — minimal */}
         <div className="mb-6 container-shellheader">

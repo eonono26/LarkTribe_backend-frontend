@@ -266,7 +266,7 @@ export default function FashionStudioPage() {
   }
 
   return (
-    <main className="min-h-screen bg-[#f5f2ec] text-[#191815]">
+    <main className="spatial-atelier min-h-screen bg-[#f5f2ec] text-[#191815]">
       <header className="border-b border-black/10 px-5 py-4 sm:px-10">
         <div className="mx-auto flex max-w-[1500px] items-center justify-between">
           <Link href="/" className="text-[11px] font-medium uppercase tracking-[.28em]">LarkTribe</Link>
