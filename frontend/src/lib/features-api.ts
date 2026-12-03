@@ -140,6 +140,7 @@ export const features = {
     }),
   outfitTryOnCreate: (form: FormData) => req<OutfitTryOnJob>("/fashion-studio/outfit-tryon/", { method: "POST", body: form }),
   outfitTryOnGet: (id: number) => req<OutfitTryOnJob>(`/fashion-studio/outfit-tryon/${id}/`),
+  outfitTryOnJobs: () => req<OutfitTryOnJob[]>("/fashion-studio/outfit-tryon/jobs/"),
   sharedOutfit: (token: string) => req<{ id: number; name: string; description: string; products: ProductListItem[] }>(
     `/fashion-studio/outfits/shared/${token}/`
   ),
