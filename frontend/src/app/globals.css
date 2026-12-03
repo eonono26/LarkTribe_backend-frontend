@@ -1,4 +1,5 @@
 
+@import url("https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@500;600;700;800&display=swap");
 @import "tailwindcss";
 
 @theme {
@@ -675,3 +676,99 @@ button, a, input, select, textarea { min-width:0; }
 }
 @media (min-width:640px) and (max-width:1023px) { :root { --page-gutter:1.5rem; } }
 @media (prefers-reduced-motion:reduce) { html:focus-within { scroll-behavior:auto; } }
+
+
+/* LarkTribe Spatial Atelier — scoped to shopping and spatial experiences.
+   The global site header and homepage composition (The Rail, Kids' Ring,
+   stories and editorial sections) intentionally remain untouched. */
+.spatial-atelier {
+  --atelier-primary: #003B1B;
+  --atelier-primary-hover: #14532D;
+  --atelier-amber: #9B4500;
+  --atelier-ground: #F7FAF8;
+  --atelier-low: #F1F4F2;
+  --atelier-mid: #EBEFED;
+  --atelier-ink: #181C1C;
+  --atelier-muted: #68716B;
+  --atelier-line: #DCE5DA;
+  color: var(--atelier-ink);
+  background: var(--atelier-ground);
+  font-family: "Plus Jakarta Sans", var(--font-body), sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+.spatial-atelier :where(h1,h2,h3,h4) {
+  font-family: "Syne", var(--font-display), sans-serif;
+  letter-spacing: -0.035em;
+}
+.spatial-atelier :where(p,span,a,button,input,select,textarea,label) {
+  font-family: "Plus Jakarta Sans", var(--font-body), sans-serif;
+}
+.spatial-atelier :where(button,a) {
+  transition: background-color 160ms ease-out, color 160ms ease-out,
+    border-color 160ms ease-out, opacity 160ms ease-out, transform 160ms ease-out;
+}
+.spatial-atelier :where(button[class*="bg-black"],a[class*="bg-black"],
+  button[class*="bg-[#1b1a17]"],a[class*="bg-[#1b1a17]"]) {
+  background-color: var(--atelier-primary);
+  border-color: var(--atelier-primary);
+  border-radius: 9999px;
+}
+.spatial-atelier :where(button[class*="bg-black"],a[class*="bg-black"],
+  button[class*="bg-[#1b1a17]"],a[class*="bg-[#1b1a17]"]):hover {
+  background-color: var(--atelier-primary-hover);
+  border-color: var(--atelier-primary-hover);
+}
+.spatial-atelier :where(input:not([type="checkbox"]):not([type="radio"]),select,textarea) {
+  border-color: var(--atelier-line);
+  border-radius: 12px;
+  background-color: rgba(255,255,255,.82);
+}
+.spatial-atelier :where(input,select,textarea):focus-visible,
+.spatial-atelier :where(button,a):focus-visible {
+  outline: 2px solid var(--atelier-amber);
+  outline-offset: 3px;
+}
+.spatial-atelier :where(img) {
+  background-color: var(--atelier-low);
+}
+.spatial-atelier :where(.border-stone-200,.border-black\/10,.border-black\/15) {
+  border-color: var(--atelier-line);
+}
+.spatial-atelier :where(.text-stone-500,.text-stone-600,.text-stone-700) {
+  color: var(--atelier-muted);
+}
+.spatial-atelier :where(.bg-white,.bg-\[\#f5f2ec\],.bg-\[\#f4f1eb\]) {
+  background-color: var(--atelier-ground);
+}
+.spatial-atelier :where(.bg-\[\#e8e3da\],.bg-\[\#e9e5dd\],.bg-\[\#dcd7ce\]) {
+  background-color: var(--atelier-low);
+}
+.spatial-atelier :where(.font-editorial) {
+  font-family: "Syne", var(--font-display), sans-serif;
+}
+.spatial-atelier :where(.t-label,.t-label-sm) {
+  letter-spacing: .12em;
+}
+.spatial-atelier :where(.rounded-none) {
+  border-radius: 16px;
+}
+.spatial-atelier :where(.shadow-sm) {
+  box-shadow: 0 8px 28px rgba(24, 28, 28, .07);
+}
+.spatial-atelier :where(.aspect-\[3\/4\],.aspect-\[4\/5\]) {
+  border-radius: 16px;
+  overflow: hidden;
+}
+.spatial-atelier :where(.bg-\[\#1b1a17\]) {
+  background-color: var(--atelier-primary);
+}
+@media (prefers-reduced-motion: reduce) {
+  .spatial-atelier *,
+  .spatial-atelier *::before,
+  .spatial-atelier *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+  }
+}
