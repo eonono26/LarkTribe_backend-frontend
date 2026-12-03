@@ -151,6 +151,7 @@ export const features = {
   qrResolve: (code: string) => req<{ type: "product" | "ar_scene"; product?: ProductListItem; product_url?: string; ar_available?: boolean; scene?: { id: number; title: string; slug: string; description: string; product_slug?: string | null; model_url: string; model_usdz_url: string; video_url: string; poster_url: string; cta_label: string; marker_code: string } }>(
     `/fashion-studio/qr/resolve/?code=${encodeURIComponent(code)}`
   ),
+  studioProducts: () => req<{ results: ProductListItem[]; count?: number }>("/catalog/products/?page_size=100&ordering=-updated_at"),
   studioSearch: (query: string) => req<{ results: ProductListItem[] }>(
     `/catalog/products/?search=${encodeURIComponent(query)}&page_size=12`
   ),
