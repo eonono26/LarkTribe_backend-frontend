@@ -52,7 +52,7 @@ export interface TryOnLook {
   created_at: string;
 }
 
-export interface TryOnConfig {
+export interface OutfitTryOnJob {\n  id: number; status: "pending" | "processing" | "done" | "failed";\n  product_ids: number[]; product_names: string[]; result_urls: string[]; error: string; credits_used: number; created_at: string;\n}\n\nexport interface TryOnConfig {
   enabled: boolean;
   provider: string;
   photorealistic: boolean;
@@ -133,6 +133,11 @@ export const features = {
     req<{ occasion: string; message: string; products: ProductListItem[]; disclaimer: string }>("/fashion-studio/stylist/", {
       method: "POST", body: JSON.stringify(body),
     }),
+  outfitTryOnCreate: (form: FormData) => req<OutfitTryOnJob>("/fashion-studio/outfit-tryon/", { method: "POST", body: form }),
+  outfitTryOnGet: (id: number) => req<OutfitTryOnJob>(`/fashion-studio/outfit-tryon/${id}/`),
+  sharedOutfit: (token: string) => req<{ id: number; name: string; description: string; products: ProductListItem[] }>(
+    `/fashion-studio/outfits/shared/${token}/`
+  ),
   arScenes: (marker?: string) => req<Array<{ id: number; title: string; slug: string; description: string; product_id: number | null; marker_code: string; model_url: string; video_url: string; poster_url: string; cta_label: string }>>(
     `/fashion-studio/ar/scenes/${marker ? `?marker=${encodeURIComponent(marker)}` : ""}`
   ),
