@@ -19,7 +19,7 @@ Fashion Studio is an additive app. It does not replace the catalogue, product GL
 
 In Django Admin, open **Fashion Studio → AR scenes** and create a scene:
 
-- `title`, `slug`, and a unique `marker_code`
+- `title`, `slug`, and a distinct `marker_code`
 - Optional catalogue `product_id` for the Shop This Look action
 - `model_url`: public HTTPS URL to an animated or static GLB
 - `video_url`: optional public HTTPS MP4/WebM campaign clip
