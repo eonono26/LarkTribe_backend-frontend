@@ -139,7 +139,7 @@ export default function Header() {
           </div>
 
           <Link href="/" aria-label="LarkTribe home" className="flex items-center justify-center gap-space-xs max-sm:absolute max-sm:left-16 max-sm:translate-x-0 max-sm:mr-0 max-sm:max-w-[132px]">
-            {logoUrl ? <img src={logoUrl} alt="LarkTribe" className="max-h-12 max-w-[180px] max-sm:max-w-[132px] object-contain" /> : <span className="font-headline-md text-[22px] md:text-[26px] tracking-[0.22em] uppercase text-primary" style={{ fontFamily: "var(--font-headline-md)" }}>LarkTribe</span>}
+            {logoUrl ? <img src={logoUrl} alt="LarkTribe" className="max-h-12 max-w-[180px] max-sm:max-w-[132px] object-contain" /> : null}
           </Link>
 
           <div className="flex items-center justify-end gap-space-md lg:gap-space-lg flex-1">
@@ -234,7 +234,7 @@ export default function Header() {
           <button aria-label="Close menu" className="absolute inset-0 bg-primary/40" onClick={() => setMenuOpen(false)} />
           <aside className="absolute left-0 top-0 h-full w-[84%] max-w-sm bg-surface-container-lowest flex flex-col">
             <div className="h-20 px-margin-mobile flex items-center justify-between border-b border-surface-container-high">
-              {logoUrl ? <img src={logoUrl} alt="LarkTribe" className="max-h-10 max-w-[160px] object-contain" /> : <span className="font-headline-md text-[22px] tracking-[0.22em] uppercase" style={{ fontFamily: "var(--font-headline-md)" }}>LarkTribe</span>}
+              {logoUrl ? <img src={logoUrl} alt="LarkTribe" className="max-h-10 max-w-[160px] object-contain" /> : null}
               <button aria-label="Close" onClick={() => setMenuOpen(false)}><span className="material-symbols-outlined">close</span></button>
             </div>
             <nav className="px-margin-mobile py-space-lg flex flex-col gap-space-md flex-1">
