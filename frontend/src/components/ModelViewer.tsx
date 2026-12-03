@@ -38,7 +38,9 @@ interface Props {
   /** Show the "Drag to rotate…" line under the viewer. */
   showHint?: boolean;
   /** Slow auto-rotate until the shopper touches it. */
-  autoRotate?: boolean;\n  /** Play embedded glTF animations when the asset contains them. */\n  autoplay?: boolean;
+  autoRotate?: boolean;
+  /** Play embedded glTF animations when the asset contains them. */
+  autoplay?: boolean;
   /** Text for the AR button (gold 3D/AR trigger in the design). */
   arLabel?: string;
   /** Gives the parent access to the <model-viewer> element (rotate, zoom, AR, lighting). */
@@ -118,7 +120,8 @@ export default function ModelViewer({
           "ar-modes": "webxr scene-viewer quick-look",
           "camera-controls": true,
           "touch-action": "pan-y",
-          "auto-rotate": autoRotate ? true : undefined,\n          autoplay: autoplay ? true : undefined,
+          "auto-rotate": autoRotate ? true : undefined,
+          autoplay: autoplay ? true : undefined,
           "shadow-intensity": String(shadowIntensity),
           "shadow-softness": "1",
           exposure: String(exposure),
