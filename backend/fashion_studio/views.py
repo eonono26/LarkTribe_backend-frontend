@@ -223,7 +223,9 @@ class ARSceneQRView(views.APIView):
         image = code.make_image(image_factory=SvgPathImage)
         output = BytesIO()
         image.save(output)
-        return HttpResponse(output.getvalue(), content_type="image/svg+xml")
+        response = HttpResponse(output.getvalue(), content_type="image/svg+xml")
+        response["Content-Disposition"] = "attachment; filename=" + scene.slug + "-qr.svg"
+        return response
 
 
 class QRProductResolveView(views.APIView):
