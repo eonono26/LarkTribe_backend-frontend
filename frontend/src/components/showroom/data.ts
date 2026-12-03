@@ -49,10 +49,10 @@ export async function loadStore(): Promise<StoreWing[]> {
       const products = pages.flat().filter((p) => {
         if (seen.has(Number(p.id))) return false;
         seen.add(Number(p.id));
-        const generated = (p.ar_assets || []).some((asset) => ["succeeded", "completed"].includes(String(asset.status).toLowerCase()) && Boolean(asset.model_glb_url));
-        const glb = p.model_glb_url || p.model_3d_url || "";
+        const asset = (p.ar_assets || []).find((item) => ["succeeded", "completed"].includes(String(item.status).toLowerCase()) && Boolean(item.model_glb_url));
+        const glb = p.model_glb_url || p.model_3d_url || asset?.model_glb_url || "";
         const status = String(p.ar_generation_status || "").toLowerCase();
-        return Boolean(glb) && (generated || p.has_3d === true || status === "completed" || status === "succeeded");
+        return Boolean(glb) && (Boolean(asset) || (p.has_3d === true && !["queued", "processing", "failed"].includes(status)) || status === "completed" || status === "succeeded");
       });
       const groups = new Map<string, ProductListItem[]>();
       products.forEach((p) => { const k = p.category_name || "More"; groups.set(k, [...(groups.get(k) || []), p]); });
