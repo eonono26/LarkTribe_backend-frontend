@@ -41,11 +41,11 @@ export default function CartPage() {
     } finally { setBusyId(null); }
   }
 
-  if (isLoading) return <main className="py-32 text-center t-label text-[var(--color-stone)]">Loading…</main>;
+  if (isLoading) return <main className="spatial-atelier py-32 text-center t-label text-[var(--color-stone)]">Loading…</main>;
 
   if (!cart || cart.items.length === 0) {
     return (
-      <main className="min-h-[60vh] flex flex-col items-center justify-center text-center page-x py-24">
+      <main className="spatial-atelier min-h-[60vh] flex flex-col items-center justify-center text-center page-x py-24">
         <ShoppingBag size={28} strokeWidth={1.25} className="mb-6 text-[var(--color-stone)]" />
         <h1 className="t-headline">Your bag is empty</h1>
         <Link href="/shop" className="hb hb-primary mt-8">Continue shopping</Link>
@@ -57,7 +57,7 @@ export default function CartPage() {
   const itemCount = cart.items.reduce((s, i) => s + i.quantity, 0);
 
   return (
-    <main className="bg-white min-h-screen">
+    <main className="spatial-atelier bg-white min-h-screen">
       <div className="page-shell py-10 lg:py-16">
         <div className="flex items-end justify-between border-b hair pb-5 mb-8">
           <h1 className="t-headline">Shopping bag <span className="t-body text-[var(--color-stone)] ml-2">({itemCount} {itemCount === 1 ? "piece" : "pieces"})</span></h1>
