@@ -41,28 +41,30 @@ body main {
   transition: color 180ms ease, opacity 180ms ease;
 }
 
-/* Hero banners sit inside a deliberate frame rather than touching the viewport. */
+/* Campaign hero is a true edge-to-edge banner, not a framed card. */
 .lt-hero-shell {
-  padding: clamp(10px, 1.8vw, 26px) clamp(10px, 2.4vw, 36px);
-  background: var(--site-page-background) !important;
+  padding: 0 !important;
+  margin: 0;
+  background: transparent !important;
 }
 
 .lt-hero-frame {
   width: 100%;
-  max-width: 1840px;
-  margin-inline: auto;
-  aspect-ratio: 16 / 7 !important;
-  background: #e9e4dc;
-  box-shadow: 0 12px 34px rgba(38, 31, 24, 0.08);
+  max-width: none;
+  margin: 0;
+  aspect-ratio: 16 / 6;
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
 }
 
 @media (max-width: 639px) {
   .lt-hero-shell {
-    padding: 8px 8px 14px;
+    padding: 0 !important;
   }
 
   .lt-hero-frame {
-    aspect-ratio: 4 / 3 !important;
+    aspect-ratio: 16 / 6;
   }
 }
 
