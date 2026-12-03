@@ -6,6 +6,7 @@ from .views import (
     OutfitDetailView,
     OutfitListCreateView,
     OutfitTryOnCreateView,
+    OutfitTryOnListView,
     OutfitTryOnDetailView,
     OutfitTryOnWebhookView,
     PublicOutfitView,
@@ -27,6 +28,7 @@ urlpatterns = [
     path("qr/resolve/", QRProductResolveView.as_view(), name="fashion-qr-resolve"),
     path("stylist/", StylistView.as_view(), name="fashion-stylist"),
     path("outfit-tryon/", OutfitTryOnCreateView.as_view(), name="fashion-outfit-tryon"),
+    path("outfit-tryon/jobs/", OutfitTryOnListView.as_view(), name="fashion-outfit-tryon-jobs"),
     path("outfit-tryon/webhook/", OutfitTryOnWebhookView.as_view(), name="fashion-outfit-tryon-webhook"),
     path("outfit-tryon/<int:pk>/", OutfitTryOnDetailView.as_view(), name="fashion-outfit-tryon-detail"),
 ]
