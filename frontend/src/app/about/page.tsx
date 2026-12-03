@@ -1,6 +1,6 @@
 export default function AboutPage() {
   return (
-    <main className="container-shell py-12 max-w-3xl">
+    <main className="spatial-atelier container-shell py-12 max-w-3xl">
       <h1 className="font-display text-3xl font-black mb-2">About LarkTribe</h1>
       <p className="text-sm text-neutral-500 mb-8">Built in Nairobi, for Kenya.</p>
 
