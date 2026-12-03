@@ -49,7 +49,7 @@ export default function Footer() {
       <div className="lt-footer-main page-x py-10 md:py-14 grid gap-8 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <Link href="/" aria-label="LarkTribe home" className="inline-flex min-h-10 items-center">
-            {logoUrl ? <img src={logoUrl} alt="LarkTribe" className="max-h-12 max-w-[190px] object-contain" /> : <span className="tracking-[0.22em] uppercase text-xl" style={{ fontFamily: "var(--font-display)" }}>LarkTribe</span>}
+            {logoUrl ? <img src={logoUrl} alt="LarkTribe" className="max-h-12 max-w-[190px] object-contain" /> : null}
           </Link>
           <p className="t-body text-[var(--color-stone)] mt-4 max-w-sm">Thoughtful pieces for every generation. Discover a more considered way to dress.</p>
           <Newsletter />
