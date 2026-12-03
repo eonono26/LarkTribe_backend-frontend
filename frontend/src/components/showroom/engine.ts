@@ -264,22 +264,6 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
         holder.rotation.y = 0;
         scene.add(holder);
 
-
-        // Always-visible product name and price, sourced from the catalogue API.
-        const displayName = item.name.charAt(0).toUpperCase() + item.name.slice(1).toLowerCase();
-        const labelText = displayName.length > 22 ? displayName.slice(0, 21) + "…" : displayName;
-        const label = new THREE.Mesh(
-          new THREE.PlaneGeometry(1.34, 0.21),
-          new THREE.MeshBasicMaterial({
-            map: signTex(`${labelText} · ${item.priceLabel}`, {
-              w: 1024, h: 144, size: 43, fg: "#29231d", bg: "#fffdf8", spacing: 1, weight: 500
-            }),
-            transparent: true
-          })
-        );
-        label.position.set(0, ITEM_H + 0.25, 0.31);
-        holder.add(label);
-
         // Clickable placeholder until the real API product photo is loaded.
         const pick = new THREE.Mesh(
           new THREE.PlaneGeometry(1.7, ITEM_H),
