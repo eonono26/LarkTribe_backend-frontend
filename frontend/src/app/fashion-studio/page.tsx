@@ -38,6 +38,8 @@ export default function FashionStudioPage() {
   const [tryOnPhoto, setTryOnPhoto] = useState<File | null>(null);
   const [photoConsent, setPhotoConsent] = useState(false);
   const [outfitPreview, setOutfitPreview] = useState<string[]>([]);
+  const [savedOutfitPreview, setSavedOutfitPreview] = useState<{ name: string; products: ProductListItem[] } | null>(null);
+  const savedPreviewRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const frameRef = useRef<number>(0);
@@ -153,10 +155,12 @@ export default function FashionStudioPage() {
     if (!selected.length) { setMessage("Choose at least one product first."); return; }
     setBusy(true);
     try {
-      await features.outfitSave({ name: name.trim() || "My outfit", product_ids: selected.map((p) => Number(p.id)), is_public: true });
-      await refreshPersonal();
-      setMessage("Outfit saved. You can find it in Your saved outfits.");
+      const saved = await features.outfitSave({ name: name.trim() || "My outfit", product_ids: selected.map((p) => Number(p.id)), is_public: true });
+      setSavedOutfitPreview({ name: saved.name || name.trim() || "My outfit", products: saved.products?.length ? saved.products : [...selected] });
+      setMessage("Outfit saved");
       setSelected([]);
+      await refreshPersonal();
+      requestAnimationFrame(() => savedPreviewRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
     } catch (err) { setMessage(err instanceof Error ? err.message : "Could not save this outfit."); }
     finally { setBusy(false); }
   }
@@ -250,7 +254,9 @@ export default function FashionStudioPage() {
       <div className="mx-auto max-w-7xl space-y-14 px-5 py-10 sm:px-10">
         {message && <div role="status" className="border border-stone-300 bg-white px-4 py-3 text-sm">{message}</div>}
 
-        <section>
+        {savedOutfitPreview && <section ref={savedPreviewRef} className="scroll-mt-8 border border-stone-200 bg-white p-4 sm:p-7"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-[10px] uppercase tracking-widest text-stone-500">Your look is ready</p><h2 className="mt-1 font-editorial text-3xl">{savedOutfitPreview.name}</h2></div><button onClick={() => setSavedOutfitPreview(null)} className="text-xs underline">Close preview</button></div><div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">{savedOutfitPreview.products.map((p) => <Link key={p.id} href={`/product/${p.slug}`} className="block"><div className="aspect-[3/4] bg-stone-100">{p.image_url && <img src={p.image_url} alt={p.name} className="h-full w-full object-cover" />}</div><p className="mt-2 line-clamp-1 text-xs">{p.name}</p><p className="mt-1 text-xs text-stone-500">KES {p.price}</p></Link>)}</div><div className="mt-5 flex flex-wrap gap-3"><a href="#outfit-builder" className="bg-black px-5 py-3 text-xs uppercase tracking-widest text-white">Create another look</a><a href="#saved-outfits" className="border border-stone-300 px-5 py-3 text-xs uppercase tracking-widest">Saved outfits</a></div></section>}
+
+        <section id="outfit-builder">
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div><p className="text-[10px] uppercase tracking-widest text-stone-500">01 · Mix and match</p><h2 className="mt-2 font-editorial text-3xl">Outfit builder</h2></div>
             <span className="text-xs text-stone-500">{selected.length}/5 pieces selected</span>
@@ -303,7 +309,7 @@ export default function FashionStudioPage() {
           {!loggedIn ? <p className="mt-3 text-sm text-stone-600"><Link href="/login?next=%2Ffashion-studio" className="underline">Sign in</Link> to save and manage your wardrobe.</p> : wardrobe.length ? <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">{wardrobe.map((entry) => <div key={entry.id} className="relative"><ProductTile product={entry.product} selected={false} onSelect={() => toggleProduct(entry.product)} onWardrobe={() => {}} /><button onClick={() => deleteWardrobe(entry.id)} className="mt-2 text-[10px] uppercase tracking-widest underline">Remove</button></div>)}</div> : <p className="mt-3 text-sm text-stone-500">Save products from the collection to start your wardrobe.</p>}
         </section>
 
-        <section>
+        <section id="saved-outfits">
           <p className="text-[10px] uppercase tracking-widest text-stone-500">04 · Your saved looks</p>
           <h2 className="mt-2 font-editorial text-3xl">Outfit collection</h2>
           {!loggedIn ? <p className="mt-3 text-sm text-stone-600">Sign in to save outfits.</p> : outfits.length ? <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{outfits.map((o) => <article key={o.id} className="border border-stone-200 bg-white p-4"><h3 className="font-editorial text-xl">{o.name}</h3><div className="mt-3 grid grid-cols-3 gap-2">{o.products.slice(0, 3).map((p) => <div key={p.id}>{p.image_url && <img src={p.image_url} alt={p.name} className="aspect-[3/4] w-full object-cover" />}<p className="mt-1 line-clamp-1 text-[10px]">{p.name}</p></div>)}</div>{o.share_token && <button onClick={() => navigator.clipboard.writeText(`${window.location.origin}/fashion-studio/outfits/shared/${o.share_token}`)} className="mt-3 text-[10px] uppercase tracking-widest underline">Copy share token</button>}<button onClick={() => deleteOutfit(o.id)} className="ml-4 mt-3 text-[10px] uppercase tracking-widest underline">Delete</button></article>)}</div> : <p className="mt-3 text-sm text-stone-500">Your saved outfits will appear here.</p>}
