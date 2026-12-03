@@ -46,7 +46,7 @@ function SearchResults() {
   const searched = Boolean(q || imageName);
 
   return (
-    <div className="page-shell py-10 lg:py-16 min-h-[60vh]">
+    <div className="spatial-atelier page-shell py-10 lg:py-16 min-h-[60vh]">
       <form onSubmit={submit} className="max-w-3xl mx-auto flex items-center gap-4 border-b border-[var(--color-ink)] pb-3">
         <SearchIcon size={20} strokeWidth={1.25} />
         <input value={input} onChange={(e) => setInput(e.target.value)} placeholder="SEARCH" aria-label="Search products"
@@ -90,7 +90,7 @@ function SearchResults() {
 
 export default function SearchPage() {
   return (
-    <Suspense fallback={<div className="page-shell py-10 t-label text-[var(--color-stone)]">Loading…</div>}>
+    <Suspense fallback={<div className="spatial-atelier page-shell py-10 t-label text-[var(--color-stone)]">Loading…</div>}>
       <SearchResults />
     </Suspense>
   );
