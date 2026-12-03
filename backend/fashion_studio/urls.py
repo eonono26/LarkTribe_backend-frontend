@@ -1,7 +1,15 @@
 from django.urls import path
 from .views import (
-    ARSceneListView, FashionStudioConfigView, OutfitDetailView, OutfitListCreateView,\n    OutfitTryOnCreateView, OutfitTryOnDetailView,
-    PublicOutfitView, QRProductResolveView, StylistView, WardrobeItemDetailView,
+    ARSceneListView,
+    FashionStudioConfigView,
+    OutfitDetailView,
+    OutfitListCreateView,
+    OutfitTryOnCreateView,
+    OutfitTryOnDetailView,
+    PublicOutfitView,
+    QRProductResolveView,
+    StylistView,
+    WardrobeItemDetailView,
     WardrobeListCreateView,
 )
 
@@ -14,5 +22,7 @@ urlpatterns = [
     path("outfits/shared/<uuid:token>/", PublicOutfitView.as_view(), name="fashion-outfit-shared"),
     path("ar/scenes/", ARSceneListView.as_view(), name="fashion-ar-scenes"),
     path("qr/resolve/", QRProductResolveView.as_view(), name="fashion-qr-resolve"),
-    path("stylist/", StylistView.as_view(), name="fashion-stylist"),\n    path("outfit-tryon/", OutfitTryOnCreateView.as_view(), name="fashion-outfit-tryon"),\n    path("outfit-tryon/<int:pk>/", OutfitTryOnDetailView.as_view(), name="fashion-outfit-tryon-detail"),
+    path("stylist/", StylistView.as_view(), name="fashion-stylist"),
+    path("outfit-tryon/", OutfitTryOnCreateView.as_view(), name="fashion-outfit-tryon"),
+    path("outfit-tryon/<int:pk>/", OutfitTryOnDetailView.as_view(), name="fashion-outfit-tryon-detail"),
 ]
