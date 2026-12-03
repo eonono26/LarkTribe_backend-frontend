@@ -39,6 +39,7 @@ class ARScene(models.Model):
     product_id = models.PositiveBigIntegerField(null=True, blank=True, db_index=True)
     marker_code = models.CharField(max_length=100, blank=True, db_index=True)
     model_url = models.URLField(max_length=1000, blank=True)
+    model_usdz_url = models.URLField(max_length=1000, blank=True)
     video_url = models.URLField(max_length=1000, blank=True)
     poster_url = models.URLField(max_length=1000, blank=True)
     cta_label = models.CharField(max_length=60, default="Shop this look")
