@@ -56,4 +56,21 @@ class Migration(migrations.Migration):
             ],
             options={"ordering": ["-created_at"]},
         ),
+
+        migrations.CreateModel(
+            name="OutfitTryOnJob",
+            fields=[
+                ("id", models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name="ID")),
+                ("user_id", models.PositiveBigIntegerField(db_index=True)),
+                ("provider_run_id", models.CharField(max_length=120, unique=True)),
+                ("product_ids", models.JSONField(default=list)),
+                ("product_names", models.JSONField(default=list)),
+                ("status", models.CharField(choices=[("pending", "Pending"), ("processing", "Processing"), ("done", "Done"), ("failed", "Failed")], default="pending", max_length=16)),
+                ("result_urls", models.JSONField(blank=True, default=list)),
+                ("error", models.TextField(blank=True)),
+                ("credits_used", models.PositiveIntegerField(default=0)),
+                ("created_at", models.DateTimeField(auto_now_add=True)),
+            ],
+            options={"ordering": ["-created_at"]},
+        ),
     ]
