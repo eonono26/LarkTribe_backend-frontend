@@ -123,8 +123,8 @@ export default function Header() {
 
   return (
     <>
-      <header style={{ top: "var(--bar-offset, 0px)" }} className="fixed left-0 right-0 w-full z-50 bg-surface-container-lowest/95 border-b border-surface-container-high" onMouseLeave={() => setActiveCategory(null)}>
-        <div className="relative h-20 w-full page-x flex items-center justify-between">
+      <header style={{ top: "var(--bar-offset, 0px)" }} className="lt-site-header fixed left-0 right-0 w-full z-50 bg-surface-container-lowest/95 border-b border-surface-container-high" onMouseLeave={() => setActiveCategory(null)}>
+        <div className="lt-site-header-inner relative h-20 w-full page-x flex items-center justify-between">
           <div className="flex items-center space-x-gutter flex-1">
             <nav className="hidden lg:flex items-center gap-space-lg" aria-label="Categories">
               {NAV_LINKS.map((l) => (
