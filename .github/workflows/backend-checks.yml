@@ -36,4 +36,4 @@ jobs:
       - name: Verify migrations
         run: python manage.py makemigrations --check --dry-run
       - name: Catalog tests
-        run: python manage.py test catalog
+        run: python manage.py test catalog fashion_studio
