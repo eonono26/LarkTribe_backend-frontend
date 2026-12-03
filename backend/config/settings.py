@@ -58,6 +58,7 @@ INSTALLED_APPS = [
     "adminpanel",
     "integrations",
     "tryon",
+    "fashion_studio",
 ]
 
 MIDDLEWARE = [
