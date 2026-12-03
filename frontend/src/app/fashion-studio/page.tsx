@@ -28,7 +28,12 @@ export default function FashionStudioPage() {
   const [qrProduct, setQrProduct] = useState<ProductListItem | null>(null);
   const [qrScene, setQrScene] = useState<Scene | null>(null);
   const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);\n  const [scanning, setScanning] = useState(false);\n  const [studioConfig, setStudioConfig] = useState<{ multi_garment_ai_tryon: boolean; multi_garment_note: string } | null>(null);\n  const [tryOnPhoto, setTryOnPhoto] = useState<File | null>(null);\n  const [photoConsent, setPhotoConsent] = useState(false);\n  const [outfitPreview, setOutfitPreview] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [scanning, setScanning] = useState(false);
+  const [studioConfig, setStudioConfig] = useState<{ multi_garment_ai_tryon: boolean; multi_garment_note: string } | null>(null);
+  const [tryOnPhoto, setTryOnPhoto] = useState<File | null>(null);
+  const [photoConsent, setPhotoConsent] = useState(false);
+  const [outfitPreview, setOutfitPreview] = useState<string[]>([]);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const frameRef = useRef<number>(0);
@@ -42,7 +47,8 @@ export default function FashionStudioPage() {
 
   useEffect(() => {
     setLoggedIn(isLoggedIn());
-    features.arScenes().then(setScenes).catch(() => setScenes([]));\n    features.studioConfig().then(setStudioConfig).catch(() => setStudioConfig(null));
+    features.arScenes().then(setScenes).catch(() => setScenes([]));
+    features.studioConfig().then(setStudioConfig).catch(() => setStudioConfig(null));
     refreshPersonal().catch((e) => setMessage(e instanceof Error ? e.message : "Could not load your studio."));
   }, [refreshPersonal]);
 
@@ -64,7 +70,8 @@ export default function FashionStudioPage() {
         return;
       }
       const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
-      streamRef.current = stream;\n      setScanning(true);
+      streamRef.current = stream;
+      setScanning(true);
       if (!videoRef.current) return;
       videoRef.current.srcObject = stream;
       await videoRef.current.play();
@@ -83,7 +90,8 @@ export default function FashionStudioPage() {
       };
       frameRef.current = requestAnimationFrame(scan);
     } catch {
-      setScanning(false);\n      setMessage("Camera access was unavailable. You can still enter the QR code manually.");
+      setScanning(false);
+      setMessage("Camera access was unavailable. You can still enter the QR code manually.");
     }
   }
 
