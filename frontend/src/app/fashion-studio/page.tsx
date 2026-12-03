@@ -127,9 +127,15 @@ export default function FashionStudioPage() {
   }
 
   function toggleProduct(product: ProductListItem) {
-    setSelected((items) => items.some((p) => p.id === product.id)
-      ? items.filter((p) => p.id !== product.id)
-      : items.length < 8 ? [...items, product] : items);
+    if (selected.some((p) => p.id === product.id)) {
+      setSelected((items) => items.filter((p) => p.id !== product.id));
+      return;
+    }
+    if (selected.length >= 5) {
+      setMessage("You can add up to five garments to one outfit. Remove an item to add another.");
+      return;
+    }
+    setSelected((items) => [...items, product]);
   }
 
   async function addWardrobe(product: ProductListItem) {
@@ -153,8 +159,10 @@ export default function FashionStudioPage() {
   }
 
   async function runOutfitTryOn() {
+    if (!loggedIn || !isLoggedIn()) { setMessage("Please sign in before creating a paid AI outfit preview."); return; }
     if (!studioConfig?.multi_garment_ai_tryon) { setMessage("Multi-item try-on is not enabled by the store yet."); return; }
-    if (!tryOnPhoto || !photoConsent || selected.length < 2) { setMessage("Select at least two garments, upload a full-body photo and give consent."); return; }
+    if (selected.length < 2 || selected.length > 5) { setMessage("Select between two and five garments for an outfit preview."); return; }
+    if (!tryOnPhoto || !photoConsent) { setMessage("Upload a full-body photo and give consent before continuing."); return; }
     setBusy(true);
     setOutfitPreview([]);
     try {
@@ -242,7 +250,7 @@ export default function FashionStudioPage() {
         <section>
           <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
             <div><p className="text-[10px] uppercase tracking-widest text-stone-500">01 · Mix and match</p><h2 className="mt-2 font-editorial text-3xl">Outfit builder</h2></div>
-            <span className="text-xs text-stone-500">{selected.length}/8 pieces selected</span>
+            <span className="text-xs text-stone-500">{selected.length}/5 pieces selected</span>
           </div>
           <form onSubmit={searchProducts} className="flex max-w-2xl gap-2">
             <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search the LarkTribe collection" className="min-w-0 flex-1 border border-stone-300 bg-white px-4 py-3 text-sm outline-none focus:border-black" />
@@ -261,7 +269,8 @@ export default function FashionStudioPage() {
             <div className="mt-4 flex flex-wrap items-center gap-3">
               <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setTryOnPhoto(e.target.files?.[0] || null)} className="max-w-full text-xs" />
               <label className="flex items-start gap-2 text-xs text-stone-600"><input type="checkbox" checked={photoConsent} onChange={(e) => setPhotoConsent(e.target.checked)} /> I consent to sending my photo and selected garment images to FASHN to create this preview.</label>
-              <button onClick={runOutfitTryOn} disabled={busy || !studioConfig?.multi_garment_ai_tryon || selected.length < 2 || !tryOnPhoto || !photoConsent} className="bg-black px-5 py-3 text-xs uppercase tracking-widest text-white disabled:opacity-40">Generate full outfit preview</button>
+              <button onClick={runOutfitTryOn} disabled={busy || !loggedIn || !studioConfig?.multi_garment_ai_tryon || selected.length < 2 || selected.length > 5 || !tryOnPhoto || !photoConsent} className="bg-black px-5 py-3 text-xs uppercase tracking-widest text-white disabled:opacity-40">Generate full outfit preview</button>
+              {!loggedIn && <Link href="/login?next=%2Ffashion-studio" className="text-xs underline">Sign in to use AI outfit try-on</Link>}
             </div>
             {outfitPreview.map((url) => <img key={url} src={url} alt="AI-generated complete outfit preview" className="mt-4 max-h-[620px] w-auto max-w-full object-contain" />)}
             {outfitJobs.length > 0 && <div className="mt-6 border-t border-stone-200 pt-4"><h4 className="text-xs uppercase tracking-widest">Your generated outfit previews</h4><div className="mt-3 grid gap-4 sm:grid-cols-2">{outfitJobs.map((job) => <article key={job.id} className="border border-stone-200 p-3"><p className="text-xs">{job.product_names.join(" + ")}</p><p className="mt-1 text-[10px] uppercase tracking-widest text-stone-500">{job.status} · {new Date(job.created_at).toLocaleString()}</p>{job.result_urls.map((url) => <img key={url} src={url} alt="Saved AI outfit preview" className="mt-3 max-h-80 w-auto max-w-full object-contain" />)}{(job.status === "pending" || job.status === "processing") && <button onClick={() => refreshOutfitJob(job.id)} className="mt-3 text-xs underline">Refresh preview</button>}{job.error && <p className="mt-2 text-xs text-red-700">{job.error}</p>}</article>)}</div></div>}
