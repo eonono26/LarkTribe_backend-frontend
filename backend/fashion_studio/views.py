@@ -1,4 +1,6 @@
 import hmac
+import uuid
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from io import BytesIO
 from urllib.parse import parse_qs, quote, urlparse
 
@@ -65,7 +67,7 @@ def _persist_agent_results(job, data):
             continue
         for result_url in prediction.get("results") or []:
             parsed = urlparse(result_url)
-            if parsed.scheme != "https" or parsed.hostname not in ("cdn.fashn.ai", "cdn.staging.fashn.ai"):
+            if parsed.scheme != "https" or parsed.hostname not in ("cdn.fashn.ai", "cdn.staging.fashn.ai", "media.fashn.ai"):
                 raise ValueError("FASHN returned an untrusted result URL.")
             response = requests.get(result_url, timeout=(10, 60), stream=True)
             response.raise_for_status()
@@ -110,8 +112,8 @@ class FashionStudioConfigView(views.APIView):
             "catalogue_stylist": True,
             "qr_product_discovery": True,
             "curated_ar_scenes": True,
-            "multi_garment_ai_tryon": bool(settings.FASHN_API_KEY and settings.FASHN_AGENT_ENABLED and settings.FASHN_WEBHOOK_SECRET),
-            "multi_garment_note": "Full-outfit previews use FASHN Agent Images. The provider currently labels this API experimental and charges credits for generated outputs. Results are copied into LarkTribe storage; customer photo consent is required.",
+            "multi_garment_ai_tryon": bool(settings.FASHN_API_KEY and settings.FASHN_AGENT_ENABLED),
+            "multi_garment_note": "Each selected product gets its own fast FASHN virtual try-on image. Generations run in parallel; one credit is charged per successful image. Results are copied into LarkTribe storage; customer photo consent is required.",
             "physical_rfid_mirror": False,
         })
 
@@ -307,13 +309,103 @@ class PublicOutfitView(views.APIView):
         })
 
 
+def _persist_single_tryon_result(job, item, data):
+    """Persist one completed FASHN v1.6 result under the matching product."""
+    provider_status = data.get("status")
+    item["credits_used"] = int(data.get("_credits_used", data.get("credits_used")) or 0)
+    if provider_status == "failed":
+        error = data.get("error") or {}
+        if isinstance(error, dict):
+            error = error.get("message") or error.get("name")
+        item["status"] = "failed"
+        item["error"] = str(error or "This product preview could not be generated.")
+        return
+
+    if provider_status != "completed":
+        item["status"] = "processing"
+        return
+
+    output_urls = data.get("output") or []
+    if not output_urls:
+        item["status"] = "failed"
+        item["error"] = "FASHN completed without returning an image."
+        return
+
+    result_url = output_urls[0]
+    parsed = urlparse(result_url)
+    if parsed.scheme != "https" or parsed.hostname not in ("cdn.fashn.ai", "media.fashn.ai"):
+        raise ValueError("FASHN returned an untrusted result URL.")
+    response = requests.get(result_url, timeout=(10, 45), stream=True)
+    response.raise_for_status()
+    content_type = (response.headers.get("Content-Type") or "").split(";", 1)[0].lower()
+    extension = {"image/png": "png", "image/jpeg": "jpg", "image/webp": "webp"}.get(content_type)
+    if not extension:
+        raise ValueError("FASHN returned an unsupported image format.")
+    content = bytearray()
+    for chunk in response.iter_content(64 * 1024):
+        if chunk:
+            content.extend(chunk)
+            if len(content) > 25 * 1024 * 1024:
+                raise ValueError("Generated preview exceeds the 25 MB storage limit.")
+    if not content:
+        raise ValueError("FASHN returned an empty image.")
+    path = f"fashion-studio/tryon/{job.user_id}/{job.id}/product-{item['product_id']}.{extension}"
+    saved_path = default_storage.save(path, ContentFile(bytes(content)))
+    item["result_url"] = default_storage.url(saved_path)
+    item["status"] = "completed"
+    item["error"] = ""
+
+
+def _refresh_individual_tryon_job(job):
+    """Poll all per-product predictions concurrently and preserve product order."""
+    items = list(job.provider_prediction_items or [])
+    pending = [item for item in items if item.get("prediction_id") and item.get("status") in ("pending", "processing", "starting", "in_queue")]
+    headers = {"Authorization": f"Bearer {settings.FASHN_API_KEY}"}
+
+    def fetch(item):
+        response = requests.get(
+            f"https://api.fashn.ai/v1/status/{item['prediction_id']}",
+            headers=headers,
+            timeout=(8, 15),
+        )
+        response.raise_for_status()
+        data = response.json()
+        data["_credits_used"] = response.headers.get("X-Fashn-Credits-Used", data.get("credits_used", 0))
+        return item, data
+
+    if pending:
+        with ThreadPoolExecutor(max_workers=min(5, len(pending))) as pool:
+            futures = [pool.submit(fetch, item) for item in pending]
+            for future in as_completed(futures):
+                try:
+                    item, data = future.result()
+                    _persist_single_tryon_result(job, item, data)
+                except (requests.RequestException, ValueError, TypeError) as exc:
+                    # Keep transient polling/download errors retryable.
+                    continue
+
+    terminal = all(item.get("status") in ("completed", "failed") for item in items)
+    successful = [item for item in items if item.get("status") == "completed" and item.get("result_url")]
+    job.provider_prediction_items = items
+    job.result_urls = [item.get("result_url") or "" for item in items]
+    job.credits_used = sum(int(item.get("credits_used") or 0) for item in items)
+    if terminal:
+        job.status = OutfitTryOnJob.Status.DONE if successful else OutfitTryOnJob.Status.FAILED
+        failures = [item.get("error") for item in items if item.get("status") == "failed" and item.get("error")]
+        job.error = "; ".join(failures) if failures and successful else (failures[0] if failures else "")
+    else:
+        job.status = OutfitTryOnJob.Status.PROCESSING
+    job.save(update_fields=["provider_prediction_items", "result_urls", "credits_used", "status", "error"])
+    return job
+
+
 class OutfitTryOnCreateView(views.APIView):
-    """Customer-consented multi-garment generation through the FASHN Agent API."""
+    """Customer-consented, parallel single-garment virtual try-on predictions."""
     permission_classes = [permissions.IsAuthenticated]
 
     def post(self, request):
-        if not settings.FASHN_API_KEY or not settings.FASHN_AGENT_ENABLED or not settings.FASHN_WEBHOOK_SECRET:
-            raise ValidationError("Multi-item AI try-on is not fully configured for this store.")
+        if not settings.FASHN_API_KEY or not settings.FASHN_AGENT_ENABLED:
+            raise ValidationError("AI try-on is not enabled for this store.")
         if str(request.data.get("consent", "")).lower() not in ("true", "1", "yes"):
             raise ValidationError("Consent is required before processing your photo.")
         try:
@@ -325,7 +417,7 @@ class OutfitTryOnCreateView(views.APIView):
         except (TypeError, ValueError):
             raise ValidationError("Choose valid catalogue products.")
         if not 2 <= len(product_ids) <= 5:
-            raise ValidationError("Choose between 2 and 5 garments for a complete outfit.")
+            raise ValidationError("Choose between 2 and 5 garments for individual previews.")
         if OutfitTryOnJob.objects.filter(user_id=request.user.id, created_at__date=timezone.localdate()).count() >= 3:
             raise ValidationError("You have reached today's 3 multi-item outfit try-on limit.")
 
@@ -335,11 +427,14 @@ class OutfitTryOnCreateView(views.APIView):
         person_image = _upload_data_uri(photo)
         if person_image.split(";", 1)[0] not in ("data:image/jpeg", "data:image/png", "data:image/webp"):
             raise ValidationError("Use a JPG, PNG or WebP full-body photo.")
+        if len(person_image.split(",", 1)[1]) * 3 // 4 > 10 * 1024 * 1024:
+            raise ValidationError("Your photo exceeds FASHN's 10 MB image limit.")
 
         products = _products(product_ids, request)
         if len(products) != len(product_ids):
             raise ValidationError("One or more selected products are unavailable.")
-        images = [person_image]
+
+        garments = []
         for product in products:
             garment, _ = _garment_data_uri(product.id)
             mime = garment.split(";", 1)[0]
@@ -348,60 +443,97 @@ class OutfitTryOnCreateView(views.APIView):
                 raise ValidationError(f"{product.name} needs a JPG, PNG or WebP product photo for AI try-on.")
             if len(encoded) * 3 // 4 > 10 * 1024 * 1024:
                 raise ValidationError(f"The primary photo for {product.name} exceeds FASHN's 10 MB image limit.")
-            images.append(garment)
-        if len(images) > 6:
-            raise ValidationError("FASHN accepts a maximum of six reference images per outfit.")
+            garments.append(garment)
 
-        prompt = (
-            "Create one realistic full-body virtual fashion try-on. Image 1 is the customer's own person photo. "
-            "Images 2 onward are the exact selected LarkTribe garments, in selection order. Dress the same person "
-            "in one coordinated complete outfit using every selected garment together, not separate looks. "
-            "Preserve the person's identity, face, body shape, skin tone, pose and original framing. "
-            "Keep each garment's colour, silhouette, pattern, material appearance and visible details faithful "
-            "to its reference image. Do not invent extra clothing, logos, accessories or text. "
-            "Show the full outfit clearly against a clean neutral studio background."
-        )
-        webhook_url = _fashn_webhook_url()
-        try:
-            response = requests.post(
-                "https://api.fashn.ai/v1/agent/images/run",
-                params={"webhook_url": webhook_url} if webhook_url else None,
-                json={"prompt": prompt, "images": images, "aspect_ratio": "3:4", "generation_mode": "balanced", "resolution": "1k"},
-                headers={"Authorization": f"Bearer {settings.FASHN_API_KEY}", "Content-Type": "application/json"},
-                timeout=(10, 45),
-            )
-            data = response.json()
-        except (requests.RequestException, ValueError) as exc:
-            raise ValidationError("The outfit try-on service is temporarily unavailable. Please try again shortly.") from exc
-        if not response.ok or not data.get("id"):
-            error = data.get("error") if isinstance(data, dict) else None
-            if isinstance(error, dict):
-                error = error.get("message") or error.get("name")
-            raise ValidationError(str(error or "The outfit try-on could not be started."))
-
+        # One durable parent job; each selected product has its own independent prediction.
         job = OutfitTryOnJob.objects.create(
             user_id=request.user.id,
-            provider_run_id=data["id"],
+            provider_run_id=str(uuid.uuid4()),
             product_ids=[p.id for p in products],
             product_names=[p.name for p in products],
             status=OutfitTryOnJob.Status.PENDING,
+            provider_prediction_items=[
+                {"product_id": p.id, "product_name": p.name, "prediction_id": "", "status": "submitting",
+                 "result_url": "", "error": "", "credits_used": 0}
+                for p in products
+            ],
         )
-        # Handle an immediate terminal response defensively; normal /run responses are pending.
-        if data.get("status") in ("completed", "failed"):
-            try:
-                _persist_agent_results(job, data)
-            except (requests.RequestException, ValueError):
-                job.status = OutfitTryOnJob.Status.PROCESSING
-                job.save(update_fields=["status"])
+
+        def submit(item, garment):
+            response = requests.post(
+                "https://api.fashn.ai/v1/run",
+                json={
+                    "model_name": "tryon-v1.6",
+                    "inputs": {
+                        "model_image": person_image,
+                        "garment_image": garment,
+                        "category": "auto",
+                        "garment_photo_type": "auto",
+                        "mode": "performance",
+                        "output_format": "jpeg",
+                        "num_samples": 1,
+                    },
+                },
+                headers={"Authorization": f"Bearer {settings.FASHN_API_KEY}", "Content-Type": "application/json"},
+                timeout=(8, 30),
+            )
+            data = response.json()
+            if not response.ok or not data.get("id"):
+                error = data.get("message") or data.get("error") or "FASHN could not start this product preview."
+                if isinstance(error, dict):
+                    error = error.get("message") or error.get("name") or str(error)
+                return item, None, str(error)
+            return item, data["id"], ""
+
+        with ThreadPoolExecutor(max_workers=min(5, len(products))) as pool:
+            futures = [
+                pool.submit(submit, job.provider_prediction_items[index], garments[index])
+                for index in range(len(products))
+            ]
+            for future in as_completed(futures):
+                try:
+                    item, prediction_id, error = future.result()
+                except (requests.RequestException, ValueError, TypeError):
+                    index = futures.index(future)
+                    item = job.provider_prediction_items[index]
+                    prediction_id = None
+                    error = "FASHN could not start this preview. Please retry."
+                if prediction_id:
+                    item["prediction_id"] = prediction_id
+                    item["status"] = "pending"
+                else:
+                    item["status"] = "failed"
+                    item["error"] = error
+
+        job.provider_prediction_items = sorted(
+            job.provider_prediction_items, key=lambda item: product_ids.index(item["product_id"])
+        )
+        if all(item["status"] == "failed" for item in job.provider_prediction_items):
+            job.status = OutfitTryOnJob.Status.FAILED
+            job.error = job.provider_prediction_items[0].get("error") or "No product previews could be started."
+        else:
+            job.status = OutfitTryOnJob.Status.PROCESSING
+        job.save(update_fields=["provider_prediction_items", "status", "error"])
         return Response(self.serialize(job), status=status.HTTP_201_CREATED)
 
     @staticmethod
     def serialize(job):
+        items = job.provider_prediction_items or []
         return {
             "id": job.id,
             "status": job.status,
             "product_ids": job.product_ids,
             "product_names": job.product_names,
+            "results": [
+                {
+                    "product_id": item.get("product_id"),
+                    "product_name": item.get("product_name"),
+                    "status": item.get("status"),
+                    "result_url": item.get("result_url") or "",
+                    "error": item.get("error") or "",
+                }
+                for item in items
+            ],
             "result_urls": job.result_urls,
             "error": job.error,
             "credits_used": job.credits_used,
@@ -418,7 +550,7 @@ class OutfitTryOnListView(views.APIView):
 
 
 class OutfitTryOnWebhookView(views.APIView):
-    """Idempotent FASHN callback; token is a server-side secret, never exposed to shoppers."""
+    """Legacy Agent webhook handler retained for previously created jobs."""
     permission_classes = [permissions.AllowAny]
     authentication_classes = []
 
@@ -431,6 +563,8 @@ class OutfitTryOnWebhookView(views.APIView):
         if not run_id:
             return Response({"detail": "Missing provider run ID."}, status=status.HTTP_400_BAD_REQUEST)
         job = get_object_or_404(OutfitTryOnJob, provider_run_id=run_id)
+        if job.provider_prediction_items:
+            return Response({"received": True})
         if job.status in (OutfitTryOnJob.Status.DONE, OutfitTryOnJob.Status.FAILED):
             return Response({"received": True})
         try:
@@ -446,20 +580,24 @@ class OutfitTryOnDetailView(views.APIView):
     def get(self, request, pk):
         job = get_object_or_404(OutfitTryOnJob, pk=pk, user_id=request.user.id)
         if job.status in (OutfitTryOnJob.Status.PENDING, OutfitTryOnJob.Status.PROCESSING):
-            try:
-                response = requests.get(
-                    f"https://api.fashn.ai/v1/agent/status/{job.provider_run_id}",
-                    headers={"Authorization": f"Bearer {settings.FASHN_API_KEY}"},
-                    timeout=(10, 20),
-                )
-                if response.ok:
-                    data = response.json()
-                    if data.get("status") in ("completed", "failed"):
-                        _persist_agent_results(job, data)
-                    elif data.get("status") in ("processing", "queued", "starting", "in_queue", "in_progress"):
-                        job.status = OutfitTryOnJob.Status.PROCESSING
-                        job.save(update_fields=["status"])
-            except (requests.RequestException, ValueError, TypeError):
-                pass
-            job.refresh_from_db()
+            if job.provider_prediction_items:
+                _refresh_individual_tryon_job(job)
+            else:
+                # Continue polling historical Agent jobs created before this upgrade.
+                try:
+                    response = requests.get(
+                        f"https://api.fashn.ai/v1/agent/status/{job.provider_run_id}",
+                        headers={"Authorization": f"Bearer {settings.FASHN_API_KEY}"},
+                        timeout=(8, 15),
+                    )
+                    if response.ok:
+                        data = response.json()
+                        if data.get("status") in ("completed", "failed"):
+                            _persist_agent_results(job, data)
+                        elif data.get("status") in ("processing", "queued", "starting", "in_queue", "in_progress"):
+                            job.status = OutfitTryOnJob.Status.PROCESSING
+                            job.save(update_fields=["status"])
+                except (requests.RequestException, ValueError, TypeError):
+                    pass
+                job.refresh_from_db()
         return Response(OutfitTryOnCreateView.serialize(job))

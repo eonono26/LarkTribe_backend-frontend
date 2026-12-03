@@ -50,7 +50,7 @@ class ARScene(models.Model):
         ordering = ["-created_at"]
 
 class OutfitTryOnJob(models.Model):
-    """Separate experimental FASHN Agent run; stable single-item TryOnLook is untouched."""
+    """Separate per-product FASHN try-on job; stable single-item TryOnLook is untouched."""
     class Status(models.TextChoices):
         PENDING = "pending", "Pending"
         PROCESSING = "processing", "Processing"
@@ -59,6 +59,7 @@ class OutfitTryOnJob(models.Model):
 
     user_id = models.PositiveBigIntegerField(db_index=True)
     provider_run_id = models.CharField(max_length=120, unique=True)
+    provider_prediction_items = models.JSONField(default=list, blank=True)
     product_ids = models.JSONField(default=list)
     product_names = models.JSONField(default=list)
     status = models.CharField(max_length=16, choices=Status.choices, default=Status.PENDING)
