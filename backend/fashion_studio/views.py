@@ -144,10 +144,16 @@ class QRProductResolveView(views.APIView):
             raise ValidationError("Scan a valid LarkTribe QR code.")
         if code.startswith("LARKTRIBE-AR:"):
             marker = code.split(":", 1)[1].strip()
+            if not marker:
+                raise ValidationError("This AR QR code has no marker identifier.")
             scene = get_object_or_404(ARScene, marker_code=marker, active=True)
             return Response({"type": "ar_scene", "scene": ARSceneSerializer(scene).data})
         # Accept a product slug or a URL ending in /product/<slug> or /products/<slug>.
-        candidate = code.rstrip("/").split("/")[-1] if "://" in code else code
+        if "://" in code:
+            from urllib.parse import urlparse
+            candidate = urlparse(code).path.rstrip("/").split("/")[-1]
+        else:
+            candidate = code
         product = get_object_or_404(Product, slug=candidate, status=Product.Status.ACTIVE)
         return Response({
             "type": "product",
