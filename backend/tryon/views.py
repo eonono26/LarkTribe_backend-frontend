@@ -88,15 +88,33 @@ def _start_fashn(payload):
     return data["id"]
 
 
-def _garment_data_uri(product_id):
+def _tryon_category(product):
+    """Map catalogue garment categories to the exact FASHN v1.6 categories."""
+    name = " ".join((
+        getattr(product.category, "name", "") or "",
+        getattr(product.category, "slug", "") or "",
+    )).lower().replace("-", " ").replace("_", " ")
+    if any(term in name for term in ("trouser", "pants", "jeans", "shorts", "skirt", "leggings", "bottom")):
+        return "bottoms"
+    if any(term in name for term in ("dress", "jumpsuit", "playsuit", "romper", "overall", "one piece")):
+        return "one-pieces"
+    if any(term in name for term in ("top", "shirt", "blouse", "tee", "t shirt", "sweater", "jumper", "jacket", "coat", "hoodie", "cardigan")):
+        return "tops"
+    return "auto"
+
+
+def _garment_data_uri(product_id, color=""):
     try:
         product = Product.objects.prefetch_related("images").get(pk=product_id, status=Product.Status.ACTIVE)
     except Product.DoesNotExist:
         raise ValidationError("This product is no longer available.")
-    front = product.images.filter(view="front").first() or product.images.first()
+    images = product.images
+    front = images.filter(view="front", color__iexact=color).first() if color else None
+    front = front or images.filter(view="front", color="").first()
+    front = front or images.filter(view="front").first() or images.first()
     if not front:
         raise ValidationError("This product needs a front photo before virtual try-on is available.")
-    return _field_data_uri(front.image)
+    return _field_data_uri(front.image), product
 
 
 def _serialize(look):
@@ -143,13 +161,13 @@ def _refresh_provider_status(look):
                 # Build a reusable identity-preserving model, then dress it in the selected item.
                 avatar_url = output[0]
                 try:
-                    garment = _garment_data_uri(look.product_id)
+                    garment, product = _garment_data_uri(look.product_id, look.color)
                     prediction_id = _start_fashn({
                         "model_name": settings.FASHN_MODEL or "tryon-v1.6",
                         "inputs": {
                             "model_image": avatar_url,
                             "garment_image": garment,
-                            "category": "auto",
+                            "category": _tryon_category(product),
                             "moderation_level": "conservative",
                             "mode": "balanced",
                             "num_samples": 1,
@@ -191,7 +209,7 @@ class TryOnConfigView(views.APIView):
             "daily_limit": DAILY_LIMIT,
             "max_upload_mb": 10,
             "retention_days": 3,
-            "privacy_notice": "Upload one selfie and one full-body photo. With your consent, both are sent securely to FASHN to create a reusable avatar. LarkTribe does not retain the original photos; generated provider images are available for a limited time.",
+            "privacy_notice": "Your full-body photo is sent securely to FASHN only to generate this try-on. LarkTribe does not save the original upload. The AI-generated preview is provided by the service and may be retained temporarily under its policies.",
         })
 
 
@@ -232,53 +250,29 @@ class TryOnCreateView(views.APIView):
         if TryOnLook.objects.filter(**owner, created_at__date=today).count() >= DAILY_LIMIT:
             raise ValidationError(f"You have reached today's {DAILY_LIMIT} try-on limit.")
 
-        existing_avatar = TryOnLook.objects.filter(
-            **owner,
-            avatar_url__gt="",
-            avatar_created_at__gte=timezone.now() - timedelta(days=AVATAR_REUSE_DAYS),
-        ).order_by("-avatar_created_at").first()
+        full_body = request.FILES.get("photo")
+        if not full_body:
+            raise ValidationError("Upload a full-body photo to try this garment on your own image.")
 
-        if existing_avatar:
-            prediction_id = _start_fashn({
-                "model_name": settings.FASHN_MODEL or "tryon-v1.6",
-                "inputs": {
-                    "model_image": existing_avatar.avatar_url,
-                    "garment_image": _garment_data_uri(product.id),
-                    "category": "auto",
-                    "moderation_level": "conservative",
-                    "mode": "balanced",
-                    "num_samples": 1,
-                    "output_format": "jpeg",
-                },
-            })
-            stage = "tryon"
-            avatar_url = existing_avatar.avatar_url
-        else:
-            full_body = request.FILES.get("photo")
-            selfie = request.FILES.get("selfie")
-            if not full_body:
-                raise ValidationError("Upload a full-body photo to create your avatar.")
-            if not selfie and str(request.data.get("use_profile_photo", "")).lower() not in ("true", "1", "yes"):
-                raise ValidationError("Upload a selfie to create your personal avatar.")
-            full_body_data = _upload_data_uri(full_body)
-            selfie_data = _upload_data_uri(selfie) if selfie else _profile_photo_data_uri(request.user)
-
-            # Face reference preserves identity; full-body reference anchors pose and proportions.
-            prediction_id = _start_fashn({
-                "model_name": "model-create",
-                "inputs": {
-                    "image_reference": full_body_data,
-                    "face_reference": selfie_data,
-                    "face_reference_mode": "match_reference",
-                    "prompt": "Create a photorealistic full-body fashion avatar of the same person. Preserve their body proportions and natural appearance. Neutral fitted base clothing, front-facing standing pose, simple studio background.",
-                    "aspect_ratio": "2:3",
-                    "resolution": "1k",
-                    "generation_mode": "fast",
-                    "output_format": "jpeg",
-                },
-            })
-            stage = "avatar"
-            avatar_url = ""
+        # Use the shopper's actual uploaded photograph as the model image.
+        # The original upload is sent to FASHN for this request only and is not
+        # saved to LarkTribe media or attached to the TryOnLook record.
+        full_body_data = _upload_data_uri(full_body)
+        garment_data, garment_product = _garment_data_uri(product.id, str(request.data.get("color", "")))
+        prediction_id = _start_fashn({
+            "model_name": settings.FASHN_MODEL or "tryon-v1.6",
+            "inputs": {
+                "model_image": full_body_data,
+                "garment_image": garment_data,
+                "category": _tryon_category(garment_product),
+                "moderation_level": "conservative",
+                "mode": "balanced",
+                "num_samples": 1,
+                "output_format": "jpeg",
+            },
+        })
+        stage = "tryon"
+        avatar_url = ""
 
         look = TryOnLook.objects.create(
             user_id=request.user.id,
