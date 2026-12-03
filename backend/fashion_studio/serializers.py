@@ -37,4 +37,4 @@ class ARSceneSerializer(serializers.ModelSerializer):
     class Meta:
         model = ARScene
         fields = ("id", "title", "slug", "description", "product_id", "product_slug", "marker_code",
-                  "model_url", "video_url", "poster_url", "cta_label", "active")
+                  "model_url", "model_usdz_url", "video_url", "poster_url", "cta_label", "active")
