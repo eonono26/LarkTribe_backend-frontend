@@ -283,7 +283,7 @@ class TryOnCreateView(views.APIView):
             provider_prediction_id=prediction_id,
             stage=stage,
             avatar_url=avatar_url,
-            avatar_created_at=(existing_avatar.avatar_created_at if existing_avatar else None),
+            avatar_created_at=None,
             color=str(request.data.get("color", ""))[:40],
             status=TryOnLook.Status.PENDING,
             outfit=[{"id": product.id, "name": product.name, "slug": product.slug}],
