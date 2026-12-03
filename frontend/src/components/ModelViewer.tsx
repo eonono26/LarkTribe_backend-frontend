@@ -39,6 +39,8 @@ interface Props {
   showHint?: boolean;
   /** Slow auto-rotate until the shopper touches it. */
   autoRotate?: boolean;
+  /** Play embedded glTF animations when the asset contains them. */
+  autoplay?: boolean;
   /** Text for the AR button (gold 3D/AR trigger in the design). */
   arLabel?: string;
   /** Gives the parent access to the <model-viewer> element (rotate, zoom, AR, lighting). */
@@ -55,7 +57,7 @@ interface Props {
  * storefront never fakes a 3D experience.
  */
 export default function ModelViewer({
-  glbUrl, usdzUrl, poster, alt, className = "", showHint = true, autoRotate = true, arLabel = "View in AR", viewerRef, hideArButton = false, exposure = 1, shadowIntensity = 0.6,
+  glbUrl, usdzUrl, poster, alt, className = "", showHint = true, autoRotate = true, autoplay = false, arLabel = "View in AR", viewerRef, hideArButton = false, exposure = 1, shadowIntensity = 0.6,
 }: Props) {
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -119,6 +121,7 @@ export default function ModelViewer({
           "camera-controls": true,
           "touch-action": "pan-y",
           "auto-rotate": autoRotate ? true : undefined,
+          autoplay: autoplay ? true : undefined,
           "shadow-intensity": String(shadowIntensity),
           "shadow-softness": "1",
           exposure: String(exposure),

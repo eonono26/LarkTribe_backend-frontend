@@ -1,0 +1,303 @@
+"use client";
+
+import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { features } from "@/lib/features-api";
+import { isLoggedIn } from "@/lib/auth";
+import type { ProductListItem } from "@/lib/types";
+import ModelViewer from "@/components/ModelViewer";
+
+type WardrobeEntry = { id: number; product_id: number; color: string; note: string; product: ProductListItem };
+type OutfitEntry = { id: number; name: string; description: string; product_ids: number[]; is_public: boolean; share_token: string | null; products: ProductListItem[] };
+type Scene = { id: number; title: string; slug: string; description: string; product_id: number | null; product_slug?: string | null; marker_code: string; model_url: string; video_url: string; poster_url: string; cta_label: string };
+
+export default function FashionStudioPage() {
+  const [loggedIn, setLoggedIn] = useState(false);
+  const [query, setQuery] = useState("");
+  const [results, setResults] = useState<ProductListItem[]>([]);
+  const [selected, setSelected] = useState<ProductListItem[]>([]);
+  const [wardrobe, setWardrobe] = useState<WardrobeEntry[]>([]);
+  const [outfits, setOutfits] = useState<OutfitEntry[]>([]);
+  const [scenes, setScenes] = useState<Scene[]>([]);
+  const [name, setName] = useState("My outfit");
+  const [occasion, setOccasion] = useState("Everyday");
+  const [category, setCategory] = useState("");
+  const [maxPrice, setMaxPrice] = useState("");
+  const [suggestions, setSuggestions] = useState<ProductListItem[]>([]);
+  const [qrCode, setQrCode] = useState("");
+  const [qrProduct, setQrProduct] = useState<ProductListItem | null>(null);
+  const [qrScene, setQrScene] = useState<Scene | null>(null);
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [scanning, setScanning] = useState(false);
+  const [studioConfig, setStudioConfig] = useState<{ multi_garment_ai_tryon: boolean; multi_garment_note: string } | null>(null);
+  const [tryOnPhoto, setTryOnPhoto] = useState<File | null>(null);
+  const [photoConsent, setPhotoConsent] = useState(false);
+  const [outfitPreview, setOutfitPreview] = useState<string[]>([]);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const frameRef = useRef<number>(0);
+
+  const refreshPersonal = useCallback(async () => {
+    if (!isLoggedIn()) return;
+    const [w, o] = await Promise.all([features.wardrobe(), features.outfits()]);
+    setWardrobe(w);
+    setOutfits(o);
+  }, []);
+
+  useEffect(() => {
+    setLoggedIn(isLoggedIn());
+    features.arScenes().then(setScenes).catch(() => setScenes([]));
+    features.studioConfig().then(setStudioConfig).catch(() => setStudioConfig(null));
+    refreshPersonal().catch((e) => setMessage(e instanceof Error ? e.message : "Could not load your studio."));
+  }, [refreshPersonal]);
+
+  useEffect(() => () => stopScanner(), []);
+
+  function stopScanner() {
+    if (frameRef.current) cancelAnimationFrame(frameRef.current);
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    if (videoRef.current) videoRef.current.srcObject = null;
+  }
+
+  async function startScanner() {
+    setMessage("");
+    try {
+      const Detector = (window as unknown as { BarcodeDetector?: new (options?: { formats: string[] }) => { detect: (source: HTMLVideoElement) => Promise<Array<{ rawValue: string }>> } }).BarcodeDetector;
+      if (!Detector) {
+        setMessage("QR camera scanning is not supported by this browser. Paste or type the product QR code below instead.");
+        return;
+      }
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false });
+      streamRef.current = stream;
+      setScanning(true);
+      if (!videoRef.current) return;
+      videoRef.current.srcObject = stream;
+      await videoRef.current.play();
+      const detector = new Detector({ formats: ["qr_code"] });
+      const scan = async () => {
+        if (!videoRef.current || !streamRef.current) return;
+        try {
+          const codes = await detector.detect(videoRef.current);
+          if (codes[0]?.rawValue) {
+            setQrCode(codes[0].rawValue);
+            stopScanner();
+            return;
+          }
+        } catch { /* continue scanning; manual entry remains available */ }
+        frameRef.current = requestAnimationFrame(scan);
+      };
+      frameRef.current = requestAnimationFrame(scan);
+    } catch {
+      setScanning(false);
+      setMessage("Camera access was unavailable. You can still enter the QR code manually.");
+    }
+  }
+
+  async function searchProducts(e: React.FormEvent) {
+    e.preventDefault();
+    if (!query.trim()) return;
+    setBusy(true);
+    try {
+      const data = await features.studioSearch(query.trim());
+      setResults(data.results || []);
+    } catch (err) { setMessage(err instanceof Error ? err.message : "Product search failed."); }
+    finally { setBusy(false); }
+  }
+
+  function toggleProduct(product: ProductListItem) {
+    setSelected((items) => items.some((p) => p.id === product.id)
+      ? items.filter((p) => p.id !== product.id)
+      : items.length < 8 ? [...items, product] : items);
+  }
+
+  async function addWardrobe(product: ProductListItem) {
+    try {
+      await features.wardrobeAdd(Number(product.id));
+      await refreshPersonal();
+      setMessage("Added to your digital wardrobe.");
+    } catch (err) { setMessage(err instanceof Error ? err.message : "Could not save this item."); }
+  }
+
+  async function saveOutfit() {
+    if (!selected.length) { setMessage("Choose at least one product first."); return; }
+    setBusy(true);
+    try {
+      await features.outfitSave({ name: name.trim() || "My outfit", product_ids: selected.map((p) => Number(p.id)), is_public: true });
+      await refreshPersonal();
+      setMessage("Outfit saved. You can find it in Your saved outfits.");
+      setSelected([]);
+    } catch (err) { setMessage(err instanceof Error ? err.message : "Could not save this outfit."); }
+    finally { setBusy(false); }
+  }
+
+  async function runOutfitTryOn() {
+    if (!studioConfig?.multi_garment_ai_tryon) { setMessage("Multi-item try-on is not enabled by the store yet."); return; }
+    if (!tryOnPhoto || !photoConsent || selected.length < 2) { setMessage("Select at least two garments, upload a full-body photo and give consent."); return; }
+    setBusy(true);
+    setOutfitPreview([]);
+    try {
+      const form = new FormData();
+      form.append("photo", tryOnPhoto);
+      form.append("product_ids", JSON.stringify(selected.map((p) => Number(p.id))));
+      form.append("consent", "true");
+      let job = await features.outfitTryOnCreate(form);
+      for (let i = 0; i < 75 && (job.status === "pending" || job.status === "processing"); i++) {
+        await new Promise((resolve) => setTimeout(resolve, 4000));
+        job = await features.outfitTryOnGet(job.id);
+      }
+      if (job.status !== "done" || !job.result_urls.length) throw new Error(job.error || "The outfit preview did not finish. Please try again.");
+      setOutfitPreview(job.result_urls);
+      setMessage(`Outfit preview ready. Provider credits used: ${job.credits_used}.`);
+    } catch (err) { setMessage(err instanceof Error ? err.message : "Multi-item try-on failed."); }
+    finally { setBusy(false); }
+  }
+
+  async function getStyling() {
+    setBusy(true);
+    try {
+      const data = await features.stylist({ occasion, category, max_price: maxPrice ? Number(maxPrice) : undefined });
+      setSuggestions(data.products);
+      setMessage(data.message);
+    } catch (err) { setMessage(err instanceof Error ? err.message : "Stylist is unavailable."); }
+    finally { setBusy(false); }
+  }
+
+  async function resolveQr(e: React.FormEvent) {
+    e.preventDefault();
+    if (!qrCode.trim()) return;
+    setBusy(true);
+    try {
+      const data = await features.qrResolve(qrCode.trim());
+      if (data.type === "ar_scene" && data.scene) {
+        setQrScene(data.scene as Scene);
+        setQrProduct(null);
+        setMessage("AR fashion scene found. Launch its 3D model or campaign video below.");
+      } else if (data.product) {
+        setQrProduct(data.product);
+        setQrScene(null);
+        setMessage(data.ar_available ? "Product found. Its existing 3D model is available on the product page." : "Product found. This item does not have a published 3D model yet.");
+      } else {
+        throw new Error("This QR code did not resolve to a product or active AR scene.");
+      }
+    } catch (err) { setQrProduct(null); setMessage(err instanceof Error ? err.message : "That QR code could not be matched to a product."); }
+    finally { setBusy(false); }
+  }
+
+  async function deleteWardrobe(id: number) {
+    await features.wardrobeDelete(id);
+    await refreshPersonal();
+  }
+  async function deleteOutfit(id: number) {
+    await features.outfitDelete(id);
+    await refreshPersonal();
+  }
+
+  return (
+    <main className="min-h-screen bg-[#f8f6f2] text-[#1b1916]">
+      <header className="border-b border-stone-200 px-5 py-12 sm:px-10">
+        <p className="text-[10px] uppercase tracking-[.28em] text-stone-500">LarkTribe · Digital fashion experience</p>
+        <h1 className="mt-3 font-editorial text-4xl sm:text-6xl">Fashion Studio</h1>
+        <p className="mt-4 max-w-2xl text-sm leading-7 text-stone-600">Build looks from the live collection, keep a digital wardrobe, discover products through QR codes and explore curated AR moments.</p>
+      </header>
+
+      <div className="mx-auto max-w-7xl space-y-14 px-5 py-10 sm:px-10">
+        {message && <div role="status" className="border border-stone-300 bg-white px-4 py-3 text-sm">{message}</div>}
+
+        <section>
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div><p className="text-[10px] uppercase tracking-widest text-stone-500">01 · Mix and match</p><h2 className="mt-2 font-editorial text-3xl">Outfit builder</h2></div>
+            <span className="text-xs text-stone-500">{selected.length}/8 pieces selected</span>
+          </div>
+          <form onSubmit={searchProducts} className="flex max-w-2xl gap-2">
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search the LarkTribe collection" className="min-w-0 flex-1 border border-stone-300 bg-white px-4 py-3 text-sm outline-none focus:border-black" />
+            <button disabled={busy} className="bg-black px-6 text-xs uppercase tracking-widest text-white disabled:opacity-50">Search</button>
+          </form>
+          {results.length > 0 && <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">{results.map((p) => <ProductTile key={p.id} product={p} selected={selected.some((x) => x.id === p.id)} onSelect={() => toggleProduct(p)} onWardrobe={() => addWardrobe(p)} />)}</div>}
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <input value={name} onChange={(e) => setName(e.target.value)} aria-label="Outfit name" className="border border-stone-300 bg-white px-3 py-2 text-sm" />
+            <button onClick={saveOutfit} disabled={busy || !loggedIn || !selected.length} className="bg-black px-5 py-3 text-xs uppercase tracking-widest text-white disabled:opacity-40">Save outfit</button>
+            {!loggedIn && <Link href="/login?next=%2Ffashion-studio" className="text-xs underline">Sign in to save your looks</Link>}
+          </div>
+          <div className="mt-8 border border-stone-200 bg-white p-4 sm:p-6">
+            <p className="text-[10px] uppercase tracking-widest text-stone-500">Experimental AI · Provider credits apply</p>
+            <h3 className="mt-2 font-editorial text-2xl">Try the complete outfit on your photo</h3>
+            <p className="mt-2 text-sm leading-6 text-stone-600">{studioConfig?.multi_garment_note || "Checking multi-item try-on availability…"}</p>
+            <div className="mt-4 flex flex-wrap items-center gap-3">
+              <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setTryOnPhoto(e.target.files?.[0] || null)} className="max-w-full text-xs" />
+              <label className="flex items-start gap-2 text-xs text-stone-600"><input type="checkbox" checked={photoConsent} onChange={(e) => setPhotoConsent(e.target.checked)} /> I consent to sending my photo and selected garment images to FASHN to create this preview.</label>
+              <button onClick={runOutfitTryOn} disabled={busy || !studioConfig?.multi_garment_ai_tryon || selected.length < 2 || !tryOnPhoto || !photoConsent} className="bg-black px-5 py-3 text-xs uppercase tracking-widest text-white disabled:opacity-40">Generate full outfit preview</button>
+            </div>
+            {outfitPreview.map((url) => <img key={url} src={url} alt="AI-generated complete outfit preview" className="mt-4 max-h-[620px] w-auto max-w-full object-contain" />)}
+            <p className="mt-3 text-[11px] leading-5 text-stone-500">AI-generated visual simulation only; not a reliable representation of garment fit, measurements or colour. Your original photo is sent to FASHN for this request and is not saved by LarkTribe.</p>
+          </div>
+          {selected.length > 0 && <div className="mt-4 flex flex-wrap gap-2">{selected.map((p) => <button key={p.id} onClick={() => toggleProduct(p)} className="border border-stone-300 bg-white px-3 py-2 text-xs">{p.name} ×</button>)}</div>}
+        </section>
+
+        <section className="grid gap-8 lg:grid-cols-[.8fr_1.2fr]">
+          <div>
+            <p className="text-[10px] uppercase tracking-widest text-stone-500">02 · Personal styling</p>
+            <h2 className="mt-2 font-editorial text-3xl">Ask the stylist</h2>
+            <p className="mt-3 text-sm leading-6 text-stone-600">Suggestions are grounded in active LarkTribe products and current stock, not invented catalogue items.</p>
+            <div className="mt-5 space-y-3">
+              <label className="block text-xs text-stone-600">Occasion<input value={occasion} onChange={(e) => setOccasion(e.target.value)} className="mt-1 w-full border border-stone-300 bg-white px-3 py-3 text-sm text-black" /></label>
+              <label className="block text-xs text-stone-600">Product category<input value={category} onChange={(e) => setCategory(e.target.value)} placeholder="e.g. dresses, shoes, tops" className="mt-1 w-full border border-stone-300 bg-white px-3 py-3 text-sm text-black" /></label>
+              <label className="block text-xs text-stone-600">Maximum price (KES)<input type="number" min="0" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} className="mt-1 w-full border border-stone-300 bg-white px-3 py-3 text-sm text-black" /></label>
+              <button onClick={getStyling} disabled={busy} className="bg-black px-6 py-3 text-xs uppercase tracking-widest text-white disabled:opacity-50">Find pieces</button>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">{suggestions.map((p) => <ProductTile key={p.id} product={p} selected={selected.some((x) => x.id === p.id)} onSelect={() => toggleProduct(p)} onWardrobe={() => addWardrobe(p)} />)}</div>
+        </section>
+
+        <section>
+          <p className="text-[10px] uppercase tracking-widest text-stone-500">03 · Your pieces</p>
+          <h2 className="mt-2 font-editorial text-3xl">Digital wardrobe</h2>
+          {!loggedIn ? <p className="mt-3 text-sm text-stone-600"><Link href="/login?next=%2Ffashion-studio" className="underline">Sign in</Link> to save and manage your wardrobe.</p> : wardrobe.length ? <div className="mt-5 grid grid-cols-2 gap-4 sm:grid-cols-4">{wardrobe.map((entry) => <div key={entry.id} className="relative"><ProductTile product={entry.product} selected={false} onSelect={() => toggleProduct(entry.product)} onWardrobe={() => {}} /><button onClick={() => deleteWardrobe(entry.id)} className="mt-2 text-[10px] uppercase tracking-widest underline">Remove</button></div>)}</div> : <p className="mt-3 text-sm text-stone-500">Save products from the collection to start your wardrobe.</p>}
+        </section>
+
+        <section>
+          <p className="text-[10px] uppercase tracking-widest text-stone-500">04 · Your saved looks</p>
+          <h2 className="mt-2 font-editorial text-3xl">Outfit collection</h2>
+          {!loggedIn ? <p className="mt-3 text-sm text-stone-600">Sign in to save outfits.</p> : outfits.length ? <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{outfits.map((o) => <article key={o.id} className="border border-stone-200 bg-white p-4"><h3 className="font-editorial text-xl">{o.name}</h3><div className="mt-3 grid grid-cols-3 gap-2">{o.products.slice(0, 3).map((p) => <div key={p.id}>{p.image_url && <img src={p.image_url} alt={p.name} className="aspect-[3/4] w-full object-cover" />}<p className="mt-1 line-clamp-1 text-[10px]">{p.name}</p></div>)}</div>{o.share_token && <button onClick={() => navigator.clipboard.writeText(`${window.location.origin}/fashion-studio/outfits/shared/${o.share_token}`)} className="mt-3 text-[10px] uppercase tracking-widest underline">Copy share token</button>}<button onClick={() => deleteOutfit(o.id)} className="ml-4 mt-3 text-[10px] uppercase tracking-widest underline">Delete</button></article>)}</div> : <p className="mt-3 text-sm text-stone-500">Your saved outfits will appear here.</p>}
+        </section>
+
+        <section className="grid gap-8 border-t border-stone-200 pt-10 lg:grid-cols-2">
+          <div>
+            <p className="text-[10px] uppercase tracking-widest text-stone-500">05 · Scan to discover</p>
+            <h2 className="mt-2 font-editorial text-3xl">QR fashion discovery</h2>
+            <p className="mt-3 text-sm leading-6 text-stone-600">Scan a LarkTribe product QR code or paste its product URL / slug. Camera access is requested only when you start scanning.</p>
+            <button onClick={scanning ? () => { setScanning(false); stopScanner(); } : startScanner} className="mt-5 border border-black px-5 py-3 text-xs uppercase tracking-widest">{scanning ? "Close camera scanner" : "Open camera scanner"}</button>
+            <video ref={videoRef} muted playsInline className={`mt-4 max-h-64 w-full bg-black ${scanning ? "" : "hidden"}`} />
+            <form onSubmit={resolveQr} className="mt-4 flex gap-2">
+              <input value={qrCode} onChange={(e) => setQrCode(e.target.value)} placeholder="Paste QR code or product slug" className="min-w-0 flex-1 border border-stone-300 bg-white px-3 py-3 text-sm" />
+              <button disabled={busy} className="bg-black px-5 text-xs uppercase tracking-widest text-white">Find</button>
+            </form>
+            {qrScene && <article className="mt-4 border border-stone-200 bg-white p-3"><h3 className="font-editorial text-xl">{qrScene.title}</h3><p className="mt-1 text-xs text-stone-500">{qrScene.description}</p>{qrScene.model_url && <ModelViewer glbUrl={qrScene.model_url} poster={qrScene.poster_url || null} alt={qrScene.title} autoplay className="mt-3 h-72 w-full bg-stone-50" />}{qrScene.video_url && <video src={qrScene.video_url} poster={qrScene.poster_url || undefined} controls playsInline className="mt-3 max-h-80 w-full bg-black" />}</article>}
+            {qrProduct && <div className="mt-4 flex items-center gap-4 border border-stone-200 bg-white p-3">{qrProduct.image_url && <img src={qrProduct.image_url} alt={qrProduct.name} className="h-24 w-20 object-cover" />}<div><p className="text-sm">{qrProduct.name}</p><Link href={`/product/${qrProduct.slug}`} className="mt-2 inline-block text-xs underline">Open product and 3D / AR viewer</Link></div></div>}
+          </div>
+          <div>
+            <p className="text-[10px] uppercase tracking-widest text-stone-500">06 · Curated experiences</p>
+            <h2 className="mt-2 font-editorial text-3xl">AR fashion moments</h2>
+            <p className="mt-3 text-sm leading-6 text-stone-600">Campaign scenes are managed separately from product GLB/USDZ assets. Publish a GLB with embedded animation or a campaign video in the admin area. Scene QR payload: LARKTRIBE-AR:marker-code.</p>
+            <div className="mt-5 space-y-5">{scenes.map((scene) => <article key={scene.id} className="border border-stone-200 bg-white p-4"><h3 className="font-editorial text-xl">{scene.title}</h3><p className="mt-1 text-sm text-stone-600">{scene.description}</p>{scene.model_url && <ModelViewer glbUrl={scene.model_url} poster={scene.poster_url || null} alt={scene.title} className="mt-3 h-72 w-full bg-stone-50" />}{scene.video_url && <video src={scene.video_url} poster={scene.poster_url || undefined} controls playsInline className="mt-3 max-h-80 w-full bg-black" />}{scene.marker_code && <button onClick={() => navigator.clipboard.writeText(`LARKTRIBE-AR:${scene.marker_code}`)} className="mt-3 mr-4 text-xs underline">Copy AR QR payload</button>}{scene.product_slug && <Link href={`/product/${scene.product_slug}`} className="mt-3 inline-block text-xs underline">{scene.cta_label}</Link>}</article>)}</div>
+            {!scenes.length && <p className="mt-4 text-sm text-stone-500">No AR campaign scenes have been published yet.</p>}
+          </div>
+        </section>
+        <p className="border-t border-stone-200 pt-5 text-xs leading-6 text-stone-500">AI try-on previews are visual simulations, not size or fit guarantees. The existing single-product try-on and product AR viewer remain available on product pages. Multi-garment AI generation and physical RFID mirrors are not advertised as active until their provider / hardware requirements are verified.</p>
+      </div>
+    </main>
+  );
+}
+
+function ProductTile({ product, selected, onSelect, onWardrobe }: { product: ProductListItem; selected: boolean; onSelect: () => void; onWardrobe: () => void }) {
+  return <article className="min-w-0">
+    <Link href={`/product/${product.slug}`} className="block bg-stone-100">{product.image_url && <img src={product.image_url} alt={product.name} className="aspect-[3/4] w-full object-cover" />}</Link>
+    <p className="mt-2 line-clamp-1 text-xs">{product.name}</p>
+    <p className="mt-1 text-xs text-stone-500">KES {product.price}</p>
+    <div className="mt-2 flex flex-wrap gap-2">
+      <button onClick={onSelect} className={`border px-2 py-1 text-[9px] uppercase tracking-wider ${selected ? "border-black bg-black text-white" : "border-stone-300"}`}>{selected ? "Selected" : "Add to outfit"}</button>
+      <button onClick={onWardrobe} className="px-1 py-1 text-[9px] uppercase tracking-wider underline">Wardrobe +</button>
+    </div>
+  </article>;
+}

@@ -52,6 +52,11 @@ export interface TryOnLook {
   created_at: string;
 }
 
+export interface OutfitTryOnJob {
+  id: number; status: "pending" | "processing" | "done" | "failed";
+  product_ids: number[]; product_names: string[]; result_urls: string[]; error: string; credits_used: number; created_at: string;
+}
+
 export interface TryOnConfig {
   enabled: boolean;
   provider: string;
@@ -110,6 +115,43 @@ export const features = {
     const q = p.city ? `city=${encodeURIComponent(p.city)}` : `lat=${p.lat}&lng=${p.lng}`;
     return req<{ city: string | null; results: ProductListItem[] }>(`/integrations/popular-near/?${q}`);
   },
+
+  // ---- LarkTribe Fashion Studio (additive APIs; existing catalogue/AR remain unchanged)
+  studioConfig: () => req<{
+    wardrobe: boolean; outfit_builder: boolean; catalogue_stylist: boolean;
+    qr_product_discovery: boolean; curated_ar_scenes: boolean;
+    multi_garment_ai_tryon: boolean; multi_garment_note: string; physical_rfid_mirror: boolean;
+  }>("/fashion-studio/config/"),
+  wardrobe: () => req<Array<{ id: number; product_id: number; color: string; note: string; product: ProductListItem }>>("/fashion-studio/wardrobe/"),
+  wardrobeAdd: (product_id: number, color = "", note = "") =>
+    req<{ id: number; product_id: number; color: string; note: string }>("/fashion-studio/wardrobe/", {
+      method: "POST", body: JSON.stringify({ product_id, color, note }),
+    }),
+  wardrobeDelete: (id: number) => req<void>(`/fashion-studio/wardrobe/${id}/`, { method: "DELETE" }),
+  outfits: () => req<Array<{ id: number; name: string; description: string; product_ids: number[]; is_public: boolean; share_token: string | null; products: ProductListItem[] }>>("/fashion-studio/outfits/"),
+  outfitSave: (body: { name: string; description?: string; product_ids: number[]; is_public?: boolean }) =>
+    req<{ id: number; name: string; products: ProductListItem[]; share_token: string | null }>("/fashion-studio/outfits/", {
+      method: "POST", body: JSON.stringify(body),
+    }),
+  outfitDelete: (id: number) => req<void>(`/fashion-studio/outfits/${id}/`, { method: "DELETE" }),
+  stylist: (body: { occasion?: string; category?: string; gender?: string; max_price?: number }) =>
+    req<{ occasion: string; message: string; products: ProductListItem[]; disclaimer: string }>("/fashion-studio/stylist/", {
+      method: "POST", body: JSON.stringify(body),
+    }),
+  outfitTryOnCreate: (form: FormData) => req<OutfitTryOnJob>("/fashion-studio/outfit-tryon/", { method: "POST", body: form }),
+  outfitTryOnGet: (id: number) => req<OutfitTryOnJob>(`/fashion-studio/outfit-tryon/${id}/`),
+  sharedOutfit: (token: string) => req<{ id: number; name: string; description: string; products: ProductListItem[] }>(
+    `/fashion-studio/outfits/shared/${token}/`
+  ),
+  arScenes: (marker?: string) => req<Array<{ id: number; title: string; slug: string; description: string; product_id: number | null; product_slug?: string | null; marker_code: string; model_url: string; video_url: string; poster_url: string; cta_label: string }>>(
+    `/fashion-studio/ar/scenes/${marker ? `?marker=${encodeURIComponent(marker)}` : ""}`
+  ),
+  qrResolve: (code: string) => req<{ type: "product" | "ar_scene"; product?: ProductListItem; product_url?: string; ar_available?: boolean; scene?: { id: number; title: string; slug: string; description: string; product_slug?: string | null; model_url: string; video_url: string; poster_url: string; cta_label: string; marker_code: string } }>(
+    `/fashion-studio/qr/resolve/?code=${encodeURIComponent(code)}`
+  ),
+  studioSearch: (query: string) => req<{ results: ProductListItem[] }>(
+    `/catalog/products/?search=${encodeURIComponent(query)}&page_size=12`
+  ),
 
   // ---- card payments
   payWithCard: (orderNumber: string, provider?: string) =>
