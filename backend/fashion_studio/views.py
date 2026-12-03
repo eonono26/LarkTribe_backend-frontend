@@ -141,14 +141,19 @@ class QRProductResolveView(views.APIView):
     def get(self, request):
         code = (request.query_params.get("code") or "").strip()
         if not code or len(code) > 240:
-            raise ValidationError("Scan a valid LarkTribe product QR code.")
+            raise ValidationError("Scan a valid LarkTribe QR code.")
+        if code.startswith("LARKTRIBE-AR:"):
+            marker = code.split(":", 1)[1].strip()
+            scene = get_object_or_404(ARScene, marker_code=marker, active=True)
+            return Response({"type": "ar_scene", "scene": ARSceneSerializer(scene).data})
         # Accept a product slug or a URL ending in /product/<slug> or /products/<slug>.
         candidate = code.rstrip("/").split("/")[-1] if "://" in code else code
         product = get_object_or_404(Product, slug=candidate, status=Product.Status.ACTIVE)
         return Response({
+            "type": "product",
             "product": ProductListSerializer(product, context={"request": request}).data,
             "product_url": f"/product/{product.slug}",
-            "ar_available": bool(getattr(product, "model_3d_url", None) or getattr(product, "model_glb_url", None)),
+            "ar_available": bool(getattr(product, "model_glb_url", None)),
         })
 
 
