@@ -26,6 +26,7 @@ export default function FashionStudioPage() {
   const [suggestions, setSuggestions] = useState<ProductListItem[]>([]);
   const [qrCode, setQrCode] = useState("");
   const [qrProduct, setQrProduct] = useState<ProductListItem | null>(null);
+  const [qrScene, setQrScene] = useState<Scene | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);\n  const [scanning, setScanning] = useState(false);\n  const [studioConfig, setStudioConfig] = useState<{ multi_garment_ai_tryon: boolean; multi_garment_note: string } | null>(null);\n  const [tryOnPhoto, setTryOnPhoto] = useState<File | null>(null);\n  const [photoConsent, setPhotoConsent] = useState(false);\n  const [outfitPreview, setOutfitPreview] = useState<string[]>([]);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -161,8 +162,17 @@ export default function FashionStudioPage() {
     setBusy(true);
     try {
       const data = await features.qrResolve(qrCode.trim());
-      setQrProduct(data.product);
-      setMessage(data.ar_available ? "Product found. Its existing 3D model is available on the product page." : "Product found. This item does not have a published 3D model yet.");
+      if (data.type === "ar_scene" && data.scene) {
+        setQrScene(data.scene as Scene);
+        setQrProduct(null);
+        setMessage("AR fashion scene found. Launch its 3D model or campaign video below.");
+      } else if (data.product) {
+        setQrProduct(data.product);
+        setQrScene(null);
+        setMessage(data.ar_available ? "Product found. Its existing 3D model is available on the product page." : "Product found. This item does not have a published 3D model yet.");
+      } else {
+        throw new Error("This QR code did not resolve to a product or active AR scene.");
+      }
     } catch (err) { setQrProduct(null); setMessage(err instanceof Error ? err.message : "That QR code could not be matched to a product."); }
     finally { setBusy(false); }
   }
@@ -255,12 +265,13 @@ export default function FashionStudioPage() {
               <input value={qrCode} onChange={(e) => setQrCode(e.target.value)} placeholder="Paste QR code or product slug" className="min-w-0 flex-1 border border-stone-300 bg-white px-3 py-3 text-sm" />
               <button disabled={busy} className="bg-black px-5 text-xs uppercase tracking-widest text-white">Find</button>
             </form>
+            {qrScene && <article className="mt-4 border border-stone-200 bg-white p-3"><h3 className="font-editorial text-xl">{qrScene.title}</h3><p className="mt-1 text-xs text-stone-500">{qrScene.description}</p>{qrScene.model_url && <ModelViewer glbUrl={qrScene.model_url} poster={qrScene.poster_url || null} alt={qrScene.title} autoplay className="mt-3 h-72 w-full bg-stone-50" />}{qrScene.video_url && <video src={qrScene.video_url} poster={qrScene.poster_url || undefined} controls playsInline className="mt-3 max-h-80 w-full bg-black" />}</article>}
             {qrProduct && <div className="mt-4 flex items-center gap-4 border border-stone-200 bg-white p-3">{qrProduct.image_url && <img src={qrProduct.image_url} alt={qrProduct.name} className="h-24 w-20 object-cover" />}<div><p className="text-sm">{qrProduct.name}</p><Link href={`/product/${qrProduct.slug}`} className="mt-2 inline-block text-xs underline">Open product and 3D / AR viewer</Link></div></div>}
           </div>
           <div>
             <p className="text-[10px] uppercase tracking-widest text-stone-500">06 · Curated experiences</p>
             <h2 className="mt-2 font-editorial text-3xl">AR fashion moments</h2>
-            <p className="mt-3 text-sm leading-6 text-stone-600">Campaign scenes are managed separately from product GLB/USDZ assets. Publish an animated scene from the admin area to make it appear here.</p>
+            <p className="mt-3 text-sm leading-6 text-stone-600">Campaign scenes are managed separately from product GLB/USDZ assets. Publish a GLB with embedded animation or a campaign video in the admin area. Scene QR payload: LARKTRIBE-AR:marker-code.</p>
             <div className="mt-5 space-y-5">{scenes.map((scene) => <article key={scene.id} className="border border-stone-200 bg-white p-4"><h3 className="font-editorial text-xl">{scene.title}</h3><p className="mt-1 text-sm text-stone-600">{scene.description}</p>{scene.model_url && <ModelViewer glbUrl={scene.model_url} poster={scene.poster_url || null} alt={scene.title} className="mt-3 h-72 w-full bg-stone-50" />}{scene.video_url && <video src={scene.video_url} poster={scene.poster_url || undefined} controls playsInline className="mt-3 max-h-80 w-full bg-black" />}{scene.product_id && <Link href="/shop" className="mt-3 inline-block text-xs underline">{scene.cta_label}</Link>}</article>)}</div>
             {!scenes.length && <p className="mt-4 text-sm text-stone-500">No AR campaign scenes have been published yet.</p>}
           </div>
