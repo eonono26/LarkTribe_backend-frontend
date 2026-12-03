@@ -146,7 +146,7 @@ export default function AccountProfilePage() {
   }
 
   return (
-    <main className="min-h-screen bg-white text-[var(--color-ink)]">
+    <main className="spatial-atelier min-h-screen bg-white text-[var(--color-ink)]">
       <div className="account-page">
       <p className="t-label-sm text-[var(--color-stone)] mb-6">Private client</p>
       <div className="flex items-center gap-5 mb-8">
