@@ -312,7 +312,7 @@ class PublicOutfitView(views.APIView):
 def _persist_single_tryon_result(job, item, data):
     """Persist one completed FASHN v1.6 result under the matching product."""
     provider_status = data.get("status")
-    item["credits_used"] = int(data.get("credits_used") or 0)
+    item["credits_used"] = int(data.get("_credits_used", data.get("credits_used")) or 0)
     if provider_status == "failed":
         error = data.get("error") or {}
         if isinstance(error, dict):
@@ -369,7 +369,9 @@ def _refresh_individual_tryon_job(job):
             timeout=(8, 15),
         )
         response.raise_for_status()
-        return item, response.json()
+        data = response.json()
+        data["_credits_used"] = response.headers.get("X-Fashn-Credits-Used", data.get("credits_used", 0))
+        return item, data
 
     if pending:
         with ThreadPoolExecutor(max_workers=min(5, len(pending))) as pool:
@@ -489,7 +491,13 @@ class OutfitTryOnCreateView(views.APIView):
                 for index in range(len(products))
             ]
             for future in as_completed(futures):
-                item, prediction_id, error = future.result()
+                try:
+                    item, prediction_id, error = future.result()
+                except (requests.RequestException, ValueError, TypeError):
+                    index = futures.index(future)
+                    item = job.provider_prediction_items[index]
+                    prediction_id = None
+                    error = "FASHN could not start this preview. Please retry."
                 if prediction_id:
                     item["prediction_id"] = prediction_id
                     item["status"] = "pending"
