@@ -149,3 +149,38 @@ h6,
 .lt-footer-bottom button {
   color: rgba(247, 243, 236, 0.78);
 }
+
+/* New In product photography: soften the frame and remove the stark white tile.
+   Product artwork remains untouched; only its surrounding media surface changes. */
+.spatial-new-in article > div:first-child {
+  background: #eeeae3 !important;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.spatial-new-in article > div:first-child > a,
+.spatial-new-in article > div:first-child > a img {
+  border-radius: 4px;
+}
+
+.spatial-new-in article > div:first-child > div {
+  border-radius: 2px;
+}
+
+/* Homepage rhythm: white is the primary gallery surface; warm stone marks
+   selected collection/rail moments instead of making every section grey. */
+.spatial-category-section,
+#editorial,
+#recommendations,
+#looks {
+  background-color: #fff !important;
+}
+
+#new-in {
+  background-color: #f7f5f0 !important;
+}
+
+#the-rail,
+#kids-ring {
+  background-color: #eeece7 !important;
+}
