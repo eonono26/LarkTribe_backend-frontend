@@ -30,19 +30,19 @@ export default function ContactPage() {
   }
 
   return (
-    <main className="container-shell py-12">
-      <h1 className="font-display text-3xl font-black mb-2">Contact us</h1>
+    <main className="spatial-atelier page-shell py-12 lg:py-16">
+      <h1 className="font-editorial text-4xl sm:text-5xl font-semibold mb-3">Contact us</h1>
       <p className="text-sm text-neutral-500 mb-8 max-w-xl">
         Have a question about an order, a vendor, or the platform? Send us a message and we'll get back to you.
       </p>
 
-      <div className="grid md:grid-cols-2 gap-10">
-        <form onSubmit={handleSubmit} className="space-y-3 max-w-md">
+      <div className="grid md:grid-cols-[minmax(0,1.1fr)_minmax(260px,.9fr)] gap-10 lg:gap-20">
+        <form onSubmit={handleSubmit} className="space-y-4 max-w-xl bg-white border border-[var(--atelier-line)] rounded-2xl p-5 sm:p-7 shadow-sm">
           <input
             placeholder="Your name"
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
-            className="w-full bg-[var(--color-mist)] rounded-lg px-4 py-3 outline-none"
+            className="w-full bg-white border border-[var(--atelier-line)] rounded-xl px-4 py-3.5 outline-none focus:border-[var(--atelier-primary)]"
           />
           <input
             type="email"
@@ -57,7 +57,7 @@ export default function ContactPage() {
             rows={5}
             value={form.message}
             onChange={(e) => setForm({ ...form, message: e.target.value })}
-            className="w-full bg-[var(--color-mist)] rounded-lg px-4 py-3 outline-none resize-none"
+            className="w-full bg-white border border-[var(--atelier-line)] rounded-xl px-4 py-3.5 outline-none focus:border-[var(--atelier-primary)] resize-y"
             required
           />
           {status === "sent" && <p className="text-sm text-green-700">Thanks — we've got your message.</p>}
@@ -75,8 +75,8 @@ export default function ContactPage() {
           )}
         </form>
 
-        <div className="space-y-5 text-sm">
-          <div className="flex items-start gap-3">
+        <div className="space-y-3 text-sm">
+          <div className="flex items-start gap-4 bg-[var(--atelier-low)] rounded-2xl p-5">
             <Mail size={18} className="mt-0.5 shrink-0" />
             <div>
               <p className="font-semibold">Email</p>
