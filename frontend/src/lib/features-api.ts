@@ -111,6 +111,38 @@ export const features = {
     return req<{ city: string | null; results: ProductListItem[] }>(`/integrations/popular-near/?${q}`);
   },
 
+  // ---- LarkTribe Fashion Studio (additive APIs; existing catalogue/AR remain unchanged)
+  studioConfig: () => req<{
+    wardrobe: boolean; outfit_builder: boolean; catalogue_stylist: boolean;
+    qr_product_discovery: boolean; curated_ar_scenes: boolean;
+    multi_garment_ai_tryon: boolean; multi_garment_note: string; physical_rfid_mirror: boolean;
+  }>("/fashion-studio/config/"),
+  wardrobe: () => req<Array<{ id: number; product_id: number; color: string; note: string; product: ProductListItem }>>("/fashion-studio/wardrobe/"),
+  wardrobeAdd: (product_id: number, color = "", note = "") =>
+    req<{ id: number; product_id: number; color: string; note: string }>("/fashion-studio/wardrobe/", {
+      method: "POST", body: JSON.stringify({ product_id, color, note }),
+    }),
+  wardrobeDelete: (id: number) => req<void>(`/fashion-studio/wardrobe/${id}/`, { method: "DELETE" }),
+  outfits: () => req<Array<{ id: number; name: string; description: string; product_ids: number[]; is_public: boolean; share_token: string | null; products: ProductListItem[] }>>("/fashion-studio/outfits/"),
+  outfitSave: (body: { name: string; description?: string; product_ids: number[]; is_public?: boolean }) =>
+    req<{ id: number; name: string; products: ProductListItem[]; share_token: string | null }>("/fashion-studio/outfits/", {
+      method: "POST", body: JSON.stringify(body),
+    }),
+  outfitDelete: (id: number) => req<void>(`/fashion-studio/outfits/${id}/`, { method: "DELETE" }),
+  stylist: (body: { occasion?: string; category?: string; gender?: string; max_price?: number }) =>
+    req<{ occasion: string; message: string; products: ProductListItem[]; disclaimer: string }>("/fashion-studio/stylist/", {
+      method: "POST", body: JSON.stringify(body),
+    }),
+  arScenes: (marker?: string) => req<Array<{ id: number; title: string; slug: string; description: string; product_id: number | null; marker_code: string; model_url: string; video_url: string; poster_url: string; cta_label: string }>>(
+    `/fashion-studio/ar/scenes/${marker ? `?marker=${encodeURIComponent(marker)}` : ""}`
+  ),
+  qrResolve: (code: string) => req<{ product: ProductListItem; product_url: string; ar_available: boolean }>(
+    `/fashion-studio/qr/resolve/?code=${encodeURIComponent(code)}`
+  ),
+  studioSearch: (query: string) => req<{ results: ProductListItem[] }>(
+    `/catalog/products/?search=${encodeURIComponent(query)}&page_size=12`
+  ),
+
   // ---- card payments
   payWithCard: (orderNumber: string, provider?: string) =>
     req<{ payment: { status: string; redirect_url?: string; message?: string } }>(`/orders/${orderNumber}/pay/card/`, {
