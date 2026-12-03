@@ -102,7 +102,6 @@ export default async function HomePage() {
                   )}
                   <div className="absolute inset-0 bg-gradient-to-t from-primary/80 via-primary/20 to-transparent" />
                   <div className="absolute bottom-0 inset-x-0 p-space-md flex flex-col">
-                    <span className="font-label-sm text-label-sm uppercase text-on-primary/70 tracking-widest">Explore</span>
                     <h4 className="font-headline-sm text-headline-sm text-on-primary mt-1">{t.label}</h4>
                     <div className="h-[1px] w-0 bg-on-primary group-hover:w-full transition-all duration-300 mt-space-xs" />
                   </div>
@@ -138,8 +137,9 @@ export default async function HomePage() {
         {arrivals.length > 0 && (
           <section className="w-full bg-[#EBECF0] pt-space-sm pb-space-lg" id="the-rail">
             <div className="w-full px-2 sm:px-4 lg:px-6">
-              <p className="t-label-sm text-stone-500 uppercase tracking-[0.2em] text-center">The rail</p>
-              <BlurWords text="Take one off. Turn it around." className="text-center font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight mb-space-sm mt-space-xs" />
+              <div className="mb-space-md">
+                <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">The rail</h2>
+              </div>
               <RackCarousel products={arrivals} label="New arrivals rail" />
             </div>
           </section>
@@ -151,7 +151,7 @@ export default async function HomePage() {
             <div className={PAD}>
               <div className="flex items-end justify-between gap-4 mb-6 border-b border-stone-200 pb-4">
                 <div>
-                  <span className="font-label-sm text-label-sm text-secondary uppercase tracking-[0.2em]">Editorial</span>
+                  <span className="font-label-sm text-label-sm text-secondary uppercase tracking-[0.2em]">The edit</span>
                   <h2 className="font-editorial text-3xl md:text-4xl text-black mt-2">Just added</h2>
                 </div>
                 <Link href="/shop?sort=-created_at" className="t-label-sm uppercase tracking-widest text-black hover:underline underline-offset-4">View all</Link>
@@ -167,11 +167,7 @@ export default async function HomePage() {
                   <span className="absolute top-4 left-4 bg-white/95 px-3 py-1.5 t-label-sm uppercase tracking-widest text-black">New</span>
                 </Link>
                 <div className="flex flex-col items-start py-4 md:py-10 md:pl-4">
-                  <span className="font-label-sm text-label-sm text-secondary uppercase tracking-[0.2em]">{latest.category_name || "The latest edit"}</span>
-                  <h3 className="font-editorial text-3xl md:text-4xl text-black tracking-tight mt-2">{sentenceCase(latest.name)}</h3>
-                  <p className="t-body text-stone-500 mt-2">
-                    {latest.age_groups?.map((group) => group.name).filter(Boolean).join(" · ") || "Explore the collection"}
-                  </p>
+                  <h3 className="font-editorial text-3xl md:text-4xl text-black tracking-tight">{sentenceCase(latest.name)}</h3>
                   <div className="flex items-baseline gap-3 mt-4">
                     <span className="t-label text-black text-lg">{`KSh ${Number(latest.price || 0).toLocaleString("en-KE", { maximumFractionDigits: 0 })}`}</span>
                     {latest.compare_at_price && Number(latest.compare_at_price) > Number(latest.price) && (
@@ -179,7 +175,7 @@ export default async function HomePage() {
                     )}
                   </div>
                   <Link href={`/product/${latest.slug}`} className="inline-flex items-center gap-2 mt-6 border-b border-black pb-2 t-label-sm uppercase tracking-[0.2em] text-black hover:gap-3 transition-all">
-                    Discover {arrow}
+                    Shop now {arrow}
                   </Link>
                 </div>
               </article>
@@ -192,8 +188,8 @@ export default async function HomePage() {
           <section className="w-full bg-surface-container-lowest py-space-xl" id="recommendations">
             <div className={PAD}>
               <div className="mb-space-lg">
-                <p className="t-label-sm uppercase tracking-[0.2em] text-stone-500">Selected for you</p>
-                <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary mt-2">You may also like</h2>
+                <p className="t-label-sm uppercase tracking-[0.2em] text-stone-500">The edit</p>
+                <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary mt-2">More to love</h2>
               </div>
               <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 md:gap-x-6 gap-y-8">
                 {recommended.map((product) => <ProductTile key={product.id} product={product} />)}
@@ -206,8 +202,9 @@ export default async function HomePage() {
         {kidsPieces.length > 0 && (
           <section className="w-full bg-surface-container-low py-space-xl" id="kids-ring">
             <div className={PAD}>
-              <p className="font-label-sm text-label-sm text-secondary uppercase tracking-[0.2em] text-center">Babies &amp; kids</p>
-              <BlurWords text="Spin the ring. Find the fit." className="text-center font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight mb-space-lg mt-space-xs" />
+              <div className="mb-space-md">
+                <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">Little ones</h2>
+              </div>
               <RackCarousel products={kidsPieces} layout="ring" tabs={false} label="Kids ring" />
             </div>
           </section>
@@ -217,8 +214,10 @@ export default async function HomePage() {
         {arrivals.length > 0 && (
           <section className="w-full bg-surface-container-lowest py-space-xl" id="looks">
             <div className={PAD}>
-              <p className="font-label-sm text-label-sm text-secondary uppercase tracking-[0.2em] mb-space-xs">Try the look</p>
-              <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight mb-space-lg">Pieces that go together</h2>
+              <div className="mb-space-lg">
+                <p className="font-label-sm text-label-sm text-secondary uppercase tracking-[0.2em] mb-space-xs">Styled together</p>
+                <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">The complete look</h2>
+              </div>
               <ShopTheLook looks={looks} />
             </div>
           </section>
