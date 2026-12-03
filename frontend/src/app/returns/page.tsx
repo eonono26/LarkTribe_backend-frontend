@@ -2,12 +2,12 @@ import Link from "next/link";
 
 export default function ReturnsPage() {
   return (
-    <main className="container-shell py-12 max-w-3xl">
-      <h1 className="font-display text-3xl font-black mb-2">Returns & refunds</h1>
+    <main className="spatial-atelier page-shell py-12 lg:py-16 max-w-5xl">
+      <h1 className="font-editorial text-4xl sm:text-5xl font-semibold mb-3">Returns & refunds</h1>
       <p className="text-sm text-neutral-500 mb-8">Last updated August 2026</p>
 
-      <div className="space-y-8 text-sm leading-relaxed text-neutral-700">
-        <section>
+      <div className="grid gap-5 sm:gap-6 text-sm leading-relaxed text-neutral-700 md:grid-cols-2">
+        <section className="bg-white border border-[var(--atelier-line)] rounded-2xl p-6 sm:p-7 shadow-sm">
           <h2 className="font-display text-lg font-bold text-[var(--color-ink)] mb-2">Eligibility window</h2>
           <p>
             Most items purchased on LarkTribe can be returned within 7 days of delivery, provided they're unused,

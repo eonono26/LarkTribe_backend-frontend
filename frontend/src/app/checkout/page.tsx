@@ -210,7 +210,7 @@ export default function CheckoutPage() {
   const inputClass = "w-full bg-[var(--color-gallery)] border border-[#E5E5E5] px-4 py-3 text-sm outline-none focus:border-[#0B0B0B] transition";
 
   return (
-    <main className="bg-white text-black font-sans min-h-screen">
+    <main className="spatial-atelier bg-white text-black font-sans min-h-screen">
       <div className="container-shell py-10 lg:py-16">
         <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Left — form */}
