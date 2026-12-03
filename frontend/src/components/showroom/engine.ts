@@ -535,7 +535,7 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
       window.removeEventListener("keydown", kd); window.removeEventListener("keyup", ku);
       closeInspect();
       scene.traverse((o) => { const m = o as THREE.Mesh; if (m.geometry) m.geometry.dispose(); const mat = m.material as THREE.Material | THREE.Material[] | undefined; (Array.isArray(mat) ? mat : mat ? [mat] : []).forEach((x) => { (x as THREE.MeshBasicMaterial).map?.dispose(); x.dispose(); }); });
-      recs.forEach((r) => { r.textures?.front.dispose(); r.textures?.back.dispose(); });
+      recs.forEach((r) => { r.holder.clear(); });
       renderer.dispose(); if (dom.parentNode === container) container.removeChild(dom);
     },
   };
