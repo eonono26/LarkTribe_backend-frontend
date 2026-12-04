@@ -9,6 +9,7 @@ const ShopTheLook = dynamic(() => import("@/components/rail/ShopTheLook"));
 const BlurWords = dynamic(() => import("@/components/rail/BlurWords"));
 import HeroCarousel from "@/components/HeroCarousel";
 import ProductTile from "@/components/ProductTile";
+import DraggableProductRow from "@/components/rail/DraggableProductRow";
 
 export const revalidate = 60;
 
@@ -124,11 +125,11 @@ export default async function HomePage() {
                 </div>
                 <Link href="/shop?sort=-created_at" className="t-label-sm uppercase tracking-widest text-primary hover:underline">Shop all</Link>
               </div>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-3 md:gap-x-5 gap-y-7">
-                {arrivals.slice(0, 5).map((product, index) => (
+              <DraggableProductRow className="new-in-scroll-row">
+                {arrivals.map((product, index) => (
                   <ProductTile key={product.id} product={product} priority={index < 2} />
                 ))}
-              </div>
+              </DraggableProductRow>
             </div>
           </section>
         )}
@@ -191,9 +192,9 @@ export default async function HomePage() {
                 <p className="t-label-sm uppercase tracking-[0.2em] text-stone-500">The edit</p>
                 <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary mt-2">More to love</h2>
               </div>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 md:gap-x-6 gap-y-8">
+              <DraggableProductRow className="recommendations-scroll-row">
                 {recommended.map((product) => <ProductTile key={product.id} product={product} />)}
-              </div>
+              </DraggableProductRow>
             </div>
           </section>
         )}
