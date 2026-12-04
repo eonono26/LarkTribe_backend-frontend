@@ -48,7 +48,7 @@ interface Props {
   /** Hide the built-in AR button (a parent supplies its own and calls activateAR). */
   hideArButton?: boolean;
   exposure?: number;
-  shadowIntensity?: number;
+  shadowIntensity?: number;\n  /** Transparent scene for floating product displays such as The Rail. */\n  transparent?: boolean;\n  rotationPerSecond?: string;
 }
 
 /**
@@ -57,7 +57,7 @@ interface Props {
  * storefront never fakes a 3D experience.
  */
 export default function ModelViewer({
-  glbUrl, usdzUrl, poster, alt, className = "", showHint = true, autoRotate = true, autoplay = false, arLabel = "View in AR", viewerRef, hideArButton = false, exposure = 1, shadowIntensity = 0.6,
+  glbUrl, usdzUrl, poster, alt, className = "", showHint = true, autoRotate = true, autoplay = false, arLabel = "View in AR", viewerRef, hideArButton = false, exposure = 1, shadowIntensity = 0.6, transparent = false, rotationPerSecond = "30deg",
 }: Props) {
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -90,9 +90,9 @@ export default function ModelViewer({
 
   if (failed) {
     return (
-      <div className={`relative flex items-center justify-center overflow-hidden bg-[var(--color-gallery)] ${className}`}>
+      <div className={`relative flex items-center justify-center overflow-hidden ${transparent ? "bg-transparent" : "bg-[var(--color-gallery)]"} ${className}`}>
         {poster && <img src={poster} alt="" className="absolute inset-0 h-full w-full object-contain opacity-70" />}
-        <p className="relative z-10 bg-white/90 px-3 py-2 text-center t-label text-[var(--color-stone)]">3D view could not load. Product photos are still available.</p>
+        {!transparent && <p className="relative z-10 bg-white/90 px-3 py-2 text-center t-label text-[var(--color-stone)]">3D view could not load. Product photos are still available.</p>}
       </div>
     );
   }
@@ -120,9 +120,9 @@ export default function ModelViewer({
           "ar-modes": "webxr scene-viewer quick-look",
           "camera-controls": true,
           "touch-action": "pan-y",
-          "auto-rotate": autoRotate ? true : undefined,
+          "auto-rotate": autoRotate ? true : undefined,\n          "auto-rotate-delay": "0",\n          "rotation-per-second": rotationPerSecond,
           autoplay: autoplay ? true : undefined,
-          "shadow-intensity": String(shadowIntensity),
+          "shadow-intensity": String(transparent ? 0 : shadowIntensity),
           "shadow-softness": "1",
           exposure: String(exposure),
           "interaction-prompt": "none",
@@ -146,10 +146,10 @@ export default function ModelViewer({
       <div className="relative w-full h-full">
         {viewer ?? (
           <div className="absolute inset-0 flex items-center justify-center">
-            <span className="t-label text-[var(--color-stone)]">Loading 3D viewer…</span>
+            {transparent ? null : <span className="t-label text-[var(--color-stone)]">Loading 3D viewer…</span>}
           </div>
         )}
-        {ready && !modelLoaded && (
+        {ready && !modelLoaded && !transparent && (
           <div className="pointer-events-none absolute inset-0 flex items-end justify-center pb-5">
             <span className="bg-white/90 px-3 py-1.5 t-label text-[var(--color-stone)]">Loading product model…</span>
           </div>
