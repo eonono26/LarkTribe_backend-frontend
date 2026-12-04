@@ -255,3 +255,57 @@ h6,
     height: 310px;
   }
 }
+
+
+/* Kids' ring: show each hanger and align its hook directly onto the circular rail. */
+#kids-ring .rack-ring .rack-stage {
+  isolation: isolate;
+}
+#kids-ring .rack-ring .rack-stage::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  left: 7%;
+  right: 7%;
+  top: 44px;
+  height: 32px;
+  border: 3px solid #35312c;
+  border-bottom-color: transparent;
+  border-radius: 50%;
+  opacity: .96;
+}
+#kids-ring .rack-ring .rack-item {
+  top: 50px;
+}
+#kids-ring .rack-ring .rack-hanger {
+  display: block;
+  top: -14px;
+  left: 50%;
+  margin-left: -30px;
+  z-index: 3;
+  color: #292621;
+  filter: drop-shadow(0 1px 1px rgba(255,255,255,.55));
+}
+#kids-ring .rack-ring .rack-card {
+  padding-top: 26px;
+  transform-origin: 50% 0;
+}
+#kids-ring .rack-ring .rack-card img {
+  position: relative;
+  z-index: 2;
+}
+#kids-ring .rack-ring .rack-item[aria-hidden="true"] .rack-hanger {
+  opacity: .82;
+}
+@media (max-width: 639px) {
+  #kids-ring .rack-ring .rack-stage::before {
+    left: 5%;
+    right: 5%;
+    top: 42px;
+    height: 28px;
+  }
+  #kids-ring .rack-ring .rack-hanger {
+    top: -14px;
+  }
+}
