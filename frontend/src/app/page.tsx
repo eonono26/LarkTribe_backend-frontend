@@ -50,10 +50,9 @@ export default async function HomePage() {
   // Product photography belongs in the interactive collection/rack sections below.
   const heroSlides: Campaign[] = campaigns.filter((c) => c.image).slice(0, 6);
   const kidsPieces = arrivals.filter((x) => x.age_groups?.some((g) => g.stage === "baby" || g.stage === "kids"));
-  // Only show products with both a real 3D model and its rendered poster on The Rail.
+  // The Rail uses live 3D models; a poster image is not required.
   const railProducts = arrivals.filter((p) =>
-    Boolean((p.model_glb_url || p.model_3d_url) &&
-      (p.model_3d_poster_url || p.ar_assets?.some((asset) => asset.model_glb_url && asset.poster_url)))
+    Boolean(p.model_glb_url || p.model_3d_url || p.ar_assets?.some((asset) => asset.model_glb_url))
   );
   const stories = [
     { id: "new", label: "New in", href: "/shop", products: arrivals },
