@@ -63,8 +63,8 @@ export default async function HomePage() {
   const looks = [0, 1, 2].map((k) => ({ id: `look${k}`, title: ["The weekend", "Out & about", "Dressed up"][k], products: arrivals.slice(k * 3, k * 3 + 3) }));
   const storyGroups = [
     { id: "new-in", label: "New in", products: arrivals.slice(0, 6) },
-    { id: "women", label: "Women", products: arrivals.filter((p) => p.department_name?.toLowerCase().includes("women")).slice(0, 6) },
-    { id: "men", label: "Men", products: arrivals.filter((p) => p.department_name?.toLowerCase() === "men").slice(0, 6) },
+    { id: "women", label: "Women", products: arrivals.filter((p) => /(^|[^a-z])women([^a-z]|$)/.test(p.category_name.toLowerCase())).slice(0, 6) },
+    { id: "men", label: "Men", products: arrivals.filter((p) => /(^|[^a-z])men([^a-z]|$)/.test(p.category_name.toLowerCase())).slice(0, 6) },
     { id: "kids", label: "Kids", products: kidsPieces.slice(0, 6) },
   ].filter((s) => s.products.length > 0).map((s) => ({ ...s, href: "/shop" }));
   // Match department identity exactly. Substring matching is unsafe:
