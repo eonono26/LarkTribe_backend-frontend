@@ -188,7 +188,7 @@ export default async function HomePage() {
 
         {/* SHOWROOM — preserve the real-GLB immersive experience */}
         {showroom.length > 0 && (
-          <section className="w-full bg-[#171714] py-12 md:py-16" id="showroom">
+          <section className="lt-home-showroom w-full py-12 md:py-16" id="showroom">
             <div className={PAD}><ShowroomStage products={showroom} enterHref="/showroom" /></div>
           </section>
         )}
