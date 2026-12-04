@@ -36,7 +36,7 @@ export default function FashionStudioPage() {
   const [busy, setBusy] = useState(false);
   const [scanning, setScanning] = useState(false);
   const [studioConfig, setStudioConfig] = useState<{ multi_garment_ai_tryon: boolean; multi_garment_note: string } | null>(null);
-  const [tryOnPhoto, setTryOnPhoto] = useState<File | null>(null);
+  const [tryOnPhotos, setTryOnPhotos] = useState<Record<number, File>>({});
   const [photoConsent, setPhotoConsent] = useState(false);
   const [outfitPreview, setOutfitPreview] = useState<string[]>([]);
   const autoTryOnKeyRef = useRef<string | null>(null);
@@ -166,12 +166,12 @@ export default function FashionStudioPage() {
     if (!loggedIn || !isLoggedIn()) { setMessage("Please sign in before creating a paid AI outfit preview."); return; }
     if (!studioConfig?.multi_garment_ai_tryon) { setMessage("Multi-item try-on is not enabled by the store yet."); return; }
     if (selected.length < 2 || selected.length > 5) { setMessage("Select between two and five garments for an outfit preview."); return; }
-    if (!tryOnPhoto || !photoConsent) { setMessage("Upload a full-body photo and give consent before continuing."); return; }
+    if (selected.some((product) => !tryOnPhotos[Number(product.id)]) || !photoConsent) { setMessage("Upload one full-body photo for each selected garment and give consent before continuing."); return; }
     setBusy(true);
     setOutfitPreview([]);
     try {
       const form = new FormData();
-      form.append("photo", tryOnPhoto);
+      selected.forEach((product) => form.append(`photo_${Number(product.id)}`, tryOnPhotos[Number(product.id)]));
       form.append("product_ids", JSON.stringify(selected.map((p) => Number(p.id))));
       form.append("consent", "true");
       let job = await features.outfitTryOnCreate(form);
@@ -196,23 +196,23 @@ export default function FashionStudioPage() {
       !studioConfig?.multi_garment_ai_tryon ||
       selected.length < 2 ||
       selected.length > 5 ||
-      !tryOnPhoto ||
+      selected.some((product) => !tryOnPhotos[Number(product.id)]) ||
       !photoConsent ||
       busy
     ) return;
 
     const key = [
-      tryOnPhoto.name,
-      tryOnPhoto.size,
-      tryOnPhoto.lastModified,
-      selected.map((product) => product.id).join(","),
+      selected.map((product) => {
+        const file = tryOnPhotos[Number(product.id)];
+        return [product.id, file.name, file.size, file.lastModified].join(":");
+      }).join("|"),
     ].join(":");
     if (autoTryOnKeyRef.current === key) return;
 
     // Start once when the photo, consent, and 2–5 selected garments are all ready.
     autoTryOnKeyRef.current = key;
     void runOutfitTryOn();
-  }, [loggedIn, studioConfig, selected, tryOnPhoto, photoConsent, busy]);
+  }, [loggedIn, studioConfig, selected, tryOnPhotos, photoConsent, busy]);
 
   async function refreshOutfitJob(id: number) {
     try {
@@ -303,13 +303,53 @@ export default function FashionStudioPage() {
           </div>
           <div className="grid overflow-hidden bg-[#e9e5dd] lg:grid-cols-[.72fr_1.28fr]">
             <div className="p-5 sm:p-8">
-              <label className="group flex min-h-[260px] cursor-pointer flex-col items-center justify-center border border-dashed border-stone-400/80 bg-[#f4f1eb] px-5 text-center transition hover:bg-white">
-                {tryOnPhoto ? <div className="flex flex-col items-center"><span className="grid h-12 w-12 place-items-center rounded-full bg-black text-xl text-white">✓</span><span className="mt-4 text-[10px] uppercase tracking-[.18em]">Photo added</span><span className="mt-1 max-w-48 truncate text-[10px] text-stone-500">{tryOnPhoto.name}</span></div> : <><span className="font-editorial text-5xl text-stone-400">＋</span><span className="mt-3 text-[10px] uppercase tracking-[.2em]">Add your photo</span><span className="mt-2 text-[9px] text-stone-500">Full length · JPG, PNG, WEBP</span></>}
-                <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setTryOnPhoto(e.target.files?.[0] || null)} className="sr-only" aria-label="Upload a full-body photo"/>
-              </label>
+              <div className="grid grid-cols-2 gap-3">
+                {selected.length ? selected.map((product) => {
+                  const productId = Number(product.id);
+                  const photo = tryOnPhotos[productId];
+                  return (
+                    <label key={productId} className="group min-w-0 cursor-pointer">
+                      <div className="flex aspect-[3/4] flex-col items-center justify-center overflow-hidden border border-dashed border-stone-400/80 bg-[#f4f1eb] px-3 text-center transition group-hover:bg-white">
+                        {photo ? (
+                          <>
+                            <span className="grid h-10 w-10 place-items-center rounded-full bg-black text-lg text-white">✓</span>
+                            <span className="mt-3 text-[9px] uppercase tracking-[.16em]">Photo added</span>
+                            <span className="mt-1 max-w-full truncate text-[9px] text-stone-500">{photo.name}</span>
+                          </>
+                        ) : (
+                          <>
+                            <span className="font-editorial text-4xl text-stone-400">＋</span>
+                            <span className="mt-2 text-[9px] uppercase tracking-[.16em]">Add photo</span>
+                          </>
+                        )}
+                      </div>
+                      <p className="mt-2 truncate text-[9px] uppercase tracking-[.1em]">{product.name}</p>
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          setTryOnPhotos((current) => {
+                            const next = { ...current };
+                            if (file) next[productId] = file;
+                            else delete next[productId];
+                            return next;
+                          });
+                        }}
+                        className="sr-only"
+                        aria-label={`Upload a full-body photo for ${product.name}`}
+                      />
+                    </label>
+                  );
+                }) : (
+                  <div className="col-span-2 flex min-h-[260px] items-center justify-center border border-dashed border-stone-400/80 px-5 text-center text-[10px] uppercase tracking-[.16em] text-stone-500">
+                    Select garments below to add your photos
+                  </div>
+                )}
+              </div>
               <label className="mt-4 flex items-start gap-2 text-[10px] leading-4 text-stone-600"><input type="checkbox" checked={photoConsent} onChange={(e) => setPhotoConsent(e.target.checked)} className="mt-0.5 accent-black"/> I consent to FASHN processing my photo.</label>
               {!loggedIn && <Link href="/login?next=%2Ffashion-studio" className="mt-5 inline-block border-b border-black pb-1 text-[9px] uppercase tracking-[.18em]">Sign in to try on</Link>}
-              <p className="mt-5 text-[9px] uppercase tracking-[.15em] text-stone-500">{busy ? "Creating your look…" : !studioConfig?.multi_garment_ai_tryon ? "Try-on unavailable" : "Preview starts automatically"}</p>
+              <p className="mt-5 text-[9px] uppercase tracking-[.15em] text-stone-500">{busy ? "Creating your look…" : !studioConfig?.multi_garment_ai_tryon ? "Try-on unavailable" : selected.length ? `${selected.filter((product) => tryOnPhotos[Number(product.id)]).length}/${selected.length} photos added · Preview starts automatically` : "Choose garments below"}</p>
             </div>
             <div className="min-h-[340px] p-4 sm:p-7">
               <div className="flex items-center justify-between"><span className="text-[9px] uppercase tracking-[.25em] text-stone-500">Your fitting</span>{outfitJobs[0] && <span className="text-[9px] uppercase tracking-[.16em] text-stone-500">{outfitJobs[0].status}</span>}</div>
