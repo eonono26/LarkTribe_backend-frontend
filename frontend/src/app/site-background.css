@@ -344,7 +344,6 @@ h6,
 
 /* Smooth horizontal movement and full visibility at both ends of each product shelf. */
 .lt-draggable-product-row {
-  scroll-behavior: smooth;
   padding-inline: 2px;
   scroll-padding-inline: 2px;
   overscroll-behavior-x: contain;
