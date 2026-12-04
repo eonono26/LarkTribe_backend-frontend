@@ -9,7 +9,6 @@ import { useCart } from "@/lib/cart-context";
 import { useLocalization } from "@/lib/localization-context";
 import { sentenceCase } from "@/lib/format";
 import ColorSwatch from "@/components/ColorSwatch";
-import Product3DPreview from "@/components/Product3DPreview";
 import { colorsOf, findVariant, galleryForColor, initialColor, sizesForColor, tintFor } from "@/lib/variants";
 import { TintDefs, tintStyle } from "@/components/ColorTint";
 import type { ProductDetail, ProductListItem } from "@/lib/types";
@@ -91,13 +90,6 @@ export default function TakeOffPanel({ product, onClose }: { product: ProductLis
         <div className="takeoff-stage relative">
           <div className="takeoff-hanger" aria-hidden />
           {src && /* eslint-disable-next-line @next/next/no-img-element */ <img key={`${color}-${view}`} src={src} alt={sentenceCase(product.name)} className="takeoff-img" decoding="async" style={tintStyle(tint)} />}
-          <Product3DPreview
-            glbUrl={detail?.model_glb_url || detail?.model_3d_url || product.model_glb_url || product.model_3d_url}
-            usdzUrl={detail?.model_usdz_url || detail?.model_3d_ios_url || product.model_usdz_url || product.model_3d_ios_url}
-            poster={src}
-            alt={sentenceCase(product.name)}
-            label="3D view"
-          />
           <TintDefs color={tint} />
           {gallery.length > 1 && (
             <div className="takeoff-views" role="group" aria-label="Turn it around">
