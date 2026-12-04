@@ -492,3 +492,81 @@ h6,
     animation: none;
   }
 }
+
+
+/* The Rail: compact floating 3D pieces; remove poster/card rectangles. */
+#the-rail .rack-card:has(.rack-3d-model) {
+  position: relative;
+  overflow: visible;
+  border: 0 !important;
+  outline: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+#the-rail .rack-card:has(.rack-3d-model)::before,
+#the-rail .rack-card:has(.rack-3d-model)::after {
+  content: none !important;
+  display: none !important;
+}
+#the-rail .rack-3d-model,
+#the-rail .rack-3d-model > div,
+#the-rail .rack-3d-model model-viewer {
+  background: transparent !important;
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  --poster-color: transparent;
+}
+#the-rail .rack-3d-model model-viewer { filter: none !important; }
+#the-rail .rack-hover-meta {
+  position: absolute;
+  z-index: 20;
+  left: 50%;
+  bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: max-content;
+  max-width: min(220px, 92%);
+  padding: 7px 10px;
+  color: #fff;
+  background: rgba(27, 24, 21, .76);
+  text-align: left;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 7px);
+  transition: opacity 180ms ease, transform 180ms ease;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+#the-rail .rack-card:hover .rack-hover-meta,
+#the-rail .rack-card:focus-visible .rack-hover-meta,
+#the-rail .rack-item:hover .rack-hover-meta {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+#the-rail .rack-hover-name {
+  font-size: 11px;
+  line-height: 1.35;
+  font-weight: 500;
+}
+#the-rail .rack-hover-price {
+  font-size: 11px;
+  line-height: 1.3;
+  letter-spacing: .04em;
+  color: rgba(255,255,255,.84);
+}
+#the-rail .rack-meta { display: none !important; }
+@media (hover: none) {
+  #the-rail .rack-item[aria-hidden="false"] .rack-hover-meta {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+@media (max-width: 639px) {
+  #the-rail .rack-hover-meta {
+    bottom: 12px;
+    padding: 6px 8px;
+  }
+}
