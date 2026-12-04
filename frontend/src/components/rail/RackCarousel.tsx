@@ -28,6 +28,12 @@ interface Props {
 }
 
 function place(d: number, layout: Layout, n: number, w: number) {
+  // On phones, The Rail presents two full garments side by side instead of
+  // compressing the desktop five-across composition into a narrow viewport.
+  if (layout === "rail" && w < 640) {
+    const visible = d > -0.5 && d < 1.5;
+    return { x: (d - 0.5) * w * 0.5, y: 0, s: 1, o: visible ? 1 : 0, z: 100 - Math.round(Math.abs(d - 0.5) * 10), r: 0, vis: visible };
+  }
   if (layout === "ring") {
     let dd = ((d % n) + n) % n;
     if (dd > n / 2) dd -= n;
