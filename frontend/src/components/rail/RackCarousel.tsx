@@ -295,7 +295,8 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
           </div>
         </div>
       )}
-      {!touched && !autoplay && n > 1 && <p className="rack-hint">Drag or swipe · tap the front piece to take it off</p>}
+      {layout === "rail" && !touched && n > 1 && <p className="rack-hint">←　Drag to explore　→</p>}
+      {layout === "ring" && !touched && !autoplay && n > 1 && <p className="rack-hint">Drag or swipe · tap the front piece to take it off</p>}
       {n === 0 && <p className="rack-hint">Nothing on this rail yet.</p>}
 
       {open && <TakeOffPanel product={open} onClose={() => setOpen(null)} />}
