@@ -48,7 +48,10 @@ interface Props {
   /** Hide the built-in AR button (a parent supplies its own and calls activateAR). */
   hideArButton?: boolean;
   exposure?: number;
-  shadowIntensity?: number;\n  /** Transparent scene for floating product displays such as The Rail. */\n  transparent?: boolean;\n  rotationPerSecond?: string;
+  shadowIntensity?: number;
+  /** Transparent scene for floating product displays such as The Rail. */
+  transparent?: boolean;
+  rotationPerSecond?: string;
 }
 
 /**
@@ -120,7 +123,9 @@ export default function ModelViewer({
           "ar-modes": "webxr scene-viewer quick-look",
           "camera-controls": true,
           "touch-action": "pan-y",
-          "auto-rotate": autoRotate ? true : undefined,\n          "auto-rotate-delay": "0",\n          "rotation-per-second": rotationPerSecond,
+          "auto-rotate": autoRotate ? true : undefined,
+          "auto-rotate-delay": "0",
+          "rotation-per-second": rotationPerSecond,
           autoplay: autoplay ? true : undefined,
           "shadow-intensity": String(transparent ? 0 : shadowIntensity),
           "shadow-softness": "1",
