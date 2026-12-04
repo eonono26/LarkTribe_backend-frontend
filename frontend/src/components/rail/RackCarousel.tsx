@@ -88,6 +88,11 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
       const el = els.current[i];
       if (!el) continue;
       const q = place(i - pos.current, layoutRef.current, count, width.current);
+      if (layoutRef.current === "rail") {
+        const railProgress = Math.max(-1, Math.min(1, q.x / (width.current * 0.43)));
+        const railY = 10 + 48 * (1 - railProgress * railProgress);
+        el.style.top = `${Math.round(railY - 5)}px`;
+      }
       el.style.transform = `translate3d(${q.x}px,${q.y}px,0) scale(${q.s}) rotateY(${q.r}deg)`;
       el.style.opacity = String(Math.max(0, q.o));
       el.style.zIndex = String(q.z);
@@ -243,7 +248,22 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
       )}
 
       <div ref={stage} className="rack-stage" tabIndex={0} onKeyDown={onKey} onPointerDown={onDown} onPointerEnter={(e) => { if (e.pointerType === "mouse") hover.current = true; }} onPointerLeave={() => { hover.current = false; }} onFocus={() => { hover.current = true; }} onBlur={() => { hover.current = false; }} aria-live="off">
-        {layout === "rail" && <div className="rack-bar" aria-hidden />}
+        {layout === "rail" && (
+          <div className="rack-bar" aria-hidden="true">
+            <svg viewBox="0 0 1200 64" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="rail-metal" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0" stopColor="#d7d1c7" />
+                  <stop offset=".48" stopColor="#756e63" />
+                  <stop offset="1" stopColor="#39352f" />
+                </linearGradient>
+              </defs>
+              <path d="M18 10 Q600 106 1182 10" fill="none" stroke="#e8e3da" strokeWidth="9" strokeLinecap="round" opacity=".8" />
+              <path d="M18 8 Q600 104 1182 8" fill="none" stroke="url(#rail-metal)" strokeWidth="5" strokeLinecap="round" />
+              <path d="M18 6 Q600 102 1182 6" fill="none" stroke="#fff" strokeWidth="1" strokeLinecap="round" opacity=".72" />
+            </svg>
+          </div>
+        )}}
         <ul className="rack-list">
           {list.map((p, i) => {
             // Render a real 3D viewer for every Rail garment with a published GLB.
