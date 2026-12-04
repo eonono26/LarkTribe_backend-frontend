@@ -868,3 +868,42 @@ button, a, input, select, textarea { min-width:0; }
 .spatial-new-in :where(img) {
   border-radius: 16px;
 }
+
+
+/* Product shelves: retain the horizontal desktop shelf, but show two complete
+   product cards per row on phones across New In and recommendation sections. */
+.lt-draggable-product-row {
+  display:flex;
+  gap:1rem;
+  overflow-x:auto;
+  overscroll-behavior-x:contain;
+  scrollbar-width:none;
+  -webkit-overflow-scrolling:touch;
+}
+.lt-draggable-product-row::-webkit-scrollbar { display:none; }
+.lt-draggable-product-item { flex:0 0 clamp(220px, 24vw, 320px); min-width:0; }
+
+/* Phone layout: exactly two product cards per row. */
+@media (max-width:639px) {
+  .lt-draggable-product-row {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:1.25rem .75rem;
+    overflow:visible;
+  }
+  .lt-draggable-product-item { min-width:0; width:100%; }
+}
+
+/* The Rail uses a clean, uninterrupted model presentation without the
+   model-viewer progress bar appearing over garments while assets load. */
+.rack-rail model-viewer::part(default-progress-bar) { display:none !important; }
+
+@media (max-width:639px) {
+  .rack-rail .rack-stage { height:390px; }
+  .rack-rail .rack-item {
+    width:50%;
+    margin-left:-25%;
+    top:24px;
+  }
+  .rack-rail .rack-card { height:340px; }
+}
