@@ -69,6 +69,11 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
       const el = els.current[i];
       if (!el) continue;
       const q = place(i - pos.current, layoutRef.current, count, width.current);
+      if (layoutRef.current === "rail") {
+        const railProgress = Math.max(-1, Math.min(1, q.x / (width.current * 0.43)));
+        const railY = 46 + 14 * (1 - railProgress * railProgress);
+        el.style.top = `${Math.round(railY - 24)}px`;
+      }
       el.style.transform = `translate3d(${q.x}px,${q.y}px,0) scale(${q.s}) rotateY(${q.r}deg)`;
       el.style.opacity = String(Math.max(0, q.o));
       el.style.zIndex = String(q.z);
