@@ -119,7 +119,16 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
     if (stage.current) ro.observe(stage.current);
     return () => ro.disconnect();
   }, [apply, n]);
-  useEffect(() => { pos.current = 0; target.current = 0; setActive(0); apply(); setReady(true); }, [cat, layout, apply]);
+  useEffect(() => {
+    // Begin with the first garment on the left and the next garment in the centre.
+    // The Rail remains a left-to-right sequence instead of centring product one.
+    const initial = layout === "rail" && n > 1 ? 1 : 0;
+    pos.current = initial;
+    target.current = initial;
+    setActive(initial);
+    apply();
+    setReady(true);
+  }, [cat, layout, n, apply]);
   useEffect(() => () => cancelAnimationFrame(raf.current), []);
   useEffect(() => { if (hasMore && onNearEnd && n > 0 && active >= n - 3) onNearEnd(); }, [active, n, hasMore, onNearEnd]);
 
