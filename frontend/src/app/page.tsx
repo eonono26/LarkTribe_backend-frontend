@@ -113,17 +113,15 @@ export default async function HomePage() {
             </div>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-gutter-mobile md:gap-gutter">
               {pillars.map((t) => (
-                <Link key={t.label} href={t.href} className="group relative flex flex-col overflow-hidden bg-stone-50 aspect-[3/5]">
-                  <picture className="absolute inset-0 block">
-                    {t.image.startsWith("http") ? null : <source srcSet={webpMediaUrl(t.image)} type="image/webp" />}
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.045]" src={t.image} alt="" loading="lazy" decoding="async" fetchPriority="low" />
-                  </picture>
-                  <div className="absolute inset-0 bg-gradient-to-t from-primary/80 via-primary/20 to-transparent" />
-                  <div className="absolute bottom-0 inset-x-0 p-space-md flex flex-col">
-                    <h4 className="font-headline-sm text-headline-sm text-on-primary mt-1">{t.label}</h4>
-                    <div className="h-[1px] w-0 bg-on-primary group-hover:w-full transition-all duration-300 mt-space-xs" />
+                <Link key={t.label} href={t.href} className="group flex min-w-0 flex-col">
+                  <div className="relative aspect-[4/5] overflow-hidden bg-[#eeeae3]">
+                    <picture className="absolute inset-0 block">
+                      {t.image.startsWith("http") ? null : <source srcSet={webpMediaUrl(t.image)} type="image/webp" />}
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]" src={t.image} alt={t.label} loading="lazy" decoding="async" fetchPriority="low" />
+                    </picture>
                   </div>
+                  <span className="mt-3 text-[11px] font-medium uppercase tracking-[0.16em] text-[#292722]">{t.label}</span>
                 </Link>
               ))}
             </div>
@@ -136,8 +134,7 @@ export default async function HomePage() {
             <div className={`${PAD} mx-auto max-w-[1480px]`}>
               <div className="flex items-end justify-between gap-4 mb-space-lg">
                 <div>
-                  <p className="t-label-sm uppercase tracking-[0.2em] text-stone-500 mb-2">Just landed</p>
-                  <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">New in</h2>
+                  <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">New In</h2>
                 </div>
                 <Link href="/shop?sort=-created_at" className="t-label-sm uppercase tracking-widest text-primary hover:underline">Shop all</Link>
               </div>
@@ -152,8 +149,7 @@ export default async function HomePage() {
             <div className={`${PAD} mx-auto max-w-[1480px]`}>
               <div className="flex items-end justify-between gap-4 mb-space-lg">
                 <div>
-                  <p className="t-label-sm uppercase tracking-[0.2em] text-stone-500 mb-2">Explore in 3D</p>
-                  <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">The rail</h2>
+                  <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">The Rail</h2>
                 </div>
                 <Link href="/shop" className="t-label-sm uppercase tracking-widest text-primary hover:underline">Shop all</Link>
               </div>
@@ -162,50 +158,11 @@ export default async function HomePage() {
           </section>
         )}
 
-        {/* EDITORIAL — featured product story */}
-        {latest && (
-          <section className="w-full bg-[#f7f5f0] py-12 md:py-16" id="editorial">
-            <div className={PAD}>
-              <div className="flex items-end justify-between gap-4 mb-6 border-b border-stone-200 pb-4">
-                <div>
-                  <span className="font-label-sm text-label-sm text-secondary uppercase tracking-[0.2em]">The edit</span>
-                  <h2 className="font-editorial text-3xl md:text-4xl text-black mt-2">Just added</h2>
-                </div>
-                <Link href="/shop?sort=-created_at" className="t-label-sm uppercase tracking-widest text-black hover:underline underline-offset-4">View all</Link>
-              </div>
-              <article className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10 items-center max-w-6xl mx-auto">
-                <Link href={`/product/${latest.slug}`} aria-label={`Discover ${sentenceCase(latest.name)}`} className="group relative block aspect-[4/5] max-h-[680px] overflow-hidden bg-surface-container-low">
-                  {prodImage(latest) ? (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={prodImage(latest)!} alt={sentenceCase(latest.name)} loading="lazy" fetchPriority="low" decoding="async" className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025]" />
-                  ) : (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={DEFAULT_PRODUCT_IMAGE} alt={sentenceCase(latest.name)} loading="lazy" decoding="async" className="w-full h-full object-cover" />
-                  )}
-                  <span className="absolute top-4 left-4 bg-white/95 px-3 py-1.5 t-label-sm uppercase tracking-widest text-black">New</span>
-                </Link>
-                <div className="flex flex-col items-start py-4 md:py-10 md:pl-4">
-                  <h3 className="font-editorial text-3xl md:text-4xl text-black tracking-tight">{sentenceCase(latest.name)}</h3>
-                  <div className="flex items-baseline gap-3 mt-4">
-                    <span className="t-label text-black text-lg">{`KSh ${Number(latest.price || 0).toLocaleString("en-KE", { maximumFractionDigits: 0 })}`}</span>
-                    {latest.compare_at_price && Number(latest.compare_at_price) > Number(latest.price) && (
-                      <span className="t-body text-stone-400 line-through">{`KSh ${Number(latest.compare_at_price).toLocaleString("en-KE", { maximumFractionDigits: 0 })}`}</span>
-                    )}
-                  </div>
-                  <Link href={`/product/${latest.slug}`} className="inline-flex items-center gap-2 mt-6 border-b border-black pb-2 t-label-sm uppercase tracking-[0.2em] text-black hover:gap-3 transition-all">
-                    Shop now {arrow}
-                  </Link>
-                </div>
-              </article>
-            </div>
-          </section>
-        )}
-
         {/* VIDEO — admin-managed moving campaign content */}
         {videos.length > 0 && (
           <section className="w-full bg-white py-12 md:py-16" id="video-stories">
             <div className={PAD}>
-              <div className="mb-6"><p className="t-label-sm uppercase tracking-[0.2em] text-stone-500">In motion</p><h2 className="mt-2 font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary">The LarkTribe edit</h2></div>
+              <div className="mb-5"><h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary">Stories</h2></div>
               <VideoShowcase videos={videos} />
             </div>
           </section>
@@ -215,10 +172,7 @@ export default async function HomePage() {
         {recommended.length > 0 && (
           <section className="w-full bg-white py-space-xl" id="recommendations">
             <div className={PAD}>
-              <div className="mb-space-lg">
-                <p className="t-label-sm uppercase tracking-[0.2em] text-stone-500">The edit</p>
-                <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary mt-2">More to love</h2>
-              </div>
+              <div className="mb-space-lg"><h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary">More to love</h2></div>
               <DraggableProductRow products={recommended} label="More to love products" />
             </div>
           </section>
@@ -232,7 +186,7 @@ export default async function HomePage() {
           <section className="w-full bg-[#eeece7] py-space-xl" id="kids-ring">
             <div className={`${PAD} mx-auto max-w-[1400px]`}>
               <div className="mb-space-md">
-                <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">Little ones</h2>
+                <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">Kids</h2>
               </div>
               <RackCarousel products={kidsPieces} layout="ring" tabs={false} label="Kids ring" />
             </div>
@@ -254,8 +208,7 @@ export default async function HomePage() {
           <section className="w-full bg-surface-container-lowest py-space-xl" id="looks">
             <div className={PAD}>
               <div className="mb-space-lg">
-                <p className="font-label-sm text-label-sm text-secondary uppercase tracking-[0.2em] mb-space-xs">Styled together</p>
-                <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">The complete look</h2>
+                <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">Shop the look</h2>
               </div>
               <ShopTheLook looks={looks} />
             </div>
