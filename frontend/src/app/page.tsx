@@ -40,33 +40,53 @@ const arrow = <span className="material-symbols-outlined text-[16px]">arrow_forw
 
 export default async function HomePage() {
   let campaigns: Campaign[] = [], departments: Department[] = [], arrivals: ProductListItem[] = [], showroom: ProductListItem[] = [], videos: ShowcaseVideoItem[] = [];
+  let womenProducts: ProductListItem[] = [], menProducts: ProductListItem[] = [], babyProducts: ProductListItem[] = [], kidsCatalogProducts: ProductListItem[] = [];
   try {
-    const [d, videoData] = await Promise.all([api.homeLite(), api.showcaseVideos().catch(() => ({ results: [] as ShowcaseVideoItem[] }))]);
+    const [d, videoData, womenData, menData, babyData, kidsData] = await Promise.all([
+      api.homeLite(),
+      api.showcaseVideos().catch(() => ({ results: [] as ShowcaseVideoItem[] })),
+      api.products({ department: "women", page_size: "12" }).catch(() => ({ results: [] as ProductListItem[] })),
+      api.products({ department: "men", page_size: "12" }).catch(() => ({ results: [] as ProductListItem[] })),
+      api.products({ stage: "baby", page_size: "12" }).catch(() => ({ results: [] as ProductListItem[] })),
+      api.products({ stage: "kids", page_size: "12" }).catch(() => ({ results: [] as ProductListItem[] })),
+    ]);
     campaigns = d.hero_campaigns || [];
     departments = d.departments || [];
     arrivals = d.new_arrivals || [];
     showroom = (d.showroom_products || []).filter((p) => p.model_glb_url);
     videos = videoData.results || [];
-  } catch { /* sections hide themselves when empty */ }
+    womenProducts = womenData.results || [];
+    menProducts = menData.results || [];
+    babyProducts = babyData.results || [];
+    kidsCatalogProducts = kidsData.results || [];
+  } catch { /* each section hides itself when its catalogue source is empty */ }
 
-  const latest = arrivals[0] ?? null;
-  const recommended = arrivals.slice(4, 8);
+  // Build discovery shelves from real department/stage catalogue queries.
+  // The 12-item home feed is reserved for genuinely recent arrivals only.
+  const allProducts = [...new Map(
+    [...arrivals, ...womenProducts, ...menProducts, ...babyProducts, ...kidsCatalogProducts]
+      .map((product) => [product.id, product] as const)
+  ).values()];
+  const latest = arrivals[0] ?? allProducts[0] ?? null;
+  const recommended = allProducts.slice(12, 20);
   // The hero is reserved for admin-managed campaign banners only.
   // Product photography belongs in the interactive collection/rack sections below.
   const heroSlides: Campaign[] = campaigns.filter((c) => c.image).slice(0, 6);
-  const kidsPieces = arrivals.filter((x) => x.age_groups?.some((g) => g.stage === "baby" || g.stage === "kids"));
+  const kidsPieces = [...babyProducts, ...kidsCatalogProducts, ...arrivals]
+    .filter((x, index, list) => list.findIndex((p) => p.id === x.id) === index)
+    .filter((x) => x.age_groups?.some((g) => g.stage === "baby" || g.stage === "kids"));
   // The Rail uses live 3D models; a poster image is not required.
-  const railProducts = arrivals.filter((p) =>
+  const railProducts = allProducts.filter((p) =>
     Boolean(p.model_glb_url || p.model_3d_url || p.ar_assets?.some((asset) => asset.model_glb_url))
   );
-  const looks = [0, 1, 2].map((k) => ({ id: `look${k}`, title: ["The weekend", "Out & about", "Dressed up"][k], products: arrivals.slice(k * 3, k * 3 + 3) }));
+  const looks = [0, 1, 2].map((k) => ({ id: `look${k}`, title: ["The weekend", "Out & about", "Dressed up"][k], products: allProducts.slice(k * 3, k * 3 + 3) }));
   const storyGroups = [
-    { id: "new-in", label: "New in", products: arrivals.slice(0, 6) },
-    { id: "women", label: "Women", products: arrivals.filter((p) => /(^|[^a-z])women([^a-z]|$)/.test(p.category_name.toLowerCase())).slice(0, 6) },
-    { id: "men", label: "Men", products: arrivals.filter((p) => /(^|[^a-z])men([^a-z]|$)/.test(p.category_name.toLowerCase())).slice(0, 6) },
-    { id: "babies", label: "Babies", products: arrivals.filter((p) => p.age_groups?.some((g) => g.stage === "baby")).slice(0, 6) },
-    { id: "kids", label: "Kids", products: arrivals.filter((p) => p.age_groups?.some((g) => g.stage === "kids")).slice(0, 6) },
-  ].filter((s) => s.products.length > 0).map((s) => ({ ...s, href: "/shop" }));
+    { id: "new-in", label: "New in", href: "/shop?sort=-created_at", products: arrivals.slice(0, 6) },
+    { id: "women", label: "Women", href: "/shop?department=women", products: womenProducts.slice(0, 6) },
+    { id: "men", label: "Men", href: "/shop?department=men", products: menProducts.slice(0, 6) },
+    { id: "babies", label: "Babies", href: "/shop?stage=baby", products: babyProducts.slice(0, 6) },
+    { id: "kids", label: "Kids", href: "/shop?stage=kids", products: kidsCatalogProducts.slice(0, 6) },
+  ].filter((s) => s.products.length > 0);
   // Match department identity exactly. Substring matching is unsafe:
   // "men" is contained in "women", which caused the Men tile to reuse Women's image.
   const normalizeDepartmentKey = (value: string) =>
