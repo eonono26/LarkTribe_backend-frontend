@@ -254,7 +254,8 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
                           alt={p.name}
                           className="absolute inset-0"
                           showHint={false}
-                          autoRotate={false}
+                          autoRotate
+                          rotationPerSecond="18deg"
                           hideArButton
                           transparent
                           shadowIntensity={0}
