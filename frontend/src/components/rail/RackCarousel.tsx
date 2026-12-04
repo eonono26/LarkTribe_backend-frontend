@@ -243,13 +243,13 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
       )}
 
       <div ref={stage} className="rack-stage" tabIndex={0} onKeyDown={onKey} onPointerDown={onDown} onPointerEnter={(e) => { if (e.pointerType === "mouse") hover.current = true; }} onPointerLeave={() => { hover.current = false; }} onFocus={() => { hover.current = true; }} onBlur={() => { hover.current = false; }} aria-live="off">
+        {layout === "rail" && <div className="rack-bar" aria-hidden />}
         <ul className="rack-list">
           {list.map((p, i) => {
             // Render a real 3D viewer for every Rail garment with a published GLB.
             // model-viewer lazy loading fetches assets as their cards approach the viewport.
             const glbUrl = p.model_glb_url || p.model_3d_url || p.ar_assets?.find((asset) => asset.model_glb_url)?.model_glb_url || null;
             const showRailModel = layout === "rail" && !!glbUrl;
-            const poster = leadImage(p);
             const mountRailModel = showRailModel && Math.abs(i - active) <= 2;
             const src = layout === "rail" ? null : poster;
             const usdzUrl = p.model_usdz_url || p.model_3d_ios_url || p.ar_assets?.find((asset) => asset.model_usdz_url)?.model_usdz_url || null;
@@ -258,28 +258,44 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
                 <button
                   type="button"
                   tabIndex={-1}
-                  className={`rack-card ${layout === "rail" && glbUrl ? "rack-rail-model-card" : ""} ${i === active ? "is-active" : ""}`}
+                  className={`rack-card ${layout === "rail" && glbUrl ? "rack-rail-model-card" : ""} ${i === active ? "is-active rack-sway" : ""}`}
                   style={layout === "rail" && glbUrl ? { height: "clamp(300px, 38vw, 480px)", paddingTop: 0 } : undefined}
                   onClick={() => onItem(i)}
                   aria-label={`${sentenceCase(p.name)}${i === active ? " — view product" : ""}`}
                 >
                   {mountRailModel && (
-                    <span className="rack-3d-model" onClick={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()}>
-                      <ModelViewer
-                        glbUrl={glbUrl!}
-                        usdzUrl={usdzUrl}
-                        poster={poster}
-                        alt={p.name}
-                        className="absolute inset-0"
-                        showHint={false}
-                        autoRotate
-                        rotationPerSecond="18deg"
-                        hideArButton
-                        transparent
-                        shadowIntensity={0}
-                        loading={i === active ? "eager" : "lazy"}
-                        maxTextureSize={2048}
-                      />
+                    <span className="rack-hanging-set" aria-label={`${p.name} on a wooden hanger`}>
+                      <span className="rack-hanger" aria-hidden="true">
+                        <svg viewBox="0 0 88 54" width="88" height="54" role="presentation">
+                          <defs>
+                            <linearGradient id={`wood-hanger-${p.id}`} x1="0" y1="0" x2="0" y2="1">
+                              <stop offset="0" stopColor="#e4c397" />
+                              <stop offset=".48" stopColor="#bd8a56" />
+                              <stop offset="1" stopColor="#8b5a35" />
+                            </linearGradient>
+                          </defs>
+                          <path d="M44 26 C44 19 44 14 44 10 C44 5 48 3 52 5 C56 7 55 12 51 14" fill="none" stroke="#766b5d" strokeWidth="2.1" strokeLinecap="round" />
+                          <path d="M44 25 C36 29 21 37 7 46 C4 48 5 51 9 51 H79 C83 51 84 48 81 46 C67 37 52 29 44 25 Z" fill={`url(#wood-hanger-${p.id})`} stroke="#875a37" strokeWidth="1.15" strokeLinejoin="round" />
+                          <path d="M13 47 C29 45 59 45 75 47" fill="none" stroke="#f2d8b0" strokeOpacity=".78" strokeWidth="1.1" strokeLinecap="round" />
+                          <path d="M44 28 L44 32" stroke="#875a37" strokeWidth="1.4" strokeLinecap="round" />
+                        </svg>
+                      </span>
+                      <span className="rack-3d-model" onClick={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()}>
+                        <ModelViewer
+                          glbUrl={glbUrl!}
+                          usdzUrl={usdzUrl}
+                          alt={p.name}
+                          className="absolute inset-0"
+                          showHint={false}
+                          autoRotate
+                          rotationPerSecond="18deg"
+                          hideArButton
+                          transparent
+                          shadowIntensity={0}
+                          loading={i === active ? "eager" : "lazy"}
+                          maxTextureSize={2048}
+                        />
+                      </span>
                     </span>
                   )}
                   {layout === "rail" && glbUrl && (
