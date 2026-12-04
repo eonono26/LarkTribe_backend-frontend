@@ -215,9 +215,19 @@ h6,
   top: 46px;
   height: 14px;
   background: transparent;
-  border-top: 3px solid #35312c;
-  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  border-top: 0;
+  border-bottom: 3px solid #35312c;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
   box-shadow: none;
+}
+.rack-stage {
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.rack-stage:active {
+  cursor: grabbing;
 }
 #the-rail .rack-stage {
   height: clamp(360px, 39vw, 490px);
