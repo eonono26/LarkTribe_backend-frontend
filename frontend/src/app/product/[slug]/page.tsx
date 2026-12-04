@@ -50,6 +50,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
   const [showSizeGuide, setShowSizeGuide] = useState(false);
   const [showTryOn, setShowTryOn] = useState(false);
   const [tryOnEnabled, setTryOnEnabled] = useState(false);
+  const [mediaMode, setMediaMode] = useState<"photos" | "3d">("photos");
 
   useEffect(() => {
     features.tryOnConfig().then((config) => setTryOnEnabled(config.enabled)).catch(() => setTryOnEnabled(false));
@@ -134,6 +135,11 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
   const arGenerating = product.ar_generation_status === "queued" || product.ar_generation_status === "processing";
 
   function selectColor(c: string) {
+    const nextAsset = (product.ar_assets || []).find((asset) =>
+      asset.status === "succeeded" && asset.color.trim().toLowerCase() === c.trim().toLowerCase()
+    );
+    const nextGlb = nextAsset?.model_glb_url || ((product.ar_assets || []).length === 0 ? product.model_glb_url : "");
+    if (!nextGlb) setMediaMode("photos");
     setColor(c);
     setSize(cur => pickSize(variants, c, cur));
     setQty(1);
@@ -308,8 +314,29 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
 
           {/* ================= GALLERY — RIGHT on desktop, capped size ================= */}
          
-          <div className="order-1 lg:col-span-7 lg:order-1 flex flex-col gap-10">
-            <div className="w-full">
+          <div className="order-1 lg:col-span-7 lg:order-1 flex flex-col gap-4">
+            {arGlbUrl && (
+              <div className="flex items-center justify-between border-b hair" role="group" aria-label="Product media">
+                <button
+                  type="button"
+                  aria-pressed={mediaMode === "photos"}
+                  onClick={() => setMediaMode("photos")}
+                  className={`px-1 py-3 t-label transition-colors border-b-2 ${mediaMode === "photos" ? "border-black text-black" : "border-transparent text-[var(--color-stone)] hover:text-black"}`}
+                >
+                  Photos
+                </button>
+                <button
+                  type="button"
+                  aria-pressed={mediaMode === "3d"}
+                  onClick={() => setMediaMode("3d")}
+                  className={`px-1 py-3 t-label transition-colors border-b-2 ${mediaMode === "3d" ? "border-black text-black" : "border-transparent text-[var(--color-stone)] hover:text-black"}`}
+                >
+                  3D · AR
+                </button>
+              </div>
+            )}
+
+            {mediaMode === "photos" || !arGlbUrl ? (
               <ProductImageGallery
                 images={images}
                 productName={product.name}
@@ -317,21 +344,25 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
                 productId={product.id}
                 tint={tint}
               />
-            </div>
-
-            {/* Interactive 3D / AR — only when the backend has generated a real model */}
-            {arGlbUrl && (
+            ) : (
               <section id="3d" aria-label="3D and augmented reality view" className="scroll-mt-28">
-                <div className="relative h-[60vh] min-h-[380px] bg-[var(--color-gallery)] border hair">
-                  <ModelViewer glbUrl={arGlbUrl} usdzUrl={arUsdzUrl}
-                    poster={arPosterUrl} alt={sentenceCase(product.name)}
-                    className="absolute inset-0 flex flex-col" showHint={false} arLabel="View in your space" />
+                <div className="relative aspect-[4/5] w-full overflow-hidden bg-[var(--color-gallery)]">
+                  <ModelViewer
+                    glbUrl={arGlbUrl}
+                    usdzUrl={arUsdzUrl}
+                    poster={arPosterUrl}
+                    alt={sentenceCase(product.name)}
+                    className="absolute inset-0"
+                    showHint={false}
+                    arLabel="View in your space"
+                  />
                 </div>
                 <p className="t-label-sm text-center text-[var(--color-stone)] mt-3">{VIEWER_HINT}</p>
               </section>
             )}
+
             {!arGlbUrl && arGenerating && (
-              <p className="mt-4 text-center text-xs text-stone-500" role="status">
+              <p className="mt-2 text-center text-xs text-stone-500" role="status">
                 3D model is being prepared for this colour. Product photos remain available.
               </p>
             )}
