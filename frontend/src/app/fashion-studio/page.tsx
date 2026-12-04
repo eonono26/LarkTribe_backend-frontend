@@ -134,6 +134,11 @@ export default function FashionStudioPage() {
   function toggleProduct(product: ProductListItem) {
     if (selected.some((p) => p.id === product.id)) {
       setSelected((items) => items.filter((p) => p.id !== product.id));
+      setTryOnPhotos((current) => {
+        const next = { ...current };
+        delete next[Number(product.id)];
+        return next;
+      });
       return;
     }
     if (selected.length >= 5) {
@@ -347,7 +352,7 @@ export default function FashionStudioPage() {
                   </div>
                 )}
               </div>
-              <label className="mt-4 flex items-start gap-2 text-[10px] leading-4 text-stone-600"><input type="checkbox" checked={photoConsent} onChange={(e) => setPhotoConsent(e.target.checked)} className="mt-0.5 accent-black"/> I consent to FASHN processing my photo.</label>
+              <label className="mt-4 flex items-start gap-2 text-[10px] leading-4 text-stone-600"><input type="checkbox" checked={photoConsent} onChange={(e) => setPhotoConsent(e.target.checked)} className="mt-0.5 accent-black"/> I consent to photo processing and understand each successful preview uses one AI credit.</label>
               {!loggedIn && <Link href="/login?next=%2Ffashion-studio" className="mt-5 inline-block border-b border-black pb-1 text-[9px] uppercase tracking-[.18em]">Sign in to try on</Link>}
               <p className="mt-5 text-[9px] uppercase tracking-[.15em] text-stone-500">{busy ? "Creating your look…" : !studioConfig?.multi_garment_ai_tryon ? "Try-on unavailable" : selected.length ? `${selected.filter((product) => tryOnPhotos[Number(product.id)]).length}/${selected.length} photos added · Preview starts automatically` : "Choose garments below"}</p>
             </div>
