@@ -340,3 +340,16 @@ h6,
 @media (max-width: 767px) {
   .lt-draggable-product-item { flex-basis: 68vw; }
 }
+
+
+/* Smooth horizontal movement and full visibility at both ends of each product shelf. */
+.lt-draggable-product-row {
+  scroll-behavior: smooth;
+  padding-inline: 2px;
+  scroll-padding-inline: 2px;
+  overscroll-behavior-x: contain;
+}
+.lt-draggable-product-item { flex-shrink: 0; }
+.lt-hero-shell, .lt-hero-frame { touch-action: pan-y; cursor: grab; }
+.lt-hero-shell:active, .lt-hero-frame:active { cursor: grabbing; }
+.lt-hero-frame > article { will-change: transform; }
