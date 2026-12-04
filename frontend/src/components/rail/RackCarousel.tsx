@@ -249,7 +249,9 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
             // model-viewer lazy loading fetches assets as their cards approach the viewport.
             const glbUrl = p.model_glb_url || p.model_3d_url || p.ar_assets?.find((asset) => asset.model_glb_url)?.model_glb_url || null;
             const showRailModel = layout === "rail" && !!glbUrl;
-            const src = layout === "rail" ? null : leadImage(p);
+            const poster = leadImage(p);
+            const mountRailModel = showRailModel && Math.abs(i - active) <= 2;
+            const src = layout === "rail" ? null : poster;
             const usdzUrl = p.model_usdz_url || p.model_3d_ios_url || p.ar_assets?.find((asset) => asset.model_usdz_url)?.model_usdz_url || null;
             return (
               <li key={p.id} ref={(el) => { els.current[i] = el; }} className="rack-item" aria-hidden={i !== active}>
@@ -261,11 +263,12 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
                   onClick={() => onItem(i)}
                   aria-label={`${sentenceCase(p.name)}${i === active ? " — view product" : ""}`}
                 >
-                  {showRailModel && (
+                  {mountRailModel && (
                     <span className="rack-3d-model" onClick={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()}>
                       <ModelViewer
                         glbUrl={glbUrl!}
                         usdzUrl={usdzUrl}
+                        poster={poster}
                         alt={p.name}
                         className="absolute inset-0"
                         showHint={false}
@@ -274,7 +277,7 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
                         hideArButton
                         transparent
                         shadowIntensity={0}
-                        loading={Math.abs(i - active) <= 1 ? "eager" : "lazy"}
+                        loading={i === active ? "eager" : "lazy"}
                         maxTextureSize={2048}
                       />
                     </span>
