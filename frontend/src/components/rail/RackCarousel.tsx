@@ -36,7 +36,7 @@ function place(d: number, layout: Layout, n: number, w: number) {
     return { x: Math.sin(a) * w * 0.34, y: (1 - depth) * -18, s: 0.5 + 0.5 * depth, o: 0.3 + 0.7 * depth, z: Math.round(depth * 100), r: -Math.sin(a) * 12, vis: true };
   }
   const ad = Math.abs(d), sg = Math.sign(d);
-  const x = sg * (Math.min(ad, 1) * w * 0.27 + Math.max(ad - 1, 0) * w * 0.07);
+  const x = sg * (Math.min(ad, 1) * w * 0.19 + Math.max(ad - 1, 0) * w * 0.055);
   return { x, y: Math.min(ad, 4) * 5, s: Math.max(0.5, 1 - Math.min(ad, 4) * 0.13), o: ad > 4.5 ? 0 : 1 - Math.min(ad, 4) * 0.14, z: 100 - Math.round(ad * 10), r: -sg * Math.min(ad, 1) * 16, vis: ad < 5 };
 }
 
@@ -261,6 +261,12 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
                           shadowIntensity={0}
                         />
                       </span>
+                    </span>
+                  )}
+                  {layout === "rail" && glbUrl && (
+                    <span className="rack-hover-meta" aria-hidden="true">
+                      <span className="rack-hover-name">{sentenceCase(p.name)}</span>
+                      <span className="rack-hover-price">{formatPrice(Number(p.price))}</span>
                     </span>
                   )}
                   {src && /* eslint-disable-next-line @next/next/no-img-element */ <img src={src} alt="" draggable={false} decoding="async" loading={i < 3 ? "eager" : "lazy"} />}
