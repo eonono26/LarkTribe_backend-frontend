@@ -354,7 +354,7 @@ export default function FashionStudioPage() {
               </div>
               <label className="mt-4 flex items-start gap-2 text-[10px] leading-4 text-stone-600"><input type="checkbox" checked={photoConsent} onChange={(e) => setPhotoConsent(e.target.checked)} className="mt-0.5 accent-black"/> I consent to photo processing and understand each successful preview uses one AI credit.</label>
               {!loggedIn && <Link href="/login?next=%2Ffashion-studio" className="mt-5 inline-block border-b border-black pb-1 text-[9px] uppercase tracking-[.18em]">Sign in to try on</Link>}
-              <p className="mt-5 text-[9px] uppercase tracking-[.15em] text-stone-500">{busy ? "Creating your look…" : !studioConfig?.multi_garment_ai_tryon ? "Try-on unavailable" : selected.length ? `${selected.filter((product) => tryOnPhotos[Number(product.id)]).length}/${selected.length} photos added · Preview starts automatically` : "Choose garments below"}</p>
+              <p className="mt-5 text-[9px] uppercase tracking-[.15em] text-stone-500">{busy ? "Creating your look…" : !studioConfig?.multi_garment_ai_tryon ? "Try-on unavailable" : !loggedIn ? "Sign in to create your preview" : selected.length < 2 ? "Select at least two garments" : `${selected.filter((product) => tryOnPhotos[Number(product.id)]).length}/${selected.length} photos added · Preview starts automatically`}</p>
             </div>
             <div className="min-h-[340px] p-4 sm:p-7">
               <div className="flex items-center justify-between"><span className="text-[9px] uppercase tracking-[.25em] text-stone-500">Your fitting</span>{outfitJobs[0] && <span className="text-[9px] uppercase tracking-[.16em] text-stone-500">{outfitJobs[0].status}</span>}</div>
