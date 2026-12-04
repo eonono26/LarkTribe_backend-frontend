@@ -36,9 +36,9 @@ function place(d: number, layout: Layout, n: number, w: number) {
     return { x: Math.sin(a) * w * 0.34, y: (1 - depth) * -18, s: 0.5 + 0.5 * depth, o: 0.3 + 0.7 * depth, z: Math.round(depth * 100), r: -Math.sin(a) * 12, vis: true };
   }
   const ad = Math.abs(d), sg = Math.sign(d);
-  const step = w < 640 ? 0.52 : 0.145;
+  const step = w < 640 ? 0.58 : 0.235;
   const x = sg * ad * w * step;
-  return { x, y: Math.min(ad, 4) * 5, s: Math.max(0.5, 1 - Math.min(ad, 4) * 0.13), o: ad > 4.5 ? 0 : 1 - Math.min(ad, 4) * 0.14, z: 100 - Math.round(ad * 10), r: -sg * Math.min(ad, 1) * 16, vis: ad < 5 };
+  return { x, y: 0, s: 0.88, o: ad > 3.5 ? 0 : 1, z: 100 - Math.round(ad * 10), r: 0, vis: ad < 4 };
 }
 
 export default function RackCarousel({ products, layout = "rail", label = "Rail", tabs = true, hasMore, onNearEnd, autoplay = true, autoplayMs = 3200 }: Props) {
@@ -71,11 +71,6 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
       const el = els.current[i];
       if (!el) continue;
       const q = place(i - pos.current, layoutRef.current, count, width.current);
-      if (layoutRef.current === "rail") {
-        const railProgress = Math.max(-1, Math.min(1, q.x / (width.current * 0.43)));
-        const railY = 46 + 14 * (1 - railProgress * railProgress);
-        el.style.top = `${Math.round(railY - 24)}px`;
-      }
       el.style.transform = `translate3d(${q.x}px,${q.y}px,0) scale(${q.s}) rotateY(${q.r}deg)`;
       el.style.opacity = String(Math.max(0, q.o));
       el.style.zIndex = String(q.z);
@@ -221,23 +216,21 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
         <ul className="rack-list">
           {list.map((p, i) => {
             // The Rail renders the live GLB model directly, with no poster/photo background.
-            const src = layout === "rail" ? null : leadImage(p);
             const glbUrl = p.model_glb_url || p.model_3d_url || p.ar_assets?.find((asset) => asset.model_glb_url)?.model_glb_url || null;
+            const showRailModel = layout === "rail" && i === active && !!glbUrl;
+            const src = layout === "rail" ? (showRailModel ? null : leadImage(p)) : leadImage(p);
             const usdzUrl = p.model_usdz_url || p.model_3d_ios_url || p.ar_assets?.find((asset) => asset.model_usdz_url)?.model_usdz_url || null;
-            const itemPosition = place(i - pos.current, layout, n, width.current);
-            const railProgress = Math.max(-1, Math.min(1, itemPosition.x / (width.current * 0.43)));
-            const railY = 46 + 14 * (1 - railProgress * railProgress);
             return (
-              <li key={p.id} ref={(el) => { els.current[i] = el; }} className="rack-item" style={layout === "rail" ? { top: `${Math.round(railY - 24)}px` } : undefined} aria-hidden={i !== active}>
+              <li key={p.id} ref={(el) => { els.current[i] = el; }} className="rack-item" style={layout === "rail" ? { top: "50%", marginTop: "-clamp(150px, 19vw, 240px)" } : undefined} aria-hidden={i !== active}>
                 <button
                   type="button"
                   tabIndex={-1}
-                  className={`rack-card ${layout === "rail" && glbUrl ? "rack-rail-model-card" : ""} ${i === active ? "is-active rack-sway" : ""}`}
-                  style={layout === "rail" && glbUrl ? { height: "clamp(300px, 38vw, 480px)", paddingTop: 0 } : undefined}
+                  className={`rack-card ${layout === "rail" && glbUrl ? "rack-rail-model-card" : ""} ${i === active ? "is-active" : ""}`}
+                  style={layout === "rail" ? { height: "clamp(300px, 38vw, 480px)", paddingTop: 0 } : undefined}
                   onClick={() => onItem(i)}
                   aria-label={`${sentenceCase(p.name)}${i === active ? " — view product" : ""}`}
                 >
-                  {layout === "rail" && glbUrl && (
+                  {showRailModel && (
                     <span className="rack-3d-model" onClick={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()}>
                       <ModelViewer
                         glbUrl={glbUrl}
@@ -270,7 +263,7 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
             );
           })}
         </ul>
-        {n > 0 && <div className="rack-floor" aria-hidden />}
+        {layout === "ring" && n > 0 && <div className="rack-floor" aria-hidden />}
       </div>
 
       {layout === "ring" && current && (
