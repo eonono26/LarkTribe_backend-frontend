@@ -155,7 +155,7 @@ export default async function HomePage() {
                   <p className="t-label-sm uppercase tracking-[0.2em] text-stone-500 mb-2">Explore in 3D</p>
                   <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">The rail</h2>
                 </div>
-                <Link href="/shop?has_3d=true" className="t-label-sm uppercase tracking-widest text-primary hover:underline">Shop all</Link>
+                <Link href="/shop" className="t-label-sm uppercase tracking-widest text-primary hover:underline">Shop all</Link>
               </div>
               <RackCarousel products={railProducts} label="3D products on the rail" tabs={false} />
             </div>
