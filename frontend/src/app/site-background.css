@@ -309,3 +309,34 @@ h6,
     top: -14px;
   }
 }
+
+
+/* Homepage collection shelves: swipe on touch, grab-and-drag with a mouse. */
+.lt-draggable-product-row {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(12px, 1.5vw, 22px);
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 0 0 12px;
+  cursor: grab;
+  touch-action: pan-x pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  scrollbar-width: none;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+}
+.lt-draggable-product-row::-webkit-scrollbar { display: none; }
+.lt-draggable-product-row:active { cursor: grabbing; }
+.lt-draggable-product-item {
+  flex: 0 0 clamp(190px, 19vw, 270px);
+  min-width: 0;
+  scroll-snap-align: start;
+}
+.lt-draggable-product-item img { -webkit-user-drag: none; }
+@media (max-width: 767px) {
+  .lt-draggable-product-item { flex-basis: 68vw; }
+}
