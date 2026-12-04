@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { useLocalization } from "@/lib/localization-context";
 import { sentenceCase } from "@/lib/format";
 import type { ProductListItem } from "@/lib/types";
-import { abs, leadImage } from "./media";
+import { abs, leadImage } from "./media";\nimport ModelViewer from "@/components/ModelViewer";
 
 // The take-off panel (sizes, flip, add to bag) only loads when someone opens a piece.
 const TakeOffPanel = dynamic(() => import("./TakeOffPanel"), { ssr: false });
@@ -244,7 +244,7 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
                       <path d="M44 28 L44 32" stroke="#875a37" strokeWidth="1.4" strokeLinecap="round"/>
                     </svg>
                   </span>}
-                  {src && /* eslint-disable-next-line @next/next/no-img-element */ <img src={src} alt="" draggable={false} decoding="async" loading={i < 3 ? "eager" : "lazy"} />}
+                  {layout === "rail" && glbUrl && (\n                    <span className="rack-3d-model" onClick={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()}>\n                      <ModelViewer\n                        glbUrl={glbUrl}\n                        usdzUrl={usdzUrl}\n                        alt={p.name}\n                        className="absolute inset-0"\n                        showHint={false}\n                        autoRotate\n                        hideArButton\n                        transparent\n                        rotationPerSecond="18deg"\n                        shadowIntensity={0}\n                      />\n                    </span>\n                  )}\n                  {src && /* eslint-disable-next-line @next/next/no-img-element */ <img src={src} alt="" draggable={false} decoding="async" loading={i < 3 ? "eager" : "lazy"} />}
                   {layout === "ring" && (p.model_glb_url || p.model_3d_url) && (
                     <span className="absolute right-2 top-9 z-10 bg-white/95 px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.16em] text-espresso shadow-sm">
                       3D
