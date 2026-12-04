@@ -135,10 +135,11 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
   const arGenerating = product.ar_generation_status === "queued" || product.ar_generation_status === "processing";
 
   function selectColor(c: string) {
-    const nextAsset = (product.ar_assets || []).find((asset) =>
+    const arAssets = product?.ar_assets || [];
+    const nextAsset = arAssets.find((asset) =>
       asset.status === "succeeded" && asset.color.trim().toLowerCase() === c.trim().toLowerCase()
     );
-    const nextGlb = nextAsset?.model_glb_url || ((product.ar_assets || []).length === 0 ? product.model_glb_url : "");
+    const nextGlb = nextAsset?.model_glb_url || (arAssets.length === 0 ? product?.model_glb_url : "");
     if (!nextGlb) setMediaMode("photos");
     setColor(c);
     setSize(cur => pickSize(variants, c, cur));
