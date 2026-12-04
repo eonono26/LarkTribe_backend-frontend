@@ -116,7 +116,7 @@ export default async function HomePage() {
         {/* NEW IN — product cards are back on the homepage */}
         {arrivals.length > 0 && (
           <section className="spatial-new-in w-full bg-[#f7f5f0] py-space-xl" id="new-in">
-            <div className={PAD}>
+            <div className={`${PAD} mx-auto max-w-[1480px]`}>
               <div className="flex items-end justify-between gap-4 mb-space-lg">
                 <div>
                   <p className="t-label-sm uppercase tracking-[0.2em] text-stone-500">Fresh from the rail</p>
@@ -124,8 +124,8 @@ export default async function HomePage() {
                 </div>
                 <Link href="/shop?sort=-created_at" className="t-label-sm uppercase tracking-widest text-primary hover:underline">Shop all</Link>
               </div>
-              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-3 md:gap-x-6 gap-y-8">
-                {arrivals.slice(0, 4).map((product, index) => (
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-x-3 md:gap-x-5 gap-y-7">
+                {arrivals.slice(0, 5).map((product, index) => (
                   <ProductTile key={product.id} product={product} priority={index < 2} />
                 ))}
               </div>
@@ -136,7 +136,7 @@ export default async function HomePage() {
         {/* THE RAIL — clothes hang on a rail; drag, tap one to take it off */}
         {arrivals.length > 0 && (
           <section className="w-full bg-[#eeece7] pt-space-sm pb-space-lg" id="the-rail">
-            <div className="w-full px-2 sm:px-4 lg:px-6">
+            <div className="mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-8">
               <div className="mb-space-md">
                 <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">The rail</h2>
               </div>
@@ -201,7 +201,7 @@ export default async function HomePage() {
         {/* KIDS RING — pieces spin on a ring */}
         {kidsPieces.length > 0 && (
           <section className="w-full bg-[#eeece7] py-space-xl" id="kids-ring">
-            <div className={PAD}>
+            <div className={`${PAD} mx-auto max-w-[1400px]`}>
               <div className="mb-space-md">
                 <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">Little ones</h2>
               </div>

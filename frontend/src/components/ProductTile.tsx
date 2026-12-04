@@ -26,6 +26,7 @@ export default function ProductTile({ product, priority = false }: { product: Pr
   const [quick, setQuick] = useState(false);
   // The hover photo is only fetched once the shopper shows interest (halves image requests on long grids).
   const [peek, setPeek] = useState(false);
+  const [secondLoaded, setSecondLoaded] = useState(false);
   const closeQuickView = useCallback(() => setQuick(false), []);
 
   const [first, second] = useMemo(() => {
@@ -49,12 +50,13 @@ export default function ProductTile({ product, priority = false }: { product: Pr
           {first && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={first} alt={sentenceCase(product.name)} loading={priority ? "eager" : "lazy"} decoding="async" fetchPriority={priority ? "high" : "auto"} width={600} height={800}
-              className={`w-full h-full object-cover transition-opacity duration-500 ease-in-out ${second ? "lg:group-hover:opacity-0" : ""}`} />
+              className={`w-full h-full object-cover transition-opacity duration-300 ease-in-out ${second && secondLoaded ? "lg:group-hover:opacity-0" : ""}`} />
           )}
           {second && peek && (
             // eslint-disable-next-line @next/next/no-img-element
             <img src={second} alt="" aria-hidden loading="lazy"
-              className="absolute inset-0 w-full h-full object-cover opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-in-out scale-105 group-hover:scale-100" />
+              onLoad={() => setSecondLoaded(true)}
+              className={`absolute inset-0 w-full h-full object-cover transition-opacity duration-300 ease-in-out ${secondLoaded ? "opacity-0 group-hover:opacity-100" : "opacity-0"} scale-105 group-hover:scale-100`} />
           )}
         </Link>
 

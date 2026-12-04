@@ -186,3 +186,62 @@ h6,
 #kids-ring {
   background-color: #eeece7 !important;
 }
+
+
+/* Homepage rack and kids ring: narrower gallery footprint with a gently arched rail. */
+#the-rail > div,
+#kids-ring > div {
+  width: 100%;
+  max-width: 1400px;
+  margin-inline: auto;
+}
+#the-rail .rack-stage,
+#kids-ring .rack-stage {
+  width: 100%;
+  max-width: 100%;
+  margin-inline: auto;
+}
+#the-rail .rack-item {
+  width: clamp(176px, 20vw, 280px);
+  margin-left: calc(clamp(176px, 20vw, 280px) / -2);
+}
+#kids-ring .rack-ring .rack-item {
+  width: clamp(148px, 18vw, 238px);
+  margin-left: calc(clamp(148px, 18vw, 238px) / -2);
+}
+#the-rail .rack-bar {
+  left: 7%;
+  right: 7%;
+  top: 46px;
+  height: 14px;
+  background: transparent;
+  border-top: 3px solid #35312c;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
+  box-shadow: none;
+}
+#the-rail .rack-stage {
+  height: clamp(360px, 39vw, 490px);
+}
+#kids-ring .rack-ring .rack-stage {
+  height: clamp(300px, 38vw, 420px);
+}
+@media (max-width: 639px) {
+  #the-rail > div,
+  #kids-ring > div {
+    max-width: 100%;
+  }
+  #the-rail .rack-item {
+    width: clamp(164px, 54vw, 220px);
+    margin-left: calc(clamp(164px, 54vw, 220px) / -2);
+  }
+  #kids-ring .rack-ring .rack-item {
+    width: clamp(142px, 46vw, 190px);
+    margin-left: calc(clamp(142px, 46vw, 190px) / -2);
+  }
+  #the-rail .rack-stage {
+    height: 360px;
+  }
+  #kids-ring .rack-ring .rack-stage {
+    height: 310px;
+  }
+}
