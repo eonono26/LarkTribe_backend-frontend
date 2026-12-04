@@ -36,9 +36,14 @@ function place(d: number, layout: Layout, n: number, w: number) {
     return { x: Math.sin(a) * w * 0.34, y: (1 - depth) * -18, s: 0.5 + 0.5 * depth, o: 0.3 + 0.7 * depth, z: Math.round(depth * 100), r: -Math.sin(a) * 12, vis: true };
   }
   const ad = Math.abs(d), sg = Math.sign(d);
-  const step = w < 640 ? 0.58 : 0.235;
+  // A shallow editorial arc: centre pieces sit forward and side pieces recede gently.
+  const step = w < 640 ? 0.58 : 0.205;
   const x = sg * ad * w * step;
-  return { x, y: 0, s: 0.88, o: ad > 3.5 ? 0 : 1, z: 100 - Math.round(ad * 10), r: 0, vis: ad < 4 };
+  const curve = Math.min(ad, 3.5);
+  const y = Math.pow(curve, 1.55) * (w < 640 ? 9 : 13);
+  const s = Math.max(0.62, 1 - Math.min(ad, 4) * 0.095);
+  const o = ad > 4.2 ? 0 : 1 - Math.min(ad, 4) * 0.12;
+  return { x, y, s, o, z: 100 - Math.round(ad * 10), r: -sg * Math.min(ad, 1) * 10, vis: ad < 4.5 };
 }
 
 export default function RackCarousel({ products, layout = "rail", label = "Rail", tabs = true, hasMore, onNearEnd, autoplay = true, autoplayMs = 3200 }: Props) {
@@ -215,18 +220,18 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
       <div ref={stage} className="rack-stage" tabIndex={0} onKeyDown={onKey} onPointerDown={onDown} onPointerEnter={(e) => { if (e.pointerType === "mouse") hover.current = true; }} onPointerLeave={() => { hover.current = false; }} onFocus={() => { hover.current = true; }} onBlur={() => { hover.current = false; }} aria-live="off">
         <ul className="rack-list">
           {list.map((p, i) => {
-            // The Rail renders the live GLB model directly, with no poster/photo background.
+            // Keep the active garment crisp in 3D; lightweight photos keep the rest of the carousel fast.
             const glbUrl = p.model_glb_url || p.model_3d_url || p.ar_assets?.find((asset) => asset.model_glb_url)?.model_glb_url || null;
             const showRailModel = layout === "rail" && i === active && !!glbUrl;
             const src = layout === "rail" ? (showRailModel ? null : leadImage(p)) : leadImage(p);
             const usdzUrl = p.model_usdz_url || p.model_3d_ios_url || p.ar_assets?.find((asset) => asset.model_usdz_url)?.model_usdz_url || null;
             return (
-              <li key={p.id} ref={(el) => { els.current[i] = el; }} className="rack-item" style={layout === "rail" ? { top: 0, height: "100%" } : undefined} aria-hidden={i !== active}>
+              <li key={p.id} ref={(el) => { els.current[i] = el; }} className="rack-item" aria-hidden={i !== active}>
                 <button
                   type="button"
                   tabIndex={-1}
                   className={`rack-card ${layout === "rail" && glbUrl ? "rack-rail-model-card" : ""} ${i === active ? "is-active" : ""}`}
-                  style={layout === "rail" ? { height: "100%", paddingTop: 0 } : undefined}
+                  style={layout === "rail" && glbUrl ? { height: "clamp(300px, 38vw, 480px)", paddingTop: 0 } : undefined}
                   onClick={() => onItem(i)}
                   aria-label={`${sentenceCase(p.name)}${i === active ? " — view product" : ""}`}
                 >
