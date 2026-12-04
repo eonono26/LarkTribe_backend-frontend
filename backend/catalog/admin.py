@@ -202,8 +202,9 @@ class ProductAdmin(admin.ModelAdmin):
             'description': (
                 'Paste the public, HTTPS asset URLs generated for this exact product. '
                 'GLB powers the interactive web and Android viewer; USDZ enables iOS AR Quick Look. '
-                'The GLB must be a self-contained, web-optimised binary glTF file and should stay below 40 MB '
-                'because the storefront asset proxy enforces that limit. Leave a field blank until its asset is verified.'
+                'The GLB must be a self-contained binary glTF file and may be up to 300 MB. '
+                'Large models can take longer to load, especially on mobile connections; optimise textures where possible. '
+                'Leave a field blank until its asset is verified.'
             ),
         }),
         ('Status & Ratings', {
