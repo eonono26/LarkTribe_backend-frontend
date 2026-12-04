@@ -123,7 +123,8 @@ export default function ModelViewer({
           "ios-src": iosModelSrc,
           poster: poster || undefined,
           alt,
-          ar: true,
+          // The Rail hides AR controls; keep AR enabled on viewers that show their own button.
+          ar: !hideArButton,
           "ar-modes": "webxr scene-viewer quick-look",
           "camera-controls": true,
           loading,
