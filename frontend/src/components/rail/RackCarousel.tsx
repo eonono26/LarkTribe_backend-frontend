@@ -285,7 +285,7 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
         {n > 0 && <div className="rack-floor" aria-hidden />}
       </div>
 
-      {current && (
+      {layout === "ring" && current && (
         <div className="rack-meta">
           <div className="rack-caption" aria-live="polite">
             <span className="rack-count">{String(active + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</span>
