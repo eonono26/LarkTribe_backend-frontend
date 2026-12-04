@@ -570,3 +570,100 @@ h6,
     padding: 6px 8px;
   }
 }
+
+
+/* Light editorial finish for homepage discovery, immersive atelier and footer.
+   Keep the approved header and all interactive/model functionality unchanged. */
+.lt-home-nearby {
+  background: #fff;
+  color: #211e1a;
+}
+.lt-home-showroom {
+  background: #f7f5f0 !important;
+  color: #211e1a !important;
+}
+.lt-home-showroom [class~="text-primary-fixed-dim"],
+.lt-home-showroom [class~="text-on-primary"],
+.lt-home-showroom [class~="text-secondary-fixed"] {
+  color: #211e1a !important;
+}
+.lt-home-showroom [class~="bg-tertiary-container"] {
+  background: #eeeae3 !important;
+  color: #211e1a !important;
+}
+.lt-home-showroom [class~="bg-surface-container-lowest"] {
+  background: #fff !important;
+  color: #211e1a !important;
+}
+.lt-home-showroom [class~="bg-primary"] {
+  background: linear-gradient(180deg, transparent, rgba(247,245,240,.94)) !important;
+}
+.lt-home-showroom [class~="text-on-primary/40"] {
+  color: rgba(33,30,26,.38) !important;
+}
+.lt-home-showroom [class~="border-on-primary/10"],
+.lt-home-showroom [class~="border-on-primary/5"] {
+  border-color: rgba(33,30,26,.12) !important;
+}
+.lt-home-showroom [class~="border-on-primary/25"] {
+  border-color: rgba(33,30,26,.28) !important;
+}
+.lt-home-showroom [class~="text-on-primary/25"] {
+  color: rgba(33,30,26,.7) !important;
+}
+.lt-home-showroom [class~="bg-surface-container-highest/20"] {
+  background: rgba(255,255,255,.76) !important;
+  color: #211e1a !important;
+}
+.lt-home-showroom [class~="bg-surface-container-highest/30"] {
+  background: rgba(255,255,255,.96) !important;
+  color: #211e1a !important;
+}
+.lt-home-showroom a,
+.lt-home-showroom button {
+  color: inherit;
+}
+.lt-home-showroom .group {
+  background-color: #eeeae3 !important;
+}
+.lt-footer {
+  background: #fff !important;
+  color: #211e1a !important;
+  border-top: 1px solid rgba(33,30,26,.13) !important;
+}
+.lt-footer .t-body,
+.lt-footer .t-small,
+.lt-footer .t-label,
+.lt-footer .t-label-sm,
+.lt-footer p,
+.lt-footer h3,
+.lt-footer a,
+.lt-footer button {
+  color: inherit !important;
+}
+.lt-footer .t-body,
+.lt-footer p {
+  color: #77716a !important;
+}
+.lt-footer a:hover,
+.lt-footer button:hover {
+  color: #9a5947 !important;
+}
+.lt-footer input {
+  color: #211e1a !important;
+  border-color: rgba(33,30,26,.34) !important;
+}
+.lt-footer input::placeholder {
+  color: #999188 !important;
+}
+.lt-footer-main nav h3 {
+  color: #77716a !important;
+}
+.lt-footer-bottom {
+  border-color: rgba(33,30,26,.13) !important;
+  color: #77716a !important;
+}
+.lt-footer-bottom a,
+.lt-footer-bottom button {
+  color: #77716a !important;
+}
