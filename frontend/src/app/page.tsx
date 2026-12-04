@@ -132,7 +132,7 @@ export default async function HomePage() {
         {/* THE RAIL — clothes hang on a rail; drag, tap one to take it off */}
         {arrivals.length > 0 && (
           <section className="w-full bg-[#eeece7] pt-space-sm pb-space-lg" id="the-rail">
-            <div className="mx-auto w-full max-w-[1400px] px-4 sm:px-6 lg:px-8">
+            <div className={`${PAD} mx-auto max-w-[1480px]`}>
               <div className="mb-space-md">
                 <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">The rail</h2>
               </div>
