@@ -583,10 +583,13 @@ h1, h2, h3, h4, h5, h6, .font-display {
 .rack-hint { text-align:center; font-size:.7rem; letter-spacing:.12em; color:var(--color-stone); margin-top:.75rem; }
 
 /* The Rail: quiet editorial carousel styling, with a soft arc and no card frames. */
+.rack-rail {
+  background:#fff !important;
+}
 .rack-rail .rack-stage {
   height:clamp(390px, 43vw, 540px);
   perspective:1500px;
-  background:radial-gradient(ellipse 72% 74% at 50% 42%, #f8f6f1 0%, #f0ede6 62%, #e9e5dc 100%);
+  background:#fff !important;
 }
 .rack-rail .rack-item {
   top:30px;
