@@ -220,10 +220,10 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
         {layout === "rail" && <div className="rack-bar" aria-hidden />}
         <ul className="rack-list">
           {list.map((p, i) => {
-            // The Rail is a 3D-only showcase: use the render poster supplied with the 3D asset, never ordinary product photography.
-            const src = layout === "rail"
-              ? abs(p.model_3d_poster_url || p.ar_assets?.find((asset) => asset.poster_url)?.poster_url)
-              : leadImage(p);
+            // The Rail renders the live GLB model directly, with no poster/photo background.
+            const src = layout === "rail" ? null : leadImage(p);
+            const glbUrl = p.model_glb_url || p.model_3d_url || p.ar_assets?.find((asset) => asset.model_glb_url)?.model_glb_url || null;
+            const usdzUrl = p.model_usdz_url || p.model_3d_ios_url || p.ar_assets?.find((asset) => asset.model_usdz_url)?.model_usdz_url || null;
             const itemPosition = place(i - pos.current, layout, n, width.current);
             const railProgress = Math.max(-1, Math.min(1, itemPosition.x / (width.current * 0.43)));
             const railY = 46 + 14 * (1 - railProgress * railProgress);
