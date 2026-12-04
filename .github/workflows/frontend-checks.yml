@@ -51,6 +51,8 @@ jobs:
           src/lib/features-api.ts
           src/components/Product3DPreview.tsx
           src/components/ModelViewer.tsx
+          src/app/product/[slug]/page.tsx
+          src/app/fashion-studio/page.tsx
       - name: Build frontend
         env:
           NEXT_PUBLIC_API_URL: https://api.example.invalid/api
