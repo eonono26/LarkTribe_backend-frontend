@@ -107,9 +107,18 @@ export default function ModelViewer({
   // Route remote GLBs through the same-origin bounded proxy. This avoids
   // relying on bucket CORS headers for WebGL/model-viewer and keeps the
   // product page, cards, quick views and showroom on one delivery path.
-  const assetSrc = (url: string) => url.startsWith("/")
-    ? url
-    : `/api/showroom-asset?u=${encodeURIComponent(url)}`;
+  const assetSrc = (url: string) => {
+    if (url.startsWith("/")) return url;
+    // Same-origin media is already served directly by Nginx from persistent
+    // storage. Bypass the Next.js streaming proxy for those large GLB files.
+    if (typeof window !== "undefined") {
+      try {
+        const parsed = new URL(url, window.location.origin);
+        if (parsed.origin === window.location.origin) return `${parsed.pathname}${parsed.search}`;
+      } catch { /* use the bounded proxy for invalid or remote URLs */ }
+    }
+    return `/api/showroom-asset?u=${encodeURIComponent(url)}`;
+  };
   const modelSrc = assetSrc(glbUrl);
   // Quick Look expects a directly reachable .usdz URL; keep its real file URL/extension.
   const iosModelSrc = usdzUrl || undefined;
