@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { mediaUrl } from "@/lib/api";
+import { DEFAULT_PRODUCT_IMAGE } from "@/lib/default-images";
 import { TintDefs, tintStyle } from "@/components/ColorTint";
 
 interface Props {
@@ -62,8 +63,9 @@ export default function ProductImageGallery({
 
   if (!images?.length) {
     return (
-      <div className="aspect-[3/4] bg-stone-100 flex items-center justify-center text-xs text-stone-400">
-        No image
+      <div className="relative aspect-[4/5] w-full overflow-hidden bg-stone-100">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={DEFAULT_PRODUCT_IMAGE} alt={productName} loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
       </div>
     );
   }
