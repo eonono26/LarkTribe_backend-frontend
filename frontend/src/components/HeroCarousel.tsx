@@ -75,7 +75,8 @@ export default function HeroCarousel({
 
   return (
     <section
-      className="lt-hero-shell relative w-full overflow-hidden bg-white"\n      aria-label="Featured fashion campaigns"
+      className="lt-hero-shell relative w-full overflow-hidden bg-white"
+      aria-label="Featured fashion campaigns"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onPointerDown={(event) => {
