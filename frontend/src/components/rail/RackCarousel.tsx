@@ -254,6 +254,8 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
                         hideArButton
                         transparent
                         shadowIntensity={0}
+                        loading={i === active ? "eager" : "lazy"}
+                        maxTextureSize={4096}
                       />
                     </span>
                   )}

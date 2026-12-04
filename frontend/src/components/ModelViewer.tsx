@@ -52,6 +52,10 @@ interface Props {
   /** Transparent scene for floating product displays such as The Rail. */
   transparent?: boolean;
   rotationPerSecond?: string;
+  /** Prioritizes the centrepiece while deferring neighbouring Rail models. */
+  loading?: "eager" | "lazy";
+  /** Preserve high-resolution GLB textures instead of downscaling them aggressively. */
+  maxTextureSize?: 1024 | 2048 | 4096 | 8192;
 }
 
 /**
@@ -60,7 +64,7 @@ interface Props {
  * storefront never fakes a 3D experience.
  */
 export default function ModelViewer({
-  glbUrl, usdzUrl, poster, alt, className = "", showHint = true, autoRotate = true, autoplay = false, arLabel = "View in AR", viewerRef, hideArButton = false, exposure = 1, shadowIntensity = 0.6, transparent = false, rotationPerSecond = "30deg",
+  glbUrl, usdzUrl, poster, alt, className = "", showHint = true, autoRotate = true, autoplay = false, arLabel = "View in AR", viewerRef, hideArButton = false, exposure = 1, shadowIntensity = 0.6, transparent = false, rotationPerSecond = "30deg", loading = "eager", maxTextureSize = 4096,
 }: Props) {
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -122,6 +126,9 @@ export default function ModelViewer({
           ar: true,
           "ar-modes": "webxr scene-viewer quick-look",
           "camera-controls": true,
+          loading,
+          reveal: "auto",
+          "max-texture-size": String(maxTextureSize),
           "touch-action": "pan-y",
           "auto-rotate": autoRotate ? true : undefined,
           "auto-rotate-delay": "0",
