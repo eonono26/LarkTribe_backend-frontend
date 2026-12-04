@@ -271,6 +271,7 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
             const glbUrl = p.model_glb_url || p.model_3d_url || p.ar_assets?.find((asset) => asset.model_glb_url)?.model_glb_url || null;
             const showRailModel = layout === "rail" && !!glbUrl;
             const mountRailModel = showRailModel && Math.abs(i - active) <= 2;
+            const poster = leadImage(p);
             const src = layout === "rail" ? null : poster;
             const usdzUrl = p.model_usdz_url || p.model_3d_ios_url || p.ar_assets?.find((asset) => asset.model_usdz_url)?.model_usdz_url || null;
             return (
