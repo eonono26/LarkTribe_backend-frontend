@@ -81,7 +81,7 @@ export default async function HomePage() {
         )}
 
         {/* 02 — PILLARS */}
-        <section className="spatial-category-section w-full bg-surface-container-lowest pt-space-lg pb-space-lg">
+        <section className="spatial-category-section w-full bg-white py-10 md:py-16">
           <div className={PAD}>
             <div className="flex items-center justify-between mb-space-md">
               <span className="t-label-sm uppercase tracking-[0.2em] text-stone-500">Shop by category</span>
@@ -89,12 +89,14 @@ export default async function HomePage() {
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-gutter-mobile md:gap-gutter">
               {pillars.map((t) => (
                 <Link key={t.label} href={t.href} className="group relative flex flex-col overflow-hidden bg-stone-50 aspect-[3/5]">
-                  {t.image && (
-                    <picture>
+                  {t.image ? (
+                    <picture className="absolute inset-0 block">
                       <source srcSet={webpMediaUrl(t.image)} type="image/webp" />
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img className="w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-105" src={t.image} alt="" loading="lazy" decoding="async" fetchPriority="low" />
+                      <img className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.045]" src={t.image} alt="" loading="lazy" decoding="async" fetchPriority="low" />
                     </picture>
+                  ) : (
+                    <div className="absolute inset-0 bg-gradient-to-br from-stone-100 via-stone-200 to-stone-300" aria-hidden="true" />
                   )}
                   <div className="absolute inset-0 bg-gradient-to-t from-primary/80 via-primary/20 to-transparent" />
                   <div className="absolute bottom-0 inset-x-0 p-space-md flex flex-col">
@@ -109,11 +111,12 @@ export default async function HomePage() {
 
         {/* NEW IN — product cards are back on the homepage */}
         {arrivals.length > 0 && (
-          <section className="spatial-new-in w-full bg-[#f7f5f0] py-space-xl" id="new-in">
+          <section className="spatial-new-in w-full bg-white py-12 md:py-16" id="new-in">
             <div className={`${PAD} mx-auto max-w-[1480px]`}>
               <div className="flex items-end justify-between gap-4 mb-space-lg">
                 <div>
-                  <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary">New in</h2>
+                  <p className="t-label-sm uppercase tracking-[0.2em] text-stone-500 mb-2">Just landed</p>
+                  <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">New in</h2>
                 </div>
                 <Link href="/shop?sort=-created_at" className="t-label-sm uppercase tracking-widest text-primary hover:underline">Shop all</Link>
               </div>
@@ -124,11 +127,11 @@ export default async function HomePage() {
 
         {/* THE RAIL — clothes hang on a rail; drag, tap one to take it off */}
         {railProducts.length > 0 && (
-          <section className="w-full bg-[#eeece7] pt-space-sm pb-space-lg" id="the-rail">
+          <section className="w-full bg-white py-12 md:py-16" id="the-rail">
             <div className={`${PAD} mx-auto max-w-[1480px]`}>
               <div className="mb-space-md">
                 <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">The rail</h2>
-                <p className="mt-2 text-sm md:text-base text-stone-500">Curated pieces. In motion.</p>
+                <p className="mt-2 text-sm md:text-base text-stone-500">Explore selected pieces in 3D.</p>
               </div>
               <RackCarousel products={railProducts} label="3D products on the rail" tabs={false} />
             </div>
@@ -137,7 +140,7 @@ export default async function HomePage() {
 
         {/* EDITORIAL — featured product story */}
         {latest && (
-          <section className="w-full bg-white py-12 md:py-16" id="editorial">
+          <section className="w-full bg-[#f7f5f0] py-12 md:py-16" id="editorial">
             <div className={PAD}>
               <div className="flex items-end justify-between gap-4 mb-6 border-b border-stone-200 pb-4">
                 <div>
