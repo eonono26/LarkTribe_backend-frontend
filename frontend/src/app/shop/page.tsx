@@ -109,17 +109,30 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
           </div>
         )} */}
 
-        {/* Underline-style category nav — Zara, not pill boxes */}
-        {/* <nav className="flex gap-6 overflow-x-auto border-b border-stone-200">
-          <Link href={withParams({ category: undefined })} className={`pb-3 text-[11px] uppercase tracking-widest whitespace-nowrap border-b-2 -mb-px transition ${!params.category ? "border-black text-black font-medium" : "border-transparent text-stone-500 hover:text-black"}`}>
-            All
-          </Link>
-          {categories.map((c) => (
-            <Link key={c.slug} href={withParams({ category: c.slug })} className={`pb-3 text-[11px] uppercase tracking-widest whitespace-nowrap border-b-2 -mb-px transition ${params.category === c.slug ? "border-black text-black font-medium" : "border-transparent text-stone-500 hover:text-black"}`}>
-              {c.name}
-            </Link>
-          ))}
-        </nav> */}
+        {/* Editorial category navigation — complements the existing filter drawer. */}
+        {categories.length > 0 && (
+          <nav aria-label="Browse categories" className="mb-5 overflow-x-auto no-scrollbar border-b border-stone-200">
+            <div className="flex min-w-max items-center gap-6">
+              <Link
+                href={withParams({ category: undefined })}
+                aria-current={!params.category ? "page" : undefined}
+                className={`pb-3 text-[11px] uppercase tracking-[0.14em] whitespace-nowrap border-b-2 -mb-px transition ${!params.category ? "border-black text-black font-medium" : "border-transparent text-stone-500 hover:text-black"}`}
+              >
+                All
+              </Link>
+              {categories.map((c) => (
+                <Link
+                  key={c.slug}
+                  href={withParams({ category: c.slug })}
+                  aria-current={params.category === c.slug ? "page" : undefined}
+                  className={`pb-3 text-[11px] uppercase tracking-[0.14em] whitespace-nowrap border-b-2 -mb-px transition ${params.category === c.slug ? "border-black text-black font-medium" : "border-transparent text-stone-500 hover:text-black"}`}
+                >
+                  {c.name}
+                </Link>
+              ))}
+            </div>
+          </nav>
+        )}
       </div>
 
       <ShopFilters
