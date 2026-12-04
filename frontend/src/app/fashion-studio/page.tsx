@@ -61,7 +61,7 @@ export default function FashionStudioPage() {
       .finally(() => { if (active) setCollectionLoading(false); });
     features.arScenes().then((data) => { if (active) setScenes(data); }).catch(() => { if (active) setScenes([]); });
     features.studioConfig().then((data) => { if (active) setStudioConfig(data); }).catch(() => { if (active) setStudioConfig(null); });
-    refreshPersonal().catch((e) => { if (active) setMessage(e instanceof Error ? e.message : "Could not load your studio."); });
+    Promise.resolve().then(() => active ? refreshPersonal() : undefined).catch((e) => { if (active) setMessage(e instanceof Error ? e.message : "Could not load your studio."); });
     return () => { active = false; };
   }, [refreshPersonal]);
 
