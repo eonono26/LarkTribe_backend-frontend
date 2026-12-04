@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { useLocalization } from "@/lib/localization-context";
 import { sentenceCase } from "@/lib/format";
 import type { ProductListItem } from "@/lib/types";
-import { leadImage } from "./media";
+import { abs, leadImage } from "./media";
 
 // The take-off panel (sizes, flip, add to bag) only loads when someone opens a piece.
 const TakeOffPanel = dynamic(() => import("./TakeOffPanel"), { ssr: false });
@@ -219,7 +219,10 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
         {layout === "rail" && <div className="rack-bar" aria-hidden />}
         <ul className="rack-list">
           {list.map((p, i) => {
-            const src = leadImage(p);
+            // The Rail is a 3D-only showcase: use the render poster supplied with the 3D asset, never ordinary product photography.
+            const src = layout === "rail"
+              ? abs(p.model_3d_poster_url || p.ar_assets?.find((asset) => asset.poster_url)?.poster_url)
+              : leadImage(p);
             const itemPosition = place(i - pos.current, layout, n, width.current);
             const railProgress = Math.max(-1, Math.min(1, itemPosition.x / (width.current * 0.43)));
             const railY = 46 + 14 * (1 - railProgress * railProgress);
@@ -242,7 +245,7 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
                     </svg>
                   </span>}
                   {src && /* eslint-disable-next-line @next/next/no-img-element */ <img src={src} alt="" draggable={false} decoding="async" loading={i < 3 ? "eager" : "lazy"} />}
-                  {(p.model_glb_url || p.model_3d_url) && (
+                  {layout === "ring" && (p.model_glb_url || p.model_3d_url) && (
                     <span className="absolute right-2 top-9 z-10 bg-white/95 px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.16em] text-espresso shadow-sm">
                       3D
                     </span>
