@@ -582,6 +582,70 @@ h1, h2, h3, h4, h5, h6, .font-display {
 .rack-take { margin-top:.5rem; font-size:.7rem; letter-spacing:.16em; text-transform:uppercase; border-bottom:1px solid currentColor; padding-bottom:2px; }
 .rack-hint { text-align:center; font-size:.7rem; letter-spacing:.12em; color:var(--color-stone); margin-top:.75rem; }
 
+/* The Rail: quiet editorial carousel styling, with a soft arc and no card frames. */
+.rack-rail .rack-stage {
+  height:clamp(390px, 43vw, 540px);
+  perspective:1500px;
+  background:radial-gradient(ellipse 72% 74% at 50% 42%, #f8f6f1 0%, #f0ede6 62%, #e9e5dc 100%);
+}
+.rack-rail .rack-item {
+  top:30px;
+  width:clamp(180px, 22vw, 300px);
+  margin-left:calc(clamp(180px, 22vw, 300px) / -2);
+  transform-origin:50% 58%;
+  backface-visibility:hidden;
+}
+.rack-rail .rack-card {
+  height:clamp(300px, 38vw, 480px);
+  padding:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:transparent;
+  outline:none;
+}
+.rack-rail .rack-card img {
+  width:100%;
+  height:100%;
+  aspect-ratio:auto;
+  object-fit:contain;
+  background:transparent;
+  box-shadow:none;
+}
+.rack-rail .rack-3d-model {
+  position:absolute;
+  inset:0;
+  display:block;
+}
+.rack-rail .rack-hover-meta {
+  position:absolute;
+  left:0;
+  right:0;
+  bottom:0;
+  z-index:4;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  gap:.25rem;
+  padding:2.5rem .75rem .8rem;
+  color:#24221f;
+  background:linear-gradient(transparent,rgba(248,246,241,.94));
+  opacity:0;
+  transform:translateY(6px);
+  transition:opacity .22s ease,transform .22s ease;
+  pointer-events:none;
+}
+.rack-rail .rack-card:hover .rack-hover-meta,
+.rack-rail .rack-card:focus-visible .rack-hover-meta { opacity:1; transform:translateY(0); }
+.rack-rail .rack-hover-name { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:.72rem; letter-spacing:.08em; text-transform:uppercase; }
+.rack-rail .rack-hover-price { font-size:.78rem; }
+.rack-rail .rack-hint { margin-top:.35rem; }
+@media (max-width:640px) {
+  .rack-rail .rack-stage { height:390px; }
+  .rack-rail .rack-item { width:clamp(170px, 52vw, 220px); margin-left:calc(clamp(170px, 52vw, 220px) / -2); }
+  .rack-rail .rack-card { height:330px; }
+}
+
 .takeoff { position:fixed; inset:0; z-index:90; background:rgba(236,233,226,.94); backdrop-filter:blur(10px); overflow:auto; padding:4.5rem 1rem 2rem; animation:takeoff-in .35s cubic-bezier(.2,.8,.2,1); }
 @keyframes takeoff-in { from { opacity:0; transform:translateY(24px) scale(.98); } to { opacity:1; transform:none; } }
 .takeoff-back { position:fixed; top:1rem; right:1rem; z-index:2; display:flex; gap:.4rem; align-items:center; padding:.6rem 1rem; background:#fff; border-radius:999px; font-size:.72rem; letter-spacing:.1em; text-transform:uppercase; box-shadow:0 4px 14px rgba(0,0,0,.12); }
