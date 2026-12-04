@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useLocalization } from "@/lib/localization-context";
 import { API_BASE_URL } from "@/lib/config";
 import { sentenceCase } from "@/lib/format";
+import { DEFAULT_PRODUCT_IMAGE } from "@/lib/default-images";
 import type { ProductListItem } from "@/lib/types";
 import WishlistButton from "@/components/WishlistButton";
 import QuickViewModal from "@/components/QuickViewModal";
@@ -37,7 +38,7 @@ export default function ProductTile({ product, priority = false }: { product: Pr
       const u = full(img.image);
       if (u && !urls.includes(u)) urls.push(u);
     }
-    return [urls[0] ?? null, urls[1] ?? null];
+    return [urls[0] ?? DEFAULT_PRODUCT_IMAGE, urls[1] ?? null];
   }, [product]);
 
   const href = `/product/${product.slug}`;
