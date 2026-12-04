@@ -413,3 +413,33 @@ h6,
     height: 48px;
   }
 }
+
+
+/* The Rail uses live transparent GLB garments, not rectangular poster images. */
+#the-rail .rack-3d-model {
+  position: absolute;
+  z-index: 2;
+  inset: 54px 0 0;
+  display: block;
+  overflow: visible;
+  background: transparent;
+}
+#the-rail .rack-3d-model > div,
+#the-rail .rack-3d-model model-viewer {
+  width: 100%;
+  height: 100%;
+  background: transparent !important;
+  --poster-color: transparent;
+}
+#the-rail .rack-3d-model model-viewer {
+  outline: none;
+}
+#the-rail .rack-card:has(.rack-3d-model) {
+  background: transparent;
+  box-shadow: none;
+}
+@media (max-width: 639px) {
+  #the-rail .rack-3d-model {
+    inset-block-start: 52px;
+  }
+}
