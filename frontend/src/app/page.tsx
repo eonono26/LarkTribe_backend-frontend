@@ -49,7 +49,7 @@ export default async function HomePage() {
   // The hero is reserved for admin-managed campaign banners only.
   // Product photography belongs in the interactive collection/rack sections below.
   const heroSlides: Campaign[] = campaigns.filter((c) => c.image).slice(0, 6);
-  const kidsPieces = arrivals.filter((x) => x.age_groups?.some((g) => g.stage === "baby" || g.stage === "kids"));
+  const kidsPieces = arrivals.filter((x) => x.age_groups?.some((g) => g.stage === "baby" || g.stage === "kids"));\n  // Only show products with both a real 3D model and its rendered poster on The Rail.\n  const railProducts = arrivals.filter((p) =>\n    Boolean((p.model_glb_url || p.model_3d_url) &&\n      (p.model_3d_poster_url || p.ar_assets?.some((asset) => asset.model_glb_url && asset.poster_url)))\n  );
   const stories = [
     { id: "new", label: "New in", href: "/shop", products: arrivals },
     { id: "girls", label: "Girls", href: "/shop?gender=girls", products: arrivals.filter((x) => x.gender === "girls") },
@@ -136,7 +136,7 @@ export default async function HomePage() {
               <div className="mb-space-md">
                 <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">The rail</h2>
               </div>
-              <RackCarousel products={arrivals} label="New arrivals rail" />
+              <RackCarousel products={railProducts} label="3D products on the rail" />
             </div>
           </section>
         )}
