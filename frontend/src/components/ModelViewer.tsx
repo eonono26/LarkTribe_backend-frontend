@@ -5,24 +5,46 @@ import { Box } from "lucide-react";
 
 const MV_SRC = "https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js";
 
+let modelViewerPromise: Promise<void> | null = null;
+
 function loadModelViewer(): Promise<void> {
   if (typeof window === "undefined") return Promise.resolve();
   if (customElements.get("model-viewer")) return Promise.resolve();
-  return new Promise((resolve, reject) => {
-    const existing = document.querySelector<HTMLScriptElement>(`script[data-model-viewer]`);
-    if (existing) {
-      existing.addEventListener("load", () => resolve());
-      existing.addEventListener("error", () => reject(new Error("model-viewer failed to load")));
-      return;
-    }
-    const s = document.createElement("script");
-    s.type = "module";
-    s.src = MV_SRC;
-    s.dataset.modelViewer = "1";
-    s.onload = () => resolve();
-    s.onerror = () => reject(new Error("model-viewer failed to load"));
-    document.head.appendChild(s);
-  });
+
+  // One shared promise prevents multiple Rail cards racing to load the same
+  // web component. It also handles the case where another card finds the
+  // script after its load event has already fired.
+  if (!modelViewerPromise) {
+    modelViewerPromise = new Promise((resolve, reject) => {
+      const existing = document.querySelector<HTMLScriptElement>("script[data-model-viewer]");
+      const waitForDefinition = () => {
+        customElements.whenDefined("model-viewer").then(() => resolve(), reject);
+      };
+
+      if (existing) {
+        if (existing.dataset.loaded === "true" || customElements.get("model-viewer")) {
+          waitForDefinition();
+        } else {
+          existing.addEventListener("load", waitForDefinition, { once: true });
+          existing.addEventListener("error", () => reject(new Error("model-viewer failed to load")), { once: true });
+        }
+        return;
+      }
+
+      const script = document.createElement("script");
+      script.type = "module";
+      script.src = MV_SRC;
+      script.dataset.modelViewer = "1";
+      script.onload = () => {
+        script.dataset.loaded = "true";
+        waitForDefinition();
+      };
+      script.onerror = () => reject(new Error("model-viewer failed to load"));
+      document.head.appendChild(script);
+    });
+  }
+
+  return modelViewerPromise;
 }
 
 export const VIEWER_HINT = "Drag to rotate · Pinch to zoom · AR on supported phones";
@@ -167,8 +189,15 @@ export default function ModelViewer({
     <div className={className}>
       <div className="relative w-full h-full">
         {viewer ?? (
-          <div className="absolute inset-0 flex items-center justify-center">
-            {transparent ? null : <span className="t-label text-[var(--color-stone)]">Loading 3D viewer…</span>}
+          <div className="absolute inset-0 flex items-center justify-center overflow-hidden">
+            {poster ? (
+              // Show the product image immediately; never leave the Rail blank
+              // while the viewer runtime is being initialized.
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={poster} alt="" className="absolute inset-0 h-full w-full object-contain" decoding="async" />
+            ) : (
+              !transparent && <span className="t-label text-[var(--color-stone)]">Loading 3D viewer…</span>
+            )}
           </div>
         )}
         {ready && !modelLoaded && !transparent && (
