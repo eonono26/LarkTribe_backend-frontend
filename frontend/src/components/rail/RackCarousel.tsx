@@ -226,9 +226,10 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
       <div ref={stage} className="rack-stage" tabIndex={0} onKeyDown={onKey} onPointerDown={onDown} onPointerEnter={(e) => { if (e.pointerType === "mouse") hover.current = true; }} onPointerLeave={() => { hover.current = false; }} onFocus={() => { hover.current = true; }} onBlur={() => { hover.current = false; }} aria-live="off">
         <ul className="rack-list">
           {list.map((p, i) => {
-            // Keep the active garment and its immediate neighbours in real 3D; load others as they enter view.
+            // Render a real 3D viewer for every Rail garment with a published GLB.
+            // model-viewer lazy loading fetches assets as their cards approach the viewport.
             const glbUrl = p.model_glb_url || p.model_3d_url || p.ar_assets?.find((asset) => asset.model_glb_url)?.model_glb_url || null;
-            const showRailModel = layout === "rail" && Math.abs(i - active) <= 1 && !!glbUrl;
+            const showRailModel = layout === "rail" && !!glbUrl;
             const src = layout === "rail" ? null : leadImage(p);
             const usdzUrl = p.model_usdz_url || p.model_3d_ios_url || p.ar_assets?.find((asset) => asset.model_usdz_url)?.model_usdz_url || null;
             return (
@@ -254,7 +255,7 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
                         hideArButton
                         transparent
                         shadowIntensity={0}
-                        loading={i === active ? "eager" : "lazy"}
+                        loading="lazy"
                         maxTextureSize={4096}
                       />
                     </span>
