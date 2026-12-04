@@ -6,7 +6,6 @@ import { defaultCategoryImage, DEFAULT_PRODUCT_IMAGE } from "@/lib/default-image
 import type { Campaign, Department, ProductListItem, ShowcaseVideoItem } from "@/lib/types";
 const RackCarousel = dynamic(() => import("@/components/rail/RackCarousel"));
 const ShopTheLook = dynamic(() => import("@/components/rail/ShopTheLook"));
-const StoryBar = dynamic(() => import("@/components/rail/StoryBar"));
 const ForYouPicks = dynamic(() => import("@/components/ForYouPicks"));
 const NearbyPicks = dynamic(() => import("@/components/NearbyPicks"));
 const VideoShowcase = dynamic(() => import("@/components/VideoShowcase"));
@@ -80,13 +79,6 @@ export default async function HomePage() {
     Boolean(p.model_glb_url || p.model_3d_url || p.ar_assets?.some((asset) => asset.model_glb_url))
   );
   const looks = [0, 1, 2].map((k) => ({ id: `look${k}`, title: ["The weekend", "Out & about", "Dressed up"][k], products: allProducts.slice(k * 3, k * 3 + 3) }));
-  const storyGroups = [
-    { id: "new-in", label: "New in", href: "/shop?sort=-created_at", products: arrivals.slice(0, 6) },
-    { id: "women", label: "Women", href: "/shop?department=women", products: womenProducts.slice(0, 6) },
-    { id: "men", label: "Men", href: "/shop?department=men", products: menProducts.slice(0, 6) },
-    { id: "babies", label: "Babies", href: "/shop?stage=baby", products: babyProducts.slice(0, 6) },
-    { id: "kids", label: "Kids", href: "/shop?stage=kids", products: kidsCatalogProducts.slice(0, 6) },
-  ].filter((s) => s.products.length > 0);
   // Match department identity exactly. Substring matching is unsafe:
   // "men" is contained in "women", which caused the Men tile to reuse Women's image.
   const normalizeDepartmentKey = (value: string) =>
@@ -138,16 +130,6 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* STORIES — image-led collection discovery */}
-        {storyGroups.length > 0 && (
-          <section className="lt-home-stories w-full bg-white py-7 md:py-9" aria-label="Shop stories">
-            <div className={PAD}>
-              <div className="mb-4 flex items-center justify-between"><span className="t-label-sm uppercase tracking-[0.2em] text-stone-500">Discover the edit</span></div>
-              <StoryBar stories={storyGroups} />
-            </div>
-          </section>
-        )}
-
         {/* NEW IN — the first direct shopping shelf */}
         {arrivals.length > 0 && (
           <section className="spatial-new-in w-full bg-white py-12 md:py-16" id="new-in">
@@ -164,13 +146,16 @@ export default async function HomePage() {
           </section>
         )}
 
-        {/* THE RAIL — clothes hang on a rail; drag, tap one to take it off */}
+        {/* THE RAIL — the same clean product-shelf presentation as New In, rendered in real 3D */}
         {railProducts.length > 0 && (
-          <section className="w-full bg-white py-12 md:py-16" id="the-rail">
+          <section className="spatial-new-in lt-3d-rail-section w-full bg-white py-12 md:py-16" id="the-rail">
             <div className={`${PAD} mx-auto max-w-[1480px]`}>
-              <div className="mb-space-md">
-                <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">The rail</h2>
-                <p className="mt-2 text-sm md:text-base text-stone-500">Explore selected pieces in 3D.</p>
+              <div className="flex items-end justify-between gap-4 mb-space-lg">
+                <div>
+                  <p className="t-label-sm uppercase tracking-[0.2em] text-stone-500 mb-2">Explore in 3D</p>
+                  <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">The rail</h2>
+                </div>
+                <Link href="/shop?has_3d=true" className="t-label-sm uppercase tracking-widest text-primary hover:underline">Shop all</Link>
               </div>
               <RackCarousel products={railProducts} label="3D products on the rail" tabs={false} />
             </div>
