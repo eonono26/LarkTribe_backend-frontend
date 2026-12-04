@@ -53,11 +53,16 @@ export default function FashionStudioPage() {
   }, []);
 
   useEffect(() => {
-    setLoggedIn(isLoggedIn());
-    features.studioProducts().then((data) => setCollectionProducts(data.results || [])).catch(() => setCollectionProducts([])).finally(() => setCollectionLoading(false));
-    features.arScenes().then(setScenes).catch(() => setScenes([]));
-    features.studioConfig().then(setStudioConfig).catch(() => setStudioConfig(null));
-    refreshPersonal().catch((e) => setMessage(e instanceof Error ? e.message : "Could not load your studio."));
+    let active = true;
+    Promise.resolve().then(() => { if (active) setLoggedIn(isLoggedIn()); });
+    features.studioProducts()
+      .then((data) => { if (active) setCollectionProducts(data.results || []); })
+      .catch(() => { if (active) setCollectionProducts([]); })
+      .finally(() => { if (active) setCollectionLoading(false); });
+    features.arScenes().then((data) => { if (active) setScenes(data); }).catch(() => { if (active) setScenes([]); });
+    features.studioConfig().then((data) => { if (active) setStudioConfig(data); }).catch(() => { if (active) setStudioConfig(null); });
+    refreshPersonal().catch((e) => { if (active) setMessage(e instanceof Error ? e.message : "Could not load your studio."); });
+    return () => { active = false; };
   }, [refreshPersonal]);
 
   useEffect(() => () => stopScanner(), []);
@@ -65,9 +70,14 @@ export default function FashionStudioPage() {
   useEffect(() => {
     const incomingCode = new URLSearchParams(window.location.search).get("qr");
     if (!incomingCode) return;
-    setQrCode(incomingCode);
-    setBusy(true);
-    features.qrResolve(incomingCode).then((data) => {
+    let active = true;
+    Promise.resolve().then(() => {
+      if (!active) return null;
+      setQrCode(incomingCode);
+      setBusy(true);
+      return features.qrResolve(incomingCode);
+    }).then((data) => {
+      if (!active || !data) return;
       if (data.type === "ar_scene" && data.scene) {
         setQrScene(data.scene as Scene);
         setMessage("Your LarkTribe AR experience is ready.");
@@ -75,8 +85,9 @@ export default function FashionStudioPage() {
         setQrProduct(data.product);
         setMessage("Your LarkTribe product is ready to view.");
       }
-    }).catch((err) => setMessage(err instanceof Error ? err.message : "This AR code could not be opened."))
-      .finally(() => setBusy(false));
+    }).catch((err) => { if (active) setMessage(err instanceof Error ? err.message : "This AR code could not be opened."); })
+      .finally(() => { if (active) setBusy(false); });
+    return () => { active = false; };
   }, []);
 
   function stopScanner() {
