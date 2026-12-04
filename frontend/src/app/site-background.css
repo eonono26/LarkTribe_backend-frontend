@@ -465,3 +465,30 @@ h6,
     transform: translateY(-20px) scale(1.05);
   }
 }
+
+
+/* The hanger turns at the same speed as the live 3D garment. */
+#the-rail .rack-hanging-set {
+  position: absolute;
+  inset: 0;
+  display: block;
+  pointer-events: none;
+  transform-style: preserve-3d;
+}
+#the-rail .rack-hanging-set .rack-hanger {
+  transform-origin: 50% 4px;
+  animation: rail-hanger-turn 20s linear infinite;
+  backface-visibility: visible;
+}
+#the-rail .rack-hanging-set .rack-3d-model {
+  pointer-events: auto;
+}
+@keyframes rail-hanger-turn {
+  from { transform: rotateY(0deg); }
+  to { transform: rotateY(360deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  #the-rail .rack-hanging-set .rack-hanger {
+    animation: none;
+  }
+}
