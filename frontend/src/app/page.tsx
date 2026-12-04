@@ -4,7 +4,6 @@ import { api, mediaUrl, webpMediaUrl } from "@/lib/api";
 import { sentenceCase } from "@/lib/format";
 import type { Campaign, Department, ProductListItem } from "@/lib/types";
 const RackCarousel = dynamic(() => import("@/components/rail/RackCarousel"));
-import StoryBar from "@/components/rail/StoryBar";
 const ShopTheLook = dynamic(() => import("@/components/rail/ShopTheLook"));
 const BlurWords = dynamic(() => import("@/components/rail/BlurWords"));
 import HeroCarousel from "@/components/HeroCarousel";
@@ -54,13 +53,6 @@ export default async function HomePage() {
   const railProducts = arrivals.filter((p) =>
     Boolean(p.model_glb_url || p.model_3d_url || p.ar_assets?.some((asset) => asset.model_glb_url))
   );
-  const stories = [
-    { id: "new", label: "New in", href: "/shop", products: arrivals },
-    { id: "girls", label: "Girls", href: "/shop?gender=girls", products: arrivals.filter((x) => x.gender === "girls") },
-    { id: "boys", label: "Boys", href: "/shop?gender=boys", products: arrivals.filter((x) => x.gender === "boys") },
-    { id: "sale", label: "Sale", href: "/deals", products: arrivals.filter((x) => x.discount_percent > 0) },
-    { id: "3d", label: "In 3D", href: "/showroom", products: showroom },
-  ];
   const looks = [0, 1, 2].map((k) => ({ id: `look${k}`, title: ["The weekend", "Out & about", "Dressed up"][k], products: arrivals.slice(k * 3, k * 3 + 3) }));
   // Match department identity exactly. Substring matching is unsafe:
   // "men" is contained in "women", which caused the Men tile to reuse Women's image.
@@ -115,16 +107,13 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <StoryBar stories={stories} />
-
         {/* NEW IN — product cards are back on the homepage */}
         {arrivals.length > 0 && (
           <section className="spatial-new-in w-full bg-[#f7f5f0] py-space-xl" id="new-in">
             <div className={`${PAD} mx-auto max-w-[1480px]`}>
               <div className="flex items-end justify-between gap-4 mb-space-lg">
                 <div>
-                  <p className="t-label-sm uppercase tracking-[0.2em] text-stone-500">Fresh from the rail</p>
-                  <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary mt-2">New in</h2>
+                  <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary">New in</h2>
                 </div>
                 <Link href="/shop?sort=-created_at" className="t-label-sm uppercase tracking-widest text-primary hover:underline">Shop all</Link>
               </div>
