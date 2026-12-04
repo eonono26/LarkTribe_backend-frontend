@@ -2,6 +2,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { api, mediaUrl, webpMediaUrl } from "@/lib/api";
 import { sentenceCase } from "@/lib/format";
+import { defaultCategoryImage, DEFAULT_PRODUCT_IMAGE } from "@/lib/default-images";
 import type { Campaign, Department, ProductListItem } from "@/lib/types";
 const RackCarousel = dynamic(() => import("@/components/rail/RackCarousel"));
 const ShopTheLook = dynamic(() => import("@/components/rail/ShopTheLook"));
@@ -67,7 +68,7 @@ export default async function HomePage() {
         return slug === key || name === key;
       });
     });
-    return { ...p, image: deptImage(department) };
+    return { ...p, image: deptImage(department) || defaultCategoryImage(p.label) };
   });
 
   return (
@@ -89,15 +90,11 @@ export default async function HomePage() {
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-gutter-mobile md:gap-gutter">
               {pillars.map((t) => (
                 <Link key={t.label} href={t.href} className="group relative flex flex-col overflow-hidden bg-stone-50 aspect-[3/5]">
-                  {t.image ? (
-                    <picture className="absolute inset-0 block">
-                      <source srcSet={webpMediaUrl(t.image)} type="image/webp" />
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.045]" src={t.image} alt="" loading="lazy" decoding="async" fetchPriority="low" />
-                    </picture>
-                  ) : (
-                    <div className="absolute inset-0 bg-gradient-to-br from-stone-100 via-stone-200 to-stone-300" aria-hidden="true" />
-                  )}
+                  <picture className="absolute inset-0 block">
+                    {t.image.startsWith("http") ? null : <source srcSet={webpMediaUrl(t.image)} type="image/webp" />}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-[1.045]" src={t.image} alt="" loading="lazy" decoding="async" fetchPriority="low" />
+                  </picture>
                   <div className="absolute inset-0 bg-gradient-to-t from-primary/80 via-primary/20 to-transparent" />
                   <div className="absolute bottom-0 inset-x-0 p-space-md flex flex-col">
                     <h4 className="font-headline-sm text-headline-sm text-on-primary mt-1">{t.label}</h4>
@@ -155,7 +152,8 @@ export default async function HomePage() {
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={prodImage(latest)!} alt={sentenceCase(latest.name)} loading="lazy" fetchPriority="low" decoding="async" className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.025]" />
                   ) : (
-                    <div className="w-full h-full flex items-center justify-center text-stone-500 text-sm">Image coming soon</div>
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={DEFAULT_PRODUCT_IMAGE} alt={sentenceCase(latest.name)} loading="lazy" decoding="async" className="w-full h-full object-cover" />
                   )}
                   <span className="absolute top-4 left-4 bg-white/95 px-3 py-1.5 t-label-sm uppercase tracking-widest text-black">New</span>
                 </Link>
