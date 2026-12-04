@@ -37,7 +37,7 @@ export default function NearbyPicks() {
   }
 
   return (
-    <section className="page-x py-6">
+    <section className="lt-home-nearby page-x py-6">
       <div className="mx-auto flex w-full max-w-screen-xl flex-wrap items-center justify-between gap-3 border-y border-stone-200 py-4">
         <div>
           <p className="text-[10px] uppercase tracking-[0.2em] text-stone-500">Around you</p>
