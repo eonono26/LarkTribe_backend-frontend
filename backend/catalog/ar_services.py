@@ -15,7 +15,7 @@ from .models import Product3DAsset
 
 
 MESHY_BASE = "https://api.meshy.ai/openapi/v1"
-MAX_GLB_BYTES = 40 * 1024 * 1024
+MAX_GLB_BYTES = 300 * 1024 * 1024
 MAX_USDZ_BYTES = 100 * 1024 * 1024
 TIMEOUT = (15, 180)
 
