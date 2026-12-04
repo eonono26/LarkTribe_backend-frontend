@@ -1,9 +1,10 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { Category } from "@/lib/types";
+import { defaultCategoryImage } from "@/lib/default-images";
 
 export default function CategoryCard({ category, accent }: { category: Category; accent?: string }) {
-  const imageUrl = category.primary_image?.file_url || category.images?.[0]?.file_url || null;
+  const imageUrl = category.primary_image?.file_url || category.images?.[0]?.file_url || defaultCategoryImage(category.name);
 
   return (
     <Link
