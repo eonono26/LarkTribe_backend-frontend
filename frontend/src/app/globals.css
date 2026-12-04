@@ -591,6 +591,21 @@ h1, h2, h3, h4, h5, h6, .font-display {
   perspective:1500px;
   background:#fff !important;
 }
+.rack-rail .rack-bar {
+  top:0;
+  height:64px;
+  background:transparent;
+  box-shadow:none;
+  z-index:1;
+  pointer-events:none;
+}
+.rack-rail .rack-bar svg {
+  display:block;
+  width:100%;
+  height:64px;
+  overflow:visible;
+}
+.rack-rail .rack-list { z-index:2; }
 .rack-rail .rack-item {
   top:30px;
   width:clamp(180px, 22vw, 300px);
