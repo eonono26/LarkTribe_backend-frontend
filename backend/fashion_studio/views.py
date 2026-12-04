@@ -421,18 +421,24 @@ class OutfitTryOnCreateView(views.APIView):
         if OutfitTryOnJob.objects.filter(user_id=request.user.id, created_at__date=timezone.localdate()).count() >= 3:
             raise ValidationError("You have reached today's 3 multi-item outfit try-on limit.")
 
-        photo = request.FILES.get("photo")
-        if not photo:
-            raise ValidationError("Upload a full-body photo first.")
-        person_image = _upload_data_uri(photo)
-        if person_image.split(";", 1)[0] not in ("data:image/jpeg", "data:image/png", "data:image/webp"):
-            raise ValidationError("Use a JPG, PNG or WebP full-body photo.")
-        if len(person_image.split(",", 1)[1]) * 3 // 4 > 10 * 1024 * 1024:
-            raise ValidationError("Your photo exceeds FASHN's 10 MB image limit.")
-
         products = _products(product_ids, request)
         if len(products) != len(product_ids):
             raise ValidationError("One or more selected products are unavailable.")
+
+        # New clients provide one personal photo per selected garment. Keep the
+        # legacy single-photo field working for older app versions.
+        legacy_photo = request.FILES.get("photo")
+        person_images = {}
+        for product in products:
+            photo = request.FILES.get(f"photo_{product.id}") or legacy_photo
+            if not photo:
+                raise ValidationError(f"Upload a full-body photo for {product.name}.")
+            person_image = _upload_data_uri(photo)
+            if person_image.split(";", 1)[0] not in ("data:image/jpeg", "data:image/png", "data:image/webp"):
+                raise ValidationError(f"Use a JPG, PNG or WebP photo for {product.name}.")
+            if len(person_image.split(",", 1)[1]) * 3 // 4 > 10 * 1024 * 1024:
+                raise ValidationError(f"Your photo for {product.name} exceeds FASHN's 10 MB image limit.")
+            person_images[product.id] = person_image
 
         garments = []
         for product in products:
@@ -459,7 +465,7 @@ class OutfitTryOnCreateView(views.APIView):
             ],
         )
 
-        def submit(item, garment):
+        def submit(item, garment, person_image):
             response = requests.post(
                 "https://api.fashn.ai/v1/run",
                 json={
@@ -487,7 +493,7 @@ class OutfitTryOnCreateView(views.APIView):
 
         with ThreadPoolExecutor(max_workers=min(5, len(products))) as pool:
             futures = [
-                pool.submit(submit, job.provider_prediction_items[index], garments[index])
+                pool.submit(submit, job.provider_prediction_items[index], garments[index], person_images[products[index].id])
                 for index in range(len(products))
             ]
             for future in as_completed(futures):
