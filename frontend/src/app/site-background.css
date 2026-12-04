@@ -416,6 +416,13 @@ h6,
 
 
 /* The Rail uses live transparent GLB garments, not rectangular poster images. */
+#the-rail .rack-card:has(.rack-3d-model) {
+  height: clamp(270px, 32vw, 390px);
+  padding-top: 54px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
 #the-rail .rack-3d-model {
   position: absolute;
   z-index: 2;
