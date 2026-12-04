@@ -37,13 +37,13 @@ function place(d: number, layout: Layout, n: number, w: number) {
   }
   const ad = Math.abs(d), sg = Math.sign(d);
   // A shallow editorial arc: centre pieces sit forward and side pieces recede gently.
-  const step = w < 640 ? 0.58 : 0.205;
+  const step = w < 640 ? 0.22 : 0.205;
   const x = sg * ad * w * step;
   const curve = Math.min(ad, 3.5);
   const y = Math.pow(curve, 1.55) * (w < 640 ? 9 : 13);
   const s = Math.max(0.62, 1 - Math.min(ad, 4) * 0.095);
-  const o = ad > 1 ? 0 : 1 - ad * 0.22;
-  return { x, y, s, o, z: 100 - Math.round(ad * 10), r: -sg * Math.min(ad, 1) * 10, vis: ad < 1.5 };
+  const o = ad > 2 ? 0 : 1 - ad * 0.16;
+  return { x, y, s, o, z: 100 - Math.round(ad * 10), r: -sg * Math.min(ad, 2) * 7, vis: ad <= 2 };
 }
 
 export default function RackCarousel({ products, layout = "rail", label = "Rail", tabs = true, hasMore, onNearEnd, autoplay = true, autoplayMs = 3200 }: Props) {
@@ -120,9 +120,10 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
     return () => ro.disconnect();
   }, [apply, n]);
   useEffect(() => {
-    // Begin with the first garment on the left and the next garment in the centre.
-    // The Rail remains a left-to-right sequence instead of centring product one.
-    const initial = layout === "rail" && n > 1 ? 1 : 0;
+    // Start with five garments in view: two on the left, the third in the
+    // centre, and two on the right. Autoplay and manual scrolling keep this
+    // same five-across composition as the active position advances.
+    const initial = layout === "rail" ? Math.min(2, Math.max(0, n - 1)) : 0;
     pos.current = initial;
     target.current = initial;
     setActive(initial);
@@ -146,8 +147,10 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
       if (performance.now() - lastUser.current < 5000) return;
       const cur = Math.round(target.current);
       const count = nRef.current;
-      // rail: glide back to the start after the last piece; ring: keep turning
-      goTo(layoutRef.current === "rail" && cur >= count - 1 ? 0 : cur + 1, true);
+      // Keep the first two garments to the left when the Rail autoplay loops.
+      // The third garment becomes the first centred item on every new pass.
+      const railLoopStart = Math.min(2, Math.max(0, count - 1));
+      goTo(layoutRef.current === "rail" && cur >= count - 1 ? railLoopStart : cur + 1, true);
     }, autoplayMs);
     return () => { window.clearInterval(id); io.disconnect(); };
   }, [autoplay, autoplayMs, n, goTo]);
