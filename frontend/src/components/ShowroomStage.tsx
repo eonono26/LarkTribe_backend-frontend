@@ -7,6 +7,14 @@ import { sentenceCase } from "@/lib/format";
 import type { ProductListItem } from "@/lib/types";
 import ModelViewer from "@/components/ModelViewer";
 
+function glb(p: ProductListItem): string | null {
+  return p.model_glb_url || p.model_3d_url || p.ar_assets?.find((asset) => asset.model_glb_url)?.model_glb_url || null;
+}
+
+function usdz(p: ProductListItem): string | null {
+  return p.model_usdz_url || p.model_3d_ios_url || p.ar_assets?.find((asset) => asset.model_usdz_url)?.model_usdz_url || null;
+}
+
 function img(p: ProductListItem): string | null {
   const u = p.image_url || p.image;
   if (!u) return null;
@@ -27,7 +35,7 @@ const LIGHTS = [
  * inspect and AR controls all drive the <model-viewer> element.
  */
 export default function ShowroomStage({ products, enterHref }: { products: ProductListItem[]; enterHref?: string }) {
-  const list = products.filter((p) => p.model_glb_url);
+  const list = products.filter((p) => glb(p));
   const [i, setI] = useState(0);
   const [light, setLight] = useState<(typeof LIGHTS)[number]>(LIGHTS[0]);
   const ref = useRef<HTMLElement | null>(null);
@@ -62,7 +70,7 @@ export default function ShowroomStage({ products, enterHref }: { products: Produ
       </div>
 
       <div className="relative w-full h-[620px] md:h-[720px] bg-tertiary-container overflow-hidden group">
-        <ModelViewer key={cur.id} viewerRef={ref} glbUrl={cur.model_glb_url} usdzUrl={cur.model_usdz_url} poster={img(cur)}
+        <ModelViewer key={cur.id} viewerRef={ref} glbUrl={glb(cur)} usdzUrl={usdz(cur)} poster={img(cur)}
           alt={sentenceCase(cur.name)} className="absolute inset-0 flex flex-col" showHint={false} hideArButton
           exposure={light.exposure} shadowIntensity={light.shadow} />
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
