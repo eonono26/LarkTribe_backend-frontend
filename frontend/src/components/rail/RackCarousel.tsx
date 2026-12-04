@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
-import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useLocalization } from "@/lib/localization-context";
 import { sentenceCase } from "@/lib/format";
 import type { ProductListItem } from "@/lib/types";
@@ -236,17 +235,15 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
 
       {current && (
         <div className="rack-meta">
-          <button type="button" aria-label="Previous piece" onClick={() => goTo(Math.round(target.current) - 1)} className="rack-arrow"><ChevronLeft size={18} strokeWidth={1.25} /></button>
           <div className="rack-caption" aria-live="polite">
             <span className="rack-count">{String(active + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</span>
             <span className="rack-name">{sentenceCase(current.name)}</span>
             <span className="rack-price">{formatPrice(Number(current.price))}</span>
             <button type="button" className="rack-take" onClick={() => setOpen(current)}>Take it off the rail</button>
           </div>
-          <button type="button" aria-label="Next piece" onClick={() => goTo(Math.round(target.current) + 1)} className="rack-arrow"><ChevronRight size={18} strokeWidth={1.25} /></button>
         </div>
       )}
-      {!touched && !autoplay && n > 1 && <p className="rack-hint">Drag, swipe or use ← → · tap the front piece to take it off</p>}
+      {!touched && !autoplay && n > 1 && <p className="rack-hint">Drag or swipe · tap the front piece to take it off</p>}
       {n === 0 && <p className="rack-hint">Nothing on this rail yet.</p>}
 
       {open && <TakeOffPanel product={open} onClose={() => setOpen(null)} />}
