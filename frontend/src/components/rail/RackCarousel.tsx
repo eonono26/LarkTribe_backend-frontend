@@ -219,7 +219,10 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
         {layout === "rail" && <div className="rack-bar" aria-hidden />}
         <ul className="rack-list">
           {list.map((p, i) => {
-            // The Rail is a 3D-only showcase: use the render poster supplied with the 3D asset, never ordinary product photography.\n            const src = layout === "rail"\n              ? abs(p.model_3d_poster_url || p.ar_assets?.find((asset) => asset.poster_url)?.poster_url)\n              : leadImage(p);
+            // The Rail is a 3D-only showcase: use the render poster supplied with the 3D asset, never ordinary product photography.
+            const src = layout === "rail"
+              ? abs(p.model_3d_poster_url || p.ar_assets?.find((asset) => asset.poster_url)?.poster_url)
+              : leadImage(p);
             const itemPosition = place(i - pos.current, layout, n, width.current);
             const railProgress = Math.max(-1, Math.min(1, itemPosition.x / (width.current * 0.43)));
             const railY = 46 + 14 * (1 - railProgress * railProgress);
