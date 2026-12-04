@@ -52,7 +52,7 @@ export default async function HomePage() {
     campaigns = d.hero_campaigns || [];
     departments = d.departments || [];
     arrivals = d.new_arrivals || [];
-    showroom = (d.showroom_products || []).filter((p) => p.model_glb_url);
+    showroom = (d.showroom_products || []).filter((p) => Boolean(p.model_glb_url || p.model_3d_url || p.ar_assets?.some((asset) => asset.model_glb_url)));
     videos = videoData.results || [];
     womenProducts = womenData.results || [];
     menProducts = menData.results || [];
