@@ -132,7 +132,8 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
 
   // drag
   const onDown = (e: React.PointerEvent) => {
-    if (e.button !== 0) return;
+    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    e.preventDefault();
     const startX = e.clientX, startPos = pos.current, t0 = performance.now();
     let lastX = startX, lastT = t0, v = 0;
     moved.current = false;
@@ -158,7 +159,8 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
         target.current = pos.current; // let goTo accept the new target
         goTo(t);
         if (target.current === pos.current) { target.current = Math.round(pos.current); kick(); }
-        setTimeout(() => { moved.current = false; }, 0);
+        // Keep the click guard alive until the browser dispatches its synthetic click.
+        window.setTimeout(() => { moved.current = false; }, 220);
       }
     };
     window.addEventListener("pointermove", mv);
