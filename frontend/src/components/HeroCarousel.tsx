@@ -75,7 +75,7 @@ export default function HeroCarousel({
 
   return (
     <section
-      className="lt-hero-shell relative w-full overflow-hidden bg-white"
+      className="lt-hero-shell relative w-full overflow-hidden bg-white"\n      aria-label="Featured fashion campaigns"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onPointerDown={(event) => {
@@ -135,7 +135,7 @@ export default function HeroCarousel({
           the section background underneath it.
           ===================================================== */}
       <div
-        className="lt-hero-frame relative w-full aspect-[16/6] overflow-hidden"
+        className="lt-hero-frame relative w-full aspect-[4/5] sm:aspect-[16/7] lg:aspect-[16/6] overflow-hidden"
       >
         {slides.map((campaign, i) => {
           const isActive = i === activeIndex;
