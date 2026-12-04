@@ -233,7 +233,7 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
                   {layout === "rail" && <span className="rack-hanger" aria-hidden>
                     <svg viewBox="0 0 88 54" width="88" height="54" role="presentation">
                       <defs>
-                        <linearGradient id="wood-hanger-${p.id}" x1="0" y1="0" x2="0" y2="1">
+                        <linearGradient id={`wood-hanger-${p.id}`} x1="0" y1="0" x2="0" y2="1">
                           <stop offset="0" stopColor="#d8b17e" />
                           <stop offset=".48" stopColor="#b9824e" />
                           <stop offset="1" stopColor="#8f5c36" />
