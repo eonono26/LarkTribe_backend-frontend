@@ -263,7 +263,7 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
               <path d="M18 6 Q600 102 1182 6" fill="none" stroke="#fff" strokeWidth="1" strokeLinecap="round" opacity=".72" />
             </svg>
           </div>
-        )}}
+        )}
         <ul className="rack-list">
           {list.map((p, i) => {
             // Render a real 3D viewer for every Rail garment with a published GLB.
