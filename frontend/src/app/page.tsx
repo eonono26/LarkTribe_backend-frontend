@@ -3,10 +3,15 @@ import dynamic from "next/dynamic";
 import { api, mediaUrl, webpMediaUrl } from "@/lib/api";
 import { sentenceCase } from "@/lib/format";
 import { defaultCategoryImage, DEFAULT_PRODUCT_IMAGE } from "@/lib/default-images";
-import type { Campaign, Department, ProductListItem } from "@/lib/types";
+import type { Campaign, Department, ProductListItem, ShowcaseVideoItem } from "@/lib/types";
 const RackCarousel = dynamic(() => import("@/components/rail/RackCarousel"));
 const ShopTheLook = dynamic(() => import("@/components/rail/ShopTheLook"));
 const BlurWords = dynamic(() => import("@/components/rail/BlurWords"));
+const StoryBar = dynamic(() => import("@/components/rail/StoryBar"));
+const ForYouPicks = dynamic(() => import("@/components/ForYouPicks"));
+const NearbyPicks = dynamic(() => import("@/components/NearbyPicks"));
+const VideoShowcase = dynamic(() => import("@/components/VideoShowcase"));
+const ShowroomStage = dynamic(() => import("@/components/ShowroomStage"));
 import HeroCarousel from "@/components/HeroCarousel";
 import DraggableProductRow from "@/components/rail/DraggableProductRow";
 
@@ -35,13 +40,14 @@ const PAD = "w-full page-x";
 const arrow = <span className="material-symbols-outlined text-[16px]">arrow_forward</span>;
 
 export default async function HomePage() {
-  let campaigns: Campaign[] = [], departments: Department[] = [], arrivals: ProductListItem[] = [], showroom: ProductListItem[] = [];
+  let campaigns: Campaign[] = [], departments: Department[] = [], arrivals: ProductListItem[] = [], showroom: ProductListItem[] = [], videos: ShowcaseVideoItem[] = [];
   try {
-    const d = await api.homeLite();
+    const [d, videoData] = await Promise.all([api.homeLite(), api.showcaseVideos().catch(() => ({ results: [] as ShowcaseVideoItem[] }))]);
     campaigns = d.hero_campaigns || [];
     departments = d.departments || [];
     arrivals = d.new_arrivals || [];
     showroom = (d.showroom_products || []).filter((p) => p.model_glb_url);
+    videos = videoData.results || [];
   } catch { /* sections hide themselves when empty */ }
 
   const latest = arrivals[0] ?? null;
@@ -55,6 +61,12 @@ export default async function HomePage() {
     Boolean(p.model_glb_url || p.model_3d_url || p.ar_assets?.some((asset) => asset.model_glb_url))
   );
   const looks = [0, 1, 2].map((k) => ({ id: `look${k}`, title: ["The weekend", "Out & about", "Dressed up"][k], products: arrivals.slice(k * 3, k * 3 + 3) }));
+  const storyGroups = [
+    { id: "new-in", label: "New in", products: arrivals.slice(0, 6) },
+    { id: "women", label: "Women", products: arrivals.filter((p) => p.department_name?.toLowerCase().includes("women")).slice(0, 6) },
+    { id: "men", label: "Men", products: arrivals.filter((p) => p.department_name?.toLowerCase() === "men").slice(0, 6) },
+    { id: "kids", label: "Kids", products: kidsPieces.slice(0, 6) },
+  ].filter((s) => s.products.length > 0).map((s) => ({ ...s, href: "/shop" }));
   // Match department identity exactly. Substring matching is unsafe:
   // "men" is contained in "women", which caused the Men tile to reuse Women's image.
   const normalizeDepartmentKey = (value: string) =>
@@ -72,7 +84,7 @@ export default async function HomePage() {
   });
 
   return (
-    <main className="ds-classic w-full bg-surface-container-lowest min-h-screen">
+    <main className="ds-classic lt-home w-full bg-white min-h-screen">
       <div className="flex flex-col w-full">
         {/* HERO — slides on its own; images only, each one a link */}
         {heroSlides.length > 0 && (
@@ -106,7 +118,17 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* NEW IN — product cards are back on the homepage */}
+        {/* STORIES — image-led collection discovery */}
+        {storyGroups.length > 0 && (
+          <section className="lt-home-stories w-full bg-white py-7 md:py-9" aria-label="Shop stories">
+            <div className={PAD}>
+              <div className="mb-4 flex items-center justify-between"><span className="t-label-sm uppercase tracking-[0.2em] text-stone-500">Discover the edit</span></div>
+              <StoryBar stories={storyGroups} />
+            </div>
+          </section>
+        )}
+
+        {/* NEW IN — the first direct shopping shelf */}
         {arrivals.length > 0 && (
           <section className="spatial-new-in w-full bg-white py-12 md:py-16" id="new-in">
             <div className={`${PAD} mx-auto max-w-[1480px]`}>
@@ -174,7 +196,17 @@ export default async function HomePage() {
           </section>
         )}
 
-        {/* RECOMMENDATIONS — a second edit from the current product feed */}
+        {/* VIDEO — admin-managed moving campaign content */}
+        {videos.length > 0 && (
+          <section className="w-full bg-white py-12 md:py-16" id="video-stories">
+            <div className={PAD}>
+              <div className="mb-6"><p className="t-label-sm uppercase tracking-[0.2em] text-stone-500">In motion</p><h2 className="mt-2 font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary">The LarkTribe edit</h2></div>
+              <VideoShowcase videos={videos} />
+            </div>
+          </section>
+        )}
+
+        {/* RECOMMENDATIONS — personalised shopping */}
         {recommended.length > 0 && (
           <section className="w-full bg-white py-space-xl" id="recommendations">
             <div className={PAD}>
@@ -187,6 +219,9 @@ export default async function HomePage() {
           </section>
         )}
 
+        {/* FOR YOU — personalised recommendations */}
+        <ForYouPicks />
+
         {/* KIDS RING — pieces spin on a ring */}
         {kidsPieces.length > 0 && (
           <section className="w-full bg-[#eeece7] py-space-xl" id="kids-ring">
@@ -196,6 +231,16 @@ export default async function HomePage() {
               </div>
               <RackCarousel products={kidsPieces} layout="ring" tabs={false} label="Kids ring" />
             </div>
+          </section>
+        )}
+
+        {/* NEARBY — optional location-based discovery */}
+        <NearbyPicks />
+
+        {/* SHOWROOM — preserve the real-GLB immersive experience */}
+        {showroom.length > 0 && (
+          <section className="w-full bg-[#171714] py-12 md:py-16" id="showroom">
+            <div className={PAD}><ShowroomStage products={showroom} enterHref="/showroom" /></div>
           </section>
         )}
 
