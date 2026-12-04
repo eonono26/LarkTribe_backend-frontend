@@ -147,8 +147,10 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
       if (performance.now() - lastUser.current < 5000) return;
       const cur = Math.round(target.current);
       const count = nRef.current;
-      // rail: glide back to the start after the last piece; ring: keep turning
-      goTo(layoutRef.current === "rail" && cur >= count - 1 ? 0 : cur + 1, true);
+      // Keep the first two garments to the left when the Rail autoplay loops.
+      // The third garment becomes the first centred item on every new pass.
+      const railLoopStart = Math.min(2, Math.max(0, count - 1));
+      goTo(layoutRef.current === "rail" && cur >= count - 1 ? railLoopStart : cur + 1, true);
     }, autoplayMs);
     return () => { window.clearInterval(id); io.disconnect(); };
   }, [autoplay, autoplayMs, n, goTo]);
