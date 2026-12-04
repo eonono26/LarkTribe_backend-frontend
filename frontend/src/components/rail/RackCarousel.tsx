@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { useLocalization } from "@/lib/localization-context";
 import { sentenceCase } from "@/lib/format";
 import type { ProductListItem } from "@/lib/types";
-import { abs, leadImage } from "./media";
+import { leadImage } from "./media";
 import ModelViewer from "@/components/ModelViewer";
 
 // The take-off panel (sizes, flip, add to bag) only loads when someone opens a piece.
