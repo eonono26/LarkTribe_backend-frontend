@@ -615,9 +615,27 @@ h1, h2, h3, h4, h5, h6, .font-display {
   background:transparent;
   box-shadow:none;
 }
-.rack-rail .rack-3d-model {
+.rack-rail .rack-hanging-set {
   position:absolute;
   inset:0;
+  display:block;
+  transform-origin:50% 0;
+}
+.rack-rail .rack-hanger {
+  position:absolute;
+  top:-2px;
+  left:50%;
+  width:88px;
+  height:54px;
+  margin-left:-44px;
+  z-index:5;
+  filter:drop-shadow(0 2px 1px rgba(71,43,20,.16));
+  pointer-events:none;
+}
+.rack-rail .rack-hanger svg { display:block; width:88px; height:54px; overflow:visible; }
+.rack-rail .rack-3d-model {
+  position:absolute;
+  inset:34px 0 0;
   display:block;
 }
 .rack-rail .rack-hover-meta {
