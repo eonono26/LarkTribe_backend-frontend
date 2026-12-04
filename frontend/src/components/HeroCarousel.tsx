@@ -24,6 +24,8 @@ export default function HeroCarousel({
   const [isPaused, setIsPaused] = useState(false);
 
   const touchStartX = useRef<number | null>(null);
+  const pointerStartX = useRef<number | null>(null);
+  const pointerMoved = useRef(false);
 
   const count = slides.length;
   const activeIndex = count > 0 && index >= count ? 0 : index;
@@ -76,6 +78,28 @@ export default function HeroCarousel({
       className="lt-hero-shell relative w-full overflow-hidden bg-white"
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
+      onPointerDown={(event) => {
+        if (event.pointerType !== "mouse" || event.button !== 0) return;
+        pointerStartX.current = event.clientX;
+        pointerMoved.current = false;
+        event.currentTarget.setPointerCapture(event.pointerId);
+        setIsPaused(true);
+      }}
+      onPointerMove={(event) => {
+        if (pointerStartX.current !== null && Math.abs(event.clientX - pointerStartX.current) > 7) pointerMoved.current = true;
+      }}
+      onPointerUp={(event) => {
+        if (pointerStartX.current === null) return;
+        const delta = event.clientX - pointerStartX.current;
+        if (Math.abs(delta) > 45) delta > 0 ? goPrev() : goNext();
+        pointerStartX.current = null;
+        window.setTimeout(() => { pointerMoved.current = false; }, 180);
+        setIsPaused(false);
+      }}
+      onPointerCancel={() => { pointerStartX.current = null; pointerMoved.current = false; setIsPaused(false); }}
+      onClickCapture={(event) => {
+        if (pointerMoved.current) { event.preventDefault(); event.stopPropagation(); }
+      }}
       onTouchStart={(event) => {
         touchStartX.current =
           event.touches[0].clientX;
@@ -123,22 +147,8 @@ export default function HeroCarousel({
           return (
             <article
               key={campaign.id || i}
-              className={`
-                absolute
-                inset-0
-                w-full
-                h-full
-
-                transition-opacity
-                duration-700
-                ease-in-out
-
-                ${
-                  isActive
-                    ? "z-10 opacity-100 pointer-events-auto"
-                    : "z-0 opacity-0 pointer-events-none"
-                }
-              `}
+              className="absolute inset-0 w-full h-full transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform"
+              style={{ transform: `translate3d(${(i - activeIndex) * 100}%,0,0)`, zIndex: isActive ? 10 : 0, pointerEvents: isActive ? "auto" : "none" }}
               aria-hidden={!isActive}
             >
               <Link
