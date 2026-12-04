@@ -268,8 +268,10 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
                         hideArButton
                         transparent
                         shadowIntensity={0}
-                        loading="lazy"
-                        maxTextureSize={4096}
+                        // Prioritize the centre garment and its immediate neighbours;
+                        // defer the two outer models until the shopper moves the rail.
+                        loading={Math.abs(i - active) <= 1 ? "eager" : "lazy"}
+                        maxTextureSize={2048}
                       />
                     </span>
                   )}
