@@ -6,7 +6,6 @@ import { defaultCategoryImage, DEFAULT_PRODUCT_IMAGE } from "@/lib/default-image
 import type { Campaign, Department, ProductListItem, ShowcaseVideoItem } from "@/lib/types";
 const RackCarousel = dynamic(() => import("@/components/rail/RackCarousel"));
 const ShopTheLook = dynamic(() => import("@/components/rail/ShopTheLook"));
-const BlurWords = dynamic(() => import("@/components/rail/BlurWords"));
 const StoryBar = dynamic(() => import("@/components/rail/StoryBar"));
 const ForYouPicks = dynamic(() => import("@/components/ForYouPicks"));
 const NearbyPicks = dynamic(() => import("@/components/NearbyPicks"));
@@ -65,7 +64,8 @@ export default async function HomePage() {
     { id: "new-in", label: "New in", products: arrivals.slice(0, 6) },
     { id: "women", label: "Women", products: arrivals.filter((p) => /(^|[^a-z])women([^a-z]|$)/.test(p.category_name.toLowerCase())).slice(0, 6) },
     { id: "men", label: "Men", products: arrivals.filter((p) => /(^|[^a-z])men([^a-z]|$)/.test(p.category_name.toLowerCase())).slice(0, 6) },
-    { id: "kids", label: "Kids", products: kidsPieces.slice(0, 6) },
+    { id: "babies", label: "Babies", products: arrivals.filter((p) => p.age_groups?.some((g) => g.stage === "baby")).slice(0, 6) },
+    { id: "kids", label: "Kids", products: arrivals.filter((p) => p.age_groups?.some((g) => g.stage === "kids")).slice(0, 6) },
   ].filter((s) => s.products.length > 0).map((s) => ({ ...s, href: "/shop" }));
   // Match department identity exactly. Substring matching is unsafe:
   // "men" is contained in "women", which caused the Men tile to reuse Women's image.
