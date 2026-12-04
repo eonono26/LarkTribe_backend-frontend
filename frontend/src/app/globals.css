@@ -1027,3 +1027,84 @@ button, a, input, select, textarea { min-width:0; }
   }
   .lt-3d-rail-section .rack-rail .rack-card { height:320px; }
 }
+
+
+/* Visual-first storefront treatment based on the supplied Fable / ORZR references.
+   Deliberately scoped to the homepage; the approved global header is untouched. */
+.lt-home .spatial-category-section {
+  background:#fff;
+  padding-block:clamp(2rem,4vw,3.5rem);
+}
+.lt-home .spatial-category-section .grid {
+  gap:clamp(.65rem,1.15vw,1.1rem);
+}
+.lt-home .spatial-category-section a {
+  border-radius:0;
+  overflow:visible;
+}
+.lt-home .spatial-category-section a > div:first-child {
+  background:#eeeae3;
+}
+.lt-home .spatial-category-section a img {
+  border-radius:0;
+}
+.lt-home .spatial-category-section a > span {
+  display:block;
+  line-height:1.25;
+}
+.lt-home .spatial-new-in {
+  background:#fff;
+}
+.lt-home #the-rail {
+  background:#f3f0e9;
+}
+.lt-home #the-rail .rack-stage {
+  background:transparent !important;
+}
+.lt-home #the-rail .rack-bar {
+  top:38px;
+}
+.lt-home #the-rail .rack-hint {
+  color:#777168;
+}
+.lt-home #kids-ring {
+  background:#f7f4ee;
+}
+.lt-home #kids-ring .rack-stage {
+  background:radial-gradient(ellipse at 50% 42%, #fff 0%, #f7f4ee 72%) !important;
+}
+.lt-home #video-stories,
+.lt-home #recommendations,
+.lt-home #looks {
+  background:#fff;
+}
+.lt-home #video-stories .grid {
+  gap:clamp(.65rem,1vw,1rem);
+}
+.lt-home .lt-draggable-product-item article > a:last-of-type {
+  gap:.15rem;
+}
+.lt-home .lt-draggable-product-item article > a:last-of-type h3 {
+  font-size:.82rem;
+  line-height:1.25;
+}
+.lt-home .lt-draggable-product-item article > a:last-of-type span {
+  font-size:.72rem;
+  line-height:1.2;
+}
+.lt-home #the-rail,
+.lt-home #kids-ring {
+  overflow:hidden;
+}
+@media (max-width:639px) {
+  .lt-home .spatial-category-section .grid {
+    gap:.65rem;
+  }
+  .lt-home .spatial-category-section a > span {
+    margin-top:.65rem;
+    font-size:10px;
+  }
+  .lt-home #the-rail .rack-stage {
+    height:390px;
+  }
+}
