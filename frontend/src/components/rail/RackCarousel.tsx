@@ -215,12 +215,27 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
         <ul className="rack-list">
           {list.map((p, i) => {
             const src = leadImage(p);
+            const itemPosition = place(i - pos.current, layout, n, width.current);
+            const railProgress = Math.max(-1, Math.min(1, itemPosition.x / (width.current * 0.43)));
+            const railY = 46 + 14 * (1 - railProgress * railProgress);
             return (
-              <li key={p.id} ref={(el) => { els.current[i] = el; }} className="rack-item" aria-hidden={i !== active}>
+              <li key={p.id} ref={(el) => { els.current[i] = el; }} className="rack-item" style={layout === "rail" ? { top: `${Math.round(railY - 24)}px` } : undefined} aria-hidden={i !== active}>
                 <button type="button" tabIndex={-1} className={`rack-card ${i === active ? "is-active rack-sway" : ""}`} onClick={() => onItem(i)} aria-label={`${sentenceCase(p.name)}${i === active ? " — take it off the rail" : ""}`}>
-                  <span className="rack-hanger" aria-hidden>
-                    <svg viewBox="0 0 60 26" width="60" height="26"><path d="M30 3c3 0 5 2 5 4.500S32 11 30 13M30 13 4 23.500Q2 25 5 25H55Q58 25 56 23.500Z" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>
-                  </span>
+                  {layout === "rail" && <span className="rack-hanger" aria-hidden>
+                    <svg viewBox="0 0 88 54" width="88" height="54" role="presentation">
+                      <defs>
+                        <linearGradient id="wood-hanger-${p.id}" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0" stopColor="#d8b17e" />
+                          <stop offset=".48" stopColor="#b9824e" />
+                          <stop offset="1" stopColor="#8f5c36" />
+                        </linearGradient>
+                      </defs>
+                      <path d="M44 26 C44 19 44 14 44 10 C44 5 48 3 52 5 C56 7 55 12 51 14" fill="none" stroke="#766b5d" strokeWidth="2.1" strokeLinecap="round"/>
+                      <path d="M44 25 C36 29 21 37 7 46 C4 48 5 51 9 51 H79 C83 51 84 48 81 46 C67 37 52 29 44 25 Z" fill={`url(#wood-hanger-${p.id})`} stroke="#875a37" strokeWidth="1.15" strokeLinejoin="round"/>
+                      <path d="M13 47 C29 45 59 45 75 47" fill="none" stroke="#edcf9f" strokeOpacity=".72" strokeWidth="1.1" strokeLinecap="round"/>
+                      <path d="M44 28 L44 32" stroke="#875a37" strokeWidth="1.4" strokeLinecap="round"/>
+                    </svg>
+                  </span>}
                   {src && /* eslint-disable-next-line @next/next/no-img-element */ <img src={src} alt="" draggable={false} decoding="async" loading={i < 3 ? "eager" : "lazy"} />}
                   {(p.model_glb_url || p.model_3d_url) && (
                     <span className="absolute right-2 top-9 z-10 bg-white/95 px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.16em] text-espresso shadow-sm">
