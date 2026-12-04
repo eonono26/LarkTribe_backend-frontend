@@ -46,7 +46,7 @@ function place(d: number, layout: Layout, n: number, w: number) {
   return { x, y, s, o, z: 100 - Math.round(ad * 10), r: -sg * Math.min(ad, 2) * 7, vis: ad <= 2 };
 }
 
-export default function RackCarousel({ products, layout = "rail", label = "Rail", tabs = true, hasMore, onNearEnd, autoplay = true, autoplayMs = 3200 }: Props) {
+export default function RackCarousel({ products, layout = "rail", label = "Rail", tabs = true, hasMore, onNearEnd, autoplay = true, autoplayMs = 6500 }: Props) {
   const { formatPrice } = useLocalization();
   const [cat, setCat] = useState("All");
   const [active, setActive] = useState(0);
@@ -92,7 +92,8 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
   const tick = useCallback(() => {
     const diff = target.current - pos.current;
     if (Math.abs(diff) < 0.0008) { pos.current = target.current; apply(); raf.current = 0; return; }
-    pos.current += diff * 0.16;
+    // The Rail glides gently between garments; retain the existing Ring pace.
+    pos.current += diff * (layoutRef.current === "rail" ? 0.055 : 0.16);
     apply();
     raf.current = requestAnimationFrame(tick);
   }, [apply]);
