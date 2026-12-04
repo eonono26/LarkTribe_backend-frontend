@@ -450,3 +450,18 @@ h6,
     inset-block-start: 52px;
   }
 }
+
+
+/* Bring the live garment up to the wooden hanger so it looks physically hung. */
+#the-rail .rack-hanger {
+  z-index: 5;
+}
+#the-rail .rack-3d-model model-viewer {
+  transform: translateY(-24px) scale(1.06);
+  transform-origin: 50% 12%;
+}
+@media (max-width: 639px) {
+  #the-rail .rack-3d-model model-viewer {
+    transform: translateY(-20px) scale(1.05);
+  }
+}
