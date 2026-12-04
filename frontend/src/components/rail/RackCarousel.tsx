@@ -42,8 +42,8 @@ function place(d: number, layout: Layout, n: number, w: number) {
   const curve = Math.min(ad, 3.5);
   const y = Math.pow(curve, 1.55) * (w < 640 ? 9 : 13);
   const s = Math.max(0.62, 1 - Math.min(ad, 4) * 0.095);
-  const o = ad > 4.2 ? 0 : 1 - Math.min(ad, 4) * 0.12;
-  return { x, y, s, o, z: 100 - Math.round(ad * 10), r: -sg * Math.min(ad, 1) * 10, vis: ad < 4.5 };
+  const o = ad > 1 ? 0 : 1 - ad * 0.22;
+  return { x, y, s, o, z: 100 - Math.round(ad * 10), r: -sg * Math.min(ad, 1) * 10, vis: ad < 1.5 };
 }
 
 export default function RackCarousel({ products, layout = "rail", label = "Rail", tabs = true, hasMore, onNearEnd, autoplay = true, autoplayMs = 3200 }: Props) {
@@ -59,7 +59,13 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
     products.forEach((p) => p.category_name && c.set(p.category_name, (c.get(p.category_name) || 0) + 1));
     return ["All", ...[...c.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([k]) => k)];
   }, [products]);
-  const list = useMemo(() => (cat === "All" ? products : products.filter((p) => p.category_name === cat)), [products, cat]);
+  const list = useMemo(() => {
+    const filtered = cat === "All" ? products : products.filter((p) => p.category_name === cat);
+    // The Rail is a 3D-only experience; products without a published GLB are not shown.
+    return layout === "rail"
+      ? filtered.filter((p) => Boolean(p.model_glb_url || p.model_3d_url || p.ar_assets?.some((asset) => asset.model_glb_url)))
+      : filtered;
+  }, [products, cat, layout]);
   const n = list.length;
 
   const stage = useRef<HTMLDivElement>(null);
@@ -220,10 +226,10 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
       <div ref={stage} className="rack-stage" tabIndex={0} onKeyDown={onKey} onPointerDown={onDown} onPointerEnter={(e) => { if (e.pointerType === "mouse") hover.current = true; }} onPointerLeave={() => { hover.current = false; }} onFocus={() => { hover.current = true; }} onBlur={() => { hover.current = false; }} aria-live="off">
         <ul className="rack-list">
           {list.map((p, i) => {
-            // Keep the active garment crisp in 3D; lightweight photos keep the rest of the carousel fast.
+            // Keep the active garment and its immediate neighbours in real 3D; load others as they enter view.
             const glbUrl = p.model_glb_url || p.model_3d_url || p.ar_assets?.find((asset) => asset.model_glb_url)?.model_glb_url || null;
-            const showRailModel = layout === "rail" && i === active && !!glbUrl;
-            const src = layout === "rail" ? (showRailModel ? null : leadImage(p)) : leadImage(p);
+            const showRailModel = layout === "rail" && Math.abs(i - active) <= 1 && !!glbUrl;
+            const src = layout === "rail" ? null : leadImage(p);
             const usdzUrl = p.model_usdz_url || p.model_3d_ios_url || p.ar_assets?.find((asset) => asset.model_usdz_url)?.model_usdz_url || null;
             return (
               <li key={p.id} ref={(el) => { els.current[i] = el; }} className="rack-item" aria-hidden={i !== active}>
@@ -238,7 +244,7 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
                   {showRailModel && (
                     <span className="rack-3d-model" onClick={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()}>
                       <ModelViewer
-                        glbUrl={glbUrl}
+                        glbUrl={glbUrl!}
                         usdzUrl={usdzUrl}
                         alt={p.name}
                         className="absolute inset-0"
