@@ -128,21 +128,6 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* NEW IN — the first direct shopping shelf */}
-        {arrivals.length > 0 && (
-          <section className="spatial-new-in w-full bg-white py-12 md:py-16" id="new-in">
-            <div className={`${PAD} mx-auto max-w-[1480px]`}>
-              <div className="flex items-end justify-between gap-4 mb-space-lg">
-                <div>
-                  <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">New In</h2>
-                </div>
-                <Link href="/shop?sort=-created_at" className="t-label-sm uppercase tracking-widest text-primary hover:underline">Shop all</Link>
-              </div>
-              <DraggableProductRow products={arrivals} priorityCount={2} label="New in products" />
-            </div>
-          </section>
-        )}
-
         {/* THE RAIL — the same clean product-shelf presentation as New In, rendered in real 3D */}
         {railProducts.length > 0 && (
           <section className="spatial-new-in lt-3d-rail-section w-full bg-white py-12 md:py-16" id="the-rail">
@@ -158,22 +143,28 @@ export default async function HomePage() {
           </section>
         )}
 
+
+        {/* NEW IN — the first direct shopping shelf */}
+        {arrivals.length > 0 && (
+          <section className="spatial-new-in w-full bg-white py-12 md:py-16" id="new-in">
+            <div className={`${PAD} mx-auto max-w-[1480px]`}>
+              <div className="flex items-end justify-between gap-4 mb-space-lg">
+                <div>
+                  <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">New In</h2>
+                </div>
+                <Link href="/shop?sort=-created_at" className="t-label-sm uppercase tracking-widest text-primary hover:underline">Shop all</Link>
+              </div>
+              <DraggableProductRow products={arrivals} priorityCount={2} label="New in products" />
+            </div>
+          </section>
+        )}
+
         {/* VIDEO — admin-managed moving campaign content */}
         {videos.length > 0 && (
           <section className="w-full bg-white py-12 md:py-16" id="video-stories">
             <div className={PAD}>
               <div className="mb-5"><h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary">Stories</h2></div>
               <VideoShowcase videos={videos} />
-            </div>
-          </section>
-        )}
-
-        {/* RECOMMENDATIONS — personalised shopping */}
-        {recommended.length > 0 && (
-          <section className="w-full bg-white py-space-xl" id="recommendations">
-            <div className={PAD}>
-              <div className="mb-space-lg"><h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary">More to love</h2></div>
-              <DraggableProductRow products={recommended} label="More to love products" />
             </div>
           </section>
         )}
