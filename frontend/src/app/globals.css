@@ -993,3 +993,37 @@ button, a, input, select, textarea { min-width:0; }
   .lt-home #showroom { padding-block:2.5rem; }
   .lt-home .lt-draggable-product-item { flex-basis:auto; }
 }
+
+/* Homepage 3D Rail follows the New In shelf's clean editorial grid,
+   while keeping the garments as live GLB models on the curved hanger rail. */
+.lt-3d-rail-section .rack-rail {
+  width:100%;
+  max-width:1480px;
+  margin-inline:auto;
+}
+.lt-3d-rail-section .rack-rail .rack-stage {
+  height:clamp(390px, 42vw, 520px);
+  background:#fff !important;
+}
+.lt-3d-rail-section .rack-rail .rack-item {
+  width:clamp(180px, 21.5vw, 292px);
+  margin-left:calc(clamp(180px, 21.5vw, 292px) / -2);
+}
+.lt-3d-rail-section .rack-rail .rack-card {
+  height:clamp(300px, 36vw, 450px);
+}
+.lt-3d-rail-section .rack-rail .rack-hint {
+  color:#77716a;
+  font-size:.62rem;
+  letter-spacing:.15em;
+  text-transform:uppercase;
+  margin-top:0;
+}
+@media (max-width:640px) {
+  .lt-3d-rail-section .rack-rail .rack-stage { height:380px; }
+  .lt-3d-rail-section .rack-rail .rack-item {
+    width:clamp(170px, 52vw, 220px);
+    margin-left:calc(clamp(170px, 52vw, 220px) / -2);
+  }
+  .lt-3d-rail-section .rack-rail .rack-card { height:320px; }
+}
