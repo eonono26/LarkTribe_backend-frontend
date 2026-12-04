@@ -36,9 +36,8 @@ function place(d: number, layout: Layout, n: number, w: number) {
     return { x: Math.sin(a) * w * 0.34, y: (1 - depth) * -18, s: 0.5 + 0.5 * depth, o: 0.3 + 0.7 * depth, z: Math.round(depth * 100), r: -Math.sin(a) * 12, vis: true };
   }
   const ad = Math.abs(d), sg = Math.sign(d);
-  const step = w < 640 ? 0.52 : 0.19;
-  const outerStep = w < 640 ? 0.12 : 0.055;
-  const x = sg * (Math.min(ad, 1) * w * step + Math.max(ad - 1, 0) * w * outerStep);
+  const step = w < 640 ? 0.52 : 0.145;
+  const x = sg * ad * w * step;
   return { x, y: Math.min(ad, 4) * 5, s: Math.max(0.5, 1 - Math.min(ad, 4) * 0.13), o: ad > 4.5 ? 0 : 1 - Math.min(ad, 4) * 0.14, z: 100 - Math.round(ad * 10), r: -sg * Math.min(ad, 1) * 16, vis: ad < 5 };
 }
 
