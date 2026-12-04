@@ -221,12 +221,12 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
             const src = layout === "rail" ? (showRailModel ? null : leadImage(p)) : leadImage(p);
             const usdzUrl = p.model_usdz_url || p.model_3d_ios_url || p.ar_assets?.find((asset) => asset.model_usdz_url)?.model_usdz_url || null;
             return (
-              <li key={p.id} ref={(el) => { els.current[i] = el; }} className="rack-item" style={layout === "rail" ? { top: "50%", marginTop: "-clamp(150px, 19vw, 240px)" } : undefined} aria-hidden={i !== active}>
+              <li key={p.id} ref={(el) => { els.current[i] = el; }} className="rack-item" style={layout === "rail" ? { top: 0, height: "100%" } : undefined} aria-hidden={i !== active}>
                 <button
                   type="button"
                   tabIndex={-1}
                   className={`rack-card ${layout === "rail" && glbUrl ? "rack-rail-model-card" : ""} ${i === active ? "is-active" : ""}`}
-                  style={layout === "rail" ? { height: "clamp(300px, 38vw, 480px)", paddingTop: 0 } : undefined}
+                  style={layout === "rail" ? { height: "100%", paddingTop: 0 } : undefined}
                   onClick={() => onItem(i)}
                   aria-label={`${sentenceCase(p.name)}${i === active ? " — view product" : ""}`}
                 >
