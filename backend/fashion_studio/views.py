@@ -433,6 +433,8 @@ class OutfitTryOnCreateView(views.APIView):
             photo = request.FILES.get(f"photo_{product.id}") or legacy_photo
             if not photo:
                 raise ValidationError(f"Upload a full-body photo for {product.name}.")
+            if hasattr(photo, "seek"):
+                photo.seek(0)
             person_image = _upload_data_uri(photo)
             if person_image.split(";", 1)[0] not in ("data:image/jpeg", "data:image/png", "data:image/webp"):
                 raise ValidationError(f"Use a JPG, PNG or WebP photo for {product.name}.")
