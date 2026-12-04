@@ -88,6 +88,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
         if (cancelled) return;
         api.track("product_view", { product: p.id });
         setProduct(p);
+        setMediaMode("photos");
         const pv = p.variants || [];
         const startColor = initialColor(pv, searchParams.get("color"));
         setColor(startColor);
