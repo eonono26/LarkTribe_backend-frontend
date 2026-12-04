@@ -352,3 +352,64 @@ h6,
 .lt-hero-shell, .lt-hero-frame { touch-action: pan-y; cursor: grab; }
 .lt-hero-shell:active, .lt-hero-frame:active { cursor: grabbing; }
 .lt-hero-frame > article { will-change: transform; }
+
+
+/* The Rail: natural timber hangers sit on the U-shaped bar as one connected display.
+   Scoped to The Rail only; the Kids' circular ring keeps its own hanger treatment. */
+#the-rail .rack-stage {
+  --rail-metal: #38342e;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255,255,255,.72), transparent 68%),
+    linear-gradient(180deg, #f1eee8 0%, #eae6de 100%);
+}
+#the-rail .rack-bar {
+  z-index: 200;
+  height: 14px;
+  border-bottom-width: 3px;
+  filter: drop-shadow(0 2px 1px rgba(40,34,27,.16));
+}
+#the-rail .rack-item {
+  top: 22px;
+}
+#the-rail .rack-card {
+  padding-top: 54px;
+  transform-origin: 50% 0;
+}
+#the-rail .rack-hanger {
+  top: 0;
+  left: 50%;
+  width: 88px;
+  height: 54px;
+  margin-left: -44px;
+  z-index: 201;
+  color: #a8794d;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 1px rgba(47,35,23,.2));
+}
+#the-rail .rack-hanger svg {
+  display: block;
+  overflow: visible;
+}
+#the-rail .rack-card img {
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 18px 26px -18px rgba(35,29,22,.42);
+}
+#the-rail .rack-card.rack-sway {
+  animation: none;
+}
+#the-rail .rack-item[aria-hidden="true"] .rack-hanger {
+  opacity: .94;
+}
+@media (max-width: 639px) {
+  #the-rail .rack-card { padding-top: 52px; }
+  #the-rail .rack-hanger {
+    width: 78px;
+    height: 48px;
+    margin-left: -39px;
+  }
+  #the-rail .rack-hanger svg {
+    width: 78px;
+    height: 48px;
+  }
+}
