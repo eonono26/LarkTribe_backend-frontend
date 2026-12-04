@@ -67,7 +67,6 @@ export default async function HomePage() {
       .map((product) => [product.id, product] as const)
   ).values()];
   const latest = arrivals[0] ?? allProducts[0] ?? null;
-  const recommended = allProducts.slice(12, 20);
   // The hero is reserved for admin-managed campaign banners only.
   // Product photography belongs in the interactive collection/rack sections below.
   const heroSlides: Campaign[] = campaigns.filter((c) => c.image).slice(0, 6);
