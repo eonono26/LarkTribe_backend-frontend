@@ -36,7 +36,8 @@ function place(d: number, layout: Layout, n: number, w: number) {
     return { x: Math.sin(a) * w * 0.34, y: (1 - depth) * -18, s: 0.5 + 0.5 * depth, o: 0.3 + 0.7 * depth, z: Math.round(depth * 100), r: -Math.sin(a) * 12, vis: true };
   }
   const ad = Math.abs(d), sg = Math.sign(d);
-  const x = sg * (Math.min(ad, 1) * w * 0.27 + Math.max(ad - 1, 0) * w * 0.07);
+  const step = w < 640 ? 0.52 : 0.145;
+  const x = sg * ad * w * step;
   return { x, y: Math.min(ad, 4) * 5, s: Math.max(0.5, 1 - Math.min(ad, 4) * 0.13), o: ad > 4.5 ? 0 : 1 - Math.min(ad, 4) * 0.14, z: 100 - Math.round(ad * 10), r: -sg * Math.min(ad, 1) * 16, vis: ad < 5 };
 }
 
@@ -263,6 +264,12 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
                       </span>
                     </span>
                   )}
+                  {layout === "rail" && glbUrl && (
+                    <span className="rack-hover-meta" aria-hidden="true">
+                      <span className="rack-hover-name">{sentenceCase(p.name)}</span>
+                      <span className="rack-hover-price">{formatPrice(Number(p.price))}</span>
+                    </span>
+                  )}
                   {src && /* eslint-disable-next-line @next/next/no-img-element */ <img src={src} alt="" draggable={false} decoding="async" loading={i < 3 ? "eager" : "lazy"} />}
                   {layout === "ring" && (p.model_glb_url || p.model_3d_url) && (
                     <span className="absolute right-2 top-9 z-10 bg-white/95 px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.16em] text-espresso shadow-sm">
@@ -277,7 +284,7 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
         {n > 0 && <div className="rack-floor" aria-hidden />}
       </div>
 
-      {current && (
+      {layout === "ring" && current && (
         <div className="rack-meta">
           <div className="rack-caption" aria-live="polite">
             <span className="rack-count">{String(active + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</span>
@@ -287,7 +294,8 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
           </div>
         </div>
       )}
-      {!touched && !autoplay && n > 1 && <p className="rack-hint">Drag or swipe · tap the front piece to take it off</p>}
+      {layout === "rail" && !touched && n > 1 && <p className="rack-hint">←　Drag to explore　→</p>}
+      {layout === "ring" && !touched && !autoplay && n > 1 && <p className="rack-hint">Drag or swipe · tap the front piece to take it off</p>}
       {n === 0 && <p className="rack-hint">Nothing on this rail yet.</p>}
 
       {open && <TakeOffPanel product={open} onClose={() => setOpen(null)} />}

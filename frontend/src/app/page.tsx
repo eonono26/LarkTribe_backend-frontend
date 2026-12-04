@@ -139,8 +139,9 @@ export default async function HomePage() {
             <div className={`${PAD} mx-auto max-w-[1480px]`}>
               <div className="mb-space-md">
                 <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">The rail</h2>
+                <p className="mt-2 text-sm md:text-base text-stone-500">Curated pieces. In motion.</p>
               </div>
-              <RackCarousel products={railProducts} label="3D products on the rail" />
+              <RackCarousel products={railProducts} label="3D products on the rail" tabs={false} />
             </div>
           </section>
         )}
