@@ -18,7 +18,7 @@ function makePiece(product: ProductListItem): RailPiece | null {
   const images = product.images || [];
   const frontImage = images.find((image) => image.view === "front" && !image.color)
     || images.find((image) => image.view === "front");
-  const sideImage = images.find((image) => image.view === "side" && (!frontImage?.color || image.color === frontImage.color));
+  const sideImage = frontImage ? images.find((image) => image.view === "side" && image.color === frontImage.color) : undefined;
   const fallback = leadImage(product);
   const front = abs(frontImage?.image) || fallback;
   if (!front) return null;
