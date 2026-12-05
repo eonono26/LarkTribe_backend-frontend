@@ -1357,6 +1357,14 @@ main.lt-home :where(#kids-ring) {
   min-width: 0;
 }
 
+.lt-customer-shell {
+  font-family: var(--font-body), Arial, sans-serif;
+}
+
+.lt-customer-shell > div.spatial-atelier {
+  background: #fff;
+}
+
 .lt-customer-shell :where(h1, h2, h3) {
   color: #171717;
   text-wrap: balance;
@@ -1370,10 +1378,10 @@ main.lt-home :where(#kids-ring) {
   text-wrap: pretty;
 }
 
-.lt-customer-shell :where(button, .btn, .hb) {
+.lt-customer-shell :where(.btn, .hb) {
   box-shadow: none;
   text-transform: uppercase;
-  letter-spacing: .11em;
+  letter-spacing: .14em;
   font-weight: 500;
 }
 
