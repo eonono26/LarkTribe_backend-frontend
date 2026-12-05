@@ -7,7 +7,6 @@ import { sentenceCase } from "@/lib/format";
 import type { ProductListItem } from "@/lib/types";
 import { abs, leadImage } from "./media";
 import ModelViewer from "@/components/ModelViewer";
-import ColorSwatch from "@/components/ColorSwatch";
 
 // The take-off panel (sizes, flip, add to bag) only loads when someone opens a piece.
 const TakeOffPanel = dynamic(() => import("./TakeOffPanel"), { ssr: false });
@@ -60,7 +59,6 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
   const [open, setOpen] = useState<ProductListItem | null>(null);
   const [touched, setTouched] = useState(false);
   const [ready, setReady] = useState(false);
-  const [ringColor, setRingColor] = useState<Record<string, string>>({});
 
 
   const cats = useMemo(() => {
@@ -238,7 +236,6 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
   };
 
   const current = list[active];
-  const currentColor = current ? (ringColor[current.id] || current.colors?.[0] || "") : "";
   return (
     <div className={`rack rack-${layout} ${ready ? "is-ready" : ""}`} role="region" aria-roledescription="carousel" aria-label={label}>
       {tabs && cats.length > 2 && (
@@ -281,15 +278,13 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
                   type="button"
                   tabIndex={-1}
                   className={`rack-card ${layout === "rail" && glbUrl ? "rack-rail-model-card" : ""} ${i === active ? "is-active rack-sway" : ""}`}
-                  data-ring-turn={layout === "ring" ? "true" : undefined}
-                  data-ring-index={layout === "ring" ? i : undefined}
-                  style={layout === "rail" && glbUrl ? { height: "clamp(300px, 38vw, 480px)", paddingTop: 0 } : undefined}
+                  style={layout === "rail" && glbUrl ? { height: "clamp(300px, 38vw, 480px)", paddingTop: 0 } : layout === "ring" ? { height: "clamp(220px, 30vw, 360px)", paddingTop: 0 } : undefined}
                   onClick={() => onItem(i)}
                   aria-label={`${sentenceCase(p.name)}${i === active ? " — view product" : ""}`}
                 >
                   {mount3DModel && (
-                    <span className={layout === "ring" ? "rack-ring-3d-model" : "rack-hanging-set"} aria-label={`${p.name} interactive 3D model`}>
-                      <span className="rack-3d-model" onClick={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()}>
+                    <span className={layout === "ring" ? "rack-ring-3d-model" : "rack-hanging-set"} aria-label={`${p.name} interactive 3D model`} style={layout === "ring" ? { position: "absolute", inset: 0, display: "block" } : undefined}>
+                      <span className="rack-3d-model" style={layout === "ring" ? { position: "absolute", inset: 0, display: "block" } : undefined} onClick={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()}>
                         <ModelViewer
                           glbUrl={glbUrl!}
                           usdzUrl={usdzUrl}
@@ -314,7 +309,6 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
                     </span>
                   )}
                   {layout === "rail" && !glbUrl && poster && /* eslint-disable-next-line @next/next/no-img-element */ <img src={poster} alt="" draggable={false} decoding="async" loading={i < 3 ? "eager" : "lazy"} />}
-                  {layout === "rail" && src && /* eslint-disable-next-line @next/next/no-img-element */ <img src={src} alt="" draggable={false} decoding="async" loading={i < 3 ? "eager" : "lazy"} />}
                   {layout === "ring" && <span className="absolute right-2 top-9 z-10 bg-white/95 px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.16em] text-espresso shadow-sm">3D</span>}
                 </button>
               </li>
@@ -331,25 +325,8 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
             <span className="rack-name">{sentenceCase(current.name)}</span>
             <span className="rack-price">{formatPrice(Number(current.price))}</span>
             <div className="rack-ring-actions">
-              {(current.colors?.length || 0) > 1 && (
-                <div className="rack-ring-colours" role="group" aria-label="Available colours">
-                  {current.colors.map((colour) => (
-                    <ColorSwatch
-                      key={colour}
-                      color={colour}
-                      selected={currentColor.toLowerCase() === colour.toLowerCase()}
-                      size={25}
-                      shape="round"
-                      onClick={() => {
-                        setRingColor((old) => ({ ...old, [current.id]: colour }));
-                        setRingBack((old) => ({ ...old, [current.id]: false }));
-                      }}
-                    />
-                  ))}
-                </div>
-              )}
-              <span className="rack-ring-rotation-note">Drag the 3D piece to rotate</span>
-              <button type="button" className="rack-take" onClick={() => setOpen(current)}>Take it off the rail</button>
+              <span className="rack-ring-rotation-note">Rotate the 3D model to explore every angle</span>
+              <button type="button" className="rack-take" onClick={() => setOpen(current)}>View piece</button>
             </div>
           </div>
         </div>
