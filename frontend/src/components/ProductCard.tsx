@@ -228,7 +228,7 @@ export default function ProductCard({ product, className = "" }: ProductCardProp
 
   return (
     <div
-      className={`group relative bg-transparent border-0 shadow-none ${className}`}
+      className={`lt-product-card group relative bg-transparent border-0 shadow-none ${className}`}
       onMouseEnter={() => setIsHovering(true)}
       onMouseLeave={() => {
         setIsHovering(false);
