@@ -3,7 +3,7 @@ import { getToken } from "./auth";
 import axios from "axios";
 
 export type RunwayCollection = {
-  id: number; category: "babies" | "kids" | "women" | "men"; title: string; slug: string; subtitle: string;
+  id: number; category: "baby_boy" | "baby_girl" | "kids_boys" | "kids_girls" | "women" | "men"; title: string; slug: string; subtitle: string;
   description: string; cover_image_url: string; sort_order: number;
   looks: { id: number; title: string; image_url: string; alt_text: string; sort_order: number;
     products: ProductListItem[]; pin_positions: { product_id: number; x: number; y: number }[] }[];
