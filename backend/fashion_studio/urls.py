@@ -1,4 +1,4 @@
-from django.urls import path
+from django.urls import path, include\nfrom rest_framework.routers import DefaultRouter
 from .views import (
     ARSceneListView,
     ARSceneQRView,
@@ -13,10 +13,10 @@ from .views import (
     QRProductResolveView,
     StylistView,
     WardrobeItemDetailView,
-    WardrobeListCreateView,
+    WardrobeListCreateView,\n    RunwayPublicListView, AdminRunwayCollectionViewSet, AdminRunwayLookViewSet,
 )
 
-urlpatterns = [
+router = DefaultRouter()\nrouter.register("admin/runway/collections", AdminRunwayCollectionViewSet, basename="admin-runway-collection")\nrouter.register("admin/runway/looks", AdminRunwayLookViewSet, basename="admin-runway-look")\n\nurlpatterns = [\n    path("runway/collections/", RunwayPublicListView.as_view(), name="runway-public-collections"),\n    path("", include(router.urls)),
     path("config/", FashionStudioConfigView.as_view(), name="fashion-studio-config"),
     path("wardrobe/", WardrobeListCreateView.as_view(), name="fashion-wardrobe"),
     path("wardrobe/<int:pk>/", WardrobeItemDetailView.as_view(), name="fashion-wardrobe-detail"),
