@@ -23,6 +23,8 @@ export default function FashionStudioPage() {
   const [builderSearch, setBuilderSearch] = useState("");
   const [draggingPiece, setDraggingPiece] = useState<ProductListItem | null>(null);
   const [dropActive, setDropActive] = useState(false);
+  const [builderZoom, setBuilderZoom] = useState(1);
+  const [shopLookOpen, setShopLookOpen] = useState(false);
   const [selected, setSelected] = useState<ProductListItem[]>([]);
   const [wardrobe, setWardrobe] = useState<WardrobeEntry[]>([]);
   const [outfits, setOutfits] = useState<OutfitEntry[]>([]);
@@ -193,6 +195,55 @@ export default function FashionStudioPage() {
     } catch (err) { setMessage(err instanceof Error ? err.message : "Could not save this item."); }
   }
 
+  function shuffleOutfit() {
+    const slots = ["tops","bottoms","shoes","bags"];
+    const next = slots.map((slot) => {
+      const matches = collectionProducts.filter((product) => {
+        const value = (product.category_name + " " + product.name).toLowerCase();
+        return slot === "tops" ? /top|shirt|blouse|tee|sweater|hoodie|jacket|coat|dress/.test(value)
+          : slot === "bottoms" ? /trouser|pant|jean|short|skirt|legging/.test(value)
+          : slot === "shoes" ? /shoe|sneaker|boot|sandal|heel|loafer/.test(value)
+          : /bag|purse|handbag|backpack/.test(value);
+      });
+      return matches.length ? matches[Math.floor(Math.random() * matches.length)] : null;
+    }).filter((item): item is ProductListItem => Boolean(item));
+    setSelected(next);
+    setTryOnPhotos({});
+  }
+
+  async function downloadLook() {
+    if (!selected.length) { setMessage("Add a few pieces to your look first."); return; }
+    try {
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080; canvas.height = 1350;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("Image export is not available in this browser.");
+      ctx.fillStyle = "#efeeea"; ctx.fillRect(0,0,1080,1350);
+      ctx.fillStyle = "#d7d4cd"; ctx.beginPath(); ctx.ellipse(540,1250,250,34,0,0,Math.PI*2); ctx.fill();
+      ctx.fillStyle = "#d6d3cc"; ctx.beginPath(); ctx.arc(540,185,68,0,Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(465,280); ctx.quadraticCurveTo(540,245,615,280); ctx.lineTo(690,570); ctx.lineTo(620,650); ctx.lineTo(625,1060); ctx.lineTo(700,1210); ctx.lineTo(590,1210); ctx.lineTo(540,900); ctx.lineTo(490,1210); ctx.lineTo(380,1210); ctx.lineTo(455,1060); ctx.lineTo(460,650); ctx.lineTo(390,570); ctx.closePath(); ctx.fill();
+      const boxes:Record<string,[number,number,number,number]>={tops:[360,300,360,390],bottoms:[360,620,360,440],shoes:[360,1050,360,150],bags:[650,560,230,310]};
+      for(const product of selected){
+        const text=(product.category_name+" "+product.name).toLowerCase();
+        const slot=/shoe|sneaker|boot|sandal|heel|loafer/.test(text)?"shoes":/bag|purse|handbag|backpack/.test(text)?"bags":/trouser|pant|jean|short|skirt|legging/.test(text)?"bottoms":"tops";
+        const source=product.image_url||product.image||"";
+        if(!source)continue;
+        const img=new Image(); img.crossOrigin="anonymous"; img.src=source;
+        await img.decode();
+        const [x,y,w,h]=boxes[slot];
+        const scale=Math.min(w/img.naturalWidth,h/img.naturalHeight);
+        const dw=img.naturalWidth*scale,dh=img.naturalHeight*scale;
+        ctx.drawImage(img,x+(w-dw)/2,y+(h-dh)/2,dw,dh);
+      }
+      ctx.fillStyle="#292927"; ctx.font="500 26px Arial"; ctx.fillText("LARKTRIBE",72,82);
+      ctx.font="400 22px Arial"; ctx.fillText("MY LOOK",72,130);
+      ctx.font="400 24px Arial"; ctx.fillText("KES "+outfitTotal.toLocaleString("en-KE"),72,1300);
+      const link=document.createElement("a"); link.download="larktribe-look.png"; link.href=canvas.toDataURL("image/png"); link.click();
+    } catch (error) {
+      setMessage(error instanceof Error ? error.message : "Could not export this look. Some product images may block image export.");
+    }
+  }
+
   async function saveOutfit() {
     if (!selected.length) { setMessage("Choose at least one product first."); return; }
     setBusy(true);
@@ -329,8 +380,8 @@ export default function FashionStudioPage() {
           </div>
 
           <div className={`order-1 relative flex min-h-[52svh] flex-col items-center justify-center overflow-hidden px-4 py-8 transition lg:order-2 lg:min-h-0 ${dropActive?"bg-[#e4e2dc] ring-2 ring-inset ring-[#292927]":"bg-[#efeeea]"}`} data-outfit-dropzone onDragOver={(e)=>e.preventDefault()} onDrop={(e)=>{e.preventDefault();const id=e.dataTransfer.getData("text/plain");const product=collectionProducts.find((item)=>String(item.id)===id);if(product)toggleProduct(product);}}>
-            <div className="absolute left-5 top-5 text-[9px] uppercase tracking-[.18em] text-[#72726c]">{draggingPiece?"Release to style":"Your fitting"}</div>
-            <div className="relative flex h-[470px] w-full max-w-[390px] items-end justify-center">
+            <div className="absolute left-5 right-5 top-5 z-30 flex items-center justify-between gap-2"><span className="text-[9px] uppercase tracking-[.18em] text-[#72726c]">{draggingPiece?"Release to style":"Your fitting"}</span><div className="flex gap-1"><button onClick={shuffleOutfit} aria-label="Shuffle outfit" className="grid h-9 w-9 place-items-center bg-white/80 text-sm">⤨</button><button onClick={()=>setBuilderZoom(value=>Math.max(1,value-.1))} aria-label="Zoom out" className="grid h-9 w-9 place-items-center bg-white/80">−</button><button onClick={()=>setBuilderZoom(value=>Math.min(1.8,value+.1))} aria-label="Zoom in" className="grid h-9 w-9 place-items-center bg-white/80">+</button><button onClick={downloadLook} aria-label="Download look" className="grid h-9 w-9 place-items-center bg-white/80">↓</button></div></div>
+            <div className="relative flex h-[470px] w-full max-w-[390px] items-end justify-center transition-transform duration-300" style={{transform:`scale(${builderZoom})`}}>
               <svg viewBox="0 0 260 620" className="absolute inset-0 h-full w-full" aria-hidden="true">
                 <defs><linearGradient id="lt-mannequin" x1="0" x2="1"><stop offset="0" stopColor="#d5d2cb"/><stop offset=".5" stopColor="#faf9f6"/><stop offset="1" stopColor="#d5d2cb"/></linearGradient></defs>
                 <ellipse cx="130" cy="596" rx="92" ry="13" fill="#c9c6bf" opacity=".5"/>
@@ -358,7 +409,7 @@ export default function FashionStudioPage() {
               {selected.map((product)=> <div key={product.id} className="flex items-center gap-3 py-3"><img src={product.image_url||product.image||""} alt="" className="h-16 w-14 bg-[#efeeea] object-contain"/><div className="min-w-0 flex-1"><p className="truncate text-[10px] uppercase tracking-[.08em]">{product.name}</p><p className="mt-1 text-xs text-stone-500">KES {Number(product.price).toLocaleString("en-KE")}</p></div><button onClick={()=>toggleProduct(product)} aria-label={"Remove "+product.name} className="grid h-9 w-9 place-items-center text-lg">×</button></div>)}
               {!selected.length && <p className="py-12 text-center text-xs text-stone-500">Drag a piece onto the model.</p>}
             </div>
-            <div className="border-t border-black/10 pt-4"><div className="mb-4 flex items-center justify-between text-xs"><span>Total</span><strong className="font-medium">KES {outfitTotal.toLocaleString("en-KE")}</strong></div><button onClick={saveOutfit} disabled={busy||!loggedIn||!selected.length} className="h-12 w-full bg-[#292927] text-[9px] uppercase tracking-[.16em] text-white disabled:opacity-40">Save this outfit</button>{!loggedIn && <Link href="/login?next=%2Ffashion-studio" className="mt-3 block text-center text-[9px] uppercase tracking-[.14em] underline">Sign in to save</Link>}<button onClick={()=>setSelected([])} disabled={!selected.length} className="mt-3 w-full py-2 text-[9px] uppercase tracking-[.14em] text-stone-500 disabled:opacity-30">Reset</button></div>
+            <div className="border-t border-black/10 pt-4"><div className="mb-4 flex items-center justify-between text-xs"><span>Total</span><strong className="font-medium">KES {outfitTotal.toLocaleString("en-KE")}</strong></div><button onClick={saveOutfit} disabled={busy||!loggedIn||!selected.length} className="h-12 w-full bg-[#292927] text-[9px] uppercase tracking-[.16em] text-white disabled:opacity-40">Save this outfit</button><button onClick={()=>setShopLookOpen(true)} disabled={!selected.length} className="mt-2 h-12 w-full border border-[#292927] text-[9px] uppercase tracking-[.16em] disabled:opacity-40">Shop the look</button><button onClick={downloadLook} disabled={!selected.length} className="mt-2 w-full py-2 text-[9px] uppercase tracking-[.14em] text-stone-500 disabled:opacity-30">Download PNG</button>{!loggedIn && <Link href="/login?next=%2Ffashion-studio" className="mt-3 block text-center text-[9px] uppercase tracking-[.14em] underline">Sign in to save</Link>}<button onClick={()=>setSelected([])} disabled={!selected.length} className="mt-3 w-full py-2 text-[9px] uppercase tracking-[.14em] text-stone-500 disabled:opacity-30">Reset</button></div>
           </aside>
         </section>
 
@@ -443,6 +494,15 @@ export default function FashionStudioPage() {
         </section>
 
 
+        {shopLookOpen && <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/45 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label="Shop this look" onMouseDown={(e)=>{if(e.target===e.currentTarget)setShopLookOpen(false);}}>
+          <div className="max-h-[90svh] w-full max-w-xl overflow-y-auto bg-[#faf9f6] p-5 sm:p-7">
+            <div className="flex items-center justify-between"><h2 className="font-editorial text-2xl">Your look</h2><button onClick={()=>setShopLookOpen(false)} aria-label="Close" className="grid h-10 w-10 place-items-center text-2xl">×</button></div>
+            <div className="mt-5 divide-y divide-black/10">{selected.map((product)=><div key={product.id} className="flex items-center gap-3 py-3"><img src={product.image_url||product.image||""} alt="" className="h-16 w-14 object-contain"/><span className="min-w-0 flex-1"><span className="block truncate text-[10px] uppercase tracking-[.08em]">{product.name}</span><span className="mt-1 block text-xs text-stone-500">KES {Number(product.price).toLocaleString("en-KE")}</span></span><Link href={`/product/${product.slug}`} onClick={()=>setShopLookOpen(false)} className="text-[9px] uppercase tracking-[.12em] underline">View</Link></div>)}</div>
+            <div className="mt-4 flex items-center justify-between border-t border-black/10 pt-4 text-sm"><span>Total</span><strong>KES {outfitTotal.toLocaleString("en-KE")}</strong></div>
+            <p className="mt-3 text-[10px] leading-5 text-stone-500">A styling shortlist only. Product availability and final price are confirmed on each product page.</p>
+            <button onClick={()=>setShopLookOpen(false)} className="mt-5 h-12 w-full bg-[#292927] text-[9px] uppercase tracking-[.16em] text-white">Continue styling</button>
+          </div>
+        </div>}
         <section className="space-y-3 border-t border-black/10 py-8">
           <details className="group border-b border-black/10 py-4">
             <summary className="flex cursor-pointer list-none items-center justify-between font-editorial text-2xl">The stylist <span className="text-lg transition group-open:rotate-45">＋</span></summary>
