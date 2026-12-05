@@ -53,14 +53,37 @@ class RunwayJSONField(serializers.JSONField):
 
 
 class RunwayProductIdListField(serializers.ListField):
+    """
+    Accept product IDs from both JSON and multipart form submissions.
+    Multipart clients may encode the selected product as an ID or as an
+    object containing its ID; normalize both before IntegerField validation.
+    """
     def to_internal_value(self, data):
+        import json
+
         if isinstance(data, str):
-            import json
             try:
                 data = json.loads(data)
             except (TypeError, ValueError):
                 raise serializers.ValidationError("Product IDs must be a JSON list.")
-        return super().to_internal_value(data)
+
+        if not isinstance(data, (list, tuple)):
+            raise serializers.ValidationError("Product IDs must be a list.")
+
+        normalized = []
+        for item in data:
+            if isinstance(item, dict):
+                item = item.get("id", item.get("product_id"))
+            if isinstance(item, bool) or item is None:
+                raise serializers.ValidationError("Each product must have a valid numeric catalogue ID.")
+            try:
+                # Also handles numeric IDs delivered as strings by multipart forms.
+                numeric_id = int(str(item).strip())
+            except (TypeError, ValueError, OverflowError):
+                raise serializers.ValidationError("Each product must have a valid numeric catalogue ID.")
+            normalized.append(numeric_id)
+
+        return super().to_internal_value(normalized)
 
 
 class RunwayLookAdminSerializer(serializers.ModelSerializer):
