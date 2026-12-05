@@ -200,7 +200,7 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
   };
   return {
     goToWing:(i:number)=>{ const a=(Math.max(0,i)+.5)/Math.max(1,wings.length)*TAU; targetAngle=a; targetYaw=a+Math.PI/2; focused=false; targetRadius=WALK; targetY=1.92; },
-    goToBay:(wi:number,bi:number)=>{ const list=frames.filter(f=>f.wing===wi&&f.bay===bi); if(list[0]) focus(list[0]); },
+    goToBay:(wi:number,bi:number)=>{ const list=frames.filter(f=>f.wing===wi&&f.bay===bi); if(list[0]) { const d=Math.atan2(Math.sin(list[0].angle-angle),Math.cos(list[0].angle-angle)); targetAngle=angle+d; targetYaw=targetAngle+Math.PI/2; targetRadius=WALK; targetY=1.92; focused=false; } },
     move:(d:"forward"|"back"|"left"|"right")=>{ const step=TAU/36; if(d==="left")targetAngle-=step;if(d==="right")targetAngle+=step;if(d==="forward")targetRadius=Math.max(14.2,radius-.7);if(d==="back")targetRadius=Math.min(16.6,radius+.7); },
     inspect:(id:number)=>{const f=frames.find(x=>x.item.id===id);if(f)focus(f);},
     closeInspect:()=>{focused=false;targetRadius=WALK;targetY=1.92;targetYaw=angle+Math.PI/2;},
