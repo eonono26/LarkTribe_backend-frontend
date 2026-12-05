@@ -133,6 +133,7 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
   const pumpId = window.setInterval(pump, 120);
 
   let activeFrame: typeof frames[number] | null = null;
+  let inspectScale = 1;
   const focus = (rec: typeof frames[number]) => {
     activeFrame = rec; inspectScale = 1;
     if (rec.model) { rec.model.rotation.set(0,0,0); rec.model.scale.setScalar(rec.baseScale); }
