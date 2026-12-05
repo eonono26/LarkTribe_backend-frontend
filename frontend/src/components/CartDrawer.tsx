@@ -26,11 +26,13 @@ export default function CartDrawer() {
           {!cart || cart.items.length === 0 ? (
             <p className="t-body text-[var(--color-stone)] text-center mt-10">Your bag is empty.</p>
           ) : (
-            cart.items.map(item => (
+            cart.items.map(item => {
+              const image = item.image || item.product.image_url || item.product.image;
+              return (
               <div key={item.id} className="flex gap-4">
                 <div className="relative w-20 aspect-[3/4] bg-[var(--color-gallery)] shrink-0 overflow-hidden">
-                  {(item.image || item.product.image) && (
-                    <img src={mediaUrl(item.image || item.product.image_url || item.product.image)} alt={sentenceCase(item.product.name)} className="absolute inset-0 w-full h-full object-cover" />
+                  {image && (
+                    <img src={mediaUrl(image)} alt={sentenceCase(item.product.name)} className="absolute inset-0 w-full h-full object-cover" />
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
@@ -47,7 +49,8 @@ export default function CartDrawer() {
                   </div>
                 </div>
               </div>
-            ))
+              );
+            })
           )}
         </div>
 
