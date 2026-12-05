@@ -50,7 +50,7 @@ function ModelAssetSlot({label}:{label:string}) {
   </span>;
 }
 
-export default function RunwayPage() {
+export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean }) {
   const [products,setProducts] = useState<ProductListItem[]>([]);
   const [loading,setLoading] = useState(true);
   const [active,setActive] = useState(0);
@@ -275,19 +275,19 @@ export default function RunwayPage() {
     },150);
   };
 
-  return <main className="min-h-screen bg-white text-[#171715]">
+  return <main className={`${heroOnly ? "min-h-0" : "min-h-screen"} bg-white text-[#171715]`}>
     <div className="w-full">
-      <nav aria-label="Fashion experiences" className="flex items-center justify-center gap-5 border-b border-[#e9e6df] px-4 py-3 text-[9px] uppercase tracking-[.14em] sm:gap-8">
+      {!heroOnly && <nav aria-label="Fashion experiences" className="flex items-center justify-center gap-5 border-b border-[#e9e6df] px-4 py-3 text-[9px] uppercase tracking-[.14em] sm:gap-8">
         <button onClick={()=>setTab("lookbook")} aria-current={tab==="lookbook"?"page":undefined} className={tab==="lookbook"?"border-b border-black pb-1":"pb-1 text-stone-500"}>Lookbook</button>
         <button onClick={()=>setTab("try")} aria-current={tab==="try"?"page":undefined} className={tab==="try"?"border-b border-black pb-1":"pb-1 text-stone-500"}>Try the look</button>
         <Link href="/fashion-studio" className="pb-1 text-stone-500 hover:text-black">Outfit studio</Link>
         <button onClick={()=>setTab("outerwear")} aria-current={tab==="outerwear"?"page":undefined} className={tab==="outerwear"?"border-b border-black pb-1":"pb-1 text-stone-500"}>Outerwear</button>
         {tab==="outerwear" && <><button onClick={()=>setCollectionsOpen(true)} className="pb-1 text-stone-500">Collections</button><button onClick={()=>setAboutOpen(true)} aria-label="About the outerwear studio" className="grid h-8 w-8 place-items-center rounded-full border border-black/15 text-xs">i</button></>}
         <button onClick={openDrawer} className="relative pb-1" aria-label={`Open bag, ${itemCount} items`}>{itemCount}</button>
-      </nav>
+      </nav>}
 
-      {tab==="lookbook" && <section id="lookbook" className="grid min-h-[680px] grid-cols-1 lg:min-h-[calc(100svh-150px)] lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="relative min-h-[570px] overflow-hidden bg-[linear-gradient(115deg,#eef2f4,#e4eaf0_48%,#f7f7f4)] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-black" onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>setRunwayHover(false)} ref={stageRef} tabIndex={0} role="region" aria-label="Runway lookbook. Drag, scroll or use arrow keys to change looks." onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={()=>{dragRef.current=null;}} onWheel={onWheel} onKeyDown={(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();move(-1);}}}>
+      {tab==="lookbook" && <section id={heroOnly ? "home-runway" : "lookbook"} className={`grid grid-cols-1 ${heroOnly ? "min-h-[calc(100svh-88px)] lg:min-h-[calc(100svh-88px)]" : "min-h-[680px] lg:min-h-[calc(100svh-150px)]"} lg:grid-cols-[minmax(0,1fr)_360px]`}>
+        <div className={`relative ${heroOnly ? "min-h-[620px] lg:min-h-[calc(100svh-88px)]" : "min-h-[570px]"} overflow-hidden bg-[linear-gradient(115deg,#eef2f4,#e4eaf0_48%,#f7f7f4)] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-black`} onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>setRunwayHover(false)} ref={stageRef} tabIndex={0} role="region" aria-label="Runway lookbook. Drag, scroll or use arrow keys to change looks." onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={()=>{dragRef.current=null;}} onWheel={onWheel} onKeyDown={(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();move(-1);}}}>
           <div className="pointer-events-none absolute left-6 top-7 z-20 max-w-[320px] sm:left-10 sm:top-10">
             <p className="text-[9px] uppercase tracking-[.24em] text-[#777e84]">New season · LarkTribe</p>
             <h2 className="mt-3 font-serif text-3xl leading-tight sm:text-5xl">A study in<br/>modern dressing.</h2>
@@ -326,7 +326,7 @@ export default function RunwayPage() {
           </div>
           <div className="absolute right-0 top-0 flex h-full w-1/3 items-center justify-end pr-3 opacity-20" aria-hidden="true"><div className="h-[75%] w-px bg-[#777]"/></div>
         </div>
-        <aside onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>setRunwayHover(false)} className="relative flex min-h-[520px] flex-col overflow-hidden bg-[#f3f6fa]">
+        <aside onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>setRunwayHover(false)} className={`relative flex ${heroOnly ? "min-h-[300px] lg:min-h-0" : "min-h-[520px]"} flex-col overflow-hidden bg-[#f3f6fa]`}>
           <div className="z-20 flex items-center justify-between border-b border-[#e0e4e7] px-5 py-4"><div><p className="text-[9px] uppercase tracking-[.2em] text-stone-500">Runway edit</p><h3 className="mt-1 font-serif text-xl">Pieces in motion</h3></div><span className="text-[9px] uppercase tracking-[.16em] text-stone-500">01 — 12</span></div>
           <div className="relative min-h-0 flex-1 overflow-hidden" aria-label="Looping product rail">
             <div className="absolute inset-x-0 top-0 h-[400%]">
@@ -348,7 +348,7 @@ export default function RunwayPage() {
         </aside>
       </section>}
 
-      {tab==="try" && <section id="try-the-look" className="py-8 sm:py-12">
+      {!heroOnly && tab==="try" && <section id="try-the-look" className="py-8 sm:py-12">
         <div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><p className="text-[9px] uppercase tracking-[.22em] text-stone-500">Runway / 02</p><h2 className="mt-2 font-serif text-4xl sm:text-5xl">Try the Look.</h2><p className="mt-2 text-xs text-stone-500">Six curated looks. Tap a numbered piece to explore it.</p></div><div className="flex items-center gap-2"><button onClick={()=>move(-1)} className="h-10 w-10 border border-black/20">←</button><span className="px-2 text-xs tabular-nums">{String(active+1).padStart(2,"0")} / {String(looks.length||6).padStart(2,"0")}</span><button onClick={()=>move(1)} className="h-10 w-10 border border-black/20">→</button></div></div>
         <div className="grid min-h-[590px] border border-[#e8e5df] lg:grid-cols-[minmax(0,1fr)_390px]">
           <div className="relative min-h-[480px] overflow-hidden bg-[#f0f2f2] sm:min-h-[590px]" onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>setRunwayHover(false)} role="region" aria-roledescription="carousel" aria-label="Shoppable runway. Select a look or use the arrows." tabIndex={0} onKeyDown={(e)=>{if(e.key==="ArrowRight"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"){e.preventDefault();move(-1);}}}>
@@ -412,7 +412,7 @@ export default function RunwayPage() {
         <div className="mt-5 flex flex-wrap justify-center gap-2">{looks.map((_,i)=><button key={i} onClick={()=>{targetRef.current=i;setActive(i);kickAnimationRef.current();}} aria-label={`Look ${i+1}`} className={`h-[3px] transition-all ${i===active?"w-12 bg-black":"w-5 bg-stone-300"}`}/>)}</div>
       </section>}
 
-      {tab==="outerwear" && <section id="outerwear" className="relative grid min-h-[calc(100svh-160px)] overflow-hidden bg-[#DEE4E8] text-[#18222D] lg:grid-cols-[minmax(260px,.85fr)_minmax(420px,1.2fr)_minmax(210px,.65fr)]">
+      {!heroOnly && tab==="outerwear" && <section id="outerwear" className="relative grid min-h-[calc(100svh-160px)] overflow-hidden bg-[#DEE4E8] text-[#18222D] lg:grid-cols-[minmax(260px,.85fr)_minmax(420px,1.2fr)_minmax(210px,.65fr)]">
         <div className="relative z-10 flex flex-col justify-center px-6 py-12 sm:px-10 lg:py-0">
           <div className="flex items-center justify-between"><p className="text-[9px] uppercase tracking-[.24em] text-[#56616A]">LarkTribe · Outerwear</p><button onClick={()=>setAboutOpen(true)} aria-label="About the outerwear studio" className="grid h-8 w-8 place-items-center rounded-full border border-[#18222D]/20 text-xs lg:hidden">i</button></div>
           <div className="relative mt-5 min-h-[132px] overflow-hidden">
@@ -464,7 +464,7 @@ export default function RunwayPage() {
           </div>
         </div>
       </section>}
-      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#e9e6df] py-6 text-[9px] uppercase tracking-[.15em] text-stone-500"><span>Designed to discover · LarkTribe</span><Link href="/fashion-studio" className="text-black underline">Open the outfit builder</Link><Link href="/shop" className="text-black underline">Shop all</Link></div>
+      {!heroOnly && <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#e9e6df] py-6 text-[9px] uppercase tracking-[.15em] text-stone-500"><span>Designed to discover · LarkTribe</span><Link href="/fashion-studio" className="text-black underline">Open the outfit builder</Link><Link href="/shop" className="text-black underline">Shop all</Link></div>}
       {notice && <p role="status" className="pb-4 text-center text-xs text-stone-600">{notice}</p>}
     </div>
 
