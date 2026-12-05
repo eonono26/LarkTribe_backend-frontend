@@ -1,4 +1,5 @@
 from rest_framework import serializers
+from django.utils.text import slugify
 from .models import ARScene, OutfitBoard, WardrobeItem
 
 
@@ -118,6 +119,27 @@ class RunwayCollectionAdminSerializer(serializers.ModelSerializer):
 
     def get_look_count(self, obj):
         return obj.looks.count()
+
+    def create(self, validated_data):
+        # The admin form allows an empty slug. Never persist "" into a unique
+        # column: the second collection would otherwise fail with IntegrityError/500.
+        requested_slug = (validated_data.get("slug") or "").strip()
+        base = slugify(requested_slug or validated_data.get("title", ""))[:180] or "runway"
+        candidate = base
+        suffix = 2
+        from .models import RunwayCollection
+        while RunwayCollection.objects.filter(slug=candidate).exists():
+            tail = f"-{suffix}"
+            candidate = f"{base[:180-len(tail)]}{tail}"
+            suffix += 1
+        validated_data["slug"] = candidate
+        return super().create(validated_data)
+
+    def update(self, instance, validated_data):
+        # An empty optional slug on edit means keep the existing URL.
+        if not (validated_data.get("slug") or "").strip():
+            validated_data.pop("slug", None)
+        return super().update(instance, validated_data)
 
     def get_cover_image_url(self, obj):
         request = self.context.get("request")
