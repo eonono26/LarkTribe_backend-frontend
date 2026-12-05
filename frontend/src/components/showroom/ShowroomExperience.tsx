@@ -32,6 +32,7 @@ export default function ShowroomExperience({ wings }: { wings: StoreWing[] }) {
   const [err, setErr] = useState("");
   const [view, setView] = useState<InspectView>("front");
   const [mode, setMode] = useState<"gallery" | "index">("gallery");
+  const [showSavedOnly, setShowSavedOnly] = useState(false);
   const [saved, setSaved] = useState<number[]>([]);
   const [about, setAbout] = useState(false);
   useEffect(() => { try { setSaved(JSON.parse(localStorage.getItem("larktribe-showroom-saved") || "[]")); } catch { setSaved([]); } }, []);
@@ -116,20 +117,20 @@ export default function ShowroomExperience({ wings }: { wings: StoreWing[] }) {
   return (
     <div className="relative w-full h-[calc(100vh-var(--header-h,72px))] min-h-[520px] bg-[#e9dfd2] overflow-hidden select-none text-[#49303d]">
       <div className="absolute left-3 top-3 z-30 flex items-center gap-1 rounded-full bg-[#f7f1e9]/95 p-1 shadow-md backdrop-blur">
-        <button type="button" onClick={() => setMode("gallery")} className={`rounded-full px-4 py-2 text-[10px] uppercase tracking-widest ${mode === "gallery" ? "bg-[#49303d] text-white" : "text-[#49303d]"}`}>Gallery</button>
-        <button type="button" onClick={() => setMode("index")} className={`rounded-full px-4 py-2 text-[10px] uppercase tracking-widest ${mode === "index" ? "bg-[#49303d] text-white" : "text-[#49303d]"}`}>Index</button>
+        <button type="button" onClick={() => { setShowSavedOnly(false); setMode("gallery"); }} className={`rounded-full px-4 py-2 text-[10px] uppercase tracking-widest ${mode === "gallery" ? "bg-[#49303d] text-white" : "text-[#49303d]"}`}>Gallery</button>
+        <button type="button" onClick={() => { setShowSavedOnly(false); setMode("index"); }} className={`rounded-full px-4 py-2 text-[10px] uppercase tracking-widest ${mode === "index" ? "bg-[#49303d] text-white" : "text-[#49303d]"}`}>Index</button>
       </div>
       <div className="absolute right-3 top-3 z-30 flex items-center gap-1">
-        <button type="button" onClick={() => setMode("index")} className="min-h-10 bg-[#f7f1e9]/95 px-3 text-[10px] uppercase tracking-widest text-[#49303d] shadow-md">Saved {saved.length}</button>
+        <button type="button" onClick={() => { setShowSavedOnly(true); setMode("index"); }} className="min-h-10 bg-[#f7f1e9]/95 px-3 text-[10px] uppercase tracking-widest text-[#49303d] shadow-md">Saved {saved.length}</button>
         <button type="button" onClick={() => setAbout(true)} className="min-h-10 bg-[#f7f1e9]/95 px-3 text-[10px] uppercase tracking-widest text-[#49303d] shadow-md">About the work</button>
       </div>
       {about && <div role="dialog" aria-modal="true" aria-labelledby="showroom-about-title" className="absolute inset-0 z-50 grid place-items-center bg-[#49303d]/45 p-4" onClick={() => setAbout(false)}><div className="relative max-w-lg bg-[#f7f1e9] p-7 text-[#49303d] shadow-2xl sm:p-10" onClick={(e) => e.stopPropagation()}><button type="button" onClick={() => setAbout(false)} aria-label="Close" className="absolute right-4 top-4"><X size={18}/></button><p className="text-[10px] uppercase tracking-[.22em] text-[#8b746f]">LarkTribe showroom</p><h2 id="showroom-about-title" className="mt-3 font-editorial text-3xl">A walk through the collection.</h2><p className="mt-4 text-sm leading-7 text-[#6d5960]">An immersive gallery for exploring real LarkTribe catalogue pieces. Move around the curved space, open a piece to inspect its 3D model, and save favourites to revisit them.</p></div></div>}
-      {mode === "index" && <div className="absolute inset-0 z-10 overflow-y-auto bg-[#eee7dd] px-4 pb-12 pt-20 sm:px-8"><div className="mx-auto max-w-[1500px]"><div className="mb-7 flex items-end justify-between"><div><p className="text-[10px] uppercase tracking-[.24em] text-[#8b746f]">LarkTribe · Selected pieces</p><h2 className="mt-2 font-editorial text-3xl sm:text-5xl text-[#49303d]">The collection, in frame.</h2></div><span className="text-[10px] uppercase tracking-widest text-[#8b746f]">{byId.size} pieces</span></div><div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">{[...byId.values()].filter((p) => p.image || p.image_url).map((p) => <article key={p.id} className="group relative bg-[#f8f4ee] p-2 shadow-sm"><button type="button" onClick={() => { setMode("gallery"); setSelected(p); engine.current?.inspect(Number(p.id)); }} className="block w-full text-left"><img src={productImage(p)} alt={p.name} loading="lazy" className="aspect-[4/5] w-full bg-[#e7ded2] object-contain transition-transform duration-500 group-hover:scale-[1.02]" /><span className="block px-2 pb-2 pt-3 text-[10px] uppercase tracking-wider text-[#49303d]">{p.name}</span><span className="block px-2 pb-2 text-xs text-[#8b746f]">{formatPrice(parseFloat(p.price) || 0)}</span></button><button type="button" aria-label={saved.includes(Number(p.id)) ? "Remove saved piece" : "Save piece"} onClick={() => toggleSaved(Number(p.id))} className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-[#f8f4ee]/95 text-lg shadow-sm">{saved.includes(Number(p.id)) ? "♥" : "♡"}</button></article>)}</div>{byId.size === 0 && <p className="py-16 text-center text-sm text-[#8b746f]">No catalogue pieces are available yet.</p>}</div></div>}
+      {mode === "index" && <div className="absolute inset-0 z-10 overflow-y-auto bg-[#eee7dd] px-4 pb-12 pt-20 sm:px-8"><div className="mx-auto max-w-[1500px]"><div className="mb-7 flex items-end justify-between"><div><p className="text-[10px] uppercase tracking-[.24em] text-[#8b746f]">LarkTribe · Selected pieces</p><h2 className="mt-2 font-editorial text-3xl sm:text-5xl text-[#49303d]">The collection, in frame.</h2></div><span className="text-[10px] uppercase tracking-widest text-[#8b746f]">{byId.size} pieces</span></div><div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">{[...byId.values()].filter((p) => (p.image || p.image_url) && (!showSavedOnly || saved.includes(Number(p.id)))).map((p) => <article key={p.id} className="group relative bg-[#f8f4ee] p-2 shadow-sm"><button type="button" onClick={() => { setMode("gallery"); setSelected(p); engine.current?.inspect(Number(p.id)); }} className="block w-full text-left"><img src={productImage(p)} alt={p.name} loading="lazy" className="aspect-[4/5] w-full bg-[#e7ded2] object-contain transition-transform duration-500 group-hover:scale-[1.02]" /><span className="block px-2 pb-2 pt-3 text-[10px] uppercase tracking-wider text-[#49303d]">{p.name}</span><span className="block px-2 pb-2 text-xs text-[#8b746f]">{formatPrice(parseFloat(p.price) || 0)}</span></button><button type="button" aria-label={saved.includes(Number(p.id)) ? "Remove saved piece" : "Save piece"} onClick={() => toggleSaved(Number(p.id))} className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-[#f8f4ee]/95 text-lg shadow-sm">{saved.includes(Number(p.id)) ? "♥" : "♡"}</button></article>)}</div>{byId.size === 0 && <p className="py-16 text-center text-sm text-[#8b746f]">No catalogue pieces are available yet.</p>}</div></div>}
       <div ref={host} className={`absolute inset-0 ${mode === "index" ? "invisible" : ""}`} />
 
       {/* departments, in shopping order */}
       {mode === "gallery" && <div className="absolute top-16 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 max-w-[96vw]">
-        <div className="flex max-w-full flex-nowrap items-center gap-1 bg-white/95 p-1.5 shadow-md backdrop-blur overflow-x-auto overscroll-x-contain">
+        <div className="flex max-w-full flex-nowrap items-center gap-1 bg-[#f7f1e9]/95 p-1.5 shadow-md backdrop-blur overflow-x-auto overscroll-x-contain">
           {wings.map((w, i) => (
             <button key={w.slug} onClick={() => { close(); engine.current?.goToWing(i); }} className={`${chip} shrink-0 ${loc.w === i ? "text-white" : "hover:bg-stone-100"}`} style={loc.w === i ? { background: "#" + w.accent.toString(16).padStart(6, "0") } : undefined}>
               {w.title}
@@ -137,15 +138,15 @@ export default function ShowroomExperience({ wings }: { wings: StoreWing[] }) {
           ))}
         </div>
         {wing && (
-          <div className="flex max-w-full flex-nowrap items-center gap-1 bg-white/90 p-1.5 shadow-md backdrop-blur overflow-x-auto overscroll-x-contain">
+          <div className="flex max-w-full flex-nowrap items-center gap-1 bg-[#f7f1e9]/90 p-1.5 shadow-md backdrop-blur overflow-x-auto overscroll-x-contain">
             {wing.bays.map((b, i) => (
               <button key={b.title} onClick={() => { close(); engine.current?.goToBay(loc.w, i); }} className={`${chip} !py-1.5 shrink-0 ${loc.b === i ? "bg-black text-white" : "hover:bg-stone-100"}`}>{b.title}</button>
             ))}
           </div>
         )}
-      </div>
+      </div>}
 
-      <Link href="/shop" className="absolute top-3 right-3 z-20 bg-white/95 backdrop-blur px-4 py-3 text-[10px] uppercase tracking-widest hover:bg-white shadow-md">Grid view</Link>
+      {mode === "gallery" && <Link href="/shop" className="absolute bottom-4 right-4 z-20 bg-[#f7f1e9]/95 backdrop-blur px-4 py-3 text-[10px] uppercase tracking-widest text-[#49303d] hover:bg-white shadow-md">Shop all</Link>}
 
       {mode === "gallery" && loading && <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-10 bg-white/90 px-4 py-2 text-[11px] tracking-wide shadow-sm">Loading · {Math.round((progress.done / progress.total) * 100)}%</div>}
 
@@ -156,7 +157,7 @@ export default function ShowroomExperience({ wings }: { wings: StoreWing[] }) {
       )}
 
       {/* Touch navigation: mobile users should not need a physical keyboard or mouse wheel. */}
-      {!selected && (
+      {mode === "gallery" && !selected && (
         <div className="absolute bottom-4 left-4 z-10 grid grid-cols-3 gap-1.5 rounded-lg bg-white/35 p-1.5 backdrop-blur-sm sm:hidden" aria-label="Showroom movement controls">
           <span />
           <button type="button" aria-label="Move forward" onClick={() => engine.current?.move("forward")} className="h-12 w-12 rounded-md flex items-center justify-center bg-white text-stone-900 shadow-md active:bg-stone-200 transition"><ArrowUp size={18} /></button>
