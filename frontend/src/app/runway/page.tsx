@@ -384,7 +384,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
             <div className="absolute inset-x-0 top-0 h-[400%]">
             {depthRailProducts.map((product,i)=>{
               const slot=wrap(i-position*2,12);
-              return <article key={product.id} className={`absolute left-0 top-0 grid h-[8.333333%] w-full grid-cols-[42%_1fr_34px] items-center gap-3 px-4 py-3 ${i%2?"bg-white":"bg-[#f3f6fa]"}`} style={{transform:`translateY(${slot*100}%)`}}>
+              return <article key={String(product.id)+"-"+i} className={`absolute left-0 top-0 grid h-[8.333333%] w-full grid-cols-[42%_1fr_34px] items-center gap-3 px-4 py-3 ${i%2?"bg-white":"bg-[#f3f6fa]"}`} style={{transform:`translateY(${slot*100}%)`}}>
                 <button onClick={()=>openProduct(product)} className="flex h-full min-h-0 items-center justify-center" aria-label={"View "+product.name}><img src={photo(product)} alt={product.name} loading="lazy" className="h-full max-h-[145px] w-full object-contain"/></button>
                 <button onClick={()=>openProduct(product)} className="min-w-0 text-left"><span className="block truncate text-[9px] uppercase tracking-[.12em]">{product.name}</span><span className="mt-2 block text-xs text-[#737b86]">{money(product.price)}</span></button>
                 <div className="flex flex-col items-center gap-2">
