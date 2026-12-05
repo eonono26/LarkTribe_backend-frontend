@@ -72,7 +72,7 @@ export default function ShowroomStage({ products, enterHref }: { products: Produ
       <div className="relative w-full h-[620px] md:h-[720px] bg-tertiary-container overflow-hidden group">
         <ModelViewer key={cur.id} viewerRef={ref} glbUrl={glb(cur)} usdzUrl={usdz(cur)} poster={img(cur)}
           alt={sentenceCase(cur.name)} className="absolute inset-0 flex flex-col" showHint={false} hideArButton
-          exposure={light.exposure} shadowIntensity={light.shadow} />
+          exposure={light.exposure} shadowIntensity={light.shadow} loading="lazy" />
         <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
           <div className="w-80 h-80 rounded-full border border-on-primary/10 animate-spin" style={{ animationDuration: "40s" }} />
           <div className="absolute w-[440px] h-[440px] rounded-full border border-on-primary/5" />
