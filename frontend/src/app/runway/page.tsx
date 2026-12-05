@@ -319,7 +319,7 @@ export default function RunwayPage() {
           <button disabled={!outerProduct} onClick={()=>outerProduct&&openProduct(outerProduct)} className="mt-7 inline-flex h-11 w-fit items-center gap-4 border border-[#18222D] px-5 text-[10px] uppercase tracking-[.12em] transition hover:bg-[#18222D] hover:text-white disabled:opacity-40">Shop now <span aria-hidden>→</span></button>
         </div>
 
-        <div className="relative flex min-h-[480px] items-center justify-center overflow-hidden px-4 py-8 sm:min-h-[620px] lg:min-h-[calc(100svh-160px)]" onWheel={(e)=>{e.preventDefault();changeOuter(outerIndex+(e.deltaY+e.deltaX>0?1:-1));}} onPointerDown={(e)=>{outerDragRef.current={x:e.clientX,y:e.clientY};}} onPointerUp={(e)=>{const d=outerDragRef.current;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.max(Math.abs(dx),Math.abs(dy))>40)changeOuter(outerIndex+((Math.abs(dx)>Math.abs(dy)?dx<0:dy<0)?1:-1));outerDragRef.current=null;}}>
+        <div className="relative flex min-h-[480px] items-center justify-center overflow-hidden px-4 py-8 sm:min-h-[620px] lg:min-h-[calc(100svh-160px)]" onWheel={(e)=>{e.preventDefault();changeOuter(outerIndex+(e.deltaY+e.deltaX>0?1:-1));}} onPointerDown={(e)=>{outerDragRef.current={x:e.clientX,y:e.clientY};setOuterHover(true);}} onPointerUp={(e)=>{const d=outerDragRef.current;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.max(Math.abs(dx),Math.abs(dy))>40)changeOuter(outerIndex+((Math.abs(dx)>Math.abs(dy)?dx<0:dy<0)?1:-1));outerDragRef.current=null;setOuterHover(false);}} onPointerCancel={()=>{outerDragRef.current=null;setOuterHover(false);}}>
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_82%,rgba(255,255,255,.72),transparent_54%)]"/>
           {outerPreviousProduct && <img key={"previous-"+outerPreviousProduct.id} src={photo(outerPreviousProduct)} alt="" aria-hidden="true" className="outerwear-out pointer-events-none absolute z-10 max-h-[68vh] w-full max-w-[680px] select-none object-contain"/>}{outerProduct && <img key={outerProduct.id} src={photo(outerProduct)} alt={outerProduct.name} draggable={false} className="outerwear-reveal relative z-20 max-h-[68vh] w-full max-w-[680px] select-none object-contain drop-shadow-[0_24px_38px_rgba(24,34,45,.13)]" />}
           <div className="absolute bottom-8 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2">
@@ -331,7 +331,7 @@ export default function RunwayPage() {
           {outerwear.map((p,i)=>{
             if(i===outerIndex)return null;
             const slot=wrap(i-outerIndex,outerwear.length);
-            return <button key={p.id} onClick={()=>setOuterIndex(i)} className="group relative flex min-w-[104px] flex-1 flex-col items-center justify-center gap-2 text-center lg:min-w-0">
+            return <button key={p.id} onClick={()=>changeOuter(i)} className="group relative flex min-w-[104px] flex-1 flex-col items-center justify-center gap-2 text-center lg:min-w-0">
               <img src={photo(p)} alt={p.name} loading="lazy" className="h-28 w-full object-contain transition-transform duration-500 group-hover:scale-105 lg:h-[min(26vh,210px)]"/>
               <span className="text-[9px] uppercase tracking-[.12em] text-[#56616A]">{p.name}</span>
               <span className="text-[10px]">{money(p.price)}</span>
