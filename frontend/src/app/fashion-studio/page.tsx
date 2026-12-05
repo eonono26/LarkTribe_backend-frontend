@@ -452,7 +452,7 @@ export default function FashionStudioPage() {
 function ProductTile({ product, selected, onSelect, onWardrobe }: { product: ProductListItem; selected: boolean; onSelect: () => void; onWardrobe: () => void }) {
   const pointer = useRef<{ id: number; x: number; y: number; dragging: boolean } | null>(null);
   const suppressClick = useRef(false);
-  const [dragging, setDragging] = useState(false);
+  const [dragging, setDragging] = useState(false);\n  const [dragPoint, setDragPoint] = useState({ x: 0, y: 0 });
   const onPointerDown = (event: React.PointerEvent<HTMLImageElement>) => {
     if (event.button !== 0) return;
     pointer.current = { id: event.pointerId, x: event.clientX, y: event.clientY, dragging: false };
@@ -463,7 +463,7 @@ function ProductTile({ product, selected, onSelect, onWardrobe }: { product: Pro
     if (!start || start.id !== event.pointerId) return;
     if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 8 && !start.dragging) {
       start.dragging = true;
-      setDragging(true);
+      setDragging(true);\n      setDragPoint({ x: event.clientX, y: event.clientY });
     }
   };
   const onPointerUp = (event: React.PointerEvent<HTMLImageElement>) => {
