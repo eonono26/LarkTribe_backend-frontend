@@ -638,6 +638,9 @@ class RunwayPublicListView(views.APIView):
         category = request.query_params.get("category")
         if category in RunwayCollection.Category.values:
             queryset = queryset.filter(category=category)
+        collection_slug = request.query_params.get("collection")
+        if collection_slug:
+            queryset = queryset.filter(slug=collection_slug)
         return Response(RunwayCollectionPublicSerializer(queryset, many=True, context={"request": request}).data)
 
 
