@@ -3,11 +3,12 @@ import dynamic from "next/dynamic";
 import { api, mediaUrl, webpMediaUrl } from "@/lib/api";
 import { sentenceCase } from "@/lib/format";
 import { defaultCategoryImage, DEFAULT_PRODUCT_IMAGE } from "@/lib/default-images";
-import type { Campaign, Department, ProductListItem } from "@/lib/types";
+import type { Campaign, Department, ProductListItem, ShowcaseVideoItem } from "@/lib/types";
 const RackCarousel = dynamic(() => import("@/components/rail/RackCarousel"));
 const ShopTheLook = dynamic(() => import("@/components/rail/ShopTheLook"));
 const ForYouPicks = dynamic(() => import("@/components/ForYouPicks"));
 const NearbyPicks = dynamic(() => import("@/components/NearbyPicks"));
+const VideoShowcase = dynamic(() => import("@/components/VideoShowcase"));
 const ShowroomStage = dynamic(() => import("@/components/ShowroomStage"));
 import HeroCarousel from "@/components/HeroCarousel";
 import EditorialFeature from "@/components/EditorialFeature";
@@ -38,12 +39,13 @@ const PAD = "w-full page-x";
 const arrow = <span className="material-symbols-outlined text-[16px]">arrow_forward</span>;
 
 export default async function HomePage() {
-  let campaigns: Campaign[] = [], editorialCampaigns: Campaign[] = [], departments: Department[] = [], arrivals: ProductListItem[] = [], showroom: ProductListItem[] = [];
+  let campaigns: Campaign[] = [], editorialCampaigns: Campaign[] = [], departments: Department[] = [], arrivals: ProductListItem[] = [], showroom: ProductListItem[] = [], videos: ShowcaseVideoItem[] = [];
   let womenProducts: ProductListItem[] = [], menProducts: ProductListItem[] = [], babyProducts: ProductListItem[] = [], kidsCatalogProducts: ProductListItem[] = [];
   try {
-    const [d, editorialData, womenData, menData, babyData, kidsData] = await Promise.all([
+    const [d, editorialData, videoData, womenData, menData, babyData, kidsData] = await Promise.all([
       api.homeLite(),
       api.campaigns().catch(() => ({ results: [] as Campaign[], count: 0 })),
+      api.showcaseVideos().catch(() => ({ results: [] as ShowcaseVideoItem[] })),
       api.products({ department: "women", page_size: "12" }).catch(() => ({ results: [] as ProductListItem[] })),
       api.products({ department: "men", page_size: "12" }).catch(() => ({ results: [] as ProductListItem[] })),
       api.products({ stage: "baby", page_size: "12" }).catch(() => ({ results: [] as ProductListItem[] })),
@@ -51,6 +53,7 @@ export default async function HomePage() {
     ]);
     campaigns = d.hero_campaigns || [];
     editorialCampaigns = (editorialData.results || []).filter((c) => c.placement === "category_banner" && c.style === "split" && Boolean(c.image)).slice(0, 1);
+    videos = videoData.results || [];
     departments = d.departments || [];
     arrivals = d.new_arrivals || [];
     showroom = (d.showroom_products || []).filter((p) => Boolean(p.model_glb_url || p.model_3d_url || p.ar_assets?.some((asset) => asset.model_glb_url)));
@@ -158,6 +161,19 @@ export default async function HomePage() {
                 <Link href="/shop?sort=-created_at" className="t-label-sm uppercase tracking-widest text-primary hover:underline">Shop all</Link>
               </div>
               <DraggableProductRow products={arrivals} priorityCount={2} label="New in products" />
+            </div>
+          </section>
+        )}
+
+
+        {/* VIDEO SHOWCASE — active admin-managed videos for customer discovery */}
+        {videos.some((item) => item.active && item.video_url) && (
+          <section className="w-full bg-white py-12 md:py-16" id="video-showcase">
+            <div className={PAD}>
+              <div className="mb-5 flex items-end justify-between">
+                <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary">Discover LarkTribe</h2>
+              </div>
+              <VideoShowcase videos={videos} />
             </div>
           </section>
         )}
