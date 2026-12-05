@@ -178,7 +178,7 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
       const centred = Math.round(target.current);
       const activeIndex = ((centred % nRef.current) + nRef.current) % nRef.current;
       const product = turnIndex === activeIndex ? list[activeIndex] : null;
-      if (product) {
+      if (product?.images?.some((image) => image.view === "back")) {
         const startX = e.clientX;
         const startBack = Boolean(ringBack[product.id]);
         let didTurn = false;
@@ -275,6 +275,12 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
   };
 
   const current = list[active];
+  const currentFront = current?.images?.find((image) => image.view === "front" && image.is_primary)
+    || current?.images?.find((image) => image.view === "front")
+    || current?.images?.find((image) => image.is_primary);
+  const currentBack = current?.images?.find((image) => image.view === "back"
+    && (!currentFront?.color || image.color.trim().toLowerCase() === currentFront.color.trim().toLowerCase()))
+    || current?.images?.find((image) => image.view === "back");
   return (
     <div className={`rack rack-${layout} ${ready ? "is-ready" : ""}`} role="region" aria-roledescription="carousel" aria-label={label}>
       {tabs && cats.length > 2 && (
@@ -399,7 +405,7 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
             <div className="rack-ring-actions">
               <div className="rack-ring-view-switch" role="group" aria-label="Garment view">
                 <button type="button" className={!ringBack[current.id] ? "on" : ""} aria-pressed={!ringBack[current.id]} onClick={() => setRingBack((old) => ({ ...old, [current.id]: false }))}>Front</button>
-                <button type="button" className={ringBack[current.id] ? "on" : ""} aria-pressed={!!ringBack[current.id]} disabled={!current.images?.some((image) => image.view === "back" && (!current.images?.find((item) => item.view === "front" && item.is_primary)?.color || image.color.trim().toLowerCase() === (current.images?.find((item) => item.view === "front" && item.is_primary)?.color || "").trim().toLowerCase()))} onClick={() => setRingBack((old) => ({ ...old, [current.id]: true }))}>Back</button>
+                <button type="button" className={ringBack[current.id] ? "on" : ""} aria-pressed={!!ringBack[current.id]} disabled={!currentBack} onClick={() => setRingBack((old) => ({ ...old, [current.id]: true }))}>Back</button>
               </div>
               <button type="button" className="rack-take" onClick={() => setOpen(current)}>Take it off the rail</button>
             </div>
