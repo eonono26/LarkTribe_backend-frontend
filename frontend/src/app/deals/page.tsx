@@ -27,16 +27,16 @@ export default async function DealsPage({
   return (
     <main className="spatial-atelier pb-10">
       {/* Editorial sale hero — red takeover band, matches the homepage promo strip */}
-      <div className="relative overflow-hidden bg-[var(--atelier-primary)] text-white">
+      <div className="relative overflow-hidden bg-[#f7f6f3] text-black">
         <Home3DDecoration />
         <div className="container-shell py-8 sm:py-12">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 backdrop-blur-sm border border-white/25 px-3 py-1 text-[10px] sm:text-xs font-bold uppercase tracking-[0.15em] mb-3">
+          <span className="inline-flex items-center gap-1.5 rounded-none bg-black text-white border border-black px-3 py-1 text-[10px] sm:text-xs font-bold uppercase tracking-[0.15em] mb-3">
             Baby · Kids · Women · Men
           </span>
-          <h1 className="font-display text-3xl sm:text-5xl font-black leading-tight">
+          <h1 className="font-editorial text-3xl sm:text-5xl font-normal leading-tight tracking-tight">
             Sale &amp; Promotions
           </h1>
-          <p className="text-sm sm:text-base text-white/90 mt-2 max-w-md">
+          <p className="text-sm sm:text-base text-stone-600 mt-2 max-w-md">
             {products.length} discounted picks across every department
             {topDiscount > 0 ? ` — up to ${topDiscount}% off.` : "."}
           </p>
