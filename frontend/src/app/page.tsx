@@ -11,6 +11,7 @@ const NearbyPicks = dynamic(() => import("@/components/NearbyPicks"));
 const VideoShowcase = dynamic(() => import("@/components/VideoShowcase"));
 const ShowroomStage = dynamic(() => import("@/components/ShowroomStage"));
 import HeroCarousel from "@/components/HeroCarousel";
+import StoryCircles from "@/components/StoryCircles";
 import DraggableProductRow from "@/components/rail/DraggableProductRow";
 
 export const revalidate = 60;
@@ -126,6 +127,9 @@ export default async function HomePage() {
             </div>
           </div>
         </section>
+
+        {/* STORIES — admin-managed campaign videos presented as quick visual discovery */}
+        <StoryCircles videos={videos} />
 
         {/* THE RAIL — the same clean product-shelf presentation as New In, rendered in real 3D */}
         {railProducts.length > 0 && (
