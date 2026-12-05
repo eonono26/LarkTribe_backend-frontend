@@ -317,7 +317,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
           </div>
           <div className="absolute bottom-6 left-6 z-20 sm:bottom-10 sm:left-10">
             <div className="flex items-baseline gap-3"><span className="text-[9px] uppercase tracking-[.2em]">Look</span><span className="font-serif text-4xl tabular-nums">{String(active+1).padStart(2,"0")}</span><span className="text-xs text-stone-500">/ {String(looks.length||6).padStart(2,"0")}</span></div>
-            <button onClick={()=>setTab("try")} className="mt-2 border-b border-black pb-1 text-[9px] uppercase tracking-[.18em]">Shop this look ↗</button>
+            <button onClick={()=>heroOnly ? window.location.assign("/runway#try-the-look") : setTab("try")} className="mt-2 border-b border-black pb-1 text-[9px] uppercase tracking-[.18em]">Shop this look ↗</button>
           </div>
           <div className="absolute bottom-7 right-6 z-20 flex items-center gap-2 sm:right-10">
             <button onClick={()=>move(-1)} aria-label="Previous look" className="grid h-10 w-10 place-items-center rounded-full border border-black/20 bg-white/70 text-xl">‹</button>
@@ -344,7 +344,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
             </div>
             {!depthRailProducts.length && <div className="grid h-full place-items-center text-xs text-stone-500">{loading?"Loading collection…":"No products available yet."}</div>}
           </div>
-          <div className="z-20 border-t border-[#e0e4e7] px-5 py-4"><button onClick={()=>setTab("try")} className="w-full bg-[#171715] px-5 py-4 text-[9px] uppercase tracking-[.2em] text-white transition hover:bg-[#3a3935]">Shop this complete look</button></div>
+          <div className="z-20 border-t border-[#e0e4e7] px-5 py-4"><button onClick={()=>heroOnly ? window.location.assign("/runway#try-the-look") : setTab("try")} className="w-full bg-[#171715] px-5 py-4 text-[9px] uppercase tracking-[.2em] text-white transition hover:bg-[#3a3935]">Shop this complete look</button></div>
         </aside>
       </section>}
 
