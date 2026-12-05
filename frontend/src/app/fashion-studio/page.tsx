@@ -386,7 +386,7 @@ export default function FashionStudioPage() {
       <div className="mx-auto max-w-[1500px] px-4 sm:px-8">
         {message && <div role="status" className="mx-auto mt-4 max-w-4xl border-b border-black/15 px-2 py-2 text-xs text-stone-700">{message}</div>}
 
-        <section id="outfit-builder" className="grid h-[calc(100svh-150px)] min-h-[640px] grid-rows-[40px_minmax(0,52fr)_minmax(0,48fr)_auto] overflow-hidden bg-[#efeeea] lg:h-[min(860px,calc(100svh-180px))] lg:min-h-[720px] lg:grid-cols-[minmax(280px,.85fr)_minmax(320px,1.1fr)_minmax(250px,.7fr)] lg:grid-rows-1"><div className="col-span-full grid grid-cols-3 border-b border-black/10 bg-[#faf9f6] lg:hidden">
+        <section id="outfit-builder" className={`grid h-[calc(100svh-150px)] min-h-[calc(100svh-150px)] overflow-hidden bg-[#efeeea] ${builderMobileTab==="Shop"?"grid-rows-[40px_minmax(0,52fr)_minmax(0,48fr)_0px]":"grid-rows-[40px_minmax(0,1fr)_0px_0px]"} lg:h-[min(860px,calc(100svh-180px))] lg:min-h-[720px] lg:grid-cols-[minmax(280px,.85fr)_minmax(320px,1.1fr)_minmax(250px,.7fr)] lg:grid-rows-1`}><div className="col-span-full grid grid-cols-3 border-b border-black/10 bg-[#faf9f6] lg:hidden">
             {(["Shop","Style preview","Your look"] as const).map((tab)=><button key={tab} onClick={()=>setBuilderMobileTab(tab)} aria-pressed={builderMobileTab===tab} className={`h-10 text-[9px] uppercase tracking-[.12em] ${builderMobileTab===tab?"border-b-2 border-[#292927] text-[#292927]":"text-stone-400"}`}>{tab}</button>)}
           </div>
           <div className={`order-2 flex min-h-0 max-h-[48svh] flex-col border-b border-black/10 bg-[#faf9f6] lg:order-1 lg:max-h-none lg:border-b-0 lg:border-r ${builderMobileTab==="Shop"?"":"hidden lg:flex"}`}>
@@ -402,9 +402,9 @@ export default function FashionStudioPage() {
               </div>}
 
             </div>
-            <div className="grid min-h-0 flex-1 grid-cols-2 gap-3 overflow-y-auto px-4 pb-5 sm:px-5 lg:content-start">
+            <div className="flex min-h-0 flex-1 gap-3 overflow-x-auto overflow-y-hidden px-4 pb-5 sm:px-5 lg:grid lg:grid-cols-2 lg:overflow-x-hidden lg:overflow-y-auto lg:content-start">
               {collectionLoading ? Array.from({length:8},(_,i)=><div key={i} className="aspect-[3/4] animate-pulse bg-[#e8e5df]"/>) :
-                builderProducts.map((product)=><div key={product.id} className="min-w-[148px] lg:min-w-0"><ProductTile key={product.id} product={product} selected={selected.some((item)=>item.id===product.id)} onSelect={()=>toggleProduct(product)} onWardrobe={()=>addWardrobe(product)} saved={wardrobe.some((entry)=>entry.product_id===Number(product.id))} onDragState={(active,point)=>dragState(product,active,point)} onDrop={(dropped)=>{toggleProduct(dropped);setBuilderMobileTab("Style preview");}}/></div>)}
+                builderProducts.map((product)=><div key={product.id} className="w-[148px] shrink-0 lg:w-auto lg:min-w-0"><ProductTile key={product.id} product={product} selected={selected.some((item)=>item.id===product.id)} onSelect={()=>toggleProduct(product)} onWardrobe={()=>addWardrobe(product)} saved={wardrobe.some((entry)=>entry.product_id===Number(product.id))} onDragState={(active,point)=>dragState(product,active,point)} onDrop={(dropped)=>{toggleProduct(dropped);setBuilderMobileTab("Style preview");}}/></div>)}
               {!collectionLoading && !builderProducts.length && <p className="col-span-2 py-12 text-center text-xs text-stone-500">No matching pieces.</p>}
             </div>
           </div>
@@ -577,7 +577,7 @@ export default function FashionStudioPage() {
   );
 }
 
-function ProductTile({ product, selected, onSelect, onWardrobe, onDragState }: { product: ProductListItem; selected: boolean; onSelect: () => void; onWardrobe: () => void; onDragState?: (active: boolean, point?: { x: number; y: number }) => void }) {
+function ProductTile({ product, selected, onSelect, onWardrobe, onDragState, onDrop, saved = false }: { product: ProductListItem; selected: boolean; onSelect: () => void; onWardrobe: () => void; onDragState?: (active: boolean, point?: { x: number; y: number }) => void; onDrop?: (product: ProductListItem) => void; saved?: boolean }) {
   const pointer = useRef<{ id: number; x: number; y: number; dragging: boolean } | null>(null);
   const suppressClick = useRef(false);
   const [dragging, setDragging] = useState(false);
@@ -603,7 +603,7 @@ function ProductTile({ product, selected, onSelect, onWardrobe, onDragState }: {
     if (!start || start.id !== event.pointerId) return;
     if (start.dragging) {
       const target = document.elementFromPoint(event.clientX, event.clientY);
-      if (target?.closest("[data-outfit-dropzone]") && !selected) onSelect();
+      if (target?.closest("[data-outfit-dropzone]") && !selected) { if (onDrop) onDrop(product); else onSelect(); }
       suppressClick.current = true;
       window.setTimeout(() => { suppressClick.current = false; }, 0);
     }
@@ -635,7 +635,7 @@ function ProductTile({ product, selected, onSelect, onWardrobe, onDragState }: {
         /> : <div className="aspect-[3/4]" />}
       </Link>
       <button onClick={onSelect} aria-label={selected ? "Remove from look" : "Add to look"} className={`absolute bottom-3 right-3 grid h-10 w-10 place-items-center rounded-full text-xl shadow-sm transition ${selected ? "bg-black text-white" : "bg-[#f5f2ec] text-black hover:bg-black hover:text-white"}`}>{selected ? "✓" : "+"}</button>
-      <button onClick={onWardrobe} aria-label="Save to wardrobe" className="absolute left-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-[#f5f2ec]/90 text-base backdrop-blur-sm transition hover:bg-white">♡</button>
+      <button onClick={onWardrobe} aria-label={saved?"Remove from saved pieces":"Save to wardrobe"} aria-pressed={saved} className={`absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-[#f5f2ec]/90 text-base backdrop-blur-sm transition hover:bg-white ${saved?"text-rose-600":"text-[#292927]"}`}>{saved?"♥":"♡"}</button>
     </div>
     <div className="flex items-start justify-between gap-2 pt-2"><p className="line-clamp-1 text-[9px] uppercase tracking-[.1em]">{product.name}</p><p className="shrink-0 text-[10px] text-stone-600">KES {product.price}</p></div>
     {dragging && <img src={product.image_url || ""} alt="" aria-hidden="true" className="pointer-events-none fixed z-[9999] h-28 w-20 -translate-x-1/2 -translate-y-1/2 rotate-3 object-contain drop-shadow-2xl" style={{ left: dragPoint.x, top: dragPoint.y }} />}
