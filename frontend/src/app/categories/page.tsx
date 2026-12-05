@@ -178,9 +178,9 @@ export default async function CategoriesPage() {
   );
 
   return (
-    <main className="min-h-screen bg-white font-sans text-black">
-      <div className="container-shell py-12">
-        <h1 className="mb-10 font-editorial text-4xl">
+    <main className="spatial-atelier min-h-screen bg-white font-sans text-black">
+      <div className="page-shell py-10 lg:py-16">
+        <h1 className="mb-8 font-editorial text-4xl sm:text-5xl tracking-tight uppercase">
           Collections
         </h1>
 
