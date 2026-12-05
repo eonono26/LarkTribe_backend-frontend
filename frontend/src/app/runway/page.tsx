@@ -34,6 +34,8 @@ export default function RunwayPage() {
   const [notice,setNotice] = useState("");
   const [bundleQueue,setBundleQueue] = useState<ProductListItem[]>([]);
   const [outerIndex,setOuterIndex] = useState(0);
+  const [outerHover,setOuterHover] = useState(false);
+  const outerDragRef = useRef<{x:number;y:number}|null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{x:number;start:number;pointer:number}|null>(null);
   const wheelTargetRef = useRef(0);
@@ -86,10 +88,10 @@ export default function RunwayPage() {
   },[playing,tab,looks.length,move]);
 
   useEffect(()=>{
-    if(!playing || tab!=="outerwear" || outerwear.length<2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    if(!playing || outerHover || tab!=="outerwear" || outerwear.length<2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
     const timer=window.setInterval(()=>setOuterIndex(i=>(i+1)%outerwear.length),3200);
     return ()=>window.clearInterval(timer);
-  },[playing,tab,outerwear.length]);
+  },[playing,outerHover,tab,outerwear.length]);
 
   const openProduct = async (product:ProductListItem)=>{
     setBusy(true);setNotice("");
@@ -253,23 +255,50 @@ export default function RunwayPage() {
         <div className="mt-5 flex flex-wrap justify-center gap-2">{looks.map((_,i)=><button key={i} onClick={()=>setActive(i)} aria-label={`Look ${i+1}`} className={`h-[3px] transition-all ${i===active?"w-12 bg-black":"w-5 bg-stone-300"}`}/>)}</div>
       </section>}
 
-      {tab==="outerwear" && <section id="outerwear" className="py-8 sm:py-12">
-        <div className="mb-8"><p className="text-[9px] uppercase tracking-[.22em] text-stone-500">Runway / 03</p><h2 className="mt-2 font-serif text-4xl sm:text-5xl">The Outerwear Edit.</h2><p className="mt-2 max-w-xl text-xs leading-6 text-stone-500">Explore each layer. The next piece moves into focus while the product story updates alongside it.</p></div>
-        <div className="grid min-h-[620px] overflow-hidden bg-[#f2f3f1] lg:grid-cols-[1fr_390px]">
-          <div className="relative flex min-h-[470px] items-center justify-center overflow-hidden" onWheel={(e)=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX))setOuterIndex(i=>(i+(e.deltaY>0?1:-1)+Math.max(outerwear.length,1))%Math.max(outerwear.length,1));}}>
-            {outerProduct && <div key={outerProduct.id} className="outerwear-reveal flex h-full w-full items-center justify-center p-8 sm:p-14"><img src={photo(outerProduct)} alt={outerProduct.name} className="max-h-[540px] w-full object-contain"/></div>}
-            <div className="absolute bottom-6 left-6 text-[9px] uppercase tracking-[.18em] text-stone-500">LarkTribe · Outerwear</div>
-            <div className="absolute bottom-5 right-5 flex gap-2"><button onClick={()=>setOuterIndex(i=>(i-1+Math.max(outerwear.length,1))%Math.max(outerwear.length,1))} aria-label="Previous outerwear piece" className="h-11 w-11 border border-black/20 bg-white/80">←</button><button onClick={()=>setPlaying(v=>!v)} aria-label={playing?"Pause outerwear autoplay":"Play outerwear autoplay"} className="h-11 w-11 border border-black/20 bg-white/80 text-xs">{playing?"Ⅱ":"▶"}</button><button onClick={()=>setOuterIndex(i=>(i+1)%Math.max(outerwear.length,1))} aria-label="Next outerwear piece" className="h-11 w-11 border border-black/20 bg-white/80">→</button></div>
+      {tab==="outerwear" && <section id="outerwear" className="relative grid min-h-[calc(100svh-160px)] overflow-hidden bg-[#DEE4E8] text-[#18222D] lg:grid-cols-[minmax(260px,.85fr)_minmax(420px,1.2fr)_minmax(210px,.65fr)]" onMouseEnter={()=>setOuterHover(true)} onMouseLeave={()=>setOuterHover(false)}>
+        <div className="relative z-10 flex flex-col justify-center px-6 py-12 sm:px-10 lg:py-0">
+          <p className="text-[9px] uppercase tracking-[.24em] text-[#56616A]">LarkTribe · Outerwear</p>
+          <div className="mt-5 min-h-[132px] overflow-hidden">
+            <h2 key={outerProduct?.id||"outerwear"} className="outerwear-title font-sans text-4xl font-normal leading-[1.04] tracking-[-.04em] sm:text-5xl">{outerProduct?.name||"The outerwear edit"}</h2>
+            {outerProduct && <p key={"price-"+outerProduct.id} className="outerwear-price mt-3 text-lg tracking-tight">{money(outerProduct.price)}</p>}
           </div>
-          <aside className="flex flex-col bg-white p-6 sm:p-8">
-            <p className="text-[9px] uppercase tracking-[.2em] text-stone-500">Selected piece · {String(outerIndex+1).padStart(2,"0")}/{String(outerwear.length||0).padStart(2,"0")}</p>
-            <div className="mt-6 min-h-[100px]"><h3 className="font-serif text-3xl">{outerProduct?.name||"Outerwear collection"}</h3>{outerProduct&&<p className="mt-3 text-sm">{money(outerProduct.price)}</p>}</div>
-            <div className="mt-5 grid grid-cols-4 gap-2">{outerwear.map((p,i)=><button key={p.id} onClick={()=>setOuterIndex(i)} className={`aspect-[3/4] border p-1 ${i===outerIndex?"border-black":"border-transparent bg-[#f5f4f1]"}`}><img src={photo(p)} alt={p.name} className="h-full w-full object-contain"/></button>)}</div>
-            <div className="mt-auto pt-8"><button disabled={!outerProduct} onClick={()=>outerProduct&&openProduct(outerProduct)} className="w-full bg-[#171715] px-5 py-4 text-[9px] uppercase tracking-[.18em] text-white disabled:opacity-40">Shop this piece</button><p className="mt-3 text-[9px] leading-5 text-stone-500">Product imagery is from the live LarkTribe catalogue. Availability and size options are checked before adding to your bag.</p></div>
-          </aside>
+          <button disabled={!outerProduct} onClick={()=>outerProduct&&openProduct(outerProduct)} className="mt-7 inline-flex h-11 w-fit items-center gap-4 border border-[#18222D] px-5 text-[10px] uppercase tracking-[.12em] transition hover:bg-[#18222D] hover:text-white disabled:opacity-40">Shop now <span aria-hidden>→</span></button>
+        </div>
+
+        <div className="relative flex min-h-[480px] items-center justify-center overflow-hidden px-4 py-8 sm:min-h-[620px] lg:min-h-[calc(100svh-160px)]" onWheel={(e)=>{e.preventDefault();setOuterIndex(i=>wrap(i+(e.deltaY+e.deltaX>0?1:-1),Math.max(outerwear.length,1)));}} onPointerDown={(e)=>{outerDragRef.current={x:e.clientX,y:e.clientY};}} onPointerUp={(e)=>{const d=outerDragRef.current;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.max(Math.abs(dx),Math.abs(dy))>40)setOuterIndex(i=>wrap(i+((Math.abs(dx)>Math.abs(dy)?dx<0:dy<0)?1:-1),Math.max(outerwear.length,1)));outerDragRef.current=null;}}>
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_82%,rgba(255,255,255,.72),transparent_54%)]"/>
+          {outerProduct && <img key={outerProduct.id} src={photo(outerProduct)} alt={outerProduct.name} draggable={false} className="outerwear-reveal relative z-10 max-h-[68vh] w-full max-w-[680px] select-none object-contain drop-shadow-[0_24px_38px_rgba(24,34,45,.13)]" />}
+          <div className="absolute bottom-8 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2">
+            {outerwear.map((p,i)=><button key={p.id} onClick={()=>setOuterIndex(i)} aria-label={"Show "+p.name} aria-current={i===outerIndex?"true":undefined} className={`h-[3px] rounded-full transition-all duration-300 ${i===outerIndex?"w-8 bg-[#18222D]":"w-3 bg-[#18222D]/25"}`}/>)}
+          </div>
+        </div>
+
+        <div className="relative z-10 flex flex-row gap-3 overflow-x-auto border-t border-[#18222D]/10 bg-[#F5F7F8]/70 p-4 lg:flex-col lg:justify-center lg:gap-5 lg:overflow-visible lg:border-l lg:border-t-0 lg:p-5">
+          {outerwear.map((p,i)=>{
+            if(i===outerIndex)return null;
+            const slot=wrap(i-outerIndex,outerwear.length);
+            return <button key={p.id} onClick={()=>setOuterIndex(i)} className="group relative flex min-w-[104px] flex-1 flex-col items-center justify-center gap-2 text-center lg:min-w-0">
+              <img src={photo(p)} alt={p.name} loading="lazy" className="h-28 w-full object-contain transition-transform duration-500 group-hover:scale-105 lg:h-[min(26vh,210px)]"/>
+              <span className="text-[9px] uppercase tracking-[.12em] text-[#56616A]">{p.name}</span>
+              <span className="text-[10px]">{money(p.price)}</span>
+              <span className="sr-only">Next rail position {slot}</span>
+            </button>;
+          })}
+        </div>
+
+        <div className="z-20 flex flex-wrap items-center justify-between gap-3 border-t border-[#18222D]/10 bg-[#F5F7F8] px-4 py-3 sm:px-6 lg:col-span-3 lg:px-8">
+          {outerProduct ? <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
+            <img src={photo(outerProduct)} alt="" className="h-12 w-12 shrink-0 object-contain"/>
+            <div className="min-w-0"><p className="truncate text-[10px] font-medium uppercase tracking-[.1em]">{outerProduct.name}</p><p className="mt-1 text-[10px] text-[#56616A]">{outerProduct.category_name} · {money(outerProduct.price)}</p></div>
+          </div> : <span className="text-xs text-[#56616A]">{loading?"Loading collection…":"No outerwear pieces available."}</span>}
+          <div className="flex items-center gap-1 sm:gap-2">
+            <button onClick={()=>setOuterIndex(i=>wrap(i-1,Math.max(outerwear.length,1)))} aria-label="Previous outerwear" className="grid h-10 w-10 place-items-center text-lg hover:bg-[#18222D]/5">←</button>
+            <button onClick={()=>setPlaying(v=>!v)} aria-label={playing?"Pause outerwear autoplay":"Play outerwear autoplay"} aria-pressed={!playing} className="grid h-10 w-10 place-items-center text-xs hover:bg-[#18222D]/5">{playing?"Ⅱ":"▶"}</button>
+            <button onClick={()=>setOuterIndex(i=>wrap(i+1,Math.max(outerwear.length,1)))} aria-label="Next outerwear" className="grid h-10 w-10 place-items-center text-lg hover:bg-[#18222D]/5">→</button>
+            <button disabled={!outerProduct} onClick={()=>outerProduct&&openProduct(outerProduct)} className="ml-2 h-10 bg-[#18222D] px-5 text-[9px] uppercase tracking-[.14em] text-white transition hover:bg-[#344250] disabled:opacity-40">Add to bag</button>
+          </div>
         </div>
       </section>}
-
       <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#e9e6df] py-6 text-[9px] uppercase tracking-[.15em] text-stone-500"><span>Designed to discover · LarkTribe</span><Link href="/fashion-studio" className="text-black underline">Open the outfit builder</Link><Link href="/shop" className="text-black underline">Shop all</Link></div>
       {notice && <p role="status" className="pb-4 text-center text-xs text-stone-600">{notice}</p>}
     </div>
@@ -284,7 +313,7 @@ export default function RunwayPage() {
       </div>
     </div>}
     <style jsx>{`
-      .outerwear-reveal { animation: outerwear-enter 1.2s cubic-bezier(.22,.9,.3,1) both; }
+      .outerwear-reveal { animation: outerwear-enter 1.2s cubic-bezier(.22,.9,.3,1) both; }\n      .outerwear-title { animation: outerwear-title-in .65s cubic-bezier(.22,.61,.36,1) both; }\n      .outerwear-price { animation: outerwear-title-in .7s cubic-bezier(.22,.61,.36,1) both; }\n      @keyframes outerwear-title-in { from { opacity:0; transform:translateY(105%); } to { opacity:1; transform:translateY(0); } }
       @keyframes outerwear-enter { from { opacity:0; transform:translate(28vw,-8vh) scale(.32) rotate(3deg); filter:blur(8px); } 65% { opacity:1; transform:translate(0,0) scale(1.04) rotate(0); filter:blur(0); } to { opacity:1; transform:translate(0,0) scale(1); filter:blur(0); } }
       @media (prefers-reduced-motion: reduce) { .outerwear-reveal { animation:none; } }
     `}</style>
