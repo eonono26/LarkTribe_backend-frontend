@@ -955,7 +955,7 @@ button, a, input, select, textarea { min-width:0; }
 
 /* LarkTribe editorial homepage — scoped below the approved global header. */
 .lt-home { color:#171714; }
-.lt-home .spatial-category-section { padding-block:clamp(2.5rem,5vw,5rem); }
+.lt-home .spatial-category-section { padding-top:0; padding-bottom:clamp(2.5rem,5vw,5rem); }
 .lt-home .spatial-category-section .grid { gap:clamp(.65rem,1.2vw,1.15rem); }
 .lt-home .spatial-category-section a { aspect-ratio:4/5; background:#efeee9; }
 .lt-home .spatial-category-section a > div:last-child { padding:clamp(.85rem,1.7vw,1.5rem); }
