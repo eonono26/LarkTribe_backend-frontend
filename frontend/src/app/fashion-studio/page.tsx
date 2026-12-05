@@ -20,6 +20,7 @@ export default function FashionStudioPage() {
   const [collectionProducts, setCollectionProducts] = useState<ProductListItem[]>([]);
   const [collectionLoading, setCollectionLoading] = useState(true);
   const [builderCategory, setBuilderCategory] = useState("All");
+  const [builderVendor, setBuilderVendor] = useState("All");
   const [builderSearch, setBuilderSearch] = useState("");
   const [draggingPiece, setDraggingPiece] = useState<ProductListItem | null>(null);
   const [dropActive, setDropActive] = useState(false);
@@ -53,7 +54,7 @@ export default function FashionStudioPage() {
       || (builderCategory === "Shoes" && /shoe|sneaker|boot|sandal|heel|loafer/.test(categoryText))
       || (builderCategory === "Bags" && /bag|purse|handbag|backpack/.test(categoryText));
     const searchMatch = !builderSearch.trim() || (product.name + " " + product.category_name + " " + product.vendor_name).toLowerCase().includes(builderSearch.toLowerCase());
-    return categoryMatch && searchMatch;
+    const vendorMatch = builderVendor === "All" || product.vendor_name === builderVendor;\n    return categoryMatch && searchMatch && vendorMatch;
   });
   const outfitTotal = selected.reduce((total, product) => total + Number(product.price || 0), 0);
   const dragState = (product: ProductListItem, active: boolean, point?: { x: number; y: number }) => {
@@ -371,6 +372,11 @@ export default function FashionStudioPage() {
               <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
                 {["All","Tops","Bottoms","Shoes","Bags"].map((category)=> <button key={category} onClick={()=>setBuilderCategory(category)} className={`shrink-0 border px-3 py-2 text-[9px] uppercase tracking-[.12em] transition ${builderCategory===category?"border-[#292927] bg-[#292927] text-white":"border-black/15 text-[#72726c]"}`}>{category}</button>)}
               </div>
+              {builderVendors.length>0 && <div className="mt-3 flex items-center gap-2 overflow-x-auto pb-1">
+                <button onClick={()=>setBuilderVendor("All")} className={`shrink-0 text-[8px] uppercase tracking-[.12em] underline underline-offset-4 ${builderVendor==="All"?"text-[#292927]":"text-stone-400"}`}>All brands</button>
+                {builderVendors.map((vendor)=><button key={vendor} onClick={()=>setBuilderVendor(vendor)} className={`shrink-0 text-[8px] uppercase tracking-[.12em] ${builderVendor===vendor?"text-[#292927] underline underline-offset-4":"text-stone-400"}`}>{vendor}</button>)}
+              </div>}
+
             </div>
             <div className="grid min-h-0 flex-1 grid-cols-2 gap-3 overflow-y-auto px-4 pb-5 sm:px-5 lg:content-start">
               {collectionLoading ? Array.from({length:8},(_,i)=><div key={i} className="aspect-[3/4] animate-pulse bg-[#e8e5df]"/>) :
