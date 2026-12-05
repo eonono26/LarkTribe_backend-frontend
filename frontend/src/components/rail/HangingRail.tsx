@@ -16,16 +16,23 @@ type RailPiece = {
 
 function makePiece(product: ProductListItem): RailPiece | null {
   const images = product.images || [];
-  const frontImage = images.find((image) => image.view === "front" && !image.color)
+  // The catalogue photos for this rail are FRONT + BACK. Match the two
+  // views within the same colour so hovering always reveals the real front.
+  const frontImage = images.find((image) => image.view === "front" && image.is_primary)
+    || images.find((image) => image.view === "front" && !image.color)
     || images.find((image) => image.view === "front");
-  const sideImage = frontImage ? images.find((image) => image.view === "side" && image.color === frontImage.color) : undefined;
+  const colour = (frontImage?.color || "").trim().toLocaleLowerCase();
+  const backImage = images.find((image) =>
+    image.view === "back" && (image.color || "").trim().toLocaleLowerCase() === colour
+  ) || images.find((image) => image.view === "back" && !image.color)
+    || images.find((image) => image.view === "back");
   const fallback = leadImage(product);
   const front = abs(frontImage?.image) || fallback;
   if (!front) return null;
   return {
     product,
     front,
-    side: sideImage ? abs(sideImage.image) : null,
+    side: backImage ? abs(backImage.image) : null,
   };
 }
 
@@ -113,7 +120,7 @@ export default function HangingRail({ products }: { products: ProductListItem[] 
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={side || front}
-                  alt={`${product.name} side view`}
+                  alt={`${product.name} back view`}
                   loading="lazy"
                   decoding="async"
                   className={`absolute inset-0 h-full w-full object-contain object-top transition-[opacity,transform] duration-500 ease-out ${side && !active ? "opacity-100" : "opacity-0"} ${active ? "scale-[1.015]" : ""}`}
