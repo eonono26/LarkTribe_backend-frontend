@@ -54,7 +54,7 @@ export const api = {
 
   homeLite: () => request<{ hero_campaigns: Campaign[]; departments: Department[]; new_arrivals: ProductListItem[]; showroom_products?: ProductListItem[] }>('/catalog/home/?lite=1'),
   home: () => request<{ hero_campaigns: Campaign[]; departments: Department[]; age_groups: AgeGroup[]; new_arrivals: ProductListItem[]; showroom_products?: ProductListItem[]; categories: Category[] }>('/catalog/home/'),
-  runwayCollections: (category?: string) => request<RunwayCollection>("/fashion-studio/runway/collections/" + (category ? "?category=" + encodeURIComponent(category) : "")),
+  runwayCollections: (category?: string) => request<RunwayCollection[]>("/fashion-studio/runway/collections/" + (category ? "?category=" + encodeURIComponent(category) : "")),
   
   auth: {
     // Register new user
