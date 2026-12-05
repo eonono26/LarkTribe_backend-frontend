@@ -34,6 +34,7 @@ export default function RunwayPage() {
   const [notice,setNotice] = useState("");
   const [bundleQueue,setBundleQueue] = useState<ProductListItem[]>([]);
   const [hotPiece,setHotPiece] = useState<number | null>(null);
+  const [lookPopup,setLookPopup] = useState(false);
   const [outerIndex,setOuterIndex] = useState(0);
   const [outerHover,setOuterHover] = useState(false);
   const outerDragRef = useRef<{x:number;y:number}|null>(null);
@@ -268,7 +269,7 @@ export default function RunwayPage() {
                 <button onClick={()=>setPlaying(v=>!v)} aria-label={playing?"Pause runway":"Play runway"} className="grid h-10 w-10 place-items-center border border-black/20 bg-white/90 text-xs">{playing?"Ⅱ":"▶"}</button>
                 <button onClick={()=>move(1)} aria-label="Next look" className="grid h-10 w-10 place-items-center border border-black/20 bg-white/90">→</button>
               </div>
-              <span className="text-[9px] uppercase tracking-[.16em] text-stone-500">{String(active+1).padStart(2,"0")} / 06</span>
+              <div className="flex items-center gap-3"><button onClick={()=>setLookPopup(true)} aria-label="Open full look" className="grid h-10 w-10 place-items-center border border-black/20 bg-white/90 text-sm">↗</button><span className="text-[9px] uppercase tracking-[.16em] text-stone-500">{String(active+1).padStart(2,"0")} / 06</span></div>
             </div>
             {activeLook.map((p,i)=>{
               const pins=[{left:"50%",top:"30%"},{left:"50%",top:"54%"},{left:"50%",top:"78%"}];
@@ -338,6 +339,22 @@ export default function RunwayPage() {
       {notice && <p role="status" className="pb-4 text-center text-xs text-stone-600">{notice}</p>}
     </div>
 
+    {lookPopup && <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/55 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label={"Look "+String(active+1)+" details"} onMouseDown={(e)=>{if(e.target===e.currentTarget)setLookPopup(false);}}>
+      <div className="grid max-h-[92svh] w-full max-w-6xl overflow-hidden bg-white lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="relative flex min-h-[420px] items-center justify-center overflow-hidden bg-[#f0f2f2] p-5 sm:min-h-[620px]">
+          {lookPhotos[active] && <img src={lookPhotos[active]} alt={lookNames[active]} className="max-h-[76vh] w-full object-contain"/>}
+          {activeLook.map((p,i)=>{
+            const pins=[{left:"50%",top:"28%"},{left:"50%",top:"53%"},{left:"50%",top:"78%"}];
+            return <button key={p.id} onClick={()=>{setHotPiece(i);setLookPopup(false);}} aria-label={"View "+p.name} className="absolute grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white bg-white/90 text-xs shadow-lg" style={pins[i]||pins[0]}>{i+1}</button>;
+          })}
+        </div>
+        <aside className="flex min-h-0 flex-col overflow-y-auto">
+          <div className="flex items-center justify-between border-b border-black/10 px-5 py-4"><div><p className="text-[9px] uppercase tracking-[.16em] text-stone-500">LarkTribe · {String(active+1).padStart(2,"0")}</p><h3 className="mt-1 font-serif text-2xl">{lookNames[active]}</h3></div><button onClick={()=>setLookPopup(false)} aria-label="Close look" className="grid h-10 w-10 place-items-center text-2xl">×</button></div>
+          <div className="divide-y divide-black/10 px-5">{activeLook.map((p,i)=><button key={p.id} onClick={()=>{setLookPopup(false);openProduct(p);}} className="flex w-full items-center gap-3 py-4 text-left"><img src={photo(p)} alt="" className="h-20 w-16 bg-[#f4f3ef] object-contain"/><span className="min-w-0 flex-1"><span className="block truncate text-[10px] uppercase tracking-[.08em]">{p.name}</span><span className="mt-2 block text-xs text-stone-500">{money(p.price)}</span></span><span className="text-xl">+</span></button>)}</div>
+          <div className="mt-auto border-t border-black/10 p-5"><div className="mb-3 flex justify-between text-xs"><span>Complete look</span><span>{money(activeLook.reduce((sum,p)=>sum+Number(p.price||0),0))}</span></div><button onClick={()=>{setLookPopup(false);startBundle();}} className="h-12 w-full bg-[#171715] text-[9px] uppercase tracking-[.16em] text-white">Add full look</button></div>
+        </aside>
+      </div>
+    </div>}
     {detail && <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/45 p-0 sm:items-center sm:p-5" role="dialog" aria-modal="true" aria-label={detail.name} onMouseDown={e=>{if(e.target===e.currentTarget)setDetail(null);}}>
       <div className="grid max-h-[92svh] w-full max-w-3xl grid-cols-1 overflow-y-auto bg-white sm:grid-cols-2">
         <div className="flex min-h-[300px] items-center justify-center bg-[#f4f3ef] p-6"><img src={detail.image_url||detail.images?.[0]?.image||""} alt={detail.name} className="max-h-[440px] w-full object-contain"/></div>
