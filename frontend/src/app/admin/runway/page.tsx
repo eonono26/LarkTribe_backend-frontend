@@ -177,7 +177,7 @@ export default function RunwayAdminPage() {
                       <Stack spacing={1.5}>
                         {group.items.map((item) => (
                           <Box key={item.id} onClick={() => { setSelected(item); }} sx={{ display: 'flex', gap: 1.5, alignItems: 'center', p: 1, borderRadius: 1, cursor: 'pointer', bgcolor: selected?.id === item.id ? 'action.selected' : 'transparent', '&:hover': { bgcolor: 'action.hover' } }}>
-                            {item.cover_image_url ? <Box component="img" src={item.cover_image_url} sx={{ width: 64, height: 76, objectFit: 'cover', borderRadius: 1 }} /> : <Box sx={{ width: 64, height: 76, bgcolor: 'action.hover', display: 'grid', placeItems: 'center', borderRadius: 1 }}><Iconify icon="solar:gallery-add-bold-duotone" /></Box>}
+                            {item.cover_image_url ? <Box component="img" src={item.cover_image_url} sx={{ width: 64, height: 76, objectFit: 'cover', borderRadius: 1 }} /> : <Box sx={{ width: 64, height: 76, bgcolor: 'action.hover', display: 'grid', placeItems: 'center', borderRadius: 1 }}><Iconify icon="solar:widget-5-bold-duotone" /></Box>}
                             <Box sx={{ flex: 1, minWidth: 0 }}>
                               <Typography variant="subtitle2" noWrap>{item.title}</Typography>
                               <Typography variant="caption" color="text.secondary">{item.look_count || 0} looks · Order {item.sort_order}</Typography>
@@ -236,7 +236,7 @@ export default function RunwayAdminPage() {
             <TextField label="URL slug" value={collectionForm.slug} onChange={(e) => setCollectionForm((f) => ({ ...f, slug: e.target.value }))} helperText="Leave blank only if the backend generates it." />
             <TextField label="Short subtitle" value={collectionForm.subtitle} onChange={(e) => setCollectionForm((f) => ({ ...f, subtitle: e.target.value }))} />
             <TextField label="Description" multiline minRows={2} value={collectionForm.description} onChange={(e) => setCollectionForm((f) => ({ ...f, description: e.target.value }))} />
-            <Button component="label" variant="outlined" startIcon={<Iconify icon="solar:upload-bold" />}> {cover ? cover.name : 'Upload cover image'} <input hidden type="file" accept="image/*" onChange={(e) => setCover(e.target.files?.[0] || null)} /></Button>
+            <Button component="label" variant="outlined" startIcon={<Iconify icon="mingcute:add-line" />}> {cover ? cover.name : 'Upload cover image'} <input hidden type="file" accept="image/*" onChange={(e) => setCover(e.target.files?.[0] || null)} /></Button>
             {selected?.cover_image_url && !cover && <Box component="img" src={selected.cover_image_url} sx={{ width: 100, height: 120, objectFit: 'cover' }} />}
             <TextField type="number" label="Display order" value={collectionForm.sort_order} onChange={(e) => setCollectionForm((f) => ({ ...f, sort_order: e.target.value }))} />
             <FormControlLabel control={<Switch checked={collectionForm.is_published} onChange={(e) => setCollectionForm((f) => ({ ...f, is_published: e.target.checked }))} />} label="Published on customer website" />
@@ -253,7 +253,7 @@ export default function RunwayAdminPage() {
           <Stack spacing={2} sx={{ pt: 1 }}>
             <TextField label="Look title" value={lookForm.title} onChange={(e) => setLookForm((f) => ({ ...f, title: e.target.value }))} placeholder="Look 01" />
             <TextField label="Image alt text" value={lookForm.alt_text} onChange={(e) => setLookForm((f) => ({ ...f, alt_text: e.target.value }))} />
-            <Button component="label" variant="outlined" startIcon={<Iconify icon="solar:upload-bold" />}>{lookImage ? lookImage.name : editingLook ? 'Replace model image' : 'Upload model image'}<input hidden type="file" accept="image/*" onChange={(e) => setLookImage(e.target.files?.[0] || null)} /></Button>
+            <Button component="label" variant="outlined" startIcon={<Iconify icon="mingcute:add-line" />}>{lookImage ? lookImage.name : editingLook ? 'Replace model image' : 'Upload model image'}<input hidden type="file" accept="image/*" onChange={(e) => setLookImage(e.target.files?.[0] || null)} /></Button>
             {editingLook?.image_url && !lookImage && <Box component="img" src={editingLook.image_url} sx={{ width: 130, height: 170, objectFit: 'cover', borderRadius: 1 }} />}
             <TextField type="number" label="Display order" value={lookForm.sort_order} onChange={(e) => setLookForm((f) => ({ ...f, sort_order: e.target.value }))} />
             <Autocomplete multiple options={products} value={lookProducts} onChange={(_, value) => setLookProducts(value)} getOptionLabel={(p) => `${p.name}${p.sku ? ` · ${p.sku}` : ''}`} isOptionEqualToValue={(a, b) => a.id === b.id} renderInput={(params) => <TextField {...params} label="Link catalogue products" placeholder="Search products" helperText="These products appear beside this runway look and power Shop the Look." />} />
