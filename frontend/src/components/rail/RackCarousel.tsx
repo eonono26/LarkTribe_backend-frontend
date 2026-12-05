@@ -7,6 +7,7 @@ import { sentenceCase } from "@/lib/format";
 import type { ProductListItem } from "@/lib/types";
 import { abs, leadImage } from "./media";
 import ModelViewer from "@/components/ModelViewer";
+import ColorSwatch from "@/components/ColorSwatch";
 
 // The take-off panel (sizes, flip, add to bag) only loads when someone opens a piece.
 const TakeOffPanel = dynamic(() => import("./TakeOffPanel"), { ssr: false });
@@ -60,6 +61,7 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
   const [touched, setTouched] = useState(false);
   const [ready, setReady] = useState(false);
   const [ringBack, setRingBack] = useState<Record<string, boolean>>({});
+  const [ringColor, setRingColor] = useState<Record<string, string>>({});
 
 
   const cats = useMemo(() => {
@@ -275,12 +277,8 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
   };
 
   const current = list[active];
-  const currentFront = current?.images?.find((image) => image.view === "front" && image.is_primary)
-    || current?.images?.find((image) => image.view === "front")
-    || current?.images?.find((image) => image.is_primary);
-  const currentBack = current?.images?.find((image) => image.view === "back"
-    && (!currentFront?.color || image.color.trim().toLowerCase() === currentFront.color.trim().toLowerCase()))
-    || current?.images?.find((image) => image.view === "back");
+  const currentColor = current ? (ringColor[current.id] || current.colors?.[0] || "") : "";
+  const { back: currentBack } = current ? ringViews(current, currentColor) : { front: undefined, back: undefined };
   return (
     <div className={`rack rack-${layout} ${ready ? "is-ready" : ""}`} role="region" aria-roledescription="carousel" aria-label={label}>
       {tabs && cats.length > 2 && (
@@ -318,12 +316,8 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
             const poster = leadImage(p);
             const src = layout === "rail" ? null : poster;
             const usdzUrl = p.model_usdz_url || p.model_3d_ios_url || p.ar_assets?.find((asset) => asset.model_usdz_url)?.model_usdz_url || null;
-            const frontShot = p.images?.find((image) => image.view === "front" && image.is_primary)
-              || p.images?.find((image) => image.view === "front")
-              || p.images?.find((image) => image.is_primary);
-            const backShot = p.images?.find((image) => image.view === "back"
-              && (!frontShot?.color || image.color?.trim().toLowerCase() === frontShot.color.trim().toLowerCase()))
-              || p.images?.find((image) => image.view === "back");
+            const selectedColor = ringColor[p.id] || p.colors?.[0] || "";
+            const { front: frontShot, back: backShot } = ringViews(p, selectedColor);
             const ringImage = abs((ringBack[p.id] && backShot?.image) ? backShot.image : frontShot?.image)
               || poster;
             return (
@@ -403,6 +397,23 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
             <span className="rack-name">{sentenceCase(current.name)}</span>
             <span className="rack-price">{formatPrice(Number(current.price))}</span>
             <div className="rack-ring-actions">
+              {(current.colors?.length || 0) > 1 && (
+                <div className="rack-ring-colours" role="group" aria-label="Available colours">
+                  {current.colors.map((colour) => (
+                    <ColorSwatch
+                      key={colour}
+                      color={colour}
+                      selected={currentColor.toLowerCase() === colour.toLowerCase()}
+                      size={25}
+                      shape="round"
+                      onClick={() => {
+                        setRingColor((old) => ({ ...old, [current.id]: colour }));
+                        setRingBack((old) => ({ ...old, [current.id]: false }));
+                      }}
+                    />
+                  ))}
+                </div>
+              )}
               <div className="rack-ring-view-switch" role="group" aria-label="Garment view">
                 <button type="button" className={!ringBack[current.id] ? "on" : ""} aria-pressed={!ringBack[current.id]} onClick={() => setRingBack((old) => ({ ...old, [current.id]: false }))}>Front</button>
                 <button type="button" className={ringBack[current.id] ? "on" : ""} aria-pressed={!!ringBack[current.id]} disabled={!currentBack} onClick={() => setRingBack((old) => ({ ...old, [current.id]: true }))}>Back</button>
@@ -419,6 +430,20 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
       {open && <TakeOffPanel product={open} onClose={() => setOpen(null)} />}
     </div>
   );
+}
+
+function ringViews(product: ProductListItem, color: string) {
+  const images = product.images || [];
+  const key = color.trim().toLowerCase();
+  const exact = key ? images.filter((image) => image.color.trim().toLowerCase() === key) : [];
+  const general = images.filter((image) => !image.color);
+  const group = exact.length ? exact : general.length ? general : images;
+  const front = group.find((image) => image.view === "front" && image.is_primary)
+    || group.find((image) => image.view === "front")
+    || group.find((image) => image.is_primary);
+  const back = group.find((image) => image.view === "back")
+    || (exact.length ? general.find((image) => image.view === "back") : undefined);
+  return { front, back };
 }
 
 function shortest(d: number, n: number) {
