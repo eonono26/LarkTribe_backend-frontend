@@ -345,11 +345,10 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
     cursorRef.current.dragging=false;
     const unit=Math.max(150,(stageRef.current?.clientWidth||750)*.2);
     const delta=e.clientX-d.x;
-    if(Math.abs(delta)>6){
-      targetRef.current=Math.round(d.start+delta/unit);
-      setActive(wrap(targetRef.current,runwayCount));
-      kickAnimationRef.current();
-    }
+    if(Math.abs(delta)>6)targetRef.current=d.start+delta/unit;
+    targetRef.current=Math.round(targetRef.current);
+    setActive(wrap(targetRef.current,runwayCount));
+    kickAnimationRef.current();
     dragRef.current=null;
   };
   const runwayUnit=stageSize.mobile?1:(Math.min(stageSize.width/1600,stageSize.height/900)||1);
@@ -373,6 +372,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
               const blur=sampleDepth(DEPTH_BLUR,depth)/Math.max(scale,.0001);
               const opacity=sampleDepth(DEPTH_OPACITY,depth);
               return <button key={managedLooks[i]?.id||i} type="button" onClick={()=>{targetRef.current=i;wheelTargetRef.current=i;setActive(i);kickAnimationRef.current();}} aria-label={"View "+(lookNames[i]||"look")} data-runway-model={i} className="absolute left-0 top-0 block overflow-visible bg-transparent p-0" style={{width:width+"px",height:base+"px",transformOrigin:"top left",transform:"translate3d("+x.toFixed(2)+"px,"+y.toFixed(2)+"px,0) scale("+scale.toFixed(5)+")",filter:blur>.2?"blur("+blur.toFixed(2)+"px)":"none",opacity,zIndex:100-Math.round(depth*10),cursor:stageSize.mobile?"pointer":"none",willChange:"transform,filter,opacity"}}>
+                <span aria-hidden="true" className="absolute bottom-[-1.6%] left-[8%] right-[8%] h-[3.6%] rounded-full" style={{background:"radial-gradient(closest-side,rgba(70,85,105,.24),transparent)"}}/>
                 <img src={src} alt={lookNames[i]||"Runway look"} draggable={false} decoding="async" loading={i<3?"eager":"lazy"} onLoad={e=>{const image=e.currentTarget;const ratio=image.naturalHeight?image.naturalWidth/image.naturalHeight:.75;setLookAspect(old=>old[i]===ratio?old:Object.assign([...old],{[i]:ratio}));}} className="pointer-events-none h-full w-full object-contain"/>
               </button>;
             })}
@@ -404,7 +404,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
                 </button>
                 <div className="relative mt-2 grid grid-cols-[1fr_26px] items-end gap-2">
                   <div className="min-w-0"><p className="truncate text-[9.5px] uppercase tracking-[.14em] text-[#16191f]" style={{fontFamily:"Michroma,sans-serif"}}>{product.name}</p><p className="mt-1 text-[12.5px] tracking-[.03em] text-[#737b86]">{money(product.price)}</p></div>
-                  <button type="button" onClick={()=>openProduct(product)} aria-label={"Add "+product.name+" to bag"} className="relative transition-transform duration-200 hover:rotate-90" style={{width:26*runwayUnit,height:26*runwayUnit}}><span className="absolute left-1/2 top-1/2 h-px w-[15px] -translate-x-1/2 bg-[#16191f]"/><span className="absolute left-1/2 top-1/2 h-px w-[15px] -translate-x-1/2 rotate-90 bg-[#16191f]"/></button>
+                  <button type="button" onClick={()=>openProduct(product)} aria-label={"Add "+product.name+" to bag"} className="relative transition-transform duration-200 hover:rotate-90" style={{width:26*runwayUnit,height:26*runwayUnit}}><span className="absolute left-1/2 top-1/2 -translate-x-1/2 bg-[#16191f]" style={{width:15*runwayUnit,height:1.5*runwayUnit}}/><span className="absolute left-1/2 top-1/2 -translate-x-1/2 rotate-90 bg-[#16191f]" style={{width:15*runwayUnit,height:1.5*runwayUnit}}/></button>
                 </div>
               </article>;
             })}
