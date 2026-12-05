@@ -597,7 +597,8 @@ export default function FashionStudioPage() {
             </div>
           </details>
         </section>
-<style jsx>{`@keyframes garment-drop { 0% { opacity:0; transform:translateY(-72px) rotate(-5deg) scale(1.12); filter:blur(5px); } 65% { opacity:1; transform:translateY(4px) rotate(1deg) scale(1.02); filter:blur(0); } 100% { opacity:1; transform:translateY(0) rotate(0) scale(1); filter:blur(0); } } .garment-drop { animation:garment-drop 480ms cubic-bezier(.16,1,.3,1) both; } @media(prefers-reduced-motion:reduce){.garment-drop{animation:none;}}`}</style>\n        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-black/10 py-6 text-[9px] uppercase tracking-[.15em] text-stone-500"><span>LarkTribe Studio</span><span>AI previews are visualisations, not fit guarantees.</span><Link href="/shop" className="text-black underline">Shop</Link></footer>
+<style jsx>{`@keyframes garment-drop { 0% { opacity:0; transform:translateY(-72px) rotate(-5deg) scale(1.12); filter:blur(5px); } 65% { opacity:1; transform:translateY(4px) rotate(1deg) scale(1.02); filter:blur(0); } 100% { opacity:1; transform:translateY(0) rotate(0) scale(1); filter:blur(0); } } .garment-drop { animation:garment-drop 480ms cubic-bezier(.16,1,.3,1) both; } @media(prefers-reduced-motion:reduce){.garment-drop{animation:none;}}`}</style>
+        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-black/10 py-6 text-[9px] uppercase tracking-[.15em] text-stone-500"><span>LarkTribe Studio</span><span>AI previews are visualisations, not fit guarantees.</span><Link href="/shop" className="text-black underline">Shop</Link></footer>
       </div>
     </main>
   );
