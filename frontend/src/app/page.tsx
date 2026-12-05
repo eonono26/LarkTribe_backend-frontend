@@ -131,14 +131,22 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* THE RAIL — 2D product photography on a boutique-style hanging rail */}
+        {/* THE RAIL — interactive product-by-product hanging rail */}
         {hangingRailProducts.length > 0 && (
-          <section className="spatial-new-in w-full bg-white py-10 md:py-14" id="the-rail">
+          <section className="spatial-new-in w-full bg-[#faf9f6] py-10 md:py-14" id="the-rail">
             <div className={`${PAD} mx-auto max-w-[1480px]`}>
-              <div className="mb-3 flex items-center justify-end">
-                <Link href="/shop" className="text-[10px] uppercase tracking-[0.18em] text-primary hover:underline">Shop all</Link>
+              <div className="mb-5 flex items-end justify-between gap-4">
+                <div>
+                  <p className="mb-2 text-[9px] uppercase tracking-[.2em] text-[#8a8378]">Selected pieces</p>
+                  <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg tracking-tight text-[#292722]">The Rail</h2>
+                </div>
+                <Link href="/shop" className="pb-1 text-[10px] uppercase tracking-[0.18em] text-primary hover:underline">Shop all</Link>
               </div>
               <HangingRail products={hangingRailProducts} />
+              <div className="mt-5 flex flex-col items-center gap-3 border-t border-[#e8e4dc] pt-5 text-center">
+                <p className="max-w-xl text-[11px] leading-5 tracking-[.04em] text-[#77736c]">Explore each piece on the rail. Hover to see its front view, then select it to discover every angle and shop your size.</p>
+                <Link href="/shop" className="border border-[#292722] px-6 py-3 text-[9px] font-medium uppercase tracking-[.18em] text-[#292722] transition-colors hover:bg-[#292722] hover:text-white">Shop the collection</Link>
+              </div>
             </div>
           </section>
         )}
