@@ -33,10 +33,10 @@ export default async function AgeGroupPage({
   const ageGroup = ageGroups.find((g) => g.slug === slug);
 
   return (
-    <main className="container-shell py-10">
+    <main className="spatial-atelier page-shell py-10 lg:py-14">
       <header className="relative isolate mb-8 flex min-h-[180px] flex-col justify-center overflow-hidden py-8 sm:min-h-[220px]">
         <Home3DDecoration />
-        <h1 className="relative z-10 max-w-[65%] font-display text-3xl font-black sm:text-4xl">
+        <h1 className="relative z-10 max-w-[65%] font-editorial text-4xl sm:text-5xl font-normal tracking-tight uppercase">
           {ageGroup?.name ?? slug.replace(/-/g, " ")}
         </h1>
         <p className="relative z-10 mt-2 text-sm text-neutral-500">{products.count} products</p>
@@ -78,7 +78,7 @@ export default async function AgeGroupPage({
             <a
               key={g.id}
               href={`/shop/age/${g.slug}${filters.gender ? `?gender=${filters.gender}` : ""}`}
-              className={`flex items-center gap-1.5 whitespace-nowrap text-sm font-semibold rounded-full px-4 py-2 transition-colors ${
+              className={`flex items-center gap-1.5 whitespace-nowrap text-sm font-semibold rounded-none px-4 py-2 transition-colors ${
                 g.slug === slug
                   ? "bg-[var(--color-ink)] text-[var(--color-paper)]"
                   : "border border-[var(--color-line)] hover:bg-[var(--color-mist)]"
