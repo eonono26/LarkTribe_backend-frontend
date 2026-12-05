@@ -33,6 +33,7 @@ export default function FashionStudioPage() {
   const [selected, setSelected] = useState<ProductListItem[]>([]);
   const [wardrobe, setWardrobe] = useState<WardrobeEntry[]>([]);
   const [outfits, setOutfits] = useState<OutfitEntry[]>([]);
+  const [localOutfits, setLocalOutfits] = useState<Array<{ product_ids:number[]; name:string; saved_at:string }>>([]);
   const [outfitJobs, setOutfitJobs] = useState<OutfitTryOnJob[]>([]);
   const [scenes, setScenes] = useState<Scene[]>([]);
   const [name, setName] = useState("My outfit");
@@ -74,6 +75,13 @@ export default function FashionStudioPage() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const frameRef = useRef<number>(0);
+
+  useEffect(() => {
+    try {
+      const stored = JSON.parse(window.localStorage.getItem("larktribe-studio-outfits") || "[]") as Array<{ product_ids:number[]; name:string; saved_at:string }>;
+      setLocalOutfits(stored);
+    } catch { setLocalOutfits([]); }
+  }, []);
 
   const refreshPersonal = useCallback(async () => {
     if (!isLoggedIn()) return;
@@ -276,15 +284,18 @@ export default function FashionStudioPage() {
     setBusy(true);
     try {
       const productIds = selected.map((p) => Number(p.id));
-      await features.outfitSave({ name: name.trim() || "My outfit", product_ids: productIds, is_public: true });
       const localKey = "larktribe-studio-outfits";
       const stored = JSON.parse(window.localStorage.getItem(localKey) || "[]") as Array<{ product_ids: number[]; name: string; saved_at: string }>;
       if (!stored.some((item) => item.product_ids.join(",") === productIds.join(","))) {
         stored.unshift({ product_ids: productIds, name: name.trim() || "My outfit", saved_at: new Date().toISOString() });
         window.localStorage.setItem(localKey, JSON.stringify(stored.slice(0,30)));
       }
-      setMessage("Outfit saved. Your selected pieces are still ready for try-on.");
-      await refreshPersonal();
+      setLocalOutfits(stored.slice(0,30));
+      if (loggedIn && isLoggedIn()) {
+        await features.outfitSave({ name: name.trim() || "My outfit", product_ids: productIds, is_public: true });
+        await refreshPersonal();
+      }
+      setMessage(loggedIn ? "Outfit saved to your account and this device." : "Outfit saved on this device.");
     } catch (err) { setMessage(err instanceof Error ? err.message : "Could not save this outfit."); }
     finally { setBusy(false); }
   }
@@ -457,7 +468,7 @@ export default function FashionStudioPage() {
               <p className="mt-2 text-[11px] leading-5 text-[#5f5d57]">{selected.length ? "A considered edit across "+selected.map((item)=>item.category_name).filter(Boolean).join(", ")+ "." : "Build a balanced look from the collection."}</p>
               <div className="mt-4"><p className="text-[9px] uppercase tracking-[.14em] text-stone-500">Complete your look</p><div className="mt-2 grid grid-cols-3 gap-2">{builderProducts.filter((product)=>!selected.some((item)=>item.id===product.id)).slice(0,3).map((product)=><button key={product.id} onClick={()=>toggleProduct(product)} className="min-w-0 text-left"><img src={product.image_url||product.image||""} alt={product.name} className="aspect-[3/4] w-full bg-[#efeeea] object-contain"/><span className="mt-1 block truncate text-[8px] uppercase">{product.name}</span><span className="text-[9px] text-stone-500">+</span></button>)}</div></div>
             </div>
-            <div className="border-t border-black/10 pt-4"><div className="mb-4 flex items-center justify-between text-xs"><span>Total</span><strong className="font-medium">KES {outfitTotal.toLocaleString("en-KE")}</strong></div><button onClick={saveOutfit} disabled={busy||!loggedIn||!selected.length} className="h-12 w-full bg-[#292927] text-[9px] uppercase tracking-[.16em] text-white disabled:opacity-40">Save this outfit</button><button onClick={()=>setShopLookOpen(true)} disabled={!selected.length} className="mt-2 h-12 w-full border border-[#292927] text-[9px] uppercase tracking-[.16em] disabled:opacity-40">Shop the look</button><button onClick={downloadLook} disabled={!selected.length} className="mt-2 w-full py-2 text-[9px] uppercase tracking-[.14em] text-stone-500 disabled:opacity-30">Download PNG</button>{!loggedIn && <Link href="/login?next=%2Ffashion-studio" className="mt-3 block text-center text-[9px] uppercase tracking-[.14em] underline">Sign in to save</Link>}<button onClick={()=>{setSelected(initialOutfitRef.current);setTryOnPhotos({});}} disabled={!selected.length} className="mt-3 w-full py-2 text-[9px] uppercase tracking-[.14em] text-stone-500 disabled:opacity-30">Reset</button><button onClick={()=>{setProfileName(window.localStorage.getItem("larktribe-studio-profile-name")||"");setProfileStyle(window.localStorage.getItem("larktribe-studio-profile-style")||"Minimal");setProfileOpen(true);}} className="mt-2 w-full py-2 text-[9px] uppercase tracking-[.14em] text-stone-500">Style preferences</button></div>
+            <div className="border-t border-black/10 pt-4"><div className="mb-4 flex items-center justify-between text-xs"><span>Total</span><strong className="font-medium">KES {outfitTotal.toLocaleString("en-KE")}</strong></div><button onClick={saveOutfit} disabled={busy||!selected.length} className="h-12 w-full bg-[#292927] text-[9px] uppercase tracking-[.16em] text-white disabled:opacity-40">Save this outfit</button><button onClick={()=>setShopLookOpen(true)} disabled={!selected.length} className="mt-2 h-12 w-full border border-[#292927] text-[9px] uppercase tracking-[.16em] disabled:opacity-40">Shop the look</button><button onClick={downloadLook} disabled={!selected.length} className="mt-2 w-full py-2 text-[9px] uppercase tracking-[.14em] text-stone-500 disabled:opacity-30">Download PNG</button>{!loggedIn && <Link href="/login?next=%2Ffashion-studio" className="mt-3 block text-center text-[9px] uppercase tracking-[.14em] underline">Sign in to save</Link>}<button onClick={()=>{setSelected(initialOutfitRef.current);setTryOnPhotos({});}} disabled={!selected.length} className="mt-3 w-full py-2 text-[9px] uppercase tracking-[.14em] text-stone-500 disabled:opacity-30">Reset</button><button onClick={()=>{setProfileName(window.localStorage.getItem("larktribe-studio-profile-name")||"");setProfileStyle(window.localStorage.getItem("larktribe-studio-profile-style")||"Minimal");setProfileOpen(true);}} className="mt-2 w-full py-2 text-[9px] uppercase tracking-[.14em] text-stone-500">Style preferences</button></div>
           </aside>
         </section>
 
