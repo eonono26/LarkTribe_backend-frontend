@@ -80,17 +80,17 @@ export default function FashionStudioPage() {
   const frameRef = useRef<number>(0);
 
   useEffect(() => {
-    try {
-      const stored = JSON.parse(window.localStorage.getItem("larktribe-studio-favorites") || "[]") as number[];
-      setLocalFavorites(stored.map(Number).filter(Number.isFinite));
-    } catch { setLocalFavorites([]); }
+    let stored: number[] = [];
+    try { stored = (JSON.parse(window.localStorage.getItem("larktribe-studio-favorites") || "[]") as number[]).map(Number).filter(Number.isFinite); } catch { stored = []; }
+    const frame = window.requestAnimationFrame(() => setLocalFavorites(stored));
+    return () => window.cancelAnimationFrame(frame);
   }, []);
 
   useEffect(() => {
-    try {
-      const stored = JSON.parse(window.localStorage.getItem("larktribe-studio-outfits") || "[]") as Array<{ product_ids:number[]; name:string; saved_at:string }>;
-      setLocalOutfits(stored);
-    } catch { setLocalOutfits([]); }
+    let stored: Array<{ product_ids:number[]; name:string; saved_at:string }> = [];
+    try { stored = JSON.parse(window.localStorage.getItem("larktribe-studio-outfits") || "[]") as Array<{ product_ids:number[]; name:string; saved_at:string }>; } catch { stored = []; }
+    const frame = window.requestAnimationFrame(() => setLocalOutfits(stored));
+    return () => window.cancelAnimationFrame(frame);
   }, []);
 
   const refreshPersonal = useCallback(async () => {
