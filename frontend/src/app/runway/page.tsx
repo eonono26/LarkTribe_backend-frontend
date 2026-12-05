@@ -14,6 +14,15 @@ const DEPTH_BLUR = [0,0,1.5,4,8,12,17];
 const DEPTH_OPACITY = [1,1,1,1,.86,.5,0];
 const wrap = (value:number, length:number) => ((value % length) + length) % length;
 const sampleDepth = (values:number[], depth:number) => { const point=Math.max(0,Math.min(6,depth+1)); const lo=Math.floor(point); const hi=Math.min(6,lo+1); return values[lo]+(values[hi]-values[lo])*(point-lo); };
+const LOOK_NAMES=["The City Edit","Gallery Opening","Gallery Opening","Studio Day","Studio Day","Studio Day"];
+const LOOK_PINS=[
+  [{left:"47%",top:"27%"},{left:"48%",top:"58%"},{left:"45%",top:"88%"}],
+  [{left:"50%",top:"28%"},{left:"48%",top:"58%"},{left:"45%",top:"88%"}],
+  [{left:"50%",top:"28%"},{left:"48%",top:"58%"},{left:"45%",top:"88%"}],
+  [{left:"50%",top:"28%"},{left:"48%",top:"58%"},{left:"45%",top:"88%"}],
+  [{left:"50%",top:"28%"},{left:"48%",top:"58%"},{left:"45%",top:"88%"}],
+  [{left:"50%",top:"28%"},{left:"48%",top:"58%"},{left:"45%",top:"88%"}]
+];
 
 const money = (value: string | number) => new Intl.NumberFormat("en-KE",{style:"currency",currency:"KES",maximumFractionDigits:0}).format(Number(value)||0);
 const photo = (p: ProductListItem) => { const value = p.image_url || p.image || p.images?.[0]?.image || ""; return value && !/^https?:/.test(value) ? mediaUrl(value) : value; };
@@ -89,7 +98,7 @@ export default function RunwayPage() {
   // Model photography is an explicit replaceable asset slot. Product packshots are
   // never misrepresented as full-body model photography.
   const lookPhotos = useMemo(()=>Array.from({length:6},() => ""),[]);
-  const lookNames = useMemo(()=>Array.from({length:6},(_,i)=>"Look "+String(i+1).padStart(2,"0")),[]);
+  const lookNames = LOOK_NAMES;
   const outerwear = useMemo(()=>products.filter(p=>/coat|jacket|blazer|cardigan|outerwear|trench|hoodie/i.test(p.category_name+" "+p.name)).slice(0,4),[products]);
   const outerProduct = outerwear[outerIndex] || null;
   const outerPreviousProduct = outerPreviousIndex===null ? null : outerwear[outerPreviousIndex] || null;
@@ -344,7 +353,7 @@ export default function RunwayPage() {
               <div className="flex items-center gap-3"><button onClick={()=>setLookPopup(true)} aria-label="Open full look" className="grid h-10 w-10 place-items-center border border-black/20 bg-white/90 text-sm">↗</button><span className="text-[9px] uppercase tracking-[.16em] text-stone-500">{String(active+1).padStart(2,"0")} / 06</span></div>
             </div>
             {activeLook.map((p,i)=>{
-              const pins=[{left:"50%",top:"30%"},{left:"50%",top:"54%"},{left:"50%",top:"78%"}];
+              const pins=LOOK_PINS[active]||LOOK_PINS[0];
               return <button key={p.id} onClick={()=>{setHotPiece(i);document.getElementById("look-row-"+i)?.scrollIntoView({behavior:"smooth",block:"nearest"});}} aria-label={"Shop "+p.name} className={`absolute z-20 grid h-9 w-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/80 bg-white/90 text-[11px] shadow-lg backdrop-blur-sm transition hover:scale-110 ${hotPiece===i?"bg-[#151413] text-white":"text-[#151413]"}`} style={pins[i]||pins[0]}>{i+1}</button>;
             })}
           </div>
@@ -435,7 +444,7 @@ export default function RunwayPage() {
             <ModelAssetSlot label={"Look"} />
           </div>
           {activeLook.map((p,i)=>{
-            const pins=[{left:"50%",top:"28%"},{left:"50%",top:"53%"},{left:"50%",top:"78%"}];
+            const pins=LOOK_PINS[active]||LOOK_PINS[0];
             return <button key={p.id} onClick={()=>{setHotPiece(i);setLookPopup(false);openProduct(p);}} aria-label={"View "+p.name} className="absolute grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white bg-white/90 text-xs shadow-lg" style={pins[i]||pins[0]}>{i+1}</button>;
           })}
         </div>
