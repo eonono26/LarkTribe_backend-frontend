@@ -255,7 +255,7 @@ export default function RunwayPage() {
     </div>}
     <style jsx>{`
       .outerwear-reveal { animation: outerwear-enter 1.2s cubic-bezier(.22,.9,.3,1) both; }
-      @keyframes outerwear-enter { from { opacity:0; transform:translateY(18px) scale(.96); filter:blur(8px); } to { opacity:1; transform:translateY(0) scale(1); filter:blur(0); } }
+      @keyframes outerwear-enter { from { opacity:0; transform:translate(28vw,-8vh) scale(.32) rotate(3deg); filter:blur(8px); } 65% { opacity:1; transform:translate(0,0) scale(1.04) rotate(0); filter:blur(0); } to { opacity:1; transform:translate(0,0) scale(1); filter:blur(0); } }
       @media (prefers-reduced-motion: reduce) { .outerwear-reveal { animation:none; } }
     `}</style>
   </main>;
