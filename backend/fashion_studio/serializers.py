@@ -38,3 +38,106 @@ class ARSceneSerializer(serializers.ModelSerializer):
         model = ARScene
         fields = ("id", "title", "slug", "description", "product_id", "product_slug", "marker_code",
                   "model_url", "model_usdz_url", "video_url", "poster_url", "cta_label", "active")
+
+
+class RunwayLookAdminSerializer(serializers.ModelSerializer):
+    product_ids = serializers.ListField(child=serializers.IntegerField(), required=False)
+    image_url = serializers.SerializerMethodField()
+
+    class Meta:
+        from .models import RunwayLook
+        model = RunwayLook
+        fields = ("id", "collection", "title", "image", "image_url", "alt_text",
+                  "sort_order", "product_ids", "pin_positions", "created_at")
+        read_only_fields = ("id", "image_url", "created_at")
+
+    def get_image_url(self, obj):
+        request = self.context.get("request")
+        if not obj.image:
+            return ""
+        url = obj.image.url
+        return request.build_absolute_uri(url) if request else url
+
+    def validate_product_ids(self, value):
+        from catalog.models import Product
+        ids = list(dict.fromkeys(value))
+        found = set(Product.objects.filter(pk__in=ids, status=Product.Status.ACTIVE).values_list("pk", flat=True))
+        if found != set(ids):
+            raise serializers.ValidationError("Every linked product must be active in the LarkTribe catalogue.")
+        return ids
+
+    def create(self, validated_data):
+        product_ids = validated_data.pop("product_ids", [])
+        obj = super().create(validated_data)
+        obj.products.set(product_ids)
+        return obj
+
+    def update(self, instance, validated_data):
+        product_ids = validated_data.pop("product_ids", None)
+        obj = super().update(instance, validated_data)
+        if product_ids is not None:
+            obj.products.set(product_ids)
+        return obj
+
+
+class RunwayCollectionAdminSerializer(serializers.ModelSerializer):
+    cover_image_url = serializers.SerializerMethodField()
+    look_count = serializers.IntegerField(source="looks.count", read_only=True)
+
+    class Meta:
+        from .models import RunwayCollection
+        model = RunwayCollection
+        fields = ("id", "category", "title", "slug", "subtitle", "description",
+                  "cover_image", "cover_image_url", "sort_order", "is_published",
+                  "publish_at", "unpublish_at", "look_count", "created_at", "updated_at")
+        read_only_fields = ("id", "cover_image_url", "look_count", "created_at", "updated_at")
+
+    def get_cover_image_url(self, obj):
+        request = self.context.get("request")
+        if not obj.cover_image:
+            return ""
+        url = obj.cover_image.url
+        return request.build_absolute_uri(url) if request else url
+
+
+class RunwayLookPublicSerializer(serializers.ModelSerializer):
+    image_url = serializers.SerializerMethodField()
+    products = serializers.SerializerMethodField()
+
+    class Meta:
+        from .models import RunwayLook
+        model = RunwayLook
+        fields = ("id", "title", "image_url", "alt_text", "sort_order", "products", "pin_positions")
+
+    def get_image_url(self, obj):
+        request = self.context.get("request")
+        if not obj.image:
+            return ""
+        url = obj.image.url
+        return request.build_absolute_uri(url) if request else url
+
+    def get_products(self, obj):
+        from catalog.models import Product
+        from catalog.serializers import ProductListSerializer
+        products = obj.products.filter(status=Product.Status.ACTIVE).select_related(
+            "vendor", "category", "category__department", "brand"
+        ).prefetch_related("images", "variants")
+        return ProductListSerializer(products, many=True, context=self.context).data
+
+
+class RunwayCollectionPublicSerializer(serializers.ModelSerializer):
+    cover_image_url = serializers.SerializerMethodField()
+    looks = RunwayLookPublicSerializer(many=True, read_only=True)
+
+    class Meta:
+        from .models import RunwayCollection
+        model = RunwayCollection
+        fields = ("id", "category", "title", "slug", "subtitle", "description",
+                  "cover_image_url", "sort_order", "looks")
+
+    def get_cover_image_url(self, obj):
+        request = self.context.get("request")
+        if not obj.cover_image:
+            return ""
+        url = obj.cover_image.url
+        return request.build_absolute_uri(url) if request else url
