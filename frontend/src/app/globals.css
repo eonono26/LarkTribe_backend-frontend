@@ -1722,3 +1722,15 @@ main.lt-home :where(#kids-ring) {
   letter-spacing: .08em;
   text-transform: uppercase;
 }
+
+/* Final homepage layout overrides: the category strip must touch the hero,
+   and campaign videos stack as full-width cards on narrow screens. */
+main.lt-home > div > .spatial-category-section {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+@media (max-width: 639px) {
+  main.lt-home > div > .spatial-category-section {
+    padding-top: 0 !important;
+  }
+}
