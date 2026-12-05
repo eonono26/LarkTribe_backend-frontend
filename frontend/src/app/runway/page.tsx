@@ -73,6 +73,8 @@ export default function RunwayPage() {
   const [collectionsOpen,setCollectionsOpen] = useState(false);
   const [aboutOpen,setAboutOpen] = useState(false);
   const [outerIndex,setOuterIndex] = useState(0);
+  const outerIndexRef = useRef(0);
+  const outerQueuedIndexRef = useRef<number|null>(null);
   const [outerHover,setOuterHover] = useState(false);
   const [outerPreviousIndex,setOuterPreviousIndex] = useState<number|null>(null);
   const outerTransitionTimerRef = useRef<number|null>(null);
@@ -125,13 +127,28 @@ export default function RunwayPage() {
   const outerPreviousProduct = outerPreviousIndex===null ? null : outerwear[outerPreviousIndex] || null;
   const changeOuter = useCallback((index:number,userInput=true)=>{
     const next=wrap(index,Math.max(outerwear.length,1));
-    if(next===outerIndex)return;
     if(userInput)outerHoldUntilRef.current=Date.now()+6000;
-    setOuterPreviousIndex(outerIndex);
+    if(outerTransitionTimerRef.current!==null){outerQueuedIndexRef.current=next;return;}
+    const current=outerIndexRef.current;
+    if(next===current)return;
+    outerIndexRef.current=next;
+    setOuterPreviousIndex(current);
     setOuterIndex(next);
-    if(outerTransitionTimerRef.current!==null)window.clearTimeout(outerTransitionTimerRef.current);
-    outerTransitionTimerRef.current=window.setTimeout(()=>{setOuterPreviousIndex(null);outerTransitionTimerRef.current=null;},1200);
-  },[outerIndex,outerwear.length]);
+    const finish=()=>{
+      outerTransitionTimerRef.current=null;
+      setOuterPreviousIndex(null);
+      const queued=outerQueuedIndexRef.current;
+      outerQueuedIndexRef.current=null;
+      if(queued!==null && queued!==outerIndexRef.current){
+        const previous=outerIndexRef.current;
+        outerIndexRef.current=queued;
+        setOuterPreviousIndex(previous);
+        setOuterIndex(queued);
+        outerTransitionTimerRef.current=window.setTimeout(finish,1200);
+      }
+    };
+    outerTransitionTimerRef.current=window.setTimeout(finish,1200);
+  },[outerwear.length]);
 
   useEffect(()=>()=>{if(outerTransitionTimerRef.current!==null)window.clearTimeout(outerTransitionTimerRef.current);},[]);
 
