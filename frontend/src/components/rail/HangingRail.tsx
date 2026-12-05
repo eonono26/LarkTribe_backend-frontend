@@ -51,7 +51,7 @@ export default function HangingRail({ products }: { products: ProductListItem[] 
     <section aria-label="Shop the hanging rail" className="relative w-full">
       <div
         ref={track}
-        className="flex snap-x snap-mandatory gap-5 overflow-x-auto px-1 pb-3 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-7"
+        className="relative flex snap-x snap-mandatory gap-5 overflow-x-auto px-1 pb-3 pt-1 before:pointer-events-none before:absolute before:left-0 before:right-0 before:top-[10px] before:z-0 before:h-[4px] before:rounded-full before:bg-gradient-to-b before:from-[#e4e0d8] before:via-[#777168] before:to-[#c8c2b8] before:shadow-[0_3px_5px_rgba(0,0,0,0.12)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-7"
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
         onTouchStart={() => { userPausedUntil.current = Date.now() + 9000; }}
@@ -69,7 +69,7 @@ export default function HangingRail({ products }: { products: ProductListItem[] 
               aria-label={`View ${product.name}`}
               className="group relative flex w-[42vw] min-w-[150px] max-w-[230px] shrink-0 snap-start flex-col items-center text-left sm:w-[21vw] sm:min-w-[190px] sm:max-w-[270px] lg:w-[17vw]"
             >
-              <span className="relative z-10 flex h-[66px] w-full items-end justify-center">
+              <span className="relative z-10 flex h-[66px] w-full items-start justify-center">
                 <Hanger />
               </span>
               <span className="-mt-[2px] block h-[230px] w-full overflow-hidden sm:h-[300px] lg:h-[340px]">
