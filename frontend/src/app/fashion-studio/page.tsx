@@ -506,6 +506,7 @@ function ProductTile({ product, selected, onSelect, onWardrobe }: { product: Pro
       <button onClick={onWardrobe} aria-label="Save to wardrobe" className="absolute left-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-[#f5f2ec]/90 text-base backdrop-blur-sm transition hover:bg-white">♡</button>
     </div>
     <div className="flex items-start justify-between gap-2 pt-2"><p className="line-clamp-1 text-[9px] uppercase tracking-[.1em]">{product.name}</p><p className="shrink-0 text-[10px] text-stone-600">KES {product.price}</p></div>
+    {dragging && <img src={product.image_url || ""} alt="" aria-hidden="true" className="pointer-events-none fixed z-[9999] h-28 w-20 -translate-x-1/2 -translate-y-1/2 rotate-3 object-contain drop-shadow-2xl" style={{ left: dragPoint.x, top: dragPoint.y }} />}
   </article>;
 }
 
