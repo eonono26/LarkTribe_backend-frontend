@@ -4,16 +4,15 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { api } from "@/lib/api";
 import { useCart } from "@/lib/cart-context";
-import type { ProductDetail, ProductListItem } from "@/lib/types";
+import type { Campaign, ProductDetail, ProductListItem } from "@/lib/types";
 
-const MODEL_SHEET = "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261102_042056_1a704ff7-b0e5-4a9f-bbda-62392b819fb6.png&w=3840&q=85";
-const MODEL_BOXES = [[12,176],[178,330],[331,470],[476,633],[634,767],[767,956]];
+
 const DEPTH_X = [1.2,.744,.496,.346,.235,.15,.085];
 const DEPTH_FEET = [1.14,.89,.777,.704,.651,.616,.59];
 const DEPTH_HEIGHT = [1.18,.832,.574,.436,.334,.258,.19];
 const DEPTH_BLUR = [0,0,1.5,4,8,12,17];
 const DEPTH_OPACITY = [1,1,1,1,.86,.5,0];
-const LOOK_NAMES = ["The Soft Edit","The Sculpted Edit","The Modern Layer","The New Classic","The City Edit","The Occasion Edit"];
+
 const money = (value: string | number) => new Intl.NumberFormat("en-KE",{style:"currency",currency:"KES",maximumFractionDigits:0}).format(Number(value)||0);
 const photo = (p: ProductListItem) => p.image_url || p.image || p.images?.[0]?.image || "";
 
@@ -21,6 +20,7 @@ type Tab = "lookbook" | "try" | "outerwear";
 
 export default function RunwayPage() {
   const [products,setProducts] = useState<ProductListItem[]>([]);
+  const [campaigns,setCampaigns] = useState<Campaign[]>([]);
   const [loading,setLoading] = useState(true);
   const [active,setActive] = useState(0);
   const [tab,setTab] = useState<Tab>("lookbook");
@@ -37,8 +37,14 @@ export default function RunwayPage() {
 
   useEffect(()=>{
     let live=true;
-    api.products({page_size:"48",ordering:"-created_at"}).then(r=>{
-      if(live) setProducts((r.results||[]).filter(p=>photo(p)));
+    Promise.all([
+      api.products({page_size:"48",ordering:"-created_at"}),
+      api.campaigns().catch(()=>({results:[] as Campaign[],count:0}))
+    ]).then(([productData,campaignData])=>{
+      if(live) {
+        setProducts((productData.results||[]).filter(p=>photo(p)));
+        setCampaigns((campaignData.results||[]).filter(item=>item.active && item.image));
+      }
     }).catch(()=>{if(live)setNotice("The collection could not load. Please try again.");})
       .finally(()=>{if(live)setLoading(false);});
     return ()=>{live=false;};
@@ -54,6 +60,12 @@ export default function RunwayPage() {
     return Array.from({length:Math.min(6,Math.ceil(products.length/3))},(_,i)=>products.slice(i*3,i*3+3));
   },[products]);
   const activeLook = looks[active%Math.max(looks.length,1)] || [];
+  const lookPhotos = useMemo(()=>{
+    const editorial = campaigns.map(item=>item.image).filter((value):value is string=>Boolean(value));
+    const productPhotos = products.map(photo).filter(Boolean);
+    return Array.from({length:6},(_,i)=>editorial[i] || productPhotos[i] || "");
+  },[campaigns,products]);
+  const lookNames = useMemo(()=>Array.from({length:6},(_,i)=>campaigns[i]?.title || "Look "+String(i+1).padStart(2,"0")),[campaigns]);
   const outerwear = useMemo(()=>{const matches=products.filter(p=>/coat|jacket|blazer|cardigan|outerwear|trench|hoodie/i.test(p.category_name+" "+p.name));return (matches.length?matches:products).slice(0,4);},[products]);
   const outerProduct = outerwear[outerIndex] || products[outerIndex] || null;
 
@@ -138,7 +150,7 @@ export default function RunwayPage() {
         </div>
       </div>
 
-      {tab==="lookbook" && <section id="lookbook" className="grid min-h-[680px grid-cols-1 lg:min-h-[calc(100svh-150px)] lg:grid-cols-[minmax(0,1fr)_360px]">
+      {tab==="lookbook" && <section id="lookbook" className="grid min-h-[680px] grid-cols-1 lg:min-h-[calc(100svh-150px)] lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="relative min-h-[570px] overflow-hidden bg-[linear-gradient(115deg,#eef2f4,#e4eaf0_48%,#f7f7f4)] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-black" ref={stageRef} tabIndex={0} role="region" aria-label="Runway lookbook. Drag, scroll or use arrow keys to change looks." onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={()=>{dragRef.current=null;}} onWheel={(e)=>{e.preventDefault();move(e.deltaY+e.deltaX>0?1:-1);}} onKeyDown={(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();move(-1);}}}>
           <div className="pointer-events-none absolute left-6 top-7 z-20 max-w-[320px] sm:left-10 sm:top-10">
             <p className="text-[9px] uppercase tracking-[.24em] text-[#777e84]">New season · LarkTribe</p>
@@ -146,17 +158,17 @@ export default function RunwayPage() {
             <p className="mt-3 max-w-[280px] text-xs leading-6 text-[#687078]">Explore curated looks, discover the pieces and make each one your own.</p>
           </div>
           <div className="absolute inset-x-0 bottom-0 top-[145px] flex items-end justify-center sm:top-[120px]">
-            {MODEL_BOXES.map((box,i)=>{
+            {lookPhotos.map((src,i)=>{
+              if(!src)return null;
               const distance=(i-active+6)%6;
               const depth=distance===5?-1:distance;
               const stop=depth+1;
-              const width=box[1]-box[0];
               const style:React.CSSProperties={
                 left:String(DEPTH_X[stop]*100)+"%",
                 bottom:String((1-DEPTH_FEET[stop])*100)+"%",
                 height:String(DEPTH_HEIGHT[stop]*100)+"%",
                 width:"auto",
-                aspectRatio:String(width)+"/448",
+                aspectRatio:"3/4",
                 maxWidth:"31%",
                 transform:"translateX(-50%)",
                 opacity:DEPTH_OPACITY[stop],
@@ -164,8 +176,8 @@ export default function RunwayPage() {
                 zIndex:100-depth*10,
                 transition:"left 900ms cubic-bezier(.16,1,.3,1),bottom 900ms cubic-bezier(.16,1,.3,1),height 900ms cubic-bezier(.16,1,.3,1),opacity 700ms,filter 700ms"
               };
-              return <button key={i} onClick={()=>setActive(i%Math.max(looks.length,1))} aria-label={"View "+LOOK_NAMES[i]} className="absolute bottom-0 h-full cursor-pointer" style={style}>
-                <svg viewBox={box[0]+" 48 "+width+" 448"} className="h-full w-full overflow-visible" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><image href={MODEL_SHEET} x="0" y="0" width="960" height="540"/></svg>
+              return <button key={i} onClick={()=>setActive(i%Math.max(looks.length,1))} aria-label={"View "+lookNames[i]} className="absolute bottom-0 overflow-hidden bg-white/35 shadow-[0_18px_45px_rgba(28,33,38,.12)]" style={style}>
+                <img src={src} alt={lookNames[i]} loading={i===active?"eager":"lazy"} decoding="async" className="h-full w-full object-cover object-center"/>
               </button>;
             })}
           </div>
@@ -181,7 +193,7 @@ export default function RunwayPage() {
           <div className="absolute right-0 top-0 flex h-full w-1/3 items-center justify-end pr-3 opacity-20" aria-hidden="true"><div className="h-[75%] w-px bg-[#777]"/></div>
         </div>
         <aside className="flex min-h-[520px] flex-col bg-[#f3f5f7]">
-          <div className="flex items-center justify-between border-b border-[#e0e4e7] px-5 py-5"><div><p className="text-[9px] uppercase tracking-[.2em] text-stone-500">Selected collection</p><h3 className="mt-1 font-serif text-xl">{LOOK_NAMES[active%6]}</h3></div><span className="text-[9px] uppercase tracking-[.16em] text-stone-500">{activeLook.length} pieces</span></div>
+          <div className="flex items-center justify-between border-b border-[#e0e4e7] px-5 py-5"><div><p className="text-[9px] uppercase tracking-[.2em] text-stone-500">Selected collection</p><h3 className="mt-1 font-serif text-xl">{lookNames[active%6]}</h3></div><span className="text-[9px] uppercase tracking-[.16em] text-stone-500">{activeLook.length} pieces</span></div>
           <div className="grid flex-1 grid-rows-3">
             {activeLook.map((p,i)=><article key={p.id} className={`relative grid min-h-[150px] grid-cols-[112px_1fr] items-center gap-4 px-4 py-3 ${i%2?"bg-white":""}`}>
               <button onClick={()=>openProduct(p)} className="flex h-full min-h-[128px] items-center justify-center bg-white p-2"><img src={photo(p)} alt={p.name} className="max-h-[145px] w-full object-contain"/></button>
@@ -198,7 +210,7 @@ export default function RunwayPage() {
         <div className="grid min-h-[590px] border border-[#e8e5df] lg:grid-cols-[minmax(0,1fr)_390px]">
           <div className="relative flex min-h-[480px] items-center justify-center overflow-hidden bg-[#f0f2f2] p-5 sm:p-10">
             <div className="absolute left-6 top-6 z-10 text-[9px] uppercase tracking-[.2em] text-stone-500">Look {String(active+1).padStart(2,"0")} · Tap a pin to shop</div>
-            {MODEL_BOXES[active%6] && <svg viewBox={MODEL_BOXES[active%6][0]+" 48 "+(MODEL_BOXES[active%6][1]-MODEL_BOXES[active%6][0])+" 448"} className="h-[440px] max-h-[70vh] w-auto max-w-[72%]" preserveAspectRatio="xMidYMax meet" aria-label="Runway model wearing the selected look"><image href={MODEL_SHEET} x="0" y="0" width="960" height="540"/></svg>}
+            {lookPhotos[active] && <img src={lookPhotos[active]} alt={lookNames[active]} className="h-[440px] max-h-[70vh] w-auto max-w-[72%] object-contain" loading="eager" decoding="async"/>}
             {activeLook.map((p,i)=>{
               const pins=[{left:"58%",top:"28%"},{left:"43%",top:"51%"},{left:"56%",top:"74%"}];
               return <button key={p.id} onClick={()=>openProduct(p)} aria-label={"Shop piece "+(i+1)+": "+p.name} className="absolute z-20 grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-black/20 bg-white/90 text-xs shadow-lg backdrop-blur-sm transition hover:scale-110" style={pins[i]||pins[0]}>{i+1}</button>;
