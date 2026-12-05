@@ -450,13 +450,52 @@ export default function FashionStudioPage() {
 }
 
 function ProductTile({ product, selected, onSelect, onWardrobe }: { product: ProductListItem; selected: boolean; onSelect: () => void; onWardrobe: () => void }) {
-  return <article draggable onDragStart={(event) => {
-    event.dataTransfer.setData("text/plain", String(product.id));
-    event.dataTransfer.effectAllowed = "copy";
-  }} className="group min-w-0 cursor-grab active:cursor-grabbing">
+  const pointer = useRef<{ id: number; x: number; y: number; dragging: boolean } | null>(null);
+  const suppressClick = useRef(false);
+  const onPointerDown = (event: React.PointerEvent<HTMLImageElement>) => {
+    if (event.button !== 0) return;
+    pointer.current = { id: event.pointerId, x: event.clientX, y: event.clientY, dragging: false };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const onPointerMove = (event: React.PointerEvent<HTMLImageElement>) => {
+    const start = pointer.current;
+    if (!start || start.id !== event.pointerId) return;
+    if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 8) {
+      start.dragging = true;
+    }
+  };
+  const onPointerUp = (event: React.PointerEvent<HTMLImageElement>) => {
+    const start = pointer.current;
+    if (!start || start.id !== event.pointerId) return;
+    if (start.dragging) {
+      const target = document.elementFromPoint(event.clientX, event.clientY);
+      if (target?.closest("[data-outfit-dropzone]") && !selected) onSelect();
+      suppressClick.current = true;
+    }
+    pointer.current = null;
+  };
+  return <article className={`group min-w-0 ${pointer.current?.dragging ? "cursor-grabbing" : "cursor-grab"}`}>
     <div className="relative overflow-hidden bg-[#e8e3da]">
       <Link href={`/product/${product.slug}`} className="block">
-        {product.image_url ? <img src={product.image_url} alt={product.name} loading="lazy" className="aspect-[3/4] w-full object-cover transition duration-700 ease-out group-hover:scale-[1.04]"/> : <div className="aspect-[3/4]"/>}
+        {product.image_url ? <img
+          src={product.image_url}
+          alt={product.name}
+          loading="lazy"
+          draggable={false}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={() => { pointer.current = null; }}
+          onClick={(event) => {
+            if (suppressClick.current) {
+              event.preventDefault();
+              event.stopPropagation();
+              suppressClick.current = false;
+            }
+          }}
+          style={{ touchAction: "none" }}
+          className="aspect-[3/4] w-full select-none object-cover transition duration-700 ease-out group-hover:scale-[1.04]"
+        /> : <div className="aspect-[3/4]" />}
       </Link>
       <button onClick={onSelect} aria-label={selected ? "Remove from look" : "Add to look"} className={`absolute bottom-3 right-3 grid h-10 w-10 place-items-center rounded-full text-xl shadow-sm transition ${selected ? "bg-black text-white" : "bg-[#f5f2ec] text-black hover:bg-black hover:text-white"}`}>{selected ? "✓" : "+"}</button>
       <button onClick={onWardrobe} aria-label="Save to wardrobe" className="absolute left-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-[#f5f2ec]/90 text-base backdrop-blur-sm transition hover:bg-white">♡</button>
@@ -464,3 +503,4 @@ function ProductTile({ product, selected, onSelect, onWardrobe }: { product: Pro
     <div className="flex items-start justify-between gap-2 pt-2"><p className="line-clamp-1 text-[9px] uppercase tracking-[.1em]">{product.name}</p><p className="shrink-0 text-[10px] text-stone-600">KES {product.price}</p></div>
   </article>;
 }
+
