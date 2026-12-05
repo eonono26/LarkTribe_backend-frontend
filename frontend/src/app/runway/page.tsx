@@ -291,9 +291,10 @@ export default function RunwayPage() {
         <aside onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>setRunwayHover(false)} className="relative flex min-h-[520px] flex-col overflow-hidden bg-[#f3f6fa]">
           <div className="z-20 flex items-center justify-between border-b border-[#e0e4e7] px-5 py-4"><div><p className="text-[9px] uppercase tracking-[.2em] text-stone-500">Runway edit</p><h3 className="mt-1 font-serif text-xl">Pieces in motion</h3></div><span className="text-[9px] uppercase tracking-[.16em] text-stone-500">01 — 12</span></div>
           <div className="relative min-h-0 flex-1 overflow-hidden" aria-label="Looping product rail">
+            <div className="absolute inset-x-0 top-0 h-[400%]">
             {depthRailProducts.map((product,i)=>{
               const slot=wrap(i-position*2,12);
-              return <article key={product.id} className={`absolute left-0 top-0 grid h-1/3 w-full grid-cols-[42%_1fr_34px] items-center gap-3 px-4 py-3 ${i%2?"bg-white":"bg-[#f3f6fa]"}`} style={{transform:`translateY(${slot*100}%)`}}>
+              return <article key={product.id} className={`absolute left-0 top-0 grid h-[8.333333%] w-full grid-cols-[42%_1fr_34px] items-center gap-3 px-4 py-3 ${i%2?"bg-white":"bg-[#f3f6fa]"}`} style={{transform:`translateY(${slot*100}%)`}}>
                 <button onClick={()=>openProduct(product)} className="flex h-full min-h-0 items-center justify-center" aria-label={"View "+product.name}><img src={photo(product)} alt={product.name} loading="lazy" className="h-full max-h-[145px] w-full object-contain"/></button>
                 <button onClick={()=>openProduct(product)} className="min-w-0 text-left"><span className="block truncate text-[9px] uppercase tracking-[.12em]">{product.name}</span><span className="mt-2 block text-xs text-[#737b86]">{money(product.price)}</span></button>
                 <div className="flex flex-col items-center gap-2">
@@ -302,6 +303,7 @@ export default function RunwayPage() {
                 </div>
               </article>;
             })}
+            </div>
             {!depthRailProducts.length && <div className="grid h-full place-items-center text-xs text-stone-500">{loading?"Loading collection…":"No products available yet."}</div>}
           </div>
           <div className="z-20 border-t border-[#e0e4e7] px-5 py-4"><button onClick={()=>setTab("try")} className="w-full bg-[#171715] px-5 py-4 text-[9px] uppercase tracking-[.2em] text-white transition hover:bg-[#3a3935]">Shop this complete look</button></div>
