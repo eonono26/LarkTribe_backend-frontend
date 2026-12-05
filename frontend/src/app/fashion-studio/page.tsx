@@ -309,33 +309,57 @@ export default function FashionStudioPage() {
 
   return (
     <main className="spatial-atelier min-h-screen bg-[#f5f2ec] text-[#191815]">
-      <header className="border-b border-black/10 px-5 py-4 sm:px-10">
-        <div className="mx-auto flex max-w-[1500px] items-center justify-between">
-          <Link href="/" className="text-[11px] font-medium uppercase tracking-[.28em]">LarkTribe</Link>
-          <span className="text-[9px] uppercase tracking-[.28em] text-stone-500">Studio</span>
-          <Link href="/shop" className="text-[10px] uppercase tracking-[.18em]">Shop <span aria-hidden>↗</span></Link>
-        </div>
-      </header>
-
       <div className="mx-auto max-w-[1500px] px-4 sm:px-8">
         {message && <div role="status" className="mx-auto mt-4 max-w-4xl border-b border-black/15 px-2 py-2 text-xs text-stone-700">{message}</div>}
 
-        <section className="grid min-h-[430px] items-center gap-8 py-8 md:grid-cols-[.85fr_1.15fr] md:py-12">
-          <div className="order-2 px-2 md:order-1 md:pl-8">
-            <p className="text-[9px] uppercase tracking-[.32em] text-stone-500">LarkTribe · The style edit</p>
-            <h1 className="mt-5 max-w-xl font-editorial text-5xl leading-[.98] tracking-[-.035em] sm:text-7xl">Make it<br/><em className="font-normal">yours.</em></h1>
-            <div className="mt-8 flex items-center gap-4">
-              <a href="#fitting-room" className="bg-[#1b1a17] px-6 py-3.5 text-[10px] uppercase tracking-[.2em] text-white transition hover:bg-[#51483e]">Try your look <span aria-hidden>↗</span></a>
-              <span className="text-[10px] uppercase tracking-[.15em] text-stone-500">{collectionProducts.length ? `${collectionProducts.length} pieces` : "New collection"}</span>
+        <section id="outfit-builder" className="grid min-h-[calc(100svh-120px)] grid-rows-[minmax(52svh,auto)_minmax(48svh,auto)_auto] overflow-hidden bg-[#efeeea] lg:min-h-[min(860px,calc(100svh-180px))] lg:grid-cols-[minmax(280px,.85fr)_minmax(320px,1.1fr)_minmax(250px,.7fr)] lg:grid-rows-1">
+          <div className="order-2 flex min-h-0 flex-col border-b border-black/10 bg-[#faf9f6] lg:order-1 lg:border-b-0 lg:border-r">
+            <div className="p-4 sm:p-5">
+              <div className="flex items-center justify-between"><h2 className="font-editorial text-2xl">The wardrobe</h2><span className="text-[9px] text-stone-500">{builderProducts.length}</span></div>
+              <label className="mt-4 flex h-10 items-center gap-2 border-b border-black/20 px-1"><span className="text-stone-400">⌕</span><input value={builderSearch} onChange={(e)=>setBuilderSearch(e.target.value)} placeholder="Search pieces" className="min-w-0 flex-1 bg-transparent text-xs outline-none"/></label>
+              <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
+                {["All","Tops","Bottoms","Shoes","Bags"].map((category)=> <button key={category} onClick={()=>setBuilderCategory(category)} className={`shrink-0 border px-3 py-2 text-[9px] uppercase tracking-[.12em] transition ${builderCategory===category?"border-[#292927] bg-[#292927] text-white":"border-black/15 text-[#72726c]"}`}>{category}</button>)}
+              </div>
+            </div>
+            <div className="grid min-h-0 flex-1 grid-cols-2 gap-3 overflow-y-auto px-4 pb-5 sm:px-5 lg:content-start">
+              {collectionLoading ? Array.from({length:8},(_,i)=><div key={i} className="aspect-[3/4] animate-pulse bg-[#e8e5df]"/>) :
+                builderProducts.map((product)=><ProductTile key={product.id} product={product} selected={selected.some((item)=>item.id===product.id)} onSelect={()=>toggleProduct(product)} onWardrobe={()=>addWardrobe(product)} onDragState={(active,point)=>dragState(product,active,point)}/>)}
+              {!collectionLoading && !builderProducts.length && <p className="col-span-2 py-12 text-center text-xs text-stone-500">No matching pieces.</p>}
             </div>
           </div>
-          <div className="relative order-1 mx-auto w-full max-w-[760px] overflow-hidden bg-[#e8e3da] md:order-2">
-            {collectionProducts[0]?.image_url ? <img src={collectionProducts[0].image_url} alt={collectionProducts[0].name} className="h-[340px] w-full object-cover object-center sm:h-[470px]"/> : <div className="h-[340px] w-full sm:h-[470px]"/>}
-            <div className="absolute bottom-4 left-4 bg-[#f5f2ec]/90 px-4 py-3 backdrop-blur-sm">
-              <p className="text-[8px] uppercase tracking-[.25em] text-stone-500">01 / The edit</p>
-              <p className="mt-1 font-editorial text-xl">{collectionProducts[0]?.name || "The new season"}</p>
+
+          <div className={`order-1 relative flex min-h-[52svh] flex-col items-center justify-center overflow-hidden px-4 py-8 transition lg:order-2 lg:min-h-0 ${dropActive?"bg-[#e4e2dc] ring-2 ring-inset ring-[#292927]":"bg-[#efeeea]"}`} data-outfit-dropzone onDragOver={(e)=>e.preventDefault()} onDrop={(e)=>{e.preventDefault();const id=e.dataTransfer.getData("text/plain");const product=collectionProducts.find((item)=>String(item.id)===id);if(product)toggleProduct(product);}}>
+            <div className="absolute left-5 top-5 text-[9px] uppercase tracking-[.18em] text-[#72726c]">{draggingPiece?"Release to style":"Your fitting"}</div>
+            <div className="relative flex h-[470px] w-full max-w-[390px] items-end justify-center">
+              <svg viewBox="0 0 260 620" className="absolute inset-0 h-full w-full" aria-hidden="true">
+                <defs><linearGradient id="lt-mannequin" x1="0" x2="1"><stop offset="0" stopColor="#d5d2cb"/><stop offset=".5" stopColor="#faf9f6"/><stop offset="1" stopColor="#d5d2cb"/></linearGradient></defs>
+                <ellipse cx="130" cy="596" rx="92" ry="13" fill="#c9c6bf" opacity=".5"/>
+                <circle cx="130" cy="66" r="34" fill="url(#lt-mannequin)"/>
+                <path d="M99 108 Q130 94 161 108 L184 247 Q180 276 159 281 L157 384 L172 565 Q174 585 154 585 L130 384 L106 585 Q86 585 88 565 L103 384 L101 281 Q80 276 76 247Z" fill="url(#lt-mannequin)" stroke="#c2bfb8" strokeWidth="1.2"/>
+                <path d="M98 119 L67 151 L34 298 Q31 315 46 319 Q60 320 66 303 L111 205 M162 119 L193 151 L226 298 Q229 315 214 319 Q200 320 194 303 L149 205" fill="none" stroke="#d0cdc6" strokeWidth="23" strokeLinecap="round"/>
+                <path d="M98 119 L67 151 L34 298 M162 119 L193 151 L226 298" fill="none" stroke="#c2bfb8" strokeWidth="1.2" strokeLinecap="round"/>
+              </svg>
+              {selected.map((product,index)=>{
+                const text=(product.category_name+" "+product.name).toLowerCase();
+                const slot=/shoe|sneaker|boot|sandal|heel|loafer/.test(text)?"shoes":/bag|purse|handbag|backpack/.test(text)?"bags":/trouser|pant|jean|short|skirt|legging/.test(text)?"bottoms":"tops";
+                const position=slot==="tops"?{left:"30%",top:"18%",width:"40%",height:"28%"}:slot==="bottoms"?{left:"31%",top:"43%",width:"38%",height:"34%"}:slot==="shoes"?{left:"29%",top:"78%",width:"42%",height:"15%"}:{left:"61%",top:"42%",width:"24%",height:"27%"};
+                return <div key={product.id} className="absolute z-10" style={position}>
+                  {product.image_url && <img src={product.image_url} alt={product.name} className="h-full w-full object-contain mix-blend-multiply drop-shadow-[0_5px_8px_rgba(0,0,0,.14)]"/>}
+                  <button onClick={()=>toggleProduct(product)} aria-label={"Remove "+product.name} className="absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full bg-[#292927] text-xs text-white shadow">×</button>
+                </div>;
+              })}
+              {draggingPiece && <div className="pointer-events-none absolute bottom-2 left-1/2 z-20 -translate-x-1/2 border border-black/15 bg-white/85 px-3 py-2 text-[9px] uppercase tracking-[.12em] shadow-sm">{dropActive?"Drop to add":"Move onto the model"}</div>}
             </div>
           </div>
+
+          <aside className="order-3 flex min-h-0 flex-col bg-[#faf9f6] p-5 sm:p-6 lg:border-l lg:border-black/10">
+            <div className="flex items-center justify-between"><h2 className="font-editorial text-2xl">Your look</h2><span className="text-[9px] text-stone-500">{selected.length}/4</span></div>
+            <div className="mt-5 flex-1 divide-y divide-black/10 overflow-y-auto">
+              {selected.map((product)=> <div key={product.id} className="flex items-center gap-3 py-3"><img src={product.image_url||product.image||""} alt="" className="h-16 w-14 bg-[#efeeea] object-contain"/><div className="min-w-0 flex-1"><p className="truncate text-[10px] uppercase tracking-[.08em]">{product.name}</p><p className="mt-1 text-xs text-stone-500">KES {Number(product.price).toLocaleString("en-KE")}</p></div><button onClick={()=>toggleProduct(product)} aria-label={"Remove "+product.name} className="grid h-9 w-9 place-items-center text-lg">×</button></div>)}
+              {!selected.length && <p className="py-12 text-center text-xs text-stone-500">Drag a piece onto the model.</p>}
+            </div>
+            <div className="border-t border-black/10 pt-4"><div className="mb-4 flex items-center justify-between text-xs"><span>Total</span><strong className="font-medium">KES {outfitTotal.toLocaleString("en-KE")}</strong></div><button onClick={saveOutfit} disabled={busy||!loggedIn||!selected.length} className="h-12 w-full bg-[#292927] text-[9px] uppercase tracking-[.16em] text-white disabled:opacity-40">Save this outfit</button>{!loggedIn && <Link href="/login?next=%2Ffashion-studio" className="mt-3 block text-center text-[9px] uppercase tracking-[.14em] underline">Sign in to save</Link>}<button onClick={()=>setSelected([])} disabled={!selected.length} className="mt-3 w-full py-2 text-[9px] uppercase tracking-[.14em] text-stone-500 disabled:opacity-30">Reset</button></div>
+          </aside>
         </section>
 
         <section id="fitting-room" data-outfit-dropzone onDragOver={(e) => e.preventDefault()} onDrop={(e) => {
@@ -418,55 +442,7 @@ export default function FashionStudioPage() {
           <p className="mt-3 text-[9px] text-stone-500">AI visualisation · Fit may vary.</p>
         </section>
 
-        <section id="outfit-builder" className="grid min-h-[780px] overflow-hidden bg-[#efeeea] lg:min-h-[min(860px,calc(100svh-180px))] lg:grid-cols-[minmax(280px,.85fr)_minmax(320px,1.1fr)_minmax(250px,.7fr)]">
-          <div className="flex min-h-0 flex-col border-b border-black/10 bg-[#faf9f6] lg:border-b-0 lg:border-r">
-            <div className="p-4 sm:p-5">
-              <div className="flex items-center justify-between"><h2 className="font-editorial text-2xl">The wardrobe</h2><span className="text-[9px] text-stone-500">{builderProducts.length}</span></div>
-              <label className="mt-4 flex h-10 items-center gap-2 border-b border-black/20 px-1"><span className="text-stone-400">⌕</span><input value={builderSearch} onChange={(e)=>setBuilderSearch(e.target.value)} placeholder="Search pieces" className="min-w-0 flex-1 bg-transparent text-xs outline-none"/></label>
-              <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
-                {["All","Tops","Bottoms","Shoes","Bags"].map((category)=> <button key={category} onClick={()=>setBuilderCategory(category)} className={`shrink-0 border px-3 py-2 text-[9px] uppercase tracking-[.12em] transition ${builderCategory===category?"border-[#292927] bg-[#292927] text-white":"border-black/15 text-[#72726c]"}`}>{category}</button>)}
-              </div>
-            </div>
-            <div className="grid min-h-0 flex-1 grid-cols-2 gap-3 overflow-y-auto px-4 pb-5 sm:px-5 lg:content-start">
-              {collectionLoading ? Array.from({length:8},(_,i)=><div key={i} className="aspect-[3/4] animate-pulse bg-[#e8e5df]"/>) :
-                builderProducts.map((product)=><ProductTile key={product.id} product={product} selected={selected.some((item)=>item.id===product.id)} onSelect={()=>toggleProduct(product)} onWardrobe={()=>addWardrobe(product)} onDragState={(active,point)=>dragState(product,active,point)}/>)}
-              {!collectionLoading && !builderProducts.length && <p className="col-span-2 py-12 text-center text-xs text-stone-500">No matching pieces.</p>}
-            </div>
-          </div>
 
-          <div className={`relative flex min-h-[520px] flex-col items-center justify-center overflow-hidden px-4 py-8 transition ${dropActive?"bg-[#e4e2dc] ring-2 ring-inset ring-[#292927]":"bg-[#efeeea]"}`} data-outfit-dropzone onDragOver={(e)=>e.preventDefault()} onDrop={(e)=>{e.preventDefault();const id=e.dataTransfer.getData("text/plain");const product=collectionProducts.find((item)=>String(item.id)===id);if(product)toggleProduct(product);}}>
-            <div className="absolute left-5 top-5 text-[9px] uppercase tracking-[.18em] text-[#72726c]">{draggingPiece?"Release to style":"Your fitting"}</div>
-            <div className="relative flex h-[470px] w-full max-w-[390px] items-end justify-center">
-              <svg viewBox="0 0 260 620" className="absolute inset-0 h-full w-full" aria-hidden="true">
-                <defs><linearGradient id="lt-mannequin" x1="0" x2="1"><stop offset="0" stopColor="#d5d2cb"/><stop offset=".5" stopColor="#faf9f6"/><stop offset="1" stopColor="#d5d2cb"/></linearGradient></defs>
-                <ellipse cx="130" cy="596" rx="92" ry="13" fill="#c9c6bf" opacity=".5"/>
-                <circle cx="130" cy="66" r="34" fill="url(#lt-mannequin)"/>
-                <path d="M99 108 Q130 94 161 108 L184 247 Q180 276 159 281 L157 384 L172 565 Q174 585 154 585 L130 384 L106 585 Q86 585 88 565 L103 384 L101 281 Q80 276 76 247Z" fill="url(#lt-mannequin)" stroke="#c2bfb8" strokeWidth="1.2"/>
-                <path d="M98 119 L67 151 L34 298 Q31 315 46 319 Q60 320 66 303 L111 205 M162 119 L193 151 L226 298 Q229 315 214 319 Q200 320 194 303 L149 205" fill="none" stroke="#d0cdc6" strokeWidth="23" strokeLinecap="round"/>
-                <path d="M98 119 L67 151 L34 298 M162 119 L193 151 L226 298" fill="none" stroke="#c2bfb8" strokeWidth="1.2" strokeLinecap="round"/>
-              </svg>
-              {selected.map((product,index)=>{
-                const text=(product.category_name+" "+product.name).toLowerCase();
-                const slot=/shoe|sneaker|boot|sandal|heel|loafer/.test(text)?"shoes":/bag|purse|handbag|backpack/.test(text)?"bags":/trouser|pant|jean|short|skirt|legging/.test(text)?"bottoms":"tops";
-                const position=slot==="tops"?{left:"30%",top:"18%",width:"40%",height:"28%"}:slot==="bottoms"?{left:"31%",top:"43%",width:"38%",height:"34%"}:slot==="shoes"?{left:"29%",top:"78%",width:"42%",height:"15%"}:{left:"61%",top:"42%",width:"24%",height:"27%"};
-                return <div key={product.id} className="absolute z-10" style={position}>
-                  {product.image_url && <img src={product.image_url} alt={product.name} className="h-full w-full object-contain mix-blend-multiply drop-shadow-[0_5px_8px_rgba(0,0,0,.14)]"/>}
-                  <button onClick={()=>toggleProduct(product)} aria-label={"Remove "+product.name} className="absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full bg-[#292927] text-xs text-white shadow">×</button>
-                </div>;
-              })}
-              {draggingPiece && <div className="pointer-events-none absolute bottom-2 left-1/2 z-20 -translate-x-1/2 border border-black/15 bg-white/85 px-3 py-2 text-[9px] uppercase tracking-[.12em] shadow-sm">{dropActive?"Drop to add":"Move onto the model"}</div>}
-            </div>
-          </div>
-
-          <aside className="flex min-h-0 flex-col bg-[#faf9f6] p-5 sm:p-6 lg:border-l lg:border-black/10">
-            <div className="flex items-center justify-between"><h2 className="font-editorial text-2xl">Your look</h2><span className="text-[9px] text-stone-500">{selected.length}/4</span></div>
-            <div className="mt-5 flex-1 divide-y divide-black/10 overflow-y-auto">
-              {selected.map((product)=> <div key={product.id} className="flex items-center gap-3 py-3"><img src={product.image_url||product.image||""} alt="" className="h-16 w-14 bg-[#efeeea] object-contain"/><div className="min-w-0 flex-1"><p className="truncate text-[10px] uppercase tracking-[.08em]">{product.name}</p><p className="mt-1 text-xs text-stone-500">KES {Number(product.price).toLocaleString("en-KE")}</p></div><button onClick={()=>toggleProduct(product)} aria-label={"Remove "+product.name} className="grid h-9 w-9 place-items-center text-lg">×</button></div>)}
-              {!selected.length && <p className="py-12 text-center text-xs text-stone-500">Drag a piece onto the model.</p>}
-            </div>
-            <div className="border-t border-black/10 pt-4"><div className="mb-4 flex items-center justify-between text-xs"><span>Total</span><strong className="font-medium">KES {outfitTotal.toLocaleString("en-KE")}</strong></div><button onClick={saveOutfit} disabled={busy||!selected.length} className="h-12 w-full bg-[#292927] text-[9px] uppercase tracking-[.16em] text-white disabled:opacity-40">Save this outfit</button><button onClick={()=>setSelected([])} disabled={!selected.length} className="mt-3 w-full py-2 text-[9px] uppercase tracking-[.14em] text-stone-500 disabled:opacity-30">Reset</button></div>
-          </aside>
-        </section>
         <section className="space-y-3 border-t border-black/10 py-8">
           <details className="group border-b border-black/10 py-4">
             <summary className="flex cursor-pointer list-none items-center justify-between font-editorial text-2xl">The stylist <span className="text-lg transition group-open:rotate-45">＋</span></summary>
