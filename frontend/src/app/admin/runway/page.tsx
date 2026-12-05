@@ -23,7 +23,8 @@ type Collection = {
   publish_at: string | null; unpublish_at: string | null; look_count: number;
 };
 const CATEGORIES = [
-  { value: 'babies', label: 'Babies' }, { value: 'kids', label: 'Kids' },
+  { value: 'baby_boy', label: 'Baby Boy' }, { value: 'baby_girl', label: 'Baby Girl' },
+  { value: 'kids_boys', label: 'Kids Boys' }, { value: 'kids_girls', label: 'Kids Girls' },
   { value: 'women', label: 'Women' }, { value: 'men', label: 'Men' },
 ];
 const localDate = (value?: string | null) => {
@@ -46,7 +47,7 @@ export default function RunwayAdminPage() {
   const [lookDialog, setLookDialog] = useState(false);
   const [editingLook, setEditingLook] = useState<RunwayLook | null>(null);
   const [collectionForm, setCollectionForm] = useState({
-    category: 'women', title: '', slug: '', subtitle: '', description: '',
+    category: 'baby_boy', title: '', slug: '', subtitle: '', description: '',
     sort_order: '0', is_published: false, publish_at: '', unpublish_at: '',
   });
   const [cover, setCover] = useState<File | null>(null);
@@ -81,7 +82,7 @@ export default function RunwayAdminPage() {
   useEffect(() => { void load(); }, [load]);
   useEffect(() => { if (selected) void loadLooks(selected.id); else setLooks([]); }, [selected, loadLooks]);
 
-  const openNewCollection = (category = 'women') => {
+  const openNewCollection = (category = 'baby_boy') => {
     setSelected(null); setCover(null);
     setCollectionForm({ category, title: '', slug: '', subtitle: '', description: '', sort_order: String(collections.length), is_published: false, publish_at: '', unpublish_at: '' });
     setCollectionDialog(true);
@@ -159,7 +160,7 @@ export default function RunwayAdminPage() {
   })), [collections]);
 
   return (
-    <Page title="Runway collections" subtitle="Upload and publish shoppable runway experiences for Babies, Kids, Women and Men.">
+    <Page title="Runway collections" subtitle="Upload and publish shoppable runway experiences for Baby Boy, Baby Girl, Kids Boys, Kids Girls, Women and Men.">
       <Stack spacing={3}>
         {error && <Alert severity="error">{error}</Alert>}
         <Stack direction="row" justifyContent="space-between" alignItems="center">
