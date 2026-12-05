@@ -324,7 +324,7 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
               && (!frontShot?.color || image.color?.trim().toLowerCase() === frontShot.color.trim().toLowerCase()))
               || p.images?.find((image) => image.view === "back");
             const spinFrames = p.spin_frames || [];
-            const activeSpinFrame = spinFrames[ringFrame[p.id] % Math.max(1, spinFrames.length)];
+            const activeSpinFrame = spinFrames[(ringFrame[p.id] || 0) % Math.max(1, spinFrames.length)];
             const ringImage = activeSpinFrame?.url
               || ((ringBack[p.id] && backShot?.image) ? backShot.image : frontShot?.image)
               || poster;
