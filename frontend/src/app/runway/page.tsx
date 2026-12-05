@@ -14,7 +14,7 @@ const DEPTH_BLUR = [0,0,1.5,4,8,12,17];
 const DEPTH_OPACITY = [1,1,1,1,.86,.5,0];
 const wrap = (value:number, length:number) => ((value % length) + length) % length;
 const sampleDepth = (values:number[], depth:number) => { const point=Math.max(0,Math.min(6,depth+1)); const lo=Math.floor(point); const hi=Math.min(6,lo+1); return values[lo]+(values[hi]-values[lo])*(point-lo); };
-const LOOK_NAMES=["The City Edit","Gallery Opening","Gallery Opening","Studio Day","Studio Day","Studio Day"];
+const LOOK_NAMES=["Look 01","Look 02","Look 03","Look 04","Look 05","Look 06"];
 const LOOK_PINS=[
   [{left:"47%",top:"27%"},{left:"48%",top:"58%"},{left:"45%",top:"88%"}],
   [{left:"50%",top:"28%"},{left:"48%",top:"58%"},{left:"45%",top:"88%"}],
