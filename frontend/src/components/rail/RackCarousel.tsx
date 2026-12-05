@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { useLocalization } from "@/lib/localization-context";
 import { sentenceCase } from "@/lib/format";
 import type { ProductListItem } from "@/lib/types";
-import { leadImage } from "./media";
+import { abs, leadImage } from "./media";
 import ModelViewer from "@/components/ModelViewer";
 
 // The take-off panel (sizes, flip, add to bag) only loads when someone opens a piece.
@@ -325,8 +325,8 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
               || p.images?.find((image) => image.view === "back");
             const spinFrames = p.spin_frames || [];
             const activeSpinFrame = spinFrames[(ringFrame[p.id] || 0) % Math.max(1, spinFrames.length)];
-            const ringImage = activeSpinFrame?.url
-              || ((ringBack[p.id] && backShot?.image) ? backShot.image : frontShot?.image)
+            const ringImage = abs(activeSpinFrame?.url)
+              || abs((ringBack[p.id] && backShot?.image) ? backShot.image : frontShot?.image)
               || poster;
             return (
               <li key={p.id} ref={(el) => { els.current[i] = el; }} className="rack-item" aria-hidden={i !== active}>
