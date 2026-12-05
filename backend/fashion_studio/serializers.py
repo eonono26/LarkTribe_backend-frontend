@@ -90,7 +90,8 @@ class RunwayCollectionAdminSerializer(serializers.ModelSerializer):
         fields = ("id", "category", "title", "slug", "subtitle", "description",
                   "cover_image", "cover_image_url", "sort_order", "is_published",
                   "publish_at", "unpublish_at", "look_count", "created_at", "updated_at")
-        read_only_fields = ("id", "cover_image_url", "look_count", "created_at", "updated_at")\n        extra_kwargs = {"slug": {"required": False, "allow_blank": True}}
+        read_only_fields = ("id", "cover_image_url", "look_count", "created_at", "updated_at")
+        extra_kwargs = {"slug": {"required": False, "allow_blank": True}}
 
     def get_cover_image_url(self, obj):
         request = self.context.get("request")
