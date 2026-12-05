@@ -268,8 +268,7 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
             // model-viewer lazy loading fetches assets as their cards approach the viewport.
             const glbUrl = p.model_glb_url || p.model_3d_url || p.ar_assets?.find((asset) => asset.model_glb_url)?.model_glb_url || null;
             const show3DModel = !!glbUrl;
-            const ringDistance = Math.min((i - active + n) % n, (active - i + n) % n);
-            const mount3DModel = show3DModel && (layout === "ring" ? ringDistance <= 1 : Math.abs(i - active) <= 1);
+            const mount3DModel = show3DModel && (layout === "ring" || Math.abs(i - active) <= 2);
             const usdzUrl = p.model_usdz_url || p.model_3d_ios_url || p.ar_assets?.find((asset) => asset.model_usdz_url)?.model_usdz_url || null;
             return (
               <li key={p.id} ref={(el) => { els.current[i] = el; }} className="rack-item" aria-hidden={i !== active}>
