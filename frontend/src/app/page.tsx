@@ -228,7 +228,7 @@ export default async function HomePage() {
               </div>
               <Link href="/runway" className="border border-[#292722] px-6 py-3 text-[9px] uppercase tracking-[.18em] text-[#292722] transition hover:bg-[#292722] hover:text-white">Enter the experience ↗</Link>
             </div>
-            <div className="grid grid-cols-1 gap-px bg-[#d9d6cf] sm:grid-cols-3">
+            <div className="grid grid-cols-1 gap-px bg-[#d9d6cf] sm:grid-cols-2 xl:grid-cols-4">
               <Link href="/runway" className="group relative min-h-[180px] bg-[#e7eaeb] p-6 transition hover:bg-[#dfe4e5] md:min-h-[220px]">
                 <span className="text-[9px] uppercase tracking-[.2em] text-stone-500">01 / Discover</span>
                 <span className="mt-10 block font-serif text-2xl text-[#292722] md:text-3xl">Depth Lookbook</span>
@@ -245,6 +245,12 @@ export default async function HomePage() {
                 <span className="text-[9px] uppercase tracking-[.2em] text-stone-500">03 / Create</span>
                 <span className="mt-10 block font-serif text-2xl text-[#292722] md:text-3xl">Outfit Builder</span>
                 <span className="mt-3 block text-[10px] text-stone-600">Combine pieces and save your own styling edits.</span>
+                <span className="absolute bottom-6 right-6 text-xl transition-transform group-hover:translate-x-1">↗</span>
+              </Link>
+              <Link href="/runway" className="group relative min-h-[180px] bg-[#e4e8e9] p-6 transition hover:bg-[#dce2e3] md:min-h-[220px]">
+                <span className="text-[9px] uppercase tracking-[.2em] text-stone-500">04 / Explore</span>
+                <span className="mt-10 block font-serif text-2xl text-[#292722] md:text-3xl">Outerwear Studio</span>
+                <span className="mt-3 block text-[10px] text-stone-600">Explore the latest layers in motion.</span>
                 <span className="absolute bottom-6 right-6 text-xl transition-transform group-hover:translate-x-1">↗</span>
               </Link>
             </div>
