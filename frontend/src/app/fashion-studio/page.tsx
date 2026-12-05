@@ -191,13 +191,13 @@ export default function FashionStudioPage() {
     const slot = /shoe|sneaker|boot|sandal|heel|loafer/.test(categoryText) ? "shoes"
       : /bag|purse|handbag|backpack/.test(categoryText) ? "bags"
       : /trouser|pant|jean|short|skirt|legging/.test(categoryText) ? "bottoms"
-      : /top|shirt|blouse|tee|sweater|hoodie|jacket|coat|dress/.test(categoryText) ? "tops" : "other";
+      : "tops";
     const existing = selected.find((item) => {
       const text = (item.category_name + " " + item.name).toLowerCase();
       const itemSlot = /shoe|sneaker|boot|sandal|heel|loafer/.test(text) ? "shoes"
         : /bag|purse|handbag|backpack/.test(text) ? "bags"
         : /trouser|pant|jean|short|skirt|legging/.test(text) ? "bottoms"
-        : /top|shirt|blouse|tee|sweater|hoodie|jacket|coat|dress/.test(text) ? "tops" : "other";
+        : "tops";
       return itemSlot === slot;
     });
     if (existing?.id === product.id) {
@@ -467,7 +467,7 @@ export default function FashionStudioPage() {
         }} className="scroll-mt-8 border-y border-black/10 py-10 sm:py-14">
           <div className="mb-7 flex items-end justify-between gap-4">
             <div><p className="text-[9px] uppercase tracking-[.28em] text-stone-500">02 / Virtual fitting</p><h2 className="mt-2 font-editorial text-3xl sm:text-4xl">On you.</h2></div>
-            <span className="text-[10px] text-stone-500">{selected.length}/5 selected</span>
+            <span className="text-[10px] text-stone-500">{selected.length}/4 selected</span>
           </div>
           <div className="grid overflow-hidden bg-[#e9e5dd] lg:grid-cols-[.72fr_1.28fr]">
             <div className="p-5 sm:p-8">
