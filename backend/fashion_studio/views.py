@@ -11,7 +11,8 @@ from django.conf import settings
 from django.core.files.base import ContentFile
 from django.core.files.storage import default_storage
 from django.http import HttpResponse
-from django.utils import timezone\nfrom django.db import models
+from django.utils import timezone
+from django.db import models
 from django.shortcuts import get_object_or_404
 from rest_framework import permissions, status, views, viewsets, parsers
 from rest_framework.exceptions import ValidationError
@@ -20,7 +21,9 @@ from rest_framework.response import Response
 from catalog.models import Product, Product3DAsset
 from catalog.serializers import ProductListSerializer
 from .models import ARScene, OutfitBoard, OutfitTryOnJob, WardrobeItem, RunwayCollection, RunwayLook
-from .serializers import (ARSceneSerializer, OutfitBoardSerializer, WardrobeItemSerializer,\n                          RunwayCollectionAdminSerializer, RunwayLookAdminSerializer,\n                          RunwayCollectionPublicSerializer)
+from .serializers import (ARSceneSerializer, OutfitBoardSerializer, WardrobeItemSerializer,
+                          RunwayCollectionAdminSerializer, RunwayLookAdminSerializer,
+                          RunwayCollectionPublicSerializer)
 from tryon.views import _garment_data_uri, _upload_data_uri
 
 
