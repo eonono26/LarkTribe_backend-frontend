@@ -90,7 +90,7 @@ export default function HangingRail({ products }: { products: ProductListItem[] 
               </span>
               <span className="mt-2 line-clamp-1 text-[10px] uppercase tracking-[.11em] text-[#292722]">{product.name}</span>
               <span className="mt-1 text-[10px] text-[#77736c]">KSh {Number(product.price).toLocaleString("en-KE", { maximumFractionDigits: 0 })}</span>
-            </button>   </button>
+            </button>
           );
         })}
       </div>
