@@ -5,7 +5,6 @@ import dynamic from "next/dynamic";
 import { useLocalization } from "@/lib/localization-context";
 import { sentenceCase } from "@/lib/format";
 import type { ProductListItem } from "@/lib/types";
-import { abs, leadImage } from "./media";
 import ModelViewer from "@/components/ModelViewer";
 
 // The take-off panel (sizes, flip, add to bag) only loads when someone opens a piece.
@@ -270,7 +269,6 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
             const glbUrl = p.model_glb_url || p.model_3d_url || p.ar_assets?.find((asset) => asset.model_glb_url)?.model_glb_url || null;
             const show3DModel = !!glbUrl;
             const mount3DModel = show3DModel && (layout === "ring" || Math.abs(i - active) <= 2);
-            const poster = leadImage(p);
             const usdzUrl = p.model_usdz_url || p.model_3d_ios_url || p.ar_assets?.find((asset) => asset.model_usdz_url)?.model_usdz_url || null;
             return (
               <li key={p.id} ref={(el) => { els.current[i] = el; }} className="rack-item" aria-hidden={i !== active}>
@@ -283,7 +281,7 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
                   aria-label={`${sentenceCase(p.name)}${i === active ? " — view product" : ""}`}
                 >
                   {mount3DModel && (
-                    <span className={layout === "ring" ? "rack-ring-3d-model" : "rack-hanging-set"} aria-label={`${p.name} interactive 3D model`} style={layout === "ring" ? { position: "absolute", inset: 0, display: "block" } : undefined}>
+                    <span className="rack-3d-only-set" aria-label={`${p.name} interactive 3D model`} style={{ position: "absolute", inset: 0, display: "block" }}>
                       <span className="rack-3d-model" style={layout === "ring" ? { position: "absolute", inset: 0, display: "block" } : undefined} onClick={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()}>
                         <ModelViewer
                           glbUrl={glbUrl!}
@@ -308,7 +306,6 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
                       <span className="rack-hover-price">{formatPrice(Number(p.price))}</span>
                     </span>
                   )}
-                  {layout === "rail" && !glbUrl && poster && /* eslint-disable-next-line @next/next/no-img-element */ <img src={poster} alt="" draggable={false} decoding="async" loading={i < 3 ? "eager" : "lazy"} />}
                   {layout === "ring" && <span className="absolute right-2 top-9 z-10 bg-white/95 px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.16em] text-espresso shadow-sm">3D</span>}
                 </button>
               </li>
