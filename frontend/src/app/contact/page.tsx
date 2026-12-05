@@ -37,19 +37,19 @@ export default function ContactPage() {
       </p>
 
       <div className="grid md:grid-cols-[minmax(0,1.1fr)_minmax(260px,.9fr)] gap-10 lg:gap-20">
-        <form onSubmit={handleSubmit} className="space-y-4 max-w-xl bg-white border border-[var(--atelier-line)] rounded-2xl p-5 sm:p-7 shadow-sm">
+        <form onSubmit={handleSubmit} className="space-y-4 max-w-xl bg-white border border-[var(--atelier-line)] rounded-none p-5 sm:p-7 shadow-none">
           <input
             placeholder="Your name"
             value={form.name}
             onChange={(e) => setForm({ ...form, name: e.target.value })}
-            className="w-full bg-white border border-[var(--atelier-line)] rounded-xl px-4 py-3.5 outline-none focus:border-[var(--atelier-primary)]"
+            className="w-full bg-white border border-[var(--atelier-line)] rounded-none px-4 py-3.5 outline-none focus:border-[var(--atelier-primary)]"
           />
           <input
             type="email"
             placeholder="Email address"
             value={form.email}
             onChange={(e) => setForm({ ...form, email: e.target.value })}
-            className="w-full bg-[var(--color-mist)] rounded-lg px-4 py-3 outline-none"
+            className="w-full bg-[var(--color-mist)] rounded-none px-4 py-3 outline-none"
             required
           />
           <textarea
@@ -76,7 +76,7 @@ export default function ContactPage() {
         </form>
 
         <div className="space-y-3 text-sm">
-          <div className="flex items-start gap-4 bg-[var(--atelier-low)] rounded-2xl p-5">
+          <div className="flex items-start gap-4 bg-[var(--atelier-low)] rounded-none p-5">
             <Mail size={18} className="mt-0.5 shrink-0" />
             <div>
               <p className="font-semibold">Email</p>
