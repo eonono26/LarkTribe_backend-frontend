@@ -101,7 +101,7 @@ export default async function HomePage() {
   return (
     <main className="ds-classic lt-home w-full bg-white min-h-screen">
       <div className="flex flex-col w-full">
-        {/* HERO — admin-managed campaign banners only */}
+        {/* HERO — responsive admin-managed campaign banner carousel */}
         <HomeHeroCarousel campaigns={heroCampaigns} />
 
         {/* 02 — PILLARS */}
