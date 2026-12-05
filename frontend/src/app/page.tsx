@@ -125,6 +125,37 @@ export default async function HomePage() {
           </div>
         </section>
 
+        {/* RUNWAY — curated visual entry to the LarkTribe runway */}
+        {(() => {
+          const visual = [
+            { title: "The Runway", href: "/runway#lookbook", product: allProducts[0] },
+            { title: "Shop the Look", href: "/runway#try-the-look", product: allProducts[1] || allProducts[0] },
+            { title: "Outfit Studio", href: "/fashion-studio", product: allProducts[2] || allProducts[0] },
+            { title: "Outerwear", href: "/runway#outerwear", product: allProducts[3] || allProducts[0] },
+          ].map((item) => ({ ...item, image: prodImage(item.product) })).filter((item) => item.image);
+          return visual.length > 0 ? (
+            <section className="w-full bg-[#f7f6f3] py-7 md:py-10" id="runway-experience">
+              <div className={`${PAD} mx-auto max-w-[1480px]`}>
+                <div className="mb-4 flex items-center justify-between">
+                  <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg tracking-tight text-[#292722]">Runway</h2>
+                  <Link href="/runway" className="text-[9px] uppercase tracking-[.16em] text-[#292722] underline underline-offset-4">Explore</Link>
+                </div>
+                <div className="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-3">
+                  {visual.map((item) => (
+                    <Link key={item.title} href={item.href} className="group relative block aspect-[4/5] overflow-hidden bg-[#e9e7e1]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={item.image || ""} alt={item.product?.name || item.title} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]" />
+                      <span className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
+                      <span className="absolute bottom-3 left-3 text-[9px] uppercase tracking-[.16em] text-white md:bottom-5 md:left-5 md:text-[10px]">{item.title}</span>
+                      <span aria-hidden="true" className="absolute bottom-3 right-3 text-sm text-white transition-transform group-hover:translate-x-1 md:bottom-5 md:right-5">↗</span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </section>
+          ) : null;
+        })()}
+
         {/* THE RAIL — interactive 3D product carousel */}
         {hangingRailProducts.length > 0 && (
           <section className="spatial-new-in w-full bg-[#faf9f6] py-10 md:py-14" id="the-rail">
@@ -208,36 +239,7 @@ export default async function HomePage() {
           </section>
         )}
 
-        {/* LARKTRIBE EDIT — image-led entry to the interactive fashion experiences */}
-        {(() => {
-          const visual = [
-            { title: "The Runway", href: "/runway#lookbook", product: allProducts[0] },
-            { title: "Shop the Look", href: "/runway#try-the-look", product: allProducts[1] || allProducts[0] },
-            { title: "Outfit Studio", href: "/fashion-studio", product: allProducts[2] || allProducts[0] },
-            { title: "Outerwear", href: "/runway#outerwear", product: allProducts[3] || allProducts[0] },
-          ].map((item) => ({ ...item, image: prodImage(item.product) })).filter((item) => item.image);
-          return visual.length > 0 ? (
-            <section className="w-full bg-[#f7f6f3] py-7 md:py-10" id="runway-experience">
-              <div className={`${PAD} mx-auto max-w-[1480px]`}>
-                <div className="mb-4 flex items-center justify-between">
-                  <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg tracking-tight text-[#292722]">The LarkTribe Edit</h2>
-                  <Link href="/runway" className="text-[9px] uppercase tracking-[.16em] text-[#292722] underline underline-offset-4">Explore</Link>
-                </div>
-                <div className="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-3">
-                  {visual.map((item) => (
-                    <Link key={item.title} href={item.href} className="group relative block aspect-[4/5] overflow-hidden bg-[#e9e7e1]">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={item.image || ""} alt={item.product?.name || item.title} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]" />
-                      <span className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
-                      <span className="absolute bottom-3 left-3 text-[9px] uppercase tracking-[.16em] text-white md:bottom-5 md:left-5 md:text-[10px]">{item.title}</span>
-                      <span aria-hidden="true" className="absolute bottom-3 right-3 text-sm text-white transition-transform group-hover:translate-x-1 md:bottom-5 md:right-5">↗</span>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            </section>
-          ) : null;
-        })()}
+
       </div>
     </main>
   );
