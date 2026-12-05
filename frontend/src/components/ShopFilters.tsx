@@ -124,7 +124,7 @@ export default function ShopFilters({ categories, brands, ageGroups = [], showGe
   return (
     <>
       {/* ---------- sticky bar ---------- */}
-      <div className="sticky top-[var(--header-h,4rem)] z-30 bg-white/95 backdrop-blur border-b border-stone-200">
+      <div className="lt-shop-filter-bar sticky top-[var(--header-h,4rem)] z-30 bg-white/95 backdrop-blur border-b border-stone-200">
         <div className="container-shell">
           <div className="flex items-center gap-3 py-3">
             <button
