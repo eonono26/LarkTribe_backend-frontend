@@ -170,9 +170,6 @@ export default async function HomePage() {
         {videos.some((item) => item.active && item.video_url) && (
           <section className="w-full bg-white py-12 md:py-16" id="video-showcase">
             <div className={PAD}>
-              <div className="mb-5 flex items-end justify-between">
-                <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary">Discover LarkTribe</h2>
-              </div>
               <VideoShowcase videos={videos} />
             </div>
           </section>
