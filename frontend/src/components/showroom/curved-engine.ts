@@ -147,7 +147,7 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
   const keys = new Set<string>();
   const keydown = (e: KeyboardEvent) => {
     if (e.key === "Escape" && focused) { focused = false; targetRadius = WALK; targetY = 1.92; targetYaw = angle + Math.PI / 2; return; }
-    if (["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)) { e.preventDefault(); if (e.key === "ArrowLeft") targetAngle -= TAU / 36; if (e.key === "ArrowRight") targetAngle += TAU / 36; if (e.key === "ArrowUp") targetRadius = WALK; if (e.key === "ArrowDown") targetRadius = WALK; }
+    if (["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)) { e.preventDefault(); if (e.key === "ArrowLeft") targetAngle -= TAU / 36; if (e.key === "ArrowRight") targetAngle += TAU / 36; if (e.key === "ArrowUp") targetRadius = WALK; if (e.key === "ArrowDown") targetRadius = WALK; targetYaw = targetAngle + Math.PI / 2; }
     keys.add(e.key.toLowerCase());
   };
   const keyup = (e: KeyboardEvent) => keys.delete(e.key.toLowerCase());
