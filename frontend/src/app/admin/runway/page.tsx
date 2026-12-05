@@ -101,7 +101,7 @@ export default function RunwayAdminPage() {
     try {
       const fd = new FormData();
       Object.entries(collectionForm).forEach(([key, value]) => {
-        if (key === 'publish_at' || key === 'unpublish_at') { fd.append(key, value ? isoDate(value) : ''); }
+        if (key === 'publish_at' || key === 'unpublish_at') { fd.append(key, value ? isoDate(String(value)) : ''); }
         else fd.append(key, String(value));
       });
       if (cover) fd.append('cover_image', cover);
