@@ -192,14 +192,15 @@ export default function RunwayPage() {
         <div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><p className="text-[9px] uppercase tracking-[.22em] text-stone-500">Runway / 02</p><h2 className="mt-2 font-serif text-4xl sm:text-5xl">Try the Look.</h2><p className="mt-2 text-xs text-stone-500">Six curated looks. Tap a numbered piece to explore it.</p></div><div className="flex items-center gap-2"><button onClick={()=>move(-1)} className="h-10 w-10 border border-black/20">←</button><span className="px-2 text-xs tabular-nums">{String(active+1).padStart(2,"0")} / {String(looks.length||6).padStart(2,"0")}</span><button onClick={()=>move(1)} className="h-10 w-10 border border-black/20">→</button></div></div>
         <div className="grid min-h-[590px] border border-[#e8e5df] lg:grid-cols-[minmax(0,1fr)_390px]">
           <div className="relative flex min-h-[480px] items-center justify-center overflow-hidden bg-[#f0f2f2] p-5 sm:p-10">
-            <div className="absolute left-6 top-6 text-[9px] uppercase tracking-[.2em] text-stone-500">Look {String(active+1).padStart(2,"0")}</div>
-            <div className="grid w-full max-w-[760px] grid-cols-2 gap-3 sm:grid-cols-3">
-              {activeLook.map((p,i)=><button key={p.id} onClick={()=>openProduct(p)} className="group relative flex aspect-[3/4] items-center justify-center bg-white p-4 transition hover:shadow-lg">
-                <img src={photo(p)} alt={p.name} className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.04]"/>
-                <span className="absolute left-3 top-3 grid h-7 w-7 place-items-center rounded-full bg-white text-[10px] shadow">{i+1}</span>
-                <span className="absolute inset-x-0 bottom-0 translate-y-2 bg-white/95 px-3 py-3 text-left opacity-0 transition group-hover:translate-y-0 group-hover:opacity-100"><span className="block line-clamp-1 text-[9px] uppercase tracking-[.12em]">{p.name}</span><span className="mt-1 block text-[10px]">{money(p.price)}</span></span>
-              </button>)}
-              {activeLook.length===0 && <p className="col-span-full py-20 text-center text-xs text-stone-500">{loading?"Loading runway…":"No looks available."}</p>}
+            <div className="absolute left-6 top-6 z-10 text-[9px] uppercase tracking-[.2em] text-stone-500">Look {String(active+1).padStart(2,"0")} · Tap a pin to shop</div>
+            {MODEL_BOXES[active%6] && <svg viewBox={MODEL_BOXES[active%6][0]+" 48 "+(MODEL_BOXES[active%6][1]-MODEL_BOXES[active%6][0])+" 448"} className="h-[440px] max-h-[70vh] w-auto max-w-[72%]" preserveAspectRatio="xMidYMax meet" aria-label="Runway model wearing the selected look"><image href={MODEL_SHEET} x="0" y="0" width="960" height="540"/></svg>}
+            {activeLook.map((p,i)=>{
+              const pins=[{left:"58%",top:"28%"},{left:"43%",top:"51%"},{left:"56%",top:"74%"}];
+              return <button key={p.id} onClick={()=>openProduct(p)} aria-label={"Shop piece "+(i+1)+": "+p.name} className="absolute z-20 grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-black/20 bg-white/90 text-xs shadow-lg backdrop-blur-sm transition hover:scale-110" style={pins[i]||pins[0]}>{i+1}</button>;
+            })}
+            <div className="absolute bottom-5 left-5 right-5 z-10 flex items-center justify-between">
+              <span className="text-[9px] uppercase tracking-[.16em] text-stone-500">LarkTribe · Runway</span>
+              <div className="flex gap-2"><button onClick={()=>move(-1)} aria-label="Previous look" className="grid h-10 w-10 place-items-center border border-black/20 bg-white/90">←</button><button onClick={()=>move(1)} aria-label="Next look" className="grid h-10 w-10 place-items-center border border-black/20 bg-white/90">→</button></div>
             </div>
           </div>
           <aside className="flex flex-col bg-white">
@@ -211,7 +212,7 @@ export default function RunwayPage() {
                 <button onClick={()=>openProduct(p)} aria-label={`Add ${p.name}`} className="grid h-8 w-8 place-items-center border border-black/20 text-lg">+</button>
               </div>)}
             </div>
-            <div className="border-t border-[#e8e5df] p-5"><div className="mb-4 flex items-center justify-between text-xs"><span>Complete the look</span><span>{money(activeLook.reduce((sum,p)=>sum+Number(p.price||0),0))}</span></div><button onClick={startBundle} className="w-full bg-[#171715] px-5 py-4 text-[9px] uppercase tracking-[.18em] text-white">Select pieces for your bag</button></div>
+            <div className="border-t border-[#e8e5df] p-5"><div className="mb-4 flex items-center justify-between text-xs"><span>Complete the look</span><span>{money(activeLook.reduce((sum,p)=>sum+Number(p.price||0),0))}</span></div><button onClick={startBundle} className="w-full bg-[#171715] px-5 py-4 text-[9px] uppercase tracking-[.18em] text-white">Add full look to bag</button></div>
           </aside>
         </div>
         <div className="mt-5 flex flex-wrap justify-center gap-2">{looks.map((_,i)=><button key={i} onClick={()=>setActive(i)} aria-label={`Look ${i+1}`} className={`h-[3px] transition-all ${i===active?"w-12 bg-black":"w-5 bg-stone-300"}`}/>)}</div>
