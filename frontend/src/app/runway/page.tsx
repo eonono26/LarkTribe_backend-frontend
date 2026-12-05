@@ -91,6 +91,8 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   const outerWheelRef = useRef({accumulator:0,direction:0,lastAt:0,lastStep:0});
   const stageRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLElement>(null);
+  const ringRef = useRef<HTMLDivElement>(null);
+  const cursorRef = useRef({x:0,y:0,cx:0,cy:0,visible:false,dragging:false});
   const outerStageRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{x:number;start:number;pointer:number}|null>(null);
   const wheelTargetRef = useRef(0);
@@ -105,6 +107,19 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
     }).catch(()=>{if(live)setNotice("The collection could not load. Please try again.");})
       .finally(()=>{if(live)setLoading(false);});
     return ()=>{live=false;};
+  },[]);
+
+  useEffect(()=>{
+    let raf=0;
+    const tick=()=>{
+      const cursor=cursorRef.current;
+      cursor.cx+=(cursor.x-cursor.cx)*.32;cursor.cy+=(cursor.y-cursor.cy)*.32;
+      const ring=ringRef.current;
+      if(ring){ring.style.opacity=cursor.visible?"1":"0";ring.style.width=cursor.dragging?"84px":"46px";ring.style.height=cursor.dragging?"34px":"46px";ring.style.margin=cursor.dragging?"-17px 0 0 -42px":"-23px 0 0 -23px";ring.style.transform="translate3d("+cursor.cx.toFixed(1)+"px,"+cursor.cy.toFixed(1)+"px,0)";}
+      raf=window.requestAnimationFrame(tick);
+    };
+    raf=window.requestAnimationFrame(tick);
+    return ()=>window.cancelAnimationFrame(raf);
   },[]);
 
   useEffect(()=>{
@@ -317,9 +332,11 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   const onPointerDown=(e:React.PointerEvent<HTMLDivElement>)=>{
     if(e.pointerType==="mouse" && e.button!==0)return;
     dragRef.current={x:e.clientX,start:targetRef.current,pointer:e.pointerId};
+    if(e.pointerType==="mouse")cursorRef.current.dragging=true;
     e.currentTarget.setPointerCapture(e.pointerId);
   };
   const onPointerMove=(e:React.PointerEvent<HTMLDivElement>)=>{
+    if(e.pointerType==="mouse"){const bounds=stageRef.current?.getBoundingClientRect();if(bounds){cursorRef.current.x=e.clientX-bounds.left;cursorRef.current.y=e.clientY-bounds.top;}}
     const d=dragRef.current;if(!d || d.pointer!==e.pointerId)return;
     const unit=Math.max(150,(stageRef.current?.clientWidth||750)*.2);
     targetRef.current=d.start+(e.clientX-d.x)/unit;
@@ -328,6 +345,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   };
   const onPointerUp=(e:React.PointerEvent<HTMLDivElement>)=>{
     const d=dragRef.current;if(!d || d.pointer!==e.pointerId)return;
+    cursorRef.current.dragging=false;
     const unit=Math.max(150,(stageRef.current?.clientWidth||750)*.2);
     const delta=e.clientX-d.x;
     if(Math.abs(delta)>6){
@@ -339,8 +357,8 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   };
   return <main className={`${heroOnly ? "min-h-0" : "min-h-screen"} bg-white text-[#171715]`}>
     <div className="w-full">
-      {tab==="lookbook" && <section id={heroOnly ? "home-runway" : "lookbook"} className="grid min-h-0 w-full overflow-hidden bg-white" style={{height:heroOnly?"calc(100svh - 88px)":"calc(100svh - 150px)",minHeight:stageSize.mobile?680:520,gridTemplateColumns:stageSize.mobile?"minmax(0,1fr)":"minmax(0,1fr) 372px",gridTemplateRows:stageSize.mobile?"minmax(0,1fr) 190px":"minmax(0,1fr)"}}>
-        <div className="stage relative min-h-0 min-w-0 overflow-hidden outline-none" style={{background:"linear-gradient(transparent 60%,rgba(255,255,255,.72) 100%),linear-gradient(90deg,#f1f5fa 0%,#e7eff6 38%,#eef4f9 62%,#f6f9fc 100%)",touchAction:"pan-y",userSelect:"none",cursor:stageSize.mobile?"auto":"none"}} onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>setRunwayHover(false)} ref={stageRef} tabIndex={0} role="region" aria-label="Runway. Drag, scroll or use arrow keys to change looks." onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={()=>{dragRef.current=null;}} onKeyDown={(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();move(-1);}}}>
+      {tab==="lookbook" && <section id={heroOnly ? "home-runway" : "lookbook"} className="grid min-h-0 w-full overflow-hidden bg-white" style={{height:heroOnly?"calc(100svh - 88px)":"calc(100svh - 150px)",minHeight:520,gridTemplateColumns:stageSize.mobile?"minmax(0,1fr)":"minmax(0,1fr) 372px",gridTemplateRows:stageSize.mobile?"minmax(0,1fr) 190px":"minmax(0,1fr)"}}>
+        <div className="stage relative min-h-0 min-w-0 overflow-hidden outline-none" style={{background:"linear-gradient(transparent 60%,rgba(255,255,255,.72) 100%),linear-gradient(90deg,#f1f5fa 0%,#e7eff6 38%,#eef4f9 62%,#f6f9fc 100%)",touchAction:"pan-y",userSelect:"none",cursor:stageSize.mobile?"auto":"none"}} onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>{setRunwayHover(false);cursorRef.current.visible=false;cursorRef.current.dragging=false;}} onPointerEnter={e=>{if(e.pointerType==="mouse")cursorRef.current.visible=true;}} onPointerLeave={()=>{cursorRef.current.visible=false;cursorRef.current.dragging=false;}} ref={stageRef} tabIndex={0} role="region" aria-label="Runway. Drag, scroll or use arrow keys to change looks." onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={()=>{dragRef.current=null;}} onKeyDown={(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();move(-1);}}}>
           <div className="absolute inset-0">
             {lookPhotos.slice(0,6).map((src,i)=>{
               if(!src)return null;
@@ -365,6 +383,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
             <div className="flex items-center gap-[.5em] text-[clamp(22px,1.8vw,29px)] leading-[38px] tracking-[.14em]"><span>Look</span><span className="h-[38px] overflow-hidden"><span className="block transition-none" style={{transform:"translate3d(0,"+(-wrap(position,6)*38)+"px,0)"}}>{Array.from({length:7},(_,i)=><span key={i} className="block h-[38px] font-normal">{String((i%6)+1).padStart(2,"0")}</span>)}</span></span></div>
             <button type="button" onClick={()=>heroOnly?window.location.assign("/runway#try-the-look"):setTab("try")} className="mt-[13px] border-b border-[#16191f] pb-1 text-[9.5px] uppercase tracking-[.14em]">Shop the look</button>
           </div>
+          {!stageSize.mobile && <div ref={ringRef} aria-hidden="true" className="pointer-events-none absolute left-0 top-0 z-40 rounded-full border-[2.5px] border-[#16191f] opacity-0" style={{width:46,height:46,transition:"width .22s cubic-bezier(.2,.8,.2,1),height .22s cubic-bezier(.2,.8,.2,1),margin .22s cubic-bezier(.2,.8,.2,1),opacity .2s"}}/>}
           <div className="absolute bottom-7 right-7 z-20 flex items-center gap-2">
             <button type="button" onClick={()=>move(-1)} aria-label="Previous look" className="grid h-9 w-9 place-items-center rounded-full border border-[#16191f]/20 bg-white/75 text-lg">‹</button>
             <button type="button" onClick={()=>move(1)} aria-label="Next look" className="grid h-9 w-9 place-items-center rounded-full border border-[#16191f]/20 bg-white/75 text-lg">›</button>
