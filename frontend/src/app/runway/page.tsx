@@ -55,6 +55,7 @@ function ModelAssetSlot({label,src}:{label:string;src?:string}) {
 export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean }) {
   const [products,setProducts] = useState<ProductListItem[]>([]);
   const [lookAspect,setLookAspect] = useState<number[]>([]);
+  const [runwayReady,setRunwayReady] = useState(false);
   const [stageSize,setStageSize] = useState({width:0,height:0,mobile:false});
   const [railHeight,setRailHeight] = useState(0);
   const [runwayCollections,setRunwayCollections] = useState<RunwayCollection[]>([]);
@@ -137,6 +138,14 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   },[]);
 
   useEffect(()=>{
+    let live=true;
+    setRunwayReady(false);
+    const urls=runwayAssetKey.split("::").flatMap(part=>part.split("|")).filter(Boolean);
+    Promise.all(urls.map(url=>new Promise<void>(resolve=>{const image=new Image();image.onload=()=>resolve();image.onerror=()=>resolve();image.src=url;}))).then(()=>document.fonts?.ready).then(()=>{if(live)setRunwayReady(true);});
+    return ()=>{live=false;};
+  },[runwayAssetKey]);
+
+  useEffect(()=>{
     const hash=window.location.hash;
     const frame=window.requestAnimationFrame(()=>{
       if(hash==="#outerwear") setTab("outerwear");
@@ -168,6 +177,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   const lookNames = useManagedRunway ? managedLooks.map((look,i)=>look.title||("Look "+String(i+1).padStart(2,"0"))) : LOOK_NAMES;
   const activeLookImage = lookPhotos[wrap(active,Math.max(lookPhotos.length,1))] || "";
   const activeLookTitle = lookNames[wrap(active,Math.max(lookNames.length,1))] || "Runway look";
+  const runwayAssetKey=lookPhotos.join("|")+"::"+depthRailProducts.map(product=>photo(product)).join("|");
   const pinStyle = (productId: number, index: number) => {
     const saved = managedLooks[wrap(active,Math.max(managedLooks.length,1))]?.pin_positions?.find((pin)=>pin.product_id===productId);
     if(saved)return {left:String(saved.x)+"%",top:String(saved.y)+"%"};
@@ -356,7 +366,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   return <main className={`${heroOnly ? "min-h-0" : "min-h-screen"} bg-white text-[#171715]`}>
     <div className="w-full">
       {tab==="lookbook" && <section id={heroOnly ? "home-runway" : "lookbook"} className="grid min-h-0 w-full overflow-hidden bg-white" style={{height:heroOnly?"calc(100svh - 88px)":"calc(100svh - 150px)",minHeight:520,gridTemplateColumns:stageSize.mobile?"minmax(0,1fr)":"minmax(0,1fr) min(23.25vw,41.333vh,372px)",gridTemplateRows:stageSize.mobile?"minmax(0,1fr) 190px":"minmax(0,1fr)"}}>
-        <div className="stage relative min-h-0 min-w-0 overflow-hidden outline-none" style={{background:"linear-gradient(transparent 60%,rgba(255,255,255,.72) 100%),linear-gradient(90deg,#f1f5fa 0%,#e7eff6 38%,#eef4f9 62%,#f6f9fc 100%)",touchAction:"pan-y",userSelect:"none",cursor:stageSize.mobile?"auto":"none"}} onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>{setRunwayHover(false);cursorRef.current.visible=false;cursorRef.current.dragging=false;}} onPointerEnter={e=>{if(e.pointerType==="mouse"){cursorRef.current.visible=true;cursorStartRef.current();}}} onPointerLeave={()=>{cursorRef.current.visible=false;cursorRef.current.dragging=false;}} ref={stageRef} tabIndex={0} role="region" aria-label="Runway. Drag, scroll or use arrow keys to change looks." onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={()=>{dragRef.current=null;}} onKeyDown={(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();move(-1);}}}>
+        <div className="stage relative min-h-0 min-w-0 overflow-hidden outline-none" style={{background:"linear-gradient(transparent 60%,rgba(255,255,255,.72) 100%),linear-gradient(90deg,#f1f5fa 0%,#e7eff6 38%,#eef4f9 62%,#f6f9fc 100%)",touchAction:"pan-y",userSelect:"none",cursor:stageSize.mobile?"auto":"none"}} onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>{setRunwayHover(false);cursorRef.current.visible=false;cursorRef.current.dragging=false;}} onPointerEnter={e=>{if(e.pointerType==="mouse"){cursorRef.current.visible=true;cursorStartRef.current();}}} onPointerLeave={()=>{cursorRef.current.visible=false;cursorRef.current.dragging=false;}} ref={stageRef} tabIndex={0} role="region" aria-label="Runway. Drag, scroll or use arrow keys to change looks." onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={()=>{dragRef.current=null;cursorRef.current.dragging=false;}} onKeyDown={(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();move(-1);}}}>
           <div className="absolute inset-0">
             {lookPhotos.slice(0,6).map((src,i)=>{
               if(!src)return null;
@@ -388,6 +398,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
             <button type="button" onClick={()=>move(1)} aria-label="Next look" className="grid h-9 w-9 place-items-center rounded-full border border-[#16191f]/20 bg-white/75 text-lg">›</button>
           </div>
           {!lookPhotos.some(Boolean) && <div className="absolute inset-0 grid place-items-center text-[10px] uppercase tracking-[.16em] text-[#737b86]">Upload runway look photography in Admin</div>}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-50 bg-[#f1f5fa] transition-opacity duration-500" style={{opacity:runwayReady?0:1}}/>
         </div>
         <aside ref={railRef} onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>setRunwayHover(false)} className="relative min-h-0 overflow-hidden bg-[#f3f6fa]" style={{gridColumn:stageSize.mobile?"1":"2",gridRow:stageSize.mobile?"2":"1"}}>
           <div className="absolute inset-0 overflow-hidden">
