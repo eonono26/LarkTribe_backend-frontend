@@ -1371,7 +1371,6 @@ main.lt-home :where(#kids-ring) {
 }
 
 .lt-customer-shell :where(button, .btn, .hb) {
-  border-radius: 0 !important;
   box-shadow: none;
   text-transform: uppercase;
   letter-spacing: .11em;
@@ -1679,4 +1678,8 @@ main.lt-home :where(#kids-ring) {
   .lt-customer-shell .lt-product-grid .lt-product-card > a > div:last-child > div > span:first-child {
     font-size: .71rem;
   }
+}
+
+.lt-customer-shell :where(.btn,.hb) {
+  border-radius: 0 !important;
 }
