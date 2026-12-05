@@ -323,15 +323,6 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   };
   return <main className={`${heroOnly ? "min-h-0" : "min-h-screen"} bg-white text-[#171715]`}>
     <div className="w-full">
-      {!heroOnly && <nav aria-label="Fashion experiences" className="flex min-h-14 flex-wrap items-center justify-center gap-x-7 gap-y-3 border-b border-[#e9e6df] bg-white px-4 py-4 text-[10px] uppercase tracking-[.18em] sm:gap-x-10 sm:px-8">
-        <button onClick={()=>setTab("lookbook")} aria-current={tab==="lookbook"?"page":undefined} className={tab==="lookbook"?"border-b border-black pb-1":"pb-1 text-stone-500"}>Lookbook</button>
-        <button onClick={()=>setTab("try")} aria-current={tab==="try"?"page":undefined} className={tab==="try"?"border-b border-black pb-1":"pb-1 text-stone-500"}>Try the look</button>
-        <Link href="/fashion-studio" className="pb-1 text-stone-500 hover:text-black">Outfit studio</Link>
-        <button onClick={()=>setTab("outerwear")} aria-current={tab==="outerwear"?"page":undefined} className={tab==="outerwear"?"border-b border-black pb-1":"pb-1 text-stone-500"}>Outerwear</button>
-        {tab==="outerwear" && <><button onClick={()=>setCollectionsOpen(true)} className="pb-1 text-stone-500">Collections</button><button onClick={()=>setAboutOpen(true)} aria-label="About the outerwear studio" className="grid h-8 w-8 place-items-center rounded-full border border-black/15 text-xs">i</button></>}
-        <button onClick={openDrawer} className="relative pb-1" aria-label={`Open bag, ${itemCount} items`}>{itemCount}</button>
-      </nav>}
-
       {tab==="lookbook" && <section id={heroOnly ? "home-runway" : "lookbook"} className={`grid grid-cols-1 ${heroOnly ? "min-h-[calc(100svh-88px)] lg:min-h-[calc(100svh-88px)]" : "min-h-[680px] lg:min-h-[calc(100svh-150px)]"} lg:grid-cols-[minmax(0,1fr)_360px]`}>        <div className={`relative ${heroOnly ? "min-h-[620px] lg:min-h-[calc(100svh-88px)]" : "min-h-[570px]"} overflow-hidden bg-[linear-gradient(115deg,#eef2f4,#e4eaf0_48%,#f7f7f4)] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-black`} onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>setRunwayHover(false)} ref={stageRef} tabIndex={0} role="region" aria-label="Runway lookbook. Drag, scroll or use arrow keys to change looks." onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={()=>{dragRef.current=null;}} onKeyDown={(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();move(-1);}}}>
           <div className="pointer-events-none absolute left-6 top-7 z-20 max-w-[320px] sm:left-10 sm:top-10">
             <p className="text-[9px] uppercase tracking-[.24em] text-[#777e84]">New season · LarkTribe</p>
