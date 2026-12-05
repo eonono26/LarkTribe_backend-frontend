@@ -140,9 +140,14 @@ export default function RunwayAdminPage() {
       fd.append('collection', String(selected.id));
       fd.append('title', lookForm.title);
       fd.append('alt_text', lookForm.alt_text);
-      fd.append('sort_order', lookForm.sort_order);
+      const parsedOrder = Number.parseInt(lookForm.sort_order, 10);
+      fd.append('sort_order', String(Number.isFinite(parsedOrder) && parsedOrder >= 0 ? parsedOrder : 0));
       fd.append('product_ids', JSON.stringify(lookProducts.map((p) => p.id)));
-      fd.append('pin_positions', JSON.stringify(lookProducts.map((p, index) => ({ product_id: p.id, x: Number(pinPositions[p.id]?.x ?? 50), y: Number(pinPositions[p.id]?.y ?? (28 + index * 25)) }))));
+      fd.append('pin_positions', JSON.stringify(lookProducts.map((p, index) => {
+        const x = Number(pinPositions[p.id]?.x ?? 50);
+        const y = Number(pinPositions[p.id]?.y ?? (28 + index * 25));
+        return { product_id: p.id, x: Number.isFinite(x) ? Math.min(100, Math.max(0, x)) : 50, y: Number.isFinite(y) ? Math.min(100, Math.max(0, y)) : Math.min(100, 28 + index * 25) };
+      })));
       if (lookImage) fd.append('image', lookImage);
       if (editingLook) await adminApi.runway.looks.update(editingLook.id, fd);
       else await adminApi.runway.looks.create(fd);
@@ -257,7 +262,7 @@ export default function RunwayAdminPage() {
           <Stack spacing={2} sx={{ pt: 1 }}>
             <TextField label="Look title" value={lookForm.title} onChange={(e) => setLookForm((f) => ({ ...f, title: e.target.value }))} placeholder="Look 01" />
             <TextField label="Image alt text" value={lookForm.alt_text} onChange={(e) => setLookForm((f) => ({ ...f, alt_text: e.target.value }))} />
-            <Button component="label" variant="outlined" startIcon={<Iconify icon="mingcute:add-line" />}>{lookImage ? lookImage.name : editingLook ? 'Replace model image' : 'Upload model image'}<input hidden type="file" accept="image/*" onChange={(e) => setLookImage(e.target.files?.[0] || null)} /></Button>
+            <Button component="label" variant="outlined" startIcon={<Iconify icon="mingcute:add-line" />}>{lookImage ? lookImage.name : editingLook ? 'Replace model image' : 'Upload model image'}<input hidden type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => { const file = e.target.files?.[0] || null; if (!file) return; if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) { toast.error("Use a JPG, PNG or WebP runway image."); e.target.value = ""; return; } if (file.size > 15 * 1024 * 1024) { toast.error("Runway images must be 15 MB or smaller."); e.target.value = ""; return; } setLookImage(file); }} /></Button>
             {editingLook?.image_url && !lookImage && <Box component="img" src={editingLook.image_url} sx={{ width: 130, height: 170, objectFit: 'cover', borderRadius: 1 }} />}
             <TextField type="number" label="Display order" value={lookForm.sort_order} onChange={(e) => setLookForm((f) => ({ ...f, sort_order: e.target.value }))} />
             <Autocomplete multiple options={products} value={lookProducts} onChange={(_, value) => setLookProducts(value)} getOptionLabel={(p) => p.name + (p.sku ? " · " + p.sku : "")} isOptionEqualToValue={(a, b) => a.id === b.id} renderInput={(params) => <TextField {...params} label="Link catalogue products" placeholder="Search products" helperText="These products appear beside this runway look and power Shop the Look." />} />
