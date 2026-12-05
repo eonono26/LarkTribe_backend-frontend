@@ -50,6 +50,7 @@ export default function FashionStudioPage() {
   const [tryOnPhotos, setTryOnPhotos] = useState<Record<number, File>>({});
   const [photoConsent, setPhotoConsent] = useState(false);
   const [outfitPreview, setOutfitPreview] = useState<string[]>([]);
+  const builderVendors = Array.from(new Set(collectionProducts.map((product) => product.vendor_name).filter((vendor): vendor is string => Boolean(vendor)))).sort((a,b)=>a.localeCompare(b));
   const builderProducts = collectionProducts.filter((product) => {
     const categoryText = (product.category_name + " " + product.name).toLowerCase();
     const categoryMatch = builderCategory === "All"
