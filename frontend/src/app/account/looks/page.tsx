@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { Trash2 } from "lucide-react";
 import { features, type TryOnLook } from "@/lib/features-api";
+import AccountNav from "@/components/AccountNav";
 
 export default function MyLooksPage() {
   const [looks, setLooks] = useState<TryOnLook[] | null>(null);
@@ -17,9 +18,10 @@ export default function MyLooksPage() {
   }
 
   return (
-    <main className="container-shell py-10">
+    <main className="spatial-atelier account-page">
       <h1 className="font-editorial text-3xl mb-1">My Looks</h1>
-      <p className="text-sm text-stone-500 mb-8">Virtual try-ons you&apos;ve saved. Delete any look and it&apos;s removed from our servers.</p>
+      <p className="text-sm text-stone-500 mb-6">Your saved virtual try-ons.</p>
+      <AccountNav />
       {looks === null ? <p className="text-sm text-stone-400">Loading…</p> : looks.length === 0 ? (
         <div className="text-center py-20 border border-dashed border-stone-200">
           <p className="text-sm text-stone-600">{error || "No saved looks yet. Tap “Try it on” on any product."}</p>
