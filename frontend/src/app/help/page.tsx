@@ -12,8 +12,8 @@ const TOPICS = [
 
 export default function HelpCenterPage() {
   return (
-    <main className="container-shell py-12">
-      <h1 className="font-display text-3xl font-black mb-2">Help center</h1>
+    <main className="spatial-atelier page-shell py-12 lg:py-16">
+      <h1 className="font-editorial text-4xl sm:text-5xl font-normal tracking-tight mb-3">Help center</h1>
       <p className="text-sm text-neutral-500 mb-8 max-w-xl">
         Find answers about orders, deliveries, returns, and your account — or get in touch with our support team directly.
       </p>
@@ -23,10 +23,10 @@ export default function HelpCenterPage() {
           <Link
             key={t.href}
             href={t.href}
-            className="surface-card p-5 hover:-translate-y-0.5"
+            className="surface-card p-6 sm:p-7 hover:border-black transition-colors"
           >
-            <t.icon size={22} className="mb-3" />
-            <p className="font-display font-bold">{t.title}</p>
+            <t.icon size={20} strokeWidth={1.35} className="mb-5 text-stone-500" />
+            <p className="font-editorial text-xl font-normal">{t.title}</p>
             <p className="text-sm text-neutral-500 mt-1">{t.desc}</p>
           </Link>
         ))}
