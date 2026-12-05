@@ -11,6 +11,7 @@ import VariantBadge from "@/components/VariantBadge";
 export default function CartDrawer() {
   const { cart, drawerOpen, closeDrawer, updateItem, removeItem } = useCart();
   const { formatPrice } = useLocalization();
+  const itemCount = cart?.items.reduce((total, item) => total + item.quantity, 0) || 0;
   if (!drawerOpen) return null;
 
   return (
@@ -18,7 +19,7 @@ export default function CartDrawer() {
       <div className="absolute inset-0 bg-[#0B0B0B]/40" onClick={closeDrawer} />
       <aside className="absolute right-0 top-0 h-full w-full max-w-md bg-white flex flex-col border-l hair">
         <div className="flex items-center justify-between p-5 border-b hair">
-          <h2 className="t-title !text-[1.5rem]">Shopping bag</h2>
+          <h2 className="t-title !text-[1.5rem]">Shopping bag <span className="t-body text-[var(--color-stone)] ml-1">({itemCount})</span></h2>
           <button onClick={closeDrawer} aria-label="Close"><X size={20} strokeWidth={1.25} /></button>
         </div>
 
@@ -38,7 +39,7 @@ export default function CartDrawer() {
                 <div className="flex-1 min-w-0">
                   <Link href={`/product/${item.product.slug}`} className="t-body line-clamp-2 hover:underline underline-offset-4">{sentenceCase(item.product.name)}</Link>
                   {item.variant && <VariantBadge color={item.variant.color} size={item.variant.size} className="t-small text-[var(--color-stone)] mt-0.5" />}
-                  <p className="t-label mt-1">{formatPrice(item.product.price)}</p>
+                  <p className="t-label mt-1">{formatPrice(item.subtotal)}</p>
                   <div className="flex items-center gap-3 mt-3">
                     <div className="flex items-center border hair h-8">
                       <button onClick={() => updateItem(item.id, Math.max(1, item.quantity - 1))} className="w-7 h-full flex items-center justify-center hover:bg-[var(--color-gallery)]"><Minus size={12} /></button>
