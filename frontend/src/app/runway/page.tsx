@@ -88,8 +88,12 @@ export default function RunwayPage() {
   },[]);
 
   useEffect(()=>{
-    if(window.location.hash==="#outerwear") setTab("outerwear");
-    else if(window.location.hash==="#try-the-look") setTab("try");
+    const hash=window.location.hash;
+    const frame=window.requestAnimationFrame(()=>{
+      if(hash==="#outerwear") setTab("outerwear");
+      else if(hash==="#try-the-look") setTab("try");
+    });
+    return ()=>window.cancelAnimationFrame(frame);
   },[]);
 
   const looks = useMemo(()=>Array.from({length:6},(_,i)=>products.slice(i*3,i*3+3)),[products]);
