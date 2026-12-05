@@ -44,6 +44,11 @@ export default function RunwayPage() {
     return ()=>{live=false;};
   },[]);
 
+  useEffect(()=>{
+    if(window.location.hash==="#outerwear") setTab("outerwear");
+    else if(window.location.hash==="#try-the-look") setTab("try");
+  },[]);
+
   const looks = useMemo(()=>{
     if(!products.length) return [];
     return Array.from({length:Math.min(6,Math.ceil(products.length/3))},(_,i)=>products.slice(i*3,i*3+3));
@@ -133,7 +138,7 @@ export default function RunwayPage() {
         </div>
       </div>
 
-      {tab==="lookbook" && <section className="grid min-h-[680px] grid-cols-1 lg:min-h-[calc(100svh-150px)] lg:grid-cols-[minmax(0,1fr)_360px]">
+      {tab==="lookbook" && <section id="lookbook" className="grid min-h-[680px grid-cols-1 lg:min-h-[calc(100svh-150px)] lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="relative min-h-[570px] overflow-hidden bg-[linear-gradient(115deg,#eef2f4,#e4eaf0_48%,#f7f7f4)] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-black" ref={stageRef} tabIndex={0} role="region" aria-label="Runway lookbook. Drag, scroll or use arrow keys to change looks." onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={()=>{dragRef.current=null;}} onWheel={(e)=>{e.preventDefault();move(e.deltaY+e.deltaX>0?1:-1);}} onKeyDown={(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();move(-1);}}}>
           <div className="pointer-events-none absolute left-6 top-7 z-20 max-w-[320px] sm:left-10 sm:top-10">
             <p className="text-[9px] uppercase tracking-[.24em] text-[#777e84]">New season · LarkTribe</p>
@@ -188,7 +193,7 @@ export default function RunwayPage() {
         </aside>
       </section>}
 
-      {tab==="try" && <section className="py-8 sm:py-12">
+      {tab==="try" && <section id="try-the-look" className="py-8 sm:py-12">
         <div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><p className="text-[9px] uppercase tracking-[.22em] text-stone-500">Runway / 02</p><h2 className="mt-2 font-serif text-4xl sm:text-5xl">Try the Look.</h2><p className="mt-2 text-xs text-stone-500">Six curated looks. Tap a numbered piece to explore it.</p></div><div className="flex items-center gap-2"><button onClick={()=>move(-1)} className="h-10 w-10 border border-black/20">←</button><span className="px-2 text-xs tabular-nums">{String(active+1).padStart(2,"0")} / {String(looks.length||6).padStart(2,"0")}</span><button onClick={()=>move(1)} className="h-10 w-10 border border-black/20">→</button></div></div>
         <div className="grid min-h-[590px] border border-[#e8e5df] lg:grid-cols-[minmax(0,1fr)_390px]">
           <div className="relative flex min-h-[480px] items-center justify-center overflow-hidden bg-[#f0f2f2] p-5 sm:p-10">
@@ -218,7 +223,7 @@ export default function RunwayPage() {
         <div className="mt-5 flex flex-wrap justify-center gap-2">{looks.map((_,i)=><button key={i} onClick={()=>setActive(i)} aria-label={`Look ${i+1}`} className={`h-[3px] transition-all ${i===active?"w-12 bg-black":"w-5 bg-stone-300"}`}/>)}</div>
       </section>}
 
-      {tab==="outerwear" && <section className="py-8 sm:py-12">
+      {tab==="outerwear" && <section id="outerwear" className="py-8 sm:py-12">
         <div className="mb-8"><p className="text-[9px] uppercase tracking-[.22em] text-stone-500">Runway / 03</p><h2 className="mt-2 font-serif text-4xl sm:text-5xl">The Outerwear Edit.</h2><p className="mt-2 max-w-xl text-xs leading-6 text-stone-500">Explore each layer. The next piece moves into focus while the product story updates alongside it.</p></div>
         <div className="grid min-h-[620px] overflow-hidden bg-[#f2f3f1] lg:grid-cols-[1fr_390px]">
           <div className="relative flex min-h-[470px] items-center justify-center overflow-hidden" onWheel={(e)=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX))setOuterIndex(i=>(i+(e.deltaY>0?1:-1)+Math.max(outerwear.length,1))%Math.max(outerwear.length,1));}}>
