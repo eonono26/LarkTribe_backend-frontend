@@ -91,7 +91,7 @@ export default function CheckoutPage() {
   }, []);
 
   if (cartLoading) {
-    return <main className="bg-white min-h-[60vh] flex items-center justify-center"><p className="text-sm text-[var(--color-stone)]">Loading your bag…</p></main>;
+    return <main className="spatial-atelier bg-white min-h-[60vh] flex items-center justify-center"><p className="text-sm text-[var(--color-stone)]">Loading your bag…</p></main>;
   }
 
   if (!cart || cart.items.length === 0) {
