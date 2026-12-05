@@ -5,13 +5,13 @@ import { sentenceCase } from "@/lib/format";
 import { defaultCategoryImage, DEFAULT_PRODUCT_IMAGE } from "@/lib/default-images";
 import type { Campaign, Department, ProductListItem, ShowcaseVideoItem } from "@/lib/types";
 const RackCarousel = dynamic(() => import("@/components/rail/RackCarousel"));
+const RunwayExperience = dynamic(() => import("@/app/runway/page"));
 const HangingRail = dynamic(() => import("@/components/rail/HangingRail"));
 const ShopTheLook = dynamic(() => import("@/components/rail/ShopTheLook"));
 const ForYouPicks = dynamic(() => import("@/components/ForYouPicks"));
 const NearbyPicks = dynamic(() => import("@/components/NearbyPicks"));
 const VideoShowcase = dynamic(() => import("@/components/VideoShowcase"));
 const ShowroomStage = dynamic(() => import("@/components/ShowroomStage"));
-import HeroCarousel from "@/components/HeroCarousel";
 import EditorialFeature from "@/components/EditorialFeature";
 import DraggableProductRow from "@/components/rail/DraggableProductRow";
 
@@ -40,7 +40,7 @@ const PAD = "w-full page-x";
 const arrow = <span className="material-symbols-outlined text-[16px]">arrow_forward</span>;
 
 export default async function HomePage() {
-  let campaigns: Campaign[] = [], editorialCampaigns: Campaign[] = [], departments: Department[] = [], arrivals: ProductListItem[] = [], showroom: ProductListItem[] = [], videos: ShowcaseVideoItem[] = [];
+  let editorialCampaigns: Campaign[] = [], departments: Department[] = [], arrivals: ProductListItem[] = [], showroom: ProductListItem[] = [], videos: ShowcaseVideoItem[] = [];
   let womenProducts: ProductListItem[] = [], menProducts: ProductListItem[] = [], babyProducts: ProductListItem[] = [], kidsCatalogProducts: ProductListItem[] = [];
   try {
     const [d, editorialData, videoData, womenData, menData, babyData, kidsData] = await Promise.all([
@@ -52,7 +52,6 @@ export default async function HomePage() {
       api.products({ stage: "baby", page_size: "12" }).catch(() => ({ results: [] as ProductListItem[] })),
       api.products({ stage: "kids", page_size: "12" }).catch(() => ({ results: [] as ProductListItem[] })),
     ]);
-    campaigns = d.hero_campaigns || [];
     editorialCampaigns = (editorialData.results || []).filter((c) => c.placement === "category_banner" && c.style === "split" && Boolean(c.image)).slice(0, 1);
     videos = videoData.results || [];
     departments = d.departments || [];
@@ -71,9 +70,6 @@ export default async function HomePage() {
       .map((product) => [product.id, product] as const)
   ).values()];
   const latest = arrivals[0] ?? allProducts[0] ?? null;
-  // The hero is reserved for admin-managed campaign banners only.
-  // Product photography belongs in the interactive collection/rack sections below.
-  const heroSlides: Campaign[] = campaigns.filter((c) => c.image).slice(0, 6);
   const kidsPieces = [...babyProducts, ...kidsCatalogProducts, ...arrivals]
     .filter((x, index, list) => list.findIndex((p) => p.id === x.id) === index)
     .filter((x) => x.age_groups?.some((g) => g.stage === "baby" || g.stage === "kids"));
@@ -101,12 +97,8 @@ export default async function HomePage() {
   return (
     <main className="ds-classic lt-home w-full bg-white min-h-screen">
       <div className="flex flex-col w-full">
-        {/* HERO — slides on its own; images only, each one a link */}
-        {heroSlides.length > 0 && (
-          <div className="relative w-full">
-            <HeroCarousel campaigns={heroSlides} />
-          </div>
-        )}
+        {/* RUNWAY HERO — the interactive depth runway leads the homepage */}
+        <RunwayExperience heroOnly />
 
         {/* 02 — PILLARS */}
         <section className="spatial-category-section w-full bg-white py-10 md:py-16">
