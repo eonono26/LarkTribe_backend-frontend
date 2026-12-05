@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { api, mediaUrl } from "@/lib/api";
 import { useCart } from "@/lib/cart-context";
-import type { Campaign, ProductDetail, ProductListItem } from "@/lib/types";
+import type { ProductDetail, ProductListItem } from "@/lib/types";
 
 
 const DEPTH_X = [1.2,.744,.496,.346,.235,.15,.085];
@@ -22,7 +22,6 @@ type Tab = "lookbook" | "try" | "outerwear";
 
 export default function RunwayPage() {
   const [products,setProducts] = useState<ProductListItem[]>([]);
-  const [campaigns,setCampaigns] = useState<Campaign[]>([]);
   const [loading,setLoading] = useState(true);
   const [active,setActive] = useState(0);
   const [dragOffset,setDragOffset] = useState(0);
@@ -51,14 +50,8 @@ export default function RunwayPage() {
 
   useEffect(()=>{
     let live=true;
-    Promise.all([
-      api.products({page_size:"48",ordering:"-created_at"}),
-      api.campaigns().catch(()=>({results:[] as Campaign[],count:0}))
-    ]).then(([productData,campaignData])=>{
-      if(live) {
-        setProducts((productData.results||[]).filter(p=>photo(p)));
-        setCampaigns((campaignData.results||[]).filter(item=>item.active && item.image));
-      }
+    api.products({page_size:"48",ordering:"-created_at"}).then((productData)=>{
+      if(live) setProducts((productData.results||[]).filter(p=>photo(p)));
     }).catch(()=>{if(live)setNotice("The collection could not load. Please try again.");})
       .finally(()=>{if(live)setLoading(false);});
     return ()=>{live=false;};
@@ -78,8 +71,8 @@ export default function RunwayPage() {
   // Use real catalogue photography and keep each runway look tied to its own pieces.
   const lookPhotos = useMemo(()=>looks.map((look)=>look[0] ? photo(look[0]) : ""),[looks]);
   const lookNames = useMemo(()=>looks.map((_,i)=>"Look "+String(i+1).padStart(2,"0")),[looks]);
-  const outerwear = useMemo(()=>{const matches=products.filter(p=>/coat|jacket|blazer|cardigan|outerwear|trench|hoodie/i.test(p.category_name+" "+p.name));return (matches.length?matches:products).slice(0,4);},[products]);
-  const outerProduct = outerwear[outerIndex] || products[outerIndex] || null;
+  const outerwear = useMemo(()=>products.filter(p=>/coat|jacket|blazer|cardigan|outerwear|trench|hoodie/i.test(p.category_name+" "+p.name)).slice(0,4),[products]);
+  const outerProduct = outerwear[outerIndex] || null;
   const outerPreviousProduct = outerPreviousIndex===null ? null : outerwear[outerPreviousIndex] || null;
   const changeOuter = useCallback((index:number,userInput=true)=>{
     const next=wrap(index,Math.max(outerwear.length,1));
