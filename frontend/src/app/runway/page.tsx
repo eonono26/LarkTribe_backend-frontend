@@ -38,7 +38,7 @@ export default function RunwayPage() {
   useEffect(()=>{
     let live=true;
     api.products({page_size:"48",ordering:"-created_at"}).then(r=>{
-      if(live) setProducts((r.results||[]).filter(p=>p.status==="active" && photo(p)));
+      if(live) setProducts((r.results||[]).filter(p=>photo(p)));
     }).catch(()=>{if(live)setNotice("The collection could not load. Please try again.");})
       .finally(()=>{if(live)setLoading(false);});
     return ()=>{live=false;};
