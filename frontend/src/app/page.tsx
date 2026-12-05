@@ -5,6 +5,7 @@ import { sentenceCase } from "@/lib/format";
 import { defaultCategoryImage, DEFAULT_PRODUCT_IMAGE } from "@/lib/default-images";
 import type { Campaign, Department, ProductListItem, ShowcaseVideoItem } from "@/lib/types";
 const RackCarousel = dynamic(() => import("@/components/rail/RackCarousel"));
+const HangingRail = dynamic(() => import("@/components/rail/HangingRail"));
 const ShopTheLook = dynamic(() => import("@/components/rail/ShopTheLook"));
 const ForYouPicks = dynamic(() => import("@/components/ForYouPicks"));
 const NearbyPicks = dynamic(() => import("@/components/NearbyPicks"));
@@ -77,8 +78,8 @@ export default async function HomePage() {
     .filter((x, index, list) => list.findIndex((p) => p.id === x.id) === index)
     .filter((x) => x.age_groups?.some((g) => g.stage === "baby" || g.stage === "kids"));
   // The Rail uses live 3D models; a poster image is not required.
-  const railProducts = allProducts.filter((p) =>
-    Boolean(p.model_glb_url || p.model_3d_url || p.ar_assets?.some((asset) => asset.model_glb_url))
+  const hangingRailProducts = allProducts.filter((p) =>
+    Boolean(p.image_url || p.image || p.images?.[0]?.image)
   );
   const looks = [0, 1, 2].map((k) => ({ id: `look${k}`, title: ["The weekend", "Out & about", "Dressed up"][k], products: allProducts.slice(k * 3, k * 3 + 3) }));
   // Match department identity exactly. Substring matching is unsafe:
@@ -130,17 +131,14 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* THE RAIL — the same clean product-shelf presentation as New In, rendered in real 3D */}
-        {railProducts.length > 0 && (
-          <section className="spatial-new-in lt-3d-rail-section w-full bg-white py-12 md:py-16" id="the-rail">
+        {/* THE RAIL — 2D product photography on a boutique-style hanging rail */}
+        {hangingRailProducts.length > 0 && (
+          <section className="spatial-new-in w-full bg-white py-10 md:py-14" id="the-rail">
             <div className={`${PAD} mx-auto max-w-[1480px]`}>
-              <div className="flex items-end justify-between gap-4 mb-space-lg">
-                <div>
-                  <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">The Rail</h2>
-                </div>
-                <Link href="/shop" className="t-label-sm uppercase tracking-widest text-primary hover:underline">Shop all</Link>
+              <div className="mb-3 flex items-center justify-end">
+                <Link href="/shop" className="text-[10px] uppercase tracking-[0.18em] text-primary hover:underline">Shop all</Link>
               </div>
-              <RackCarousel products={railProducts} label="3D products on the rail" tabs={false} />
+              <HangingRail products={hangingRailProducts} />
             </div>
           </section>
         )}
