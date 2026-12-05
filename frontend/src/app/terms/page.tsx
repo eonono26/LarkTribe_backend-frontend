@@ -31,14 +31,14 @@ const SECTIONS = [
 
 export default function TermsPage() {
   return (
-    <main className="container-shell py-12 max-w-3xl">
-      <h1 className="font-display text-3xl font-black mb-2">Terms of service</h1>
+    <main className="spatial-atelier page-shell py-12 lg:py-16 max-w-3xl">
+      <h1 className="font-editorial text-4xl sm:text-5xl font-normal tracking-tight mb-3">Terms of service</h1>
       <p className="text-sm text-neutral-500 mb-8">Last updated August 2026</p>
 
       <div className="space-y-6 text-sm leading-relaxed text-neutral-700">
         {SECTIONS.map((s) => (
           <section key={s.title}>
-            <h2 className="font-display text-lg font-bold text-[var(--color-ink)] mb-2">{s.title}</h2>
+            <h2 className="font-editorial text-xl font-normal text-[var(--color-ink)] mb-2">{s.title}</h2>
             <p>{s.body}</p>
           </section>
         ))}
