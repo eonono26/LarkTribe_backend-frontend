@@ -217,6 +217,39 @@ export default async function HomePage() {
             </div>
           </section>
         )}
+
+        {/* THE RUNWAY — connected fashion experiences */}
+        <section className="w-full bg-[#f1f0ec] py-14 md:py-20" id="runway-experience">
+          <div className={`${PAD} mx-auto max-w-[1480px]`}>
+            <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
+              <div>
+                <p className="mb-2 text-[9px] uppercase tracking-[.22em] text-[#89847a]">Discover a different way to shop</p>
+                <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg tracking-tight text-[#292722]">The LarkTribe Runway</h2>
+              </div>
+              <Link href="/runway" className="border border-[#292722] px-6 py-3 text-[9px] uppercase tracking-[.18em] text-[#292722] transition hover:bg-[#292722] hover:text-white">Enter the experience ↗</Link>
+            </div>
+            <div className="grid grid-cols-1 gap-px bg-[#d9d6cf] sm:grid-cols-3">
+              <Link href="/runway" className="group relative min-h-[180px] bg-[#e7eaeb] p-6 transition hover:bg-[#dfe4e5] md:min-h-[220px]">
+                <span className="text-[9px] uppercase tracking-[.2em] text-stone-500">01 / Discover</span>
+                <span className="mt-10 block font-serif text-2xl text-[#292722] md:text-3xl">Depth Lookbook</span>
+                <span className="mt-3 block text-[10px] text-stone-600">Move through the collection, look by look.</span>
+                <span className="absolute bottom-6 right-6 text-xl transition-transform group-hover:translate-x-1">↗</span>
+              </Link>
+              <Link href="/runway" className="group relative min-h-[180px] bg-[#f4f3ef] p-6 transition hover:bg-[#eceae4] md:min-h-[220px]">
+                <span className="text-[9px] uppercase tracking-[.2em] text-stone-500">02 / Shop</span>
+                <span className="mt-10 block font-serif text-2xl text-[#292722] md:text-3xl">Try the Look</span>
+                <span className="mt-3 block text-[10px] text-stone-600">Explore every piece and build the complete look.</span>
+                <span className="absolute bottom-6 right-6 text-xl transition-transform group-hover:translate-x-1">↗</span>
+              </Link>
+              <Link href="/fashion-studio" className="group relative min-h-[180px] bg-[#e9e7e1] p-6 transition hover:bg-[#e1ded6] md:min-h-[220px]">
+                <span className="text-[9px] uppercase tracking-[.2em] text-stone-500">03 / Create</span>
+                <span className="mt-10 block font-serif text-2xl text-[#292722] md:text-3xl">Outfit Builder</span>
+                <span className="mt-3 block text-[10px] text-stone-600">Combine pieces and save your own styling edits.</span>
+                <span className="absolute bottom-6 right-6 text-xl transition-transform group-hover:translate-x-1">↗</span>
+              </Link>
+            </div>
+          </div>
+        </section>
       </div>
     </main>
   );
