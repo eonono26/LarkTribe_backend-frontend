@@ -8,6 +8,11 @@ import type { ProductDetail, ProductListItem } from "@/lib/types";
 
 const MODEL_SHEET = "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261102_042056_1a704ff7-b0e5-4a9f-bbda-62392b819fb6.png&w=3840&q=85";
 const MODEL_BOXES = [[12,176],[178,330],[331,470],[476,633],[634,767],[767,956]];
+const DEPTH_X = [1.2,.744,.496,.346,.235,.15,.085];
+const DEPTH_FEET = [1.14,.89,.777,.704,.651,.616,.59];
+const DEPTH_HEIGHT = [1.18,.832,.574,.436,.334,.258,.19];
+const DEPTH_BLUR = [0,0,1.5,4,8,12,17];
+const DEPTH_OPACITY = [1,1,1,1,.86,.5,0];
 const LOOK_NAMES = ["The Soft Edit","The Sculpted Edit","The Modern Layer","The New Classic","The City Edit","The Occasion Edit"];
 const money = (value: string | number) => new Intl.NumberFormat("en-KE",{style:"currency",currency:"KES",maximumFractionDigits:0}).format(Number(value)||0);
 const photo = (p: ProductListItem) => p.image_url || p.image || p.images?.[0]?.image || "";
@@ -137,12 +142,25 @@ export default function RunwayPage() {
           </div>
           <div className="absolute inset-x-0 bottom-0 top-[145px] flex items-end justify-center sm:top-[120px]">
             {MODEL_BOXES.map((box,i)=>{
-              const distance=((i-active+6)%6);const d=distance>3?distance-6:distance;
-              const x=[0,1,2,3,4,5].indexOf(i);
-              const transforms=["translateX(0) scale(1)","translateX(47%) scale(.78)","translateX(84%) scale(.59)","translateX(116%) scale(.43)","translateX(-115%) scale(.40)","translateX(-66%) scale(.65)"];
-              const style:React.CSSProperties={transform:transforms[(d+6)%6],opacity:Math.abs(d)>2?.18:Math.abs(d)===2?.45:1,filter:Math.abs(d)>1?"blur(2px)":"none",zIndex:20-Math.abs(d),transition:"transform 900ms cubic-bezier(.16,1,.3,1),opacity 700ms,filter 700ms"};
-              return <button key={i} onClick={()=>setActive(i%Math.max(looks.length,1))} aria-label={`View ${LOOK_NAMES[i]}`} className="absolute bottom-0 left-1/2 h-full w-[31%] max-w-[310px] cursor-pointer" style={style}>
-                <svg viewBox={`${box[0]} 48 ${box[1]-box[0]} 448`} className="h-full w-full overflow-visible" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><image href={MODEL_SHEET} x="0" y="0" width="960" height="540"/></svg>
+              const distance=(i-active+6)%6;
+              const depth=distance===5?-1:distance;
+              const stop=depth+1;
+              const width=box[1]-box[0];
+              const style:React.CSSProperties={
+                left:String(DEPTH_X[stop]*100)+"%",
+                bottom:String((1-DEPTH_FEET[stop])*100)+"%",
+                height:String(DEPTH_HEIGHT[stop]*100)+"%",
+                width:"auto",
+                aspectRatio:String(width)+"/448",
+                maxWidth:"31%",
+                transform:"translateX(-50%)",
+                opacity:DEPTH_OPACITY[stop],
+                filter:DEPTH_BLUR[stop]?"blur("+DEPTH_BLUR[stop]+"px)":"none",
+                zIndex:100-depth*10,
+                transition:"left 900ms cubic-bezier(.16,1,.3,1),bottom 900ms cubic-bezier(.16,1,.3,1),height 900ms cubic-bezier(.16,1,.3,1),opacity 700ms,filter 700ms"
+              };
+              return <button key={i} onClick={()=>setActive(i%Math.max(looks.length,1))} aria-label={"View "+LOOK_NAMES[i]} className="absolute bottom-0 h-full cursor-pointer" style={style}>
+                <svg viewBox={box[0]+" 48 "+width+" 448"} className="h-full w-full overflow-visible" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><image href={MODEL_SHEET} x="0" y="0" width="960" height="540"/></svg>
               </button>;
             })}
           </div>
