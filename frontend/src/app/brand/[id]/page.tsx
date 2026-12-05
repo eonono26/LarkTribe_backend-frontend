@@ -119,7 +119,7 @@ export default async function BrandDetailPage({ params }: { params: Promise<{ id
                       href={brand.website}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="underline hover:text-white"
+                      className="underline hover:text-black"
                     >
                       Visit website
                     </a>
