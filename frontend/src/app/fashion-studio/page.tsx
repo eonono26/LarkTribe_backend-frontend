@@ -312,7 +312,12 @@ export default function FashionStudioPage() {
           </div>
         </section>
 
-        <section id="fitting-room" className="scroll-mt-8 border-y border-black/10 py-10 sm:py-14">
+        <section id="fitting-room" data-outfit-dropzone onDragOver={(e) => e.preventDefault()} onDrop={(e) => {
+          e.preventDefault();
+          const id = e.dataTransfer.getData("text/plain");
+          const product = collectionProducts.find((item) => String(item.id) === id);
+          if (product) toggleProduct(product);
+        }} className="scroll-mt-8 border-y border-black/10 py-10 sm:py-14">
           <div className="mb-7 flex items-end justify-between gap-4">
             <div><p className="text-[9px] uppercase tracking-[.28em] text-stone-500">02 / Virtual fitting</p><h2 className="mt-2 font-editorial text-3xl sm:text-4xl">On you.</h2></div>
             <span className="text-[10px] text-stone-500">{selected.length}/5 selected</span>
@@ -367,8 +372,13 @@ export default function FashionStudioPage() {
               {!loggedIn && <Link href="/login?next=%2Ffashion-studio" className="mt-5 inline-block border-b border-black pb-1 text-[9px] uppercase tracking-[.18em]">Sign in to try on</Link>}
               <p className="mt-5 text-[9px] uppercase tracking-[.15em] text-stone-500">{busy ? "Creating your look…" : !studioConfig?.multi_garment_ai_tryon ? "Try-on unavailable" : !loggedIn ? "Sign in to create your preview" : selected.length < 2 ? "Select at least two garments" : `${selected.filter((product) => tryOnPhotos[Number(product.id)]).length}/${selected.length} photos added · Preview starts automatically`}</p>
             </div>
-            <div className="min-h-[340px] p-4 sm:p-7">
-              <div className="flex items-center justify-between"><span className="text-[9px] uppercase tracking-[.25em] text-stone-500">Your fitting</span>{outfitJobs[0] && <span className="text-[9px] uppercase tracking-[.16em] text-stone-500">{outfitJobs[0].status}</span>}</div>
+            <div className="min-h-[340px] p-4 sm:p-7" data-outfit-dropzone onDragOver={(e) => e.preventDefault()} onDrop={(e) => {
+              e.preventDefault();
+              const id = e.dataTransfer.getData("text/plain");
+              const product = collectionProducts.find((item) => String(item.id) === id);
+              if (product) toggleProduct(product);
+            }}>
+              <div className="flex items-center justify-between"><span className="text-[9px] uppercase tracking-[.25em] text-stone-500">Your fitting · drop pieces here</span>{outfitJobs[0] && <span className="text-[9px] uppercase tracking-[.16em] text-stone-500">{outfitJobs[0].status}</span>}</div>
               {outfitJobs.length ? <div className="mt-5 space-y-8">{outfitJobs.map((job) => <article key={job.id}>
                 {job.results?.length ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">{job.results.map((result) => <div key={`${job.id}-${result.product_id}`} className="min-w-0">
                   <div className="overflow-hidden bg-[#dcd7ce]">{result.result_url ? <img src={result.result_url} alt={`You wearing ${result.product_name}`} className="aspect-[3/4] w-full object-cover"/> : <div className="flex aspect-[3/4] items-center justify-center text-[10px] text-stone-600">{result.status === "failed" ? "Unavailable" : "…"}</div>}</div>
@@ -440,7 +450,10 @@ export default function FashionStudioPage() {
 }
 
 function ProductTile({ product, selected, onSelect, onWardrobe }: { product: ProductListItem; selected: boolean; onSelect: () => void; onWardrobe: () => void }) {
-  return <article className="group min-w-0">
+  return <article draggable onDragStart={(event) => {
+    event.dataTransfer.setData("text/plain", String(product.id));
+    event.dataTransfer.effectAllowed = "copy";
+  }} className="group min-w-0 cursor-grab active:cursor-grabbing">
     <div className="relative overflow-hidden bg-[#e8e3da]">
       <Link href={`/product/${product.slug}`} className="block">
         {product.image_url ? <img src={product.image_url} alt={product.name} loading="lazy" className="aspect-[3/4] w-full object-cover transition duration-700 ease-out group-hover:scale-[1.04]"/> : <div className="aspect-[3/4]"/>}
