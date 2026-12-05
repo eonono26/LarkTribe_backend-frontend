@@ -2,7 +2,7 @@ import type { BodyProfile, Cart, Category, Department, Paginated, ProductDetail,
 import { getToken } from "./auth";
 import axios from "axios";
 
-export type PaymentSnapshot = {
+export type RunwayCollection = {\n  id: number; category: "babies" | "kids" | "women" | "men"; title: string; slug: string; subtitle: string;\n  description: string; cover_image_url: string; sort_order: number;\n  looks: { id: number; title: string; image_url: string; alt_text: string; sort_order: number;\n    products: ProductListItem[]; pin_positions: { product_id: number; x: number; y: number }[] }[];\n};\n\nexport type PaymentSnapshot = {
   order_status: string;
   payment_status: "none" | "pending" | "paid" | "failed" | "cancelled" | "expired" | "review";
   message: string;
@@ -54,6 +54,7 @@ export const api = {
 
   homeLite: () => request<{ hero_campaigns: Campaign[]; departments: Department[]; new_arrivals: ProductListItem[]; showroom_products?: ProductListItem[] }>('/catalog/home/?lite=1'),
   home: () => request<{ hero_campaigns: Campaign[]; departments: Department[]; age_groups: AgeGroup[]; new_arrivals: ProductListItem[]; showroom_products?: ProductListItem[]; categories: Category[] }>('/catalog/home/'),
+  runwayCollections: (category?: string) => request<RunwayCollection>("/fashion-studio/runway/collections/" + (category ? "?category=" + encodeURIComponent(category) : "")),
   
   auth: {
     // Register new user
