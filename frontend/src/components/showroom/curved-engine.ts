@@ -132,8 +132,7 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
   const focus = (rec: typeof frames[number]) => {
     activeFrame = rec;
     focused = true;
-    const offset = rec.inward ? 0 : Math.PI;
-    const dest = rec.angle + offset;
+    const dest = rec.angle;
     const delta = Math.atan2(Math.sin(dest - angle), Math.cos(dest - angle));
     targetAngle = angle + delta;
     targetYaw = rec.angle + (rec.inward ? Math.PI : 0);
@@ -195,19 +194,14 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
     camera.position.set(Math.sin(angle)*radius,cameraY,Math.cos(angle)*radius);
     camera.rotation.set(pitch,yaw,0);
     if (frames.length) {
-      const sector = ((angle % TAU) + TAU) % TAU / TAU;
-      const wi = Math.min(wings.length - 1, Math.floor(sector * Math.max(1, wings.length)));
       const closest = frames.slice().sort((a,b) => Math.abs(Math.atan2(Math.sin(a.angle-angle),Math.cos(a.angle-angle))) - Math.abs(Math.atan2(Math.sin(b.angle-angle),Math.cos(b.angle-angle))))[0];
+      const wi = closest?.wing ?? 0;
       const bi = closest?.bay ?? 0;
       if (wi !== lastWing || bi !== lastBay) { lastWing = wi; lastBay = bi; cb.onLocation(wi,bi); }
     }
     renderer.render(scene,camera);
   };
   loop();
-  const nearestWing = (a:number) => {
-    const sector = ((a % TAU)+TAU)%TAU / TAU;
-    return Math.min(wings.length-1,Math.floor(sector*Math.max(1,wings.length)));
-  };
   return {
     goToWing:(i:number)=>{ const f=frames.find(x=>x.wing===i); const a=f?.angle ?? (Math.max(0,i)+.5)/Math.max(1,wings.length)*TAU; targetAngle=a; targetYaw=a+Math.PI/2; focused=false; targetRadius=WALK; targetY=1.92; },
     goToBay:(wi:number,bi:number)=>{ const list=frames.filter(f=>f.wing===wi&&f.bay===bi); if(list[0]) { const d=Math.atan2(Math.sin(list[0].angle-angle),Math.cos(list[0].angle-angle)); targetAngle=angle+d; targetYaw=targetAngle+Math.PI/2; targetRadius=WALK; targetY=1.92; focused=false; } },
