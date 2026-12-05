@@ -1161,7 +1161,7 @@ main.spatial-atelier :where(.text-stone-500,.text-stone-600,.text-stone-700) {
   color: var(--lt-editorial-muted);
 }
 
-main.spatial-atelier :where(.border-stone-200,.border-black\\/10,.border-black\\/15) {
+main.spatial-atelier :where(.border-stone-200,.border-black\/10,.border-black\/15) {
   border-color: var(--lt-editorial-line);
 }
 
@@ -1182,8 +1182,8 @@ main.spatial-atelier :where(article.group) {
 }
 
 main.spatial-atelier :where(article.group > a:first-child img),
-main.spatial-atelier :where(article.group img.aspect-\\[3\\/4\\]),
-main.spatial-atelier :where(article.group img.aspect-\\[4\\/5\\]) {
+main.spatial-atelier :where(article.group img.aspect-\[3\/4\]),
+main.spatial-atelier :where(article.group img.aspect-\[4\/5\]) {
   border-radius: 0;
 }
 
@@ -1205,7 +1205,7 @@ main.spatial-atelier :where(.product-detail, [data-product-detail]) {
   background: #fff;
 }
 
-main.spatial-atelier :where(.aspect-\\[4\\/5\\]) {
+main.spatial-atelier :where(.aspect-\[4\/5\]) {
   border-radius: 0;
 }
 
@@ -1228,11 +1228,11 @@ main.spatial-atelier :where(.shadow-sm,.shadow-md) {
   box-shadow: none;
 }
 
-main.spatial-atelier :where(.bg-\\[\\#f5f2ec\\],.bg-\\[\\#f4f1eb\\]) {
+main.spatial-atelier :where(.bg-\[\#f5f2ec\],.bg-\[\#f4f1eb\]) {
   background-color: #f7f6f3;
 }
 
-main.spatial-atelier :where(.aspect-\\[3\\/4\\],.aspect-\\[4\\/5\\]) {
+main.spatial-atelier :where(.aspect-\[3\/4\],.aspect-\[4\/5\]) {
   overflow: hidden;
 }
 
