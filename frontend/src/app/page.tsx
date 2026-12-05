@@ -73,9 +73,9 @@ export default async function HomePage() {
   const kidsPieces = [...babyProducts, ...kidsCatalogProducts, ...arrivals]
     .filter((x, index, list) => list.findIndex((p) => p.id === x.id) === index)
     .filter((x) => x.age_groups?.some((g) => g.stage === "baby" || g.stage === "kids"));
-  // The Rail uses live 3D models; a poster image is not required.
+  // The Rail is 3D-only. Do not show flat product photos or hanger mockups.
   const hangingRailProducts = allProducts.filter((p) =>
-    Boolean(p.image_url || p.image || p.images?.[0]?.image)
+    Boolean(p.model_glb_url || p.model_3d_url || p.ar_assets?.some((asset) => asset.model_glb_url))
   );
   const looks = [0, 1, 2].map((k) => ({ id: `look${k}`, title: ["The weekend", "Out & about", "Dressed up"][k], products: allProducts.slice(k * 3, k * 3 + 3) }));
   // Match department identity exactly. Substring matching is unsafe:
