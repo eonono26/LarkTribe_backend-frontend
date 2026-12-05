@@ -50,6 +50,7 @@ export default function RunwayPage() {
   const [busy,setBusy] = useState(false);
   const [notice,setNotice] = useState("");
   const [bundleQueue,setBundleQueue] = useState<ProductListItem[]>([]);
+  const [savedRail,setSavedRail] = useState<string[]>([]);
   const [hotPiece,setHotPiece] = useState<number | null>(null);
   const [lookPopup,setLookPopup] = useState(false);
   const [collectionsOpen,setCollectionsOpen] = useState(false);
@@ -82,6 +83,7 @@ export default function RunwayPage() {
 
   const looks = useMemo(()=>Array.from({length:6},(_,i)=>products.slice(i*3,i*3+3)),[products]);
   const activeLook = looks[wrap(active,6)] || [];
+  const depthRailProducts = products.slice(0,12);
   // Model photography is an explicit replaceable asset slot. Product packshots are
   // never misrepresented as full-body model photography.
   const lookPhotos = useMemo(()=>Array.from({length:6},() => ""),[]);
@@ -274,16 +276,23 @@ export default function RunwayPage() {
           </div>
           <div className="absolute right-0 top-0 flex h-full w-1/3 items-center justify-end pr-3 opacity-20" aria-hidden="true"><div className="h-[75%] w-px bg-[#777]"/></div>
         </div>
-        <aside className="flex min-h-[520px] flex-col bg-[#f3f5f7]">
-          <div className="flex items-center justify-between border-b border-[#e0e4e7] px-5 py-5"><div><p className="text-[9px] uppercase tracking-[.2em] text-stone-500">Selected collection</p><h3 className="mt-1 font-serif text-xl">{lookNames[active%6]}</h3></div><span className="text-[9px] uppercase tracking-[.16em] text-stone-500">{activeLook.length} pieces</span></div>
-          <div className="grid flex-1 grid-rows-3">
-            {activeLook.map((p,i)=><article key={p.id} className={`relative grid min-h-[150px] grid-cols-[112px_1fr] items-center gap-4 px-4 py-3 ${i%2?"bg-white":""}`}>
-              <button onClick={()=>openProduct(p)} className="flex h-full min-h-[128px] items-center justify-center bg-white p-2"><img src={photo(p)} alt={p.name} className="max-h-[145px] w-full object-contain"/></button>
-              <div className="min-w-0"><p className="text-[8px] uppercase tracking-[.18em] text-stone-500">0{i+1} · LarkTribe</p><h4 className="mt-2 line-clamp-2 text-[11px] uppercase tracking-[.08em]">{p.name}</h4><p className="mt-2 text-xs text-stone-600">{money(p.price)}</p><button onClick={()=>openProduct(p)} className="mt-3 border-b border-black pb-1 text-[8px] uppercase tracking-[.16em]">View piece +</button></div>
-            </article>)}
-            {!activeLook.length && <div className="grid place-items-center text-xs text-stone-500">{loading?"Loading collection…":"No products available yet."}</div>}
+        <aside className="relative flex min-h-[520px] flex-col overflow-hidden bg-[#f3f6fa]">
+          <div className="z-20 flex items-center justify-between border-b border-[#e0e4e7] px-5 py-4"><div><p className="text-[9px] uppercase tracking-[.2em] text-stone-500">Runway edit</p><h3 className="mt-1 font-serif text-xl">Pieces in motion</h3></div><span className="text-[9px] uppercase tracking-[.16em] text-stone-500">01 — 12</span></div>
+          <div className="relative min-h-0 flex-1 overflow-hidden" aria-label="Looping product rail">
+            {depthRailProducts.map((product,i)=>{
+              const slot=wrap(i-position*2,12);
+              return <article key={product.id} className={`absolute left-0 top-0 grid h-1/3 w-full grid-cols-[42%_1fr_34px] items-center gap-3 px-4 py-3 ${i%2?"bg-white":"bg-[#f3f6fa]"}`} style={{transform:`translateY(${slot*100}%)`}}>
+                <button onClick={()=>openProduct(product)} className="flex h-full min-h-0 items-center justify-center" aria-label={"View "+product.name}><img src={photo(product)} alt={product.name} loading="lazy" className="h-full max-h-[145px] w-full object-contain"/></button>
+                <button onClick={()=>openProduct(product)} className="min-w-0 text-left"><span className="block truncate text-[9px] uppercase tracking-[.12em]">{product.name}</span><span className="mt-2 block text-xs text-[#737b86]">{money(product.price)}</span></button>
+                <div className="flex flex-col items-center gap-2">
+                  <button onClick={()=>setSavedRail(items=>items.includes(String(product.id))?items.filter(id=>id!==String(product.id)):[...items,String(product.id)])} aria-label={savedRail.includes(String(product.id))?"Remove saved piece":"Save piece"} aria-pressed={savedRail.includes(String(product.id))} className="grid h-8 w-8 place-items-center text-lg">{savedRail.includes(String(product.id))?"♥":"♡"}</button>
+                  <button onClick={()=>openProduct(product)} aria-label={"Add "+product.name} className="grid h-8 w-8 place-items-center text-xl">＋</button>
+                </div>
+              </article>;
+            })}
+            {!depthRailProducts.length && <div className="grid h-full place-items-center text-xs text-stone-500">{loading?"Loading collection…":"No products available yet."}</div>}
           </div>
-          <div className="border-t border-[#e0e4e7] px-5 py-4"><button onClick={()=>setTab("try")} className="w-full bg-[#171715] px-5 py-4 text-[9px] uppercase tracking-[.2em] text-white transition hover:bg-[#3a3935]">Explore this complete look</button></div>
+          <div className="z-20 border-t border-[#e0e4e7] px-5 py-4"><button onClick={()=>setTab("try")} className="w-full bg-[#171715] px-5 py-4 text-[9px] uppercase tracking-[.2em] text-white transition hover:bg-[#3a3935]">Shop this complete look</button></div>
         </aside>
       </section>}
 
@@ -294,7 +303,7 @@ export default function RunwayPage() {
             <div className="absolute inset-0 hidden md:block">
               {Array.from({length:12},(_,a)=>{
                 const step=Math.PI/6;
-                let phi=((a-active)*step)%(Math.PI*2);
+                let phi=((a-position)*step)%(Math.PI*2);
                 if(phi<=-Math.PI)phi+=Math.PI*2;
                 if(phi>Math.PI)phi-=Math.PI*2;
                 const depth=62*(1-Math.cos(phi));
