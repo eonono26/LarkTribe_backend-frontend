@@ -32,6 +32,7 @@ export default function FashionStudioPage() {
   const [profileStyle, setProfileStyle] = useState("Minimal");
   const [selected, setSelected] = useState<ProductListItem[]>([]);
   const [wardrobe, setWardrobe] = useState<WardrobeEntry[]>([]);
+  const [localFavorites, setLocalFavorites] = useState<number[]>([]);
   const [outfits, setOutfits] = useState<OutfitEntry[]>([]);
   const [localOutfits, setLocalOutfits] = useState<Array<{ product_ids:number[]; name:string; saved_at:string }>>([]);
   const [outfitJobs, setOutfitJobs] = useState<OutfitTryOnJob[]>([]);
@@ -76,6 +77,13 @@ export default function FashionStudioPage() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const frameRef = useRef<number>(0);
+
+  useEffect(() => {
+    try {
+      const stored = JSON.parse(window.localStorage.getItem("larktribe-studio-favorites") || "[]") as number[];
+      setLocalFavorites(stored.map(Number).filter(Number.isFinite));
+    } catch { setLocalFavorites([]); }
+  }, []);
 
   useEffect(() => {
     try {
@@ -218,17 +226,20 @@ export default function FashionStudioPage() {
   }
 
   async function addWardrobe(product: ProductListItem) {
-    try {
-      const saved = wardrobe.find((entry) => entry.product_id === Number(product.id));
-      if (saved) {
-        await features.wardrobeDelete(saved.id);
-        setMessage("Removed from your saved pieces.");
-      } else {
-        await features.wardrobeAdd(Number(product.id));
-        setMessage("Saved to your wardrobe.");
-      }
-      await refreshPersonal();
-    } catch (err) { setMessage(err instanceof Error ? err.message : "Could not update your saved pieces."); }
+    const id=Number(product.id);
+    const isSaved=localFavorites.includes(id);
+    const next=isSaved?localFavorites.filter(value=>value!==id):[...localFavorites,id];
+    setLocalFavorites(next);
+    window.localStorage.setItem("larktribe-studio-favorites",JSON.stringify(next));
+    if (loggedIn && isLoggedIn()) {
+      try {
+        const saved = wardrobe.find((entry) => entry.product_id === id);
+        if (saved && isSaved) await features.wardrobeDelete(saved.id);
+        else if (!saved && !isSaved) await features.wardrobeAdd(id);
+        await refreshPersonal();
+      } catch (err) { setMessage(err instanceof Error ? err.message : "Saved on this device; account sync is unavailable."); return; }
+    }
+    setMessage(isSaved?"Removed from saved pieces.":"Saved to your pieces.");
   }
 
   function shuffleOutfit() {
@@ -581,7 +592,7 @@ export default function FashionStudioPage() {
                 <input aria-label="Maximum price in KES" type="number" min="0" value={maxPrice} onChange={(e) => setMaxPrice(e.target.value)} placeholder="Max price · KES" className="border-b border-black/20 bg-transparent px-1 py-3 text-xs"/>
                 <button onClick={getStyling} disabled={busy} className="bg-black px-5 py-3 text-[9px] uppercase tracking-[.18em] text-white disabled:opacity-50">Find my edit</button>
               </div>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{suggestions.map((p) => <ProductTile key={p.id} product={p} selected={selected.some((x) => x.id === p.id)} onSelect={() => toggleProduct(p)} onWardrobe={() => addWardrobe(p)}/>)}</div>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">{suggestions.map((p) => <ProductTile key={p.id} product={p} selected={selected.some((x) => x.id === p.id)} onSelect={() => toggleProduct(p)} onWardrobe={() => addWardrobe(p)} saved={localFavorites.includes(Number(p.id))}/>)}</div>
             </div>
           </details>
 
