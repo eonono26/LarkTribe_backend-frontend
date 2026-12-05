@@ -248,7 +248,6 @@ export default async function HomePage() {
             </section>
           ) : null;
         })()}
->
       </div>
     </main>
   );
