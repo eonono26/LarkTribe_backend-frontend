@@ -9,7 +9,7 @@ export default async function BrandsPage() {
   const brands = data.results || [];
 
   return (
-    <main className="pb-12">
+    <main className="spatial-atelier pb-12">
       {/* Editorial header band — consistent with the sale/deals page treatment */}
       <div className="bg-[#f7f6f3] text-black border-b border-[var(--color-line)]">
         <div className="container-shell py-8 sm:py-12">
@@ -35,13 +35,13 @@ export default async function BrandsPage() {
               className="group border border-[var(--color-line)] rounded-none overflow-hidden border-0 hover:shadow-none hover:translate-y-0 transition-colors bg-white"
             >
               {/* Brand Image/Logo */}
-              <div className="relative h-32 w-full bg-[var(--color-mist)] flex items-center justify-center p-4">
+              <div className="relative aspect-[4/5] w-full bg-[#f4f2ee] flex items-center justify-center p-4">
                 {b.primary_image ? (
                   <Image
                     src={b.primary_image.file_url}
                     alt={b.primary_image.alt_text || b.name}
                     fill
-                    className="object-contain p-2 group-hover:scale-105 transition-transform duration-300"
+                    className="object-cover p-0 group-hover:scale-[1.025] transition-transform duration-700"
                     sizes="(max-width: 768px) 50vw, 20vw"
                   />
                 ) : b.logo_url ? (
@@ -62,8 +62,8 @@ export default async function BrandsPage() {
               </div>
               
               {/* Brand Info */}
-              <div className="p-4 text-left border-t border-[var(--color-line)]">
-                <p className="font-display font-bold break-words sm:truncate text-sm group-hover:text-[var(--color-accent)] transition-colors">
+              <div className="p-3 text-left border-t border-[var(--color-line)]">
+                <p className="font-body-md font-normal break-words sm:truncate text-sm group-hover:underline underline-offset-4 transition-colors">
                   {b.name}
                 </p>
                 <p className="text-xs text-neutral-500 mt-1">
