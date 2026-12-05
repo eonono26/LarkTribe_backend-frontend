@@ -387,16 +387,15 @@ export default function RunwayPage() {
           <button disabled={!outerProduct} onClick={()=>outerProduct&&openProduct(outerProduct)} onMouseEnter={()=>setOuterHover(true)} onMouseLeave={()=>setOuterHover(false)} className="mt-7 inline-flex h-11 w-fit items-center gap-4 border border-[#18222D] px-5 text-[10px] uppercase tracking-[.12em] transition hover:bg-[#18222D] hover:text-white disabled:opacity-40">Shop now <span aria-hidden>→</span></button>
         </div>
 
-        <div className="relative flex min-h-[480px] items-center justify-center overflow-hidden px-4 py-8 sm:min-h-[620px] lg:min-h-[calc(100svh-160px)]" role="region" aria-label="Outerwear studio. Use arrow keys, swipe or scroll to change the jacket." tabIndex={0} onKeyDown={(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"||e.key==="PageDown"){e.preventDefault();changeOuter(outerIndex+1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"||e.key==="PageUp"){e.preventDefault();changeOuter(outerIndex-1);}}} onWheel={(e)=>{e.preventDefault();const now=Date.now();const px=e.deltaMode===1?e.deltaY*16:e.deltaMode===2?e.deltaY*window.innerHeight:e.deltaY;const direction=Math.sign(px);const wheel=outerWheelRef.current;if(direction!==wheel.direction||now-wheel.lastAt>250)wheel.accumulator=0;wheel.direction=direction;wheel.lastAt=now;wheel.accumulator+=Math.abs(px);if(wheel.accumulator>=50&&now-wheel.lastStep>=140){wheel.accumulator-=50;wheel.lastStep=now;changeOuter(outerIndex+direction);}}} onPointerDown={(e)=>{outerDragRef.current={x:e.clientX,y:e.clientY};setOuterHover(true);}} onPointerUp={(e)=>{const d=outerDragRef.current;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.max(Math.abs(dx),Math.abs(dy))>40)changeOuter(outerIndex+((Math.abs(dx)>Math.abs(dy)?dx<0:dy<0)?1:-1));outerDragRef.current=null;setOuterHover(false);}} onPointerCancel={()=>{outerDragRef.current=null;setOuterHover(false);}}>
+        <div className="relative flex min-h-[480px] items-center justify-center overflow-hidden px-4 py-8 sm:min-h-[620px] lg:min-h-[calc(100svh-160px)]" role="region" aria-label="Outerwear studio. Use arrow keys, swipe or scroll to change the jacket." tabIndex={0} onKeyDown={(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"||e.key==="PageDown"){e.preventDefault();changeOuter(outerIndex+1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"||e.key==="PageUp"){e.preventDefault();changeOuter(outerIndex-1);}}} onWheel={(e)=>{e.preventDefault();const now=Date.now();const px=e.deltaMode===1?e.deltaY*16:e.deltaMode===2?e.deltaY*window.innerHeight:e.deltaY;const direction=Math.sign(px);const wheel=outerWheelRef.current;if(direction!==wheel.direction||now-wheel.lastAt>250)wheel.accumulator=0;wheel.direction=direction;wheel.lastAt=now;wheel.accumulator+=Math.abs(px);if(wheel.accumulator>=50&&now-wheel.lastStep>=140){wheel.accumulator-=50;wheel.lastStep=now;changeOuter(outerIndex+direction);}}} style={{touchAction:"none"}} onPointerDown={(e)=>{outerDragRef.current={x:e.clientX,y:e.clientY};setOuterHover(true);}} onPointerUp={(e)=>{const d=outerDragRef.current;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.max(Math.abs(dx),Math.abs(dy))>40)changeOuter(outerIndex+((Math.abs(dx)>Math.abs(dy)?dx<0:dy<0)?1:-1));outerDragRef.current=null;setOuterHover(false);}} onPointerCancel={()=>{outerDragRef.current=null;setOuterHover(false);}}>
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_82%,rgba(255,255,255,.72),transparent_54%)]"/>
           <div className="relative z-20 h-[68vh] max-h-[700px] w-full max-w-[680px]" data-model-asset-slot="outerwear-model">
             <div className="absolute bottom-[3%] left-1/2 h-[18%] w-[18%] -translate-x-1/2 rounded-full bg-[#c4ccd1]"/>
             <div className="absolute bottom-[20%] left-1/2 h-[52%] w-[36%] -translate-x-1/2 rounded-[42%_42%_18%_18%] bg-[#c4ccd1]"/>
             <div className="absolute bottom-[23%] left-[25%] h-[47%] w-[13%] rotate-[8deg] rounded-full bg-[#c4ccd1]"/>
             <div className="absolute bottom-[23%] right-[25%] h-[47%] w-[13%] -rotate-[8deg] rounded-full bg-[#c4ccd1]"/>
-            <div data-wear-plate-slot data-product-id={outerProduct?.id||""} className="absolute bottom-[28%] left-1/2 z-10 flex h-[39%] w-[43%] -translate-x-1/2 items-center justify-center border border-dashed border-[#87939b] bg-[#aebbc3]/65 px-3 text-center shadow-[0_16px_30px_rgba(24,34,45,.12)]">
-              <span className="text-[9px] uppercase leading-5 tracking-[.16em] text-[#34424c]">{outerProduct?.name||"Outerwear image slot"}</span>
-            </div>
+            <div data-base-plate-slot="outerwear-model-base" aria-hidden="true" className="absolute inset-0"/>
+            <div data-wear-plate-slot data-product-id={outerProduct?.id||""} aria-label={outerProduct?.name||"Outerwear registered wear image slot"} className="absolute bottom-[28%] left-1/2 z-10 h-[39%] w-[43%] -translate-x-1/2" style={{clipPath:"polygon(18% 0,82% 0,100% 100%,68% 100%,62% 48%,38% 48%,32% 100%,0 100%)",background:"rgba(24,34,45,.075)",boxShadow:"inset 0 0 0 1px rgba(24,34,45,.14)"}}/>
             {outerProduct && <img key={"flight-"+outerProduct.id} src={photo(outerProduct)} alt="" aria-hidden="true" draggable={false} className="outerwear-flight pointer-events-none absolute right-[2%] top-[16%] z-30 h-[42%] w-[42%] select-none object-contain"/>}
           </div>
           <div className="absolute bottom-8 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2">
@@ -404,15 +403,14 @@ export default function RunwayPage() {
           </div>
         </div>
 
-        <div onMouseEnter={()=>setOuterHover(true)} onMouseLeave={()=>setOuterHover(false)} onFocusCapture={()=>setOuterHover(true)} onBlurCapture={()=>setOuterHover(false)} className="relative z-10 flex flex-row gap-3 overflow-x-auto border-t border-[#18222D]/10 bg-[#F5F7F8]/70 p-4 lg:flex-col lg:justify-center lg:gap-5 lg:overflow-visible lg:border-l lg:border-t-0 lg:p-5">
-          {outerwear.map((p,i)=>{
-            if(i===outerIndex)return null;
-            const slot=wrap(i-outerIndex,outerwear.length);
-            return <button key={p.id} onClick={()=>changeOuter(i)} className="group relative flex min-w-[104px] flex-1 flex-col items-center justify-center gap-2 text-center lg:min-w-0">
-              <img src={photo(p)} alt={p.name} loading="lazy" className="h-28 w-full object-contain transition-transform duration-500 group-hover:scale-105 lg:h-[min(26vh,210px)]"/>
-              <span className="text-[9px] uppercase tracking-[.12em] text-[#56616A]">{p.name}</span>
-              <span className="text-[10px]">{money(p.price)}</span>
-              <span className="sr-only">Next rail position {slot}</span>
+        <div onMouseEnter={()=>setOuterHover(true)} onMouseLeave={()=>setOuterHover(false)} onFocusCapture={()=>setOuterHover(true)} onBlurCapture={()=>setOuterHover(false)} className="relative z-10 flex flex-row items-center justify-center gap-4 overflow-x-auto border-t border-[#18222D]/10 bg-[#F5F7F8]/70 p-4 lg:flex-col lg:justify-center lg:gap-8 lg:overflow-visible lg:border-l lg:border-t-0 lg:p-5">
+          {[1,2].map((offset)=>{
+            const index=wrap(outerIndex+offset,outerwear.length);
+            const product=outerwear[index];
+            if(!product || outerwear.length<2)return null;
+            return <button key={product.id} onClick={()=>changeOuter(index)} aria-label={"Change to "+product.name} className="group relative flex h-32 min-w-[116px] flex-1 items-center justify-center lg:h-[min(30vh,250px)] lg:min-w-0">
+              <img src={photo(product)} alt={product.name} loading="lazy" className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"/>
+              <span className="sr-only">{product.name} · {money(product.price)}</span>
             </button>;
           })}
         </div>
