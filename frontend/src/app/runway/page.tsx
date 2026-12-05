@@ -24,7 +24,11 @@ export default function RunwayPage() {
   const [products,setProducts] = useState<ProductListItem[]>([]);
   const [loading,setLoading] = useState(true);
   const [active,setActive] = useState(0);
-  const [dragOffset,setDragOffset] = useState(0);
+  const [position,setPosition] = useState(0);
+  const positionRef = useRef(0);
+  const targetRef = useRef(0);
+  const animationRef = useRef<number|null>(null);
+  const kickAnimationRef = useRef<()=>void>(()=>{});
   const [tab,setTab] = useState<Tab>("lookbook");
   const [playing,setPlaying] = useState(true);
   const [detail,setDetail] = useState<ProductDetail|null>(null);
@@ -62,15 +66,12 @@ export default function RunwayPage() {
     else if(window.location.hash==="#try-the-look") setTab("try");
   },[]);
 
-  const looks = useMemo(()=>{
-    if(!products.length) return [];
-    return Array.from({length:Math.min(6,Math.ceil(products.length/3))},(_,i)=>products.slice(i*3,i*3+3));
-  },[products]);
-  const activeLook = looks[active%Math.max(looks.length,1)] || [];
-  // LarkTribe does not have the reference's six registered model assets.
-  // Use real catalogue photography and keep each runway look tied to its own pieces.
-  const lookPhotos = useMemo(()=>looks.map((look)=>look[0] ? photo(look[0]) : ""),[looks]);
-  const lookNames = useMemo(()=>looks.map((_,i)=>"Look "+String(i+1).padStart(2,"0")),[looks]);
+  const looks = useMemo(()=>Array.from({length:6},(_,i)=>products.slice(i*3,i*3+3)),[products]);
+  const activeLook = looks[wrap(active,6)] || [];
+  // Model photography is an explicit replaceable asset slot. Product packshots are
+  // never misrepresented as full-body model photography.
+  const lookPhotos = useMemo(()=>Array.from({length:6},() => ""),[]);
+  const lookNames = useMemo(()=>Array.from({length:6},(_,i)=>"Look "+String(i+1).padStart(2,"0")),[]);
   const outerwear = useMemo(()=>products.filter(p=>/coat|jacket|blazer|cardigan|outerwear|trench|hoodie/i.test(p.category_name+" "+p.name)).slice(0,4),[products]);
   const outerProduct = outerwear[outerIndex] || null;
   const outerPreviousProduct = outerPreviousIndex===null ? null : outerwear[outerPreviousIndex] || null;
@@ -87,9 +88,29 @@ export default function RunwayPage() {
   useEffect(()=>()=>{if(outerTransitionTimerRef.current!==null)window.clearTimeout(outerTransitionTimerRef.current);},[]);
 
   const move = useCallback((direction:number)=>{
-    if(!looks.length)return;
-    setActive(current=>wrap(current+direction,looks.length));
-  },[looks.length]);
+    const next=Math.round(targetRef.current)+direction;
+    targetRef.current=next;
+    setActive(wrap(next,6));
+    kickAnimationRef.current();
+  },[]);
+
+  useEffect(()=>{
+    let last=0;
+    const frame=(now:number)=>{
+      const dt=Math.min(50,last?now-last:16);last=now;
+      const current=positionRef.current;
+      const target=targetRef.current;
+      const next=Math.abs(target-current)<.0004?target:current+(target-current)*(1-Math.exp(-dt*.0072));
+      positionRef.current=next;
+      setPosition(next);
+      if(next!==target) animationRef.current=window.requestAnimationFrame(frame);
+      else animationRef.current=null;
+    };
+    kickAnimationRef.current=()=>{
+      if(animationRef.current===null) animationRef.current=window.requestAnimationFrame(frame);
+    };
+    return ()=>{if(animationRef.current!==null)window.cancelAnimationFrame(animationRef.current);animationRef.current=null;};
+  },[]);
 
   useEffect(()=>{
     if(!playing || tab!=="lookbook" || looks.length<2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
@@ -151,29 +172,39 @@ export default function RunwayPage() {
 
   const onPointerDown=(e:React.PointerEvent<HTMLDivElement>)=>{
     if(e.pointerType==="mouse" && e.button!==0)return;
-    dragRef.current={x:e.clientX,start:active,pointer:e.pointerId};
+    dragRef.current={x:e.clientX,start:targetRef.current,pointer:e.pointerId};
     e.currentTarget.setPointerCapture(e.pointerId);
   };
   const onPointerMove=(e:React.PointerEvent<HTMLDivElement>)=>{
     const d=dragRef.current;if(!d || d.pointer!==e.pointerId)return;
     const unit=Math.max(150,(stageRef.current?.clientWidth||750)*.2);
-    setDragOffset((e.clientX-d.x)/unit);
+    targetRef.current=d.start+(e.clientX-d.x)/unit;
+    setActive(wrap(Math.round(targetRef.current),6));
+    kickAnimationRef.current();
   };
   const onPointerUp=(e:React.PointerEvent<HTMLDivElement>)=>{
     const d=dragRef.current;if(!d || d.pointer!==e.pointerId)return;
     const unit=Math.max(150,(stageRef.current?.clientWidth||750)*.2);
     const delta=e.clientX-d.x;
-    if(Math.abs(delta)>6)setActive(wrap(Math.round(d.start+delta/unit),Math.max(looks.length,1)));
-    setDragOffset(0);
+    if(Math.abs(delta)>6){
+      targetRef.current=Math.round(d.start+delta/unit);
+      setActive(wrap(targetRef.current,6));
+      kickAnimationRef.current();
+    }
     dragRef.current=null;
   };
   const onWheel=(e:React.WheelEvent<HTMLDivElement>)=>{
     e.preventDefault();
     const delta=Math.max(-120,Math.min(120,e.deltaY+e.deltaX))/420;
-    wheelTargetRef.current=wrap((wheelTimerRef.current===null?active:wheelTargetRef.current)+delta,Math.max(looks.length,1));
+    wheelTargetRef.current=(wheelTimerRef.current===null?targetRef.current:wheelTargetRef.current)+delta;
+    targetRef.current=wheelTargetRef.current;
+    setActive(wrap(Math.round(wheelTargetRef.current),6));
+    kickAnimationRef.current();
     if(wheelTimerRef.current!==null)window.clearTimeout(wheelTimerRef.current);
     wheelTimerRef.current=window.setTimeout(()=>{
-      setActive(wrap(Math.round(wheelTargetRef.current),Math.max(looks.length,1)));
+      targetRef.current=Math.round(wheelTargetRef.current);
+      setActive(wrap(targetRef.current,6));
+      kickAnimationRef.current();
       wheelTimerRef.current=null;
     },150);
   };
@@ -190,7 +221,7 @@ export default function RunwayPage() {
       </nav>
 
       {tab==="lookbook" && <section id="lookbook" className="grid min-h-[680px] grid-cols-1 lg:min-h-[calc(100svh-150px)] lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="relative min-h-[570px] overflow-hidden bg-[linear-gradient(115deg,#eef2f4,#e4eaf0_48%,#f7f7f4)] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-black" ref={stageRef} tabIndex={0} role="region" aria-label="Runway lookbook. Drag, scroll or use arrow keys to change looks." onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={()=>{dragRef.current=null;setDragOffset(0);}} onWheel={onWheel} onKeyDown={(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();move(-1);}}}>
+        <div className="relative min-h-[570px] overflow-hidden bg-[linear-gradient(115deg,#eef2f4,#e4eaf0_48%,#f7f7f4)] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-black" ref={stageRef} tabIndex={0} role="region" aria-label="Runway lookbook. Drag, scroll or use arrow keys to change looks." onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={()=>{dragRef.current=null;}} onWheel={onWheel} onKeyDown={(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();move(-1);}}}>
           <div className="pointer-events-none absolute left-6 top-7 z-20 max-w-[320px] sm:left-10 sm:top-10">
             <p className="text-[9px] uppercase tracking-[.24em] text-[#777e84]">New season · LarkTribe</p>
             <h2 className="mt-3 font-serif text-3xl leading-tight sm:text-5xl">A study in<br/>modern dressing.</h2>
@@ -199,7 +230,7 @@ export default function RunwayPage() {
           <div className="absolute inset-x-0 bottom-0 top-[145px] flex items-end justify-center sm:top-[120px]">
             {lookPhotos.map((src,i)=>{
               if(!src)return null;
-              const distance=wrap(i-(active+dragOffset),6);
+              const distance=wrap(i-position,6);
               const depth=distance>5?distance-6:distance;
               const style:React.CSSProperties={
                 left:String(sampleDepth(DEPTH_X,depth)*100)+"%",
