@@ -169,8 +169,8 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
     return () => { window.clearInterval(id); io.disconnect(); };
   }, [autoplay, autoplayMs, n, goTo]);
 
-  // Drag the centred Kids-ring garment itself; prefer the catalogue spin_frames
-  // API, falling back to the real FRONT/BACK product-image views.
+  // Drag the centred Kids-ring garment to switch between its real FRONT/BACK
+  // catalogue photos. The product list API already supplies these tagged images.
   const onDown = (e: React.PointerEvent) => {
     if (layoutRef.current === "ring") {
       const targetEl = (e.target as HTMLElement).closest<HTMLElement>("[data-ring-turn]");
