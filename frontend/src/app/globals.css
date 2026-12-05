@@ -1108,3 +1108,235 @@ button, a, input, select, textarea { min-width:0; }
     height:390px;
   }
 }
+
+
+/* -------------------------------------------------------------------------
+   LARKTRIBE CUSTOMER STOREFRONT — unified Zara-inspired editorial system.
+   Scoped to customer page roots only. RootShell/header and admin are untouched.
+   This layer changes presentation only; catalogue, cart, AR and 3D behaviour
+   remain owned by their existing components.
+   ------------------------------------------------------------------------- */
+
+:root {
+  --lt-editorial-ink: #171717;
+  --lt-editorial-muted: #77736d;
+  --lt-editorial-line: #e8e6e2;
+  --lt-editorial-paper: #fff;
+  --lt-editorial-warm: #f5f3ef;
+}
+
+main.spatial-atelier {
+  color: var(--lt-editorial-ink);
+  background: var(--lt-editorial-paper);
+  font-family: var(--font-body);
+}
+
+main.spatial-atelier :where(h1,h2,h3,h4) {
+  color: var(--lt-editorial-ink);
+  font-family: "Bodoni Moda", "Playfair Display", Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -.035em;
+}
+
+main.spatial-atelier :where(button,a) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+main.spatial-atelier :where(button:not([aria-label]),a[class*="bg-black"],button[class*="bg-black"]) {
+  border-radius: 0;
+}
+
+main.spatial-atelier :where(input:not([type="checkbox"]):not([type="radio"]),select,textarea) {
+  border-radius: 0;
+  border-color: #d9d6d0;
+  box-shadow: none;
+}
+
+main.spatial-atelier :where(input,select,textarea):focus {
+  outline: 1px solid #171717;
+  outline-offset: 1px;
+}
+
+main.spatial-atelier :where(.text-stone-500,.text-stone-600,.text-stone-700) {
+  color: var(--lt-editorial-muted);
+}
+
+main.spatial-atelier :where(.border-stone-200,.border-black\\/10,.border-black\\/15) {
+  border-color: var(--lt-editorial-line);
+}
+
+/* Department and search results: compact editorial heading, image-led grid. */
+main.spatial-atelier header :where(h1) {
+  max-width: 100%;
+  font-size: clamp(2rem, 4.4vw, 4rem);
+  line-height: .98;
+  text-transform: uppercase;
+}
+
+main.spatial-atelier :where(.grid) {
+  align-items: start;
+}
+
+main.spatial-atelier :where(article.group) {
+  min-width: 0;
+}
+
+main.spatial-atelier :where(article.group > a:first-child img),
+main.spatial-atelier :where(article.group img.aspect-\\[3\\/4\\]),
+main.spatial-atelier :where(article.group img.aspect-\\[4\\/5\\]) {
+  border-radius: 0;
+}
+
+main.spatial-atelier :where(.t-label,.t-label-sm) {
+  letter-spacing: .13em;
+}
+
+main.spatial-atelier :where(nav[aria-label="Browse categories"]) {
+  border-color: var(--lt-editorial-line);
+}
+
+main.spatial-atelier :where(nav[aria-label="Browse categories"] a) {
+  font-size: .66rem;
+  letter-spacing: .14em;
+}
+
+/* Product detail: gallery remains dominant, information stays calm and legible. */
+main.spatial-atelier :where(.product-detail, [data-product-detail]) {
+  background: #fff;
+}
+
+main.spatial-atelier :where(.aspect-\\[4\\/5\\]) {
+  border-radius: 0;
+}
+
+main.spatial-atelier :where(details > summary) {
+  letter-spacing: .025em;
+}
+
+main.spatial-atelier :where(.hb,.btn) {
+  border-radius: 0;
+  letter-spacing: .13em;
+}
+
+/* Fashion Studio: retain image selection, wardrobe, AI try-on and 3D scenes,
+   while removing the rounded app-dashboard look. */
+main.spatial-atelier :where(.rounded-2xl,.rounded-xl,.rounded-lg) {
+  border-radius: 0;
+}
+
+main.spatial-atelier :where(.shadow-sm,.shadow-md) {
+  box-shadow: none;
+}
+
+main.spatial-atelier :where(.bg-\\[\\#f5f2ec\\],.bg-\\[\\#f4f1eb\\]) {
+  background-color: #f7f6f3;
+}
+
+main.spatial-atelier :where(.aspect-\\[3\\/4\\],.aspect-\\[4\\/5\\]) {
+  overflow: hidden;
+}
+
+main.spatial-atelier :where(.group:hover img) {
+  transition: transform .65s cubic-bezier(.2,0,0,1);
+}
+
+/* Keep immersive media canvases untouched; only refine their surrounding copy. */
+main.spatial-atelier :where(model-viewer) {
+  border-radius: 0;
+}
+
+main.spatial-atelier :where(.spatial-product-grid) {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 1rem .65rem;
+}
+
+@media (min-width: 640px) {
+  main.spatial-atelier :where(.spatial-product-grid) {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 1.4rem .9rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  main.spatial-atelier :where(.spatial-product-grid) {
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 1.7rem 1rem;
+  }
+}
+
+@media (min-width: 1440px) {
+  main.spatial-atelier :where(.spatial-product-grid) {
+    grid-template-columns: repeat(5,minmax(0,1fr));
+  }
+}
+
+/* Shared customer page rhythm; the fixed site header is outside these roots. */
+main.spatial-atelier > :where(section,header) {
+  scroll-margin-top: 5rem;
+}
+
+main.lt-home {
+  color: var(--lt-editorial-ink);
+  background: #fff;
+}
+
+main.lt-home :where(h1,h2,h3,h4) {
+  font-family: "Bodoni Moda", "Playfair Display", Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -.035em;
+}
+
+main.lt-home :where(.spatial-category-section, .spatial-new-in, #the-rail,
+  #video-stories, #kids-ring, #showroom, #looks) {
+  background-color: #fff;
+}
+
+main.lt-home :where(.spatial-category-section, .spatial-new-in, #the-rail,
+  #video-stories, #kids-ring, #showroom, #looks) h2 {
+  font-size: clamp(1.65rem, 2.5vw, 2.6rem);
+  line-height: 1.02;
+  text-transform: uppercase;
+}
+
+main.lt-home :where(.spatial-category-section a > span) {
+  font-size: .68rem;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+}
+
+main.lt-home :where(.lt-draggable-product-item) {
+  min-width: 0;
+}
+
+main.lt-home :where(.lt-draggable-product-item img) {
+  border-radius: 0;
+}
+
+main.lt-home :where(#the-rail) {
+  background: #f5f3ef;
+}
+
+main.lt-home :where(#kids-ring) {
+  background: #f7f6f3;
+}
+
+@media (max-width: 639px) {
+  main.lt-home :where(.spatial-category-section, .spatial-new-in, #the-rail,
+    #video-stories, #kids-ring, #showroom, #looks) {
+    padding-block: 2rem;
+  }
+
+  main.spatial-atelier :where(header) {
+    padding-top: 2rem;
+    padding-bottom: 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  main.spatial-atelier *, main.lt-home * {
+    scroll-behavior: auto !important;
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+  }
+}
