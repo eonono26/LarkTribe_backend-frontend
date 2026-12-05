@@ -89,7 +89,7 @@ export default function OrderTrackingPage() {
 
   if (!order) {
     return (
-      <main className="bg-[var(--color-gallery)] min-h-screen flex items-center justify-center">
+      <main className="spatial-atelier bg-white min-h-screen flex items-center justify-center">
         <p className="text-[var(--color-stone)] text-sm">Loading your order…</p>
       </main>
     );
@@ -99,8 +99,8 @@ export default function OrderTrackingPage() {
   const isCancelled = order.status === "cancelled";
 
   return (
-    <main className="bg-[var(--color-gallery)] text-[var(--color-ink)] font-sans min-h-screen">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
+    <main className="spatial-atelier bg-white text-[var(--color-ink)] font-sans min-h-screen">
+      <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
         <div className="flex items-center justify-between mb-6">
           <span className="text-[11px] uppercase tracking-widest text-[var(--color-stone)] font-semibold">
             Order #{order.order_number}
