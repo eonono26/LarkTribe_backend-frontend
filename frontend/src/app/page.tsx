@@ -12,6 +12,7 @@ const VideoShowcase = dynamic(() => import("@/components/VideoShowcase"));
 const ShowroomStage = dynamic(() => import("@/components/ShowroomStage"));
 import HeroCarousel from "@/components/HeroCarousel";
 import StoryCircles from "@/components/StoryCircles";
+import EditorialFeature from "@/components/EditorialFeature";
 import DraggableProductRow from "@/components/rail/DraggableProductRow";
 
 export const revalidate = 60;
@@ -39,18 +40,20 @@ const PAD = "w-full page-x";
 const arrow = <span className="material-symbols-outlined text-[16px]">arrow_forward</span>;
 
 export default async function HomePage() {
-  let campaigns: Campaign[] = [], departments: Department[] = [], arrivals: ProductListItem[] = [], showroom: ProductListItem[] = [], videos: ShowcaseVideoItem[] = [];
+  let campaigns: Campaign[] = [], editorialCampaigns: Campaign[] = [], departments: Department[] = [], arrivals: ProductListItem[] = [], showroom: ProductListItem[] = [], videos: ShowcaseVideoItem[] = [];
   let womenProducts: ProductListItem[] = [], menProducts: ProductListItem[] = [], babyProducts: ProductListItem[] = [], kidsCatalogProducts: ProductListItem[] = [];
   try {
-    const [d, videoData, womenData, menData, babyData, kidsData] = await Promise.all([
+    const [d, videoData, editorialData, womenData, menData, babyData, kidsData] = await Promise.all([
       api.homeLite(),
       api.showcaseVideos().catch(() => ({ results: [] as ShowcaseVideoItem[] })),
+      api.campaigns().catch(() => ({ results: [] as Campaign[], count: 0 })),
       api.products({ department: "women", page_size: "12" }).catch(() => ({ results: [] as ProductListItem[] })),
       api.products({ department: "men", page_size: "12" }).catch(() => ({ results: [] as ProductListItem[] })),
       api.products({ stage: "baby", page_size: "12" }).catch(() => ({ results: [] as ProductListItem[] })),
       api.products({ stage: "kids", page_size: "12" }).catch(() => ({ results: [] as ProductListItem[] })),
     ]);
     campaigns = d.hero_campaigns || [];
+    editorialCampaigns = (editorialData.results || []).filter((c) => c.placement === "category_banner" && c.style === "split" && Boolean(c.image)).slice(0, 1);
     departments = d.departments || [];
     arrivals = d.new_arrivals || [];
     showroom = (d.showroom_products || []).filter((p) => Boolean(p.model_glb_url || p.model_3d_url || p.ar_assets?.some((asset) => asset.model_glb_url)));
@@ -146,6 +149,10 @@ export default async function HomePage() {
           </section>
         )}
 
+        {/* EDITORIAL — uses a live, admin-managed split campaign; no placeholder content */}
+        {editorialCampaigns[0]?.image && (
+          <EditorialFeature campaign={editorialCampaigns[0]} imageUrl={abs(editorialCampaigns[0].image) || ""} />
+        )}
 
         {/* NEW IN — the first direct shopping shelf */}
         {arrivals.length > 0 && (
