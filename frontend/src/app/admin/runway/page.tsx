@@ -142,11 +142,20 @@ export default function RunwayAdminPage() {
       fd.append('alt_text', lookForm.alt_text);
       const parsedOrder = Number.parseInt(lookForm.sort_order, 10);
       fd.append('sort_order', String(Number.isFinite(parsedOrder) && parsedOrder >= 0 ? parsedOrder : 0));
-      fd.append('product_ids', JSON.stringify(lookProducts.map((p) => p.id)));
-      fd.append('pin_positions', JSON.stringify(lookProducts.map((p, index) => {
-        const x = Number(pinPositions[p.id]?.x ?? 50);
-        const y = Number(pinPositions[p.id]?.y ?? (28 + index * 25));
-        return { product_id: p.id, x: Number.isFinite(x) ? Math.min(100, Math.max(0, x)) : 50, y: Number.isFinite(y) ? Math.min(100, Math.max(0, y)) : Math.min(100, 28 + index * 25) };
+      const selectedProducts = lookProducts.map((product) => ({
+        product,
+        id: Number(product.id),
+      })).filter((entry) => Number.isSafeInteger(entry.id) && entry.id > 0);
+      if (selectedProducts.length !== lookProducts.length) {
+        toast.error('One of the selected catalogue products has an invalid ID. Remove it and select it again.');
+        setSaving(false);
+        return;
+      }
+      fd.append('product_ids', JSON.stringify(selectedProducts.map(({ id }) => id)));
+      fd.append('pin_positions', JSON.stringify(selectedProducts.map(({ product, id }, index) => {
+        const x = Number(pinPositions[id]?.x ?? 50);
+        const y = Number(pinPositions[id]?.y ?? (28 + index * 25));
+        return { product_id: id, x: Number.isFinite(x) ? Math.min(100, Math.max(0, x)) : 50, y: Number.isFinite(y) ? Math.min(100, Math.max(0, y)) : Math.min(100, 28 + index * 25) };
       })));
       if (lookImage) fd.append('image', lookImage);
       if (editingLook) await adminApi.runway.looks.update(editingLook.id, fd);
