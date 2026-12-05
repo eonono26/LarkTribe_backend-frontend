@@ -45,6 +45,7 @@ export default function RunwayPage() {
   const kickAnimationRef = useRef<()=>void>(()=>{});
   const [tab,setTab] = useState<Tab>("lookbook");
   const [playing,setPlaying] = useState(true);
+  const [runwayHover,setRunwayHover] = useState(false);
   const [detail,setDetail] = useState<ProductDetail|null>(null);
   const [size,setSize] = useState("M");
   const [busy,setBusy] = useState(false);
@@ -117,7 +118,8 @@ export default function RunwayPage() {
       const dt=Math.min(50,last?now-last:16);last=now;
       const current=positionRef.current;
       const target=targetRef.current;
-      const next=Math.abs(target-current)<.0004?target:current+(target-current)*(1-Math.exp(-dt*.0072));
+      const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const next=reduced||Math.abs(target-current)<.0004?target:current+(target-current)*(1-Math.exp(-dt*.0072));
       positionRef.current=next;
       setPosition(next);
       if(next!==target) animationRef.current=window.requestAnimationFrame(frame);
@@ -130,10 +132,10 @@ export default function RunwayPage() {
   },[]);
 
   useEffect(()=>{
-    if(!playing || tab!=="lookbook" || looks.length<2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-    const timer=window.setInterval(()=>move(1),5000);
+    if(!playing || runwayHover || (tab!=="lookbook" && tab!=="try") || window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    const timer=window.setInterval(()=>{if(!document.hidden)move(1);},5000);
     return ()=>window.clearInterval(timer);
-  },[playing,tab,looks.length,move]);
+  },[playing,runwayHover,tab,looks.length,move]);
 
   useEffect(()=>{
     if(!playing || outerHover || tab!=="outerwear" || outerwear.length<2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
@@ -238,7 +240,7 @@ export default function RunwayPage() {
       </nav>
 
       {tab==="lookbook" && <section id="lookbook" className="grid min-h-[680px] grid-cols-1 lg:min-h-[calc(100svh-150px)] lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="relative min-h-[570px] overflow-hidden bg-[linear-gradient(115deg,#eef2f4,#e4eaf0_48%,#f7f7f4)] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-black" ref={stageRef} tabIndex={0} role="region" aria-label="Runway lookbook. Drag, scroll or use arrow keys to change looks." onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={()=>{dragRef.current=null;}} onWheel={onWheel} onKeyDown={(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();move(-1);}}}>
+        <div className="relative min-h-[570px] overflow-hidden bg-[linear-gradient(115deg,#eef2f4,#e4eaf0_48%,#f7f7f4)] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-black" onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>setRunwayHover(false)} ref={stageRef} tabIndex={0} role="region" aria-label="Runway lookbook. Drag, scroll or use arrow keys to change looks." onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={()=>{dragRef.current=null;}} onWheel={onWheel} onKeyDown={(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();move(-1);}}}>
           <div className="pointer-events-none absolute left-6 top-7 z-20 max-w-[320px] sm:left-10 sm:top-10">
             <p className="text-[9px] uppercase tracking-[.24em] text-[#777e84]">New season · LarkTribe</p>
             <h2 className="mt-3 font-serif text-3xl leading-tight sm:text-5xl">A study in<br/>modern dressing.</h2>
@@ -277,7 +279,7 @@ export default function RunwayPage() {
           </div>
           <div className="absolute right-0 top-0 flex h-full w-1/3 items-center justify-end pr-3 opacity-20" aria-hidden="true"><div className="h-[75%] w-px bg-[#777]"/></div>
         </div>
-        <aside className="relative flex min-h-[520px] flex-col overflow-hidden bg-[#f3f6fa]">
+        <aside onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>setRunwayHover(false)} className="relative flex min-h-[520px] flex-col overflow-hidden bg-[#f3f6fa]">
           <div className="z-20 flex items-center justify-between border-b border-[#e0e4e7] px-5 py-4"><div><p className="text-[9px] uppercase tracking-[.2em] text-stone-500">Runway edit</p><h3 className="mt-1 font-serif text-xl">Pieces in motion</h3></div><span className="text-[9px] uppercase tracking-[.16em] text-stone-500">01 — 12</span></div>
           <div className="relative min-h-0 flex-1 overflow-hidden" aria-label="Looping product rail">
             {depthRailProducts.map((product,i)=>{
@@ -300,7 +302,7 @@ export default function RunwayPage() {
       {tab==="try" && <section id="try-the-look" className="py-8 sm:py-12">
         <div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><p className="text-[9px] uppercase tracking-[.22em] text-stone-500">Runway / 02</p><h2 className="mt-2 font-serif text-4xl sm:text-5xl">Try the Look.</h2><p className="mt-2 text-xs text-stone-500">Six curated looks. Tap a numbered piece to explore it.</p></div><div className="flex items-center gap-2"><button onClick={()=>move(-1)} className="h-10 w-10 border border-black/20">←</button><span className="px-2 text-xs tabular-nums">{String(active+1).padStart(2,"0")} / {String(looks.length||6).padStart(2,"0")}</span><button onClick={()=>move(1)} className="h-10 w-10 border border-black/20">→</button></div></div>
         <div className="grid min-h-[590px] border border-[#e8e5df] lg:grid-cols-[minmax(0,1fr)_390px]">
-          <div className="relative min-h-[480px] overflow-hidden bg-[#f0f2f2] sm:min-h-[590px]" role="region" aria-roledescription="carousel" aria-label="Shoppable runway. Select a look or use the arrows." tabIndex={0} onKeyDown={(e)=>{if(e.key==="ArrowRight"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"){e.preventDefault();move(-1);}}}>
+          <div className="relative min-h-[480px] overflow-hidden bg-[#f0f2f2] sm:min-h-[590px]" onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>setRunwayHover(false)} role="region" aria-roledescription="carousel" aria-label="Shoppable runway. Select a look or use the arrows." tabIndex={0} onKeyDown={(e)=>{if(e.key==="ArrowRight"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"){e.preventDefault();move(-1);}}}>
             <div className="absolute inset-0 hidden md:block">
               {Array.from({length:12},(_,a)=>{
                 const step=Math.PI/6;
@@ -346,7 +348,7 @@ export default function RunwayPage() {
               return <button key={p.id} onClick={()=>{setHotPiece(i);document.getElementById("look-row-"+i)?.scrollIntoView({behavior:"smooth",block:"nearest"});}} aria-label={"Shop "+p.name} className={`absolute z-20 grid h-9 w-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/80 bg-white/90 text-[11px] shadow-lg backdrop-blur-sm transition hover:scale-110 ${hotPiece===i?"bg-[#151413] text-white":"text-[#151413]"}`} style={pins[i]||pins[0]}>{i+1}</button>;
             })}
           </div>
-          <aside className="flex flex-col bg-white">
+          <aside onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>setRunwayHover(false)} className="flex flex-col bg-white">
             <div className="flex items-center justify-between border-b border-[#e8e5df] px-6 py-5"><h3 className="font-serif text-xl">In this look</h3><span className="text-[9px] uppercase tracking-[.15em] text-stone-500">{activeLook.length} pieces</span></div>
             <div className="flex-1 divide-y divide-[#eeeae4]">
               {activeLook.map((p,i)=><div id={"look-row-"+i} key={p.id} onMouseEnter={()=>setHotPiece(i)} className={`grid grid-cols-[82px_1fr_34px] items-center gap-3 px-5 py-4 transition-colors ${hotPiece===i?"bg-[#f5f5f3]":""}`}>
