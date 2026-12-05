@@ -353,8 +353,8 @@ export default function CheckoutPage() {
                 {cart.items.map(item => (
                   <div key={item.id} className="flex items-center gap-3">
                     <div className="relative shrink-0 w-14 h-16 bg-[var(--color-mist)] overflow-hidden">
-                      {item.image || item.product.image ? (
-                        <Image src={mediaUrl(item.image || item.product.image)} alt={item.product.name} fill className="object-cover" sizes="56px" />
+                      {(item.image || item.product.image_url || item.product.image) ? (
+                        <Image src={mediaUrl(item.image || item.product.image_url || item.product.image)} alt={item.product.name} fill className="object-cover" sizes="56px" />
                       ) : null}
                     </div>
                     <div className="flex-1 min-w-0">
