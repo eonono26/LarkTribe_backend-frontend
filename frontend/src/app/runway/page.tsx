@@ -115,8 +115,9 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   const categoryCollections = runwayCollections.filter((item)=>item.category===runwayCategory);
   const activeCollection = categoryCollections.find((item)=>item.id===selectedCollectionId) || categoryCollections[0] || null;
   const managedLooks = activeCollection?.looks || [];
+  const useManagedRunway = runwayCollections.length > 0;
   const looks = useMemo(()=>{
-    if(managedLooks.length) return managedLooks.map((look)=>look.products||[]);
+    if(useManagedRunway) return managedLooks.map((look)=>look.products||[]);
     const tops=products.filter(p=>productSlot(p)==="tops");
     const bottoms=products.filter(p=>productSlot(p)==="bottoms");
     const shoes=products.filter(p=>productSlot(p)==="shoes");
@@ -126,12 +127,12 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
       if(styled.length===3)return styled;
       return products.slice(i*3,i*3+3);
     });
-  },[managedLooks,products]);
+  },[managedLooks,products,useManagedRunway]);
   const runwayCount = Math.max(looks.length,1);
   const activeLook = looks[wrap(active,runwayCount)] || [];
-  const depthRailProducts = activeCollection ? Array.from(new Map(managedLooks.flatMap((look)=>look.products||[]).map((p)=>[p.id,p])).values()).slice(0,12) : products.slice(0,12);
-  const lookPhotos = activeCollection ? managedLooks.map((look)=>look.image_url) : Array.from({length:6},() => "");
-  const lookNames = activeCollection ? managedLooks.map((look,i)=>look.title||("Look "+String(i+1).padStart(2,"0"))) : LOOK_NAMES;
+  const depthRailProducts = useManagedRunway ? Array.from(new Map(managedLooks.flatMap((look)=>look.products||[]).map((p)=>[p.id,p])).values()).slice(0,12) : products.slice(0,12);
+  const lookPhotos = useManagedRunway ? managedLooks.map((look)=>look.image_url) : Array.from({length:6},() => "");
+  const lookNames = useManagedRunway ? managedLooks.map((look,i)=>look.title||("Look "+String(i+1).padStart(2,"0"))) : LOOK_NAMES;
   const activeLookImage = lookPhotos[wrap(active,Math.max(lookPhotos.length,1))] || "";
   const activeLookTitle = lookNames[wrap(active,Math.max(lookNames.length,1))] || "Runway look";
   const outerwear = useMemo(()=>products.filter(p=>/coat|jacket|blazer|cardigan|outerwear|trench|hoodie/i.test(p.category_name+" "+p.name)).slice(0,4),[products]);
@@ -255,12 +256,12 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
       const delta=Math.max(-120,Math.min(120,event.deltaY+event.deltaX))/420;
       wheelTargetRef.current=(wheelTimerRef.current===null?targetRef.current:wheelTargetRef.current)+delta;
       targetRef.current=wheelTargetRef.current;
-      setActive(wrap(Math.round(wheelTargetRef.current),6));
+      setActive(wrap(Math.round(wheelTargetRef.current),runwayCount));
       kickAnimationRef.current();
       if(wheelTimerRef.current!==null)window.clearTimeout(wheelTimerRef.current);
       wheelTimerRef.current=window.setTimeout(()=>{
         targetRef.current=Math.round(wheelTargetRef.current);
-        setActive(wrap(targetRef.current,6));
+        setActive(wrap(targetRef.current,runwayCount));
         kickAnimationRef.current();
         wheelTimerRef.current=null;
       },150);
@@ -300,7 +301,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
     const d=dragRef.current;if(!d || d.pointer!==e.pointerId)return;
     const unit=Math.max(150,(stageRef.current?.clientWidth||750)*.2);
     targetRef.current=d.start+(e.clientX-d.x)/unit;
-    setActive(wrap(Math.round(targetRef.current),6));
+    setActive(wrap(Math.round(targetRef.current),runwayCount));
     kickAnimationRef.current();
   };
   const onPointerUp=(e:React.PointerEvent<HTMLDivElement>)=>{
@@ -309,7 +310,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
     const delta=e.clientX-d.x;
     if(Math.abs(delta)>6){
       targetRef.current=Math.round(d.start+delta/unit);
-      setActive(wrap(targetRef.current,6));
+      setActive(wrap(targetRef.current,runwayCount));
       kickAnimationRef.current();
     }
     dragRef.current=null;
@@ -340,7 +341,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
           <div className="absolute inset-x-0 bottom-0 top-[145px] flex items-end justify-center sm:top-[120px]">
             {lookPhotos.map((src,i)=>{
               const distance=wrap(i-position,runwayCount);
-              const depth=distance>5?distance-6:distance;
+              const depth=distance>runwayCount/2?distance-runwayCount:distance;
               const style:React.CSSProperties={
                 left:String(sampleDepth(DEPTH_X,depth)*100)+"%",
                 bottom:String((1-sampleDepth(DEPTH_FEET,depth))*100)+"%",
@@ -411,19 +412,19 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
                 const blur=slots<=1?1.8*slots:Math.min(1.8+(slots-1)*2,6.5);
                 const opacity=Math.max(0,Math.min(1,(Math.cos(phi)+.55)/.3));
                 const style:React.CSSProperties={left:x+"%",bottom:(100-feet)+"%",height:(88*scale)+"%",width:"auto",aspectRatio:"9/16",maxWidth:"34%",transform:"translateX(-50%)",opacity,filter:blur>.05?"blur("+blur+"px)":"none",zIndex:Math.round(scale*1000),transition:"left .8s cubic-bezier(.16,1,.3,1),bottom .8s cubic-bezier(.16,1,.3,1),height .8s cubic-bezier(.16,1,.3,1),opacity .6s,filter .6s"};
-                const lookIndex=a%6;
+                const lookIndex=a%runwayCount;
                 return <button key={a} onClick={()=>{if(lookIndex===active)setLookPopup(true);else{targetRef.current=lookIndex;setActive(lookIndex);kickAnimationRef.current();}}} aria-label={"View "+lookNames[lookIndex]} className="absolute bottom-0 overflow-hidden bg-white shadow-[0_18px_45px_rgba(28,33,38,.14)]" style={style} data-model-asset-slot={"try-look-"+String(lookIndex+1).padStart(2,"0")}>
-                  <ModelAssetSlot label={lookNames[lookIndex]} />
+                  <ModelAssetSlot label={lookNames[lookIndex] || "Runway look"} src={lookPhotos[lookIndex]}/>
                 </button>;
               })}
             </div>
             <div className="absolute inset-0 md:hidden">
               {[-1,0,1].map((offset)=>{
-                const index=wrap(active+offset,6);
+                const index=wrap(active+offset,runwayCount);
                 const x=offset===-1?5:offset===0?30:72;
                 const scale=offset===0?1:.76;
                 return <button key={offset} onClick={()=>{if(index===active)setLookPopup(true);else{targetRef.current=index;setActive(index);kickAnimationRef.current();}}} aria-label={"View "+lookNames[index]} className="absolute bottom-10 overflow-hidden bg-white shadow-lg" style={{left:x+"%",height:(76*scale)+"%",width:"auto",aspectRatio:"9/16",transform:"translateX(-50%)",zIndex:offset===0?3:1,opacity:offset===0?1:.78}} data-model-asset-slot={"try-look-"+String(index+1).padStart(2,"0")}>
-                  <ModelAssetSlot label={lookNames[index]} />
+                  <ModelAssetSlot label={lookNames[index] || "Runway look"} src={lookPhotos[index]}/>
                 </button>;
               })}
             </div>
@@ -434,7 +435,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
                 <button onClick={()=>setPlaying(v=>!v)} aria-label={playing?"Pause runway":"Play runway"} className="grid h-10 w-10 place-items-center border border-black/20 bg-white/90 text-xs">{playing?"Ⅱ":"▶"}</button>
                 <button onClick={()=>move(1)} aria-label="Next look" className="grid h-10 w-10 place-items-center border border-black/20 bg-white/90">→</button>
               </div>
-              <div className="flex items-center gap-3"><button onClick={()=>setLookPopup(true)} aria-label="Open full look" className="grid h-10 w-10 place-items-center border border-black/20 bg-white/90 text-sm">↗</button><span className="text-[9px] uppercase tracking-[.16em] text-stone-500">{String(active+1).padStart(2,"0")} / 06</span></div>
+              <div className="flex items-center gap-3"><button onClick={()=>setLookPopup(true)} aria-label="Open full look" className="grid h-10 w-10 place-items-center border border-black/20 bg-white/90 text-sm">↗</button><span className="text-[9px] uppercase tracking-[.16em] text-stone-500">{String(active+1).padStart(2,"0")} / {String(runwayCount).padStart(2,"0")}</span></div>
             </div>
             {activeLook.map((p,i)=>{
               const pins=LOOK_PINS[active]||LOOK_PINS[0];
