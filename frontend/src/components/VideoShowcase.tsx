@@ -35,7 +35,7 @@ function VideoTile({ item }: { item: ShowcaseVideoItem }) {
 
   return (
     <article className="group min-w-0">
-      <div className="relative isolate aspect-[3/4] w-[82vw] max-w-[430px] shrink-0 snap-start overflow-hidden bg-[#eeeae4] sm:w-full sm:max-w-none">
+      <div className="relative isolate aspect-[3/4] w-full min-w-0 overflow-hidden bg-[#eeeae4]">
         {!failed && item.video_url ? (
           <video
             ref={videoRef}
@@ -97,7 +97,7 @@ export default function VideoShowcase({ videos }: { videos: ShowcaseVideoItem[] 
 
   return (
     <section aria-label="LarkTribe campaign films" className="w-full">
-      <div className="flex snap-x snap-mandatory gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-3 sm:gap-2 sm:overflow-visible sm:pb-0">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-2">
         {items.map((item) => <VideoTile key={item.id} item={item} />)}
       </div>
     </section>
