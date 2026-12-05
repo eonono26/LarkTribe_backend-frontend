@@ -60,7 +60,7 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
   const [touched, setTouched] = useState(false);
   const [ready, setReady] = useState(false);
   const [ringBack, setRingBack] = useState<Record<string, boolean>>({});
-  const [ringFrame, setRingFrame] = useState<Record<string, number>>({});
+
 
   const cats = useMemo(() => {
     const c = new Map<string, number>();
@@ -179,14 +179,7 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
       const activeIndex = ((centred % nRef.current) + nRef.current) % nRef.current;
       const product = turnIndex === activeIndex ? list[activeIndex] : null;
       if (product) {
-        const primaryFront = product.images?.find((image) => image.view === "front" && image.is_primary)
-          || product.images?.find((image) => image.view === "front");
-        const allFrames = product.spin_frames || [];
-        const matchingFrames = allFrames.filter((frame) => !primaryFront?.color || !frame.color
-          || frame.color.trim().toLowerCase() === primaryFront.color.trim().toLowerCase());
-        const frames = matchingFrames.length ? matchingFrames : allFrames;
         const startX = e.clientX;
-        const startFrame = ringFrame[product.id] || 0;
         const startBack = Boolean(ringBack[product.id]);
         let didTurn = false;
         const moveTurn = (ev: PointerEvent) => {
@@ -194,11 +187,8 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
           if (Math.abs(dx) < 5) return;
           didTurn = true;
           moved.current = true;
-          if (frames.length > 1) {
-            const step = Math.round(dx / 9);
-            setRingFrame((old) => ({ ...old, [product.id]: ((startFrame + step) % frames.length + frames.length) % frames.length }));
-          } else if (Math.abs(dx) > 28) {
-            setRingBack((old) => ({ ...old, [product.id]: !startBack }));
+          if (Math.abs(dx) > 28) {
+            setRingBack((old) => old[product.id] === !startBack ? old : ({ ...old, [product.id]: !startBack }));
           }
         };
         const endTurn = () => {
@@ -328,12 +318,7 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
             const backShot = p.images?.find((image) => image.view === "back"
               && (!frontShot?.color || image.color?.trim().toLowerCase() === frontShot.color.trim().toLowerCase()))
               || p.images?.find((image) => image.view === "back");
-            const allSpinFrames = p.spin_frames || [];
-            const matchingSpinFrames = allSpinFrames.filter((frame) => !frontShot?.color || !frame.color || frame.color.trim().toLowerCase() === frontShot.color.trim().toLowerCase());
-            const spinFrames = matchingSpinFrames.length ? matchingSpinFrames : allSpinFrames;
-            const activeSpinFrame = spinFrames[(ringFrame[p.id] || 0) % Math.max(1, spinFrames.length)];
-            const ringImage = abs(activeSpinFrame?.url)
-              || abs((ringBack[p.id] && backShot?.image) ? backShot.image : frontShot?.image)
+            const ringImage = abs((ringBack[p.id] && backShot?.image) ? backShot.image : frontShot?.image)
               || poster;
             return (
               <li key={p.id} ref={(el) => { els.current[i] = el; }} className="rack-item" aria-hidden={i !== active}>
@@ -412,13 +397,10 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
             <span className="rack-name">{sentenceCase(current.name)}</span>
             <span className="rack-price">{formatPrice(Number(current.price))}</span>
             <div className="rack-ring-actions">
-              {(current.spin_frames?.length || 0) > 1 ? (
-                <span className="rack-ring-turn-hint">Drag the garment to turn it 360°</span>
-              ) : (
-                <button type="button" className="rack-ring-turn" onClick={() => setRingBack((old) => ({ ...old, [current.id]: !old[current.id] }))}>
-                  Show {ringBack[current.id] ? "front" : "back"}
-                </button>
-              )}
+              <div className="rack-ring-view-switch" role="group" aria-label="Garment view">
+                <button type="button" className={!ringBack[current.id] ? "on" : ""} aria-pressed={!ringBack[current.id]} onClick={() => setRingBack((old) => ({ ...old, [current.id]: false }))}>Front</button>
+                <button type="button" className={ringBack[current.id] ? "on" : ""} aria-pressed={!!ringBack[current.id]} disabled={!current.images?.some((image) => image.view === "back" && (!current.images?.find((item) => item.view === "front" && item.is_primary)?.color || image.color.trim().toLowerCase() === (current.images?.find((item) => item.view === "front" && item.is_primary)?.color || "").trim().toLowerCase()))} onClick={() => setRingBack((old) => ({ ...old, [current.id]: true }))}>Back</button>
+              </div>
               <button type="button" className="rack-take" onClick={() => setOpen(current)}>Take it off the rail</button>
             </div>
           </div>
