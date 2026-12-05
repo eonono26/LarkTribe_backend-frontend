@@ -63,26 +63,26 @@ export default async function BrandDetailPage({ params }: { params: Promise<{ id
   const galleryImages = getGalleryImages();
 
   return (
-    <main className="pb-10">
+    <main className="spatial-atelier pb-10">
       {/* Full-bleed brand hero — reuses the primary/gallery image as a cover
           backdrop instead of a small square thumbnail in a grey card, so
           brand pages read like the rest of the site's editorial banners */}
-      <div className="relative w-full h-[220px] sm:h-[300px] bg-[var(--color-ink)] overflow-hidden">
+      <div className="relative w-full h-[220px] sm:h-[300px] bg-[#f4f2ee] overflow-hidden">
         {primaryImage ? (
           <Image
             src={primaryImage.file_url}
             alt=""
             fill
-            className="object-cover opacity-40"
+            className="object-cover opacity-20"
             sizes="100vw"
             priority
           />
         ) : null}
-        <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-ink)] via-[var(--color-ink)]/60 to-[var(--color-ink)]/20" />
+        <div className="absolute inset-0 bg-gradient-to-t from-white/95 via-white/65 to-white/30" />
 
         <div className="relative h-full container-shell flex items-end pb-6 sm:pb-8">
           <div className="flex items-center gap-4 sm:gap-5">
-            <div className="relative w-20 h-20 sm:w-28 sm:h-28 shrink-0 rounded-2xl overflow-hidden bg-white shadow-xl ring-4 ring-white/20">
+            <div className="relative w-20 h-20 sm:w-28 sm:h-28 shrink-0 rounded-none overflow-hidden bg-white shadow-none ring-0">
               {primaryImage ? (
                 <Image
                   src={primaryImage.file_url}
@@ -109,8 +109,8 @@ export default async function BrandDetailPage({ params }: { params: Promise<{ id
             </div>
 
             <div>
-              <h1 className="font-display text-2xl sm:text-4xl font-black text-white leading-tight">{brand.name}</h1>
-              <p className="text-xs sm:text-sm text-white/80 mt-1">
+              <h1 className="font-editorial text-3xl sm:text-5xl font-normal text-black leading-tight">{brand.name}</h1>
+              <p className="text-xs sm:text-sm text-stone-600 mt-2">
                 {data.count} product{data.count === 1 ? "" : "s"}
                 {brand.website && (
                   <>
