@@ -54,7 +54,8 @@ export default function FashionStudioPage() {
       || (builderCategory === "Shoes" && /shoe|sneaker|boot|sandal|heel|loafer/.test(categoryText))
       || (builderCategory === "Bags" && /bag|purse|handbag|backpack/.test(categoryText));
     const searchMatch = !builderSearch.trim() || (product.name + " " + product.category_name + " " + product.vendor_name).toLowerCase().includes(builderSearch.toLowerCase());
-    const vendorMatch = builderVendor === "All" || product.vendor_name === builderVendor;\n    return categoryMatch && searchMatch && vendorMatch;
+    const vendorMatch = builderVendor === "All" || product.vendor_name === builderVendor;
+    return categoryMatch && searchMatch && vendorMatch;
   });
   const outfitTotal = selected.reduce((total, product) => total + Number(product.price || 0), 0);
   const dragState = (product: ProductListItem, active: boolean, point?: { x: number; y: number }) => {
