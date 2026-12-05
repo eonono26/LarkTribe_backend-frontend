@@ -113,7 +113,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   },[]);
 
   const categoryCollections = runwayCollections.filter((item)=>item.category===runwayCategory);
-  const activeCollection = categoryCollections.find((item)=>item.id===selectedCollectionId) || categoryCollections[0] || null;
+  const activeCollection = categoryCollections.find((item)=>item.id===selectedCollectionId) || categoryCollections[0] || (heroOnly ? runwayCollections[0] : null) || null;
   const managedLooks = activeCollection?.looks || [];
   const useManagedRunway = runwayCollections.length > 0;
   const looks = useMemo(()=>{
