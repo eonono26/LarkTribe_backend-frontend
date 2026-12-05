@@ -530,7 +530,6 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
             <ModelAssetSlot label={lookNames[active] || activeLookTitle} src={activeLookImage}/>
           </div>
           {activeLook.map((p,i)=>{
-            const pins=LOOK_PINS[active]||LOOK_PINS[0];
             return <button key={p.id} onClick={()=>{setHotPiece(i);setLookPopup(false);openProduct(p);}} aria-label={"View "+p.name} className="absolute grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white bg-white/90 text-xs shadow-lg" style={pinStyle(p.id,i)}>{i+1}</button>;
           })}
         </div>
