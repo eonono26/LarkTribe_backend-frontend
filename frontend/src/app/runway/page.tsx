@@ -83,6 +83,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   const outerDragRef = useRef<{x:number;y:number}|null>(null);
   const outerWheelRef = useRef({accumulator:0,direction:0,lastAt:0,lastStep:0});
   const stageRef = useRef<HTMLDivElement>(null);
+  const outerStageRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{x:number;start:number;pointer:number}|null>(null);
   const wheelTargetRef = useRef(0);
   const wheelTimerRef = useRef<number | null>(null);
@@ -121,7 +122,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   const depthRailProducts = products.slice(0,12);
   // Model photography is an explicit replaceable asset slot. Product packshots are
   // never misrepresented as full-body model photography.
-  const lookPhotos = useMemo(()=>Array.from({length:6},(_,i)=>`/images/runway/lookbook/look-${String(i+1).padStart(2,"0")}.webp`),[]);
+  const lookPhotos = useMemo(()=>Array.from({length:6},() => ""),[]);
   const lookNames = LOOK_NAMES;
   const outerwear = useMemo(()=>products.filter(p=>/coat|jacket|blazer|cardigan|outerwear|trench|hoodie/i.test(p.category_name+" "+p.name)).slice(0,4),[products]);
   const outerProduct = outerwear[outerIndex] || null;
@@ -237,6 +238,49 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
     await openProduct(activeLook[0]);
   };
 
+  useEffect(()=>{
+    const stage=stageRef.current;
+    if(!stage)return;
+    const handleWheel=(event:WheelEvent)=>{
+      const delta=Math.max(-120,Math.min(120,event.deltaY+event.deltaX))/420;
+      wheelTargetRef.current=(wheelTimerRef.current===null?targetRef.current:wheelTargetRef.current)+delta;
+      targetRef.current=wheelTargetRef.current;
+      setActive(wrap(Math.round(wheelTargetRef.current),6));
+      kickAnimationRef.current();
+      if(wheelTimerRef.current!==null)window.clearTimeout(wheelTimerRef.current);
+      wheelTimerRef.current=window.setTimeout(()=>{
+        targetRef.current=Math.round(wheelTargetRef.current);
+        setActive(wrap(targetRef.current,6));
+        kickAnimationRef.current();
+        wheelTimerRef.current=null;
+      },150);
+    };
+    stage.addEventListener("wheel",handleWheel,{passive:true});
+    return ()=>stage.removeEventListener("wheel",handleWheel);
+  },[]);
+
+  useEffect(()=>{
+    const stage=outerStageRef.current;
+    if(!stage)return;
+    const handleWheel=(event:WheelEvent)=>{
+      const now=Date.now();
+      const px=event.deltaMode===1?event.deltaY*16:event.deltaMode===2?event.deltaY*window.innerHeight:event.deltaY;
+      const direction=Math.sign(px);
+      const wheel=outerWheelRef.current;
+      if(direction!==wheel.direction||now-wheel.lastAt>250)wheel.accumulator=0;
+      wheel.direction=direction;
+      wheel.lastAt=now;
+      wheel.accumulator+=Math.abs(px);
+      if(wheel.accumulator>=50&&now-wheel.lastStep>=140){
+        wheel.accumulator-=50;
+        wheel.lastStep=now;
+        changeOuter(outerIndex+direction);
+      }
+    };
+    stage.addEventListener("wheel",handleWheel,{passive:true});
+    return ()=>stage.removeEventListener("wheel",handleWheel);
+  },[changeOuter,outerIndex]);
+
   const onPointerDown=(e:React.PointerEvent<HTMLDivElement>)=>{
     if(e.pointerType==="mouse" && e.button!==0)return;
     dragRef.current={x:e.clientX,start:targetRef.current,pointer:e.pointerId};
@@ -260,22 +304,6 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
     }
     dragRef.current=null;
   };
-  const onWheel=(e:React.WheelEvent<HTMLDivElement>)=>{
-    e.preventDefault();
-    const delta=Math.max(-120,Math.min(120,e.deltaY+e.deltaX))/420;
-    wheelTargetRef.current=(wheelTimerRef.current===null?targetRef.current:wheelTargetRef.current)+delta;
-    targetRef.current=wheelTargetRef.current;
-    setActive(wrap(Math.round(wheelTargetRef.current),6));
-    kickAnimationRef.current();
-    if(wheelTimerRef.current!==null)window.clearTimeout(wheelTimerRef.current);
-    wheelTimerRef.current=window.setTimeout(()=>{
-      targetRef.current=Math.round(wheelTargetRef.current);
-      setActive(wrap(targetRef.current,6));
-      kickAnimationRef.current();
-      wheelTimerRef.current=null;
-    },150);
-  };
-
   return <main className={`${heroOnly ? "min-h-0" : "min-h-screen"} bg-white text-[#171715]`}>
     <div className="w-full">
       {!heroOnly && <nav aria-label="Fashion experiences" className="flex items-center justify-center gap-5 border-b border-[#e9e6df] px-4 py-3 text-[9px] uppercase tracking-[.14em] sm:gap-8">
@@ -288,7 +316,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
       </nav>}
 
       {tab==="lookbook" && <section id={heroOnly ? "home-runway" : "lookbook"} className={`grid grid-cols-1 ${heroOnly ? "min-h-[calc(100svh-88px)] lg:min-h-[calc(100svh-88px)]" : "min-h-[680px] lg:min-h-[calc(100svh-150px)]"} lg:grid-cols-[minmax(0,1fr)_360px]`}>
-        <div className={`relative ${heroOnly ? "min-h-[620px] lg:min-h-[calc(100svh-88px)]" : "min-h-[570px]"} overflow-hidden bg-[linear-gradient(115deg,#eef2f4,#e4eaf0_48%,#f7f7f4)] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-black`} onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>setRunwayHover(false)} ref={stageRef} tabIndex={0} role="region" aria-label="Runway lookbook. Drag, scroll or use arrow keys to change looks." onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={()=>{dragRef.current=null;}} onWheel={onWheel} onKeyDown={(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();move(-1);}}}>
+        <div className={`relative ${heroOnly ? "min-h-[620px] lg:min-h-[calc(100svh-88px)]" : "min-h-[570px]"} overflow-hidden bg-[linear-gradient(115deg,#eef2f4,#e4eaf0_48%,#f7f7f4)] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-black`} onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>setRunwayHover(false)} ref={stageRef} tabIndex={0} role="region" aria-label="Runway lookbook. Drag, scroll or use arrow keys to change looks." onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={()=>{dragRef.current=null;}} onKeyDown={(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();move(-1);}}}>
           <div className="pointer-events-none absolute left-6 top-7 z-20 max-w-[320px] sm:left-10 sm:top-10">
             <p className="text-[9px] uppercase tracking-[.24em] text-[#777e84]">New season · LarkTribe</p>
             <h2 className="mt-3 font-serif text-3xl leading-tight sm:text-5xl">A study in<br/>modern dressing.</h2>
@@ -424,10 +452,10 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
           <button disabled={!outerProduct} onClick={()=>outerProduct&&openProduct(outerProduct)} onMouseEnter={()=>setOuterHover(true)} onMouseLeave={()=>setOuterHover(false)} className="mt-7 inline-flex h-11 w-fit items-center gap-4 border border-[#18222D] px-5 text-[10px] uppercase tracking-[.12em] transition hover:bg-[#18222D] hover:text-white disabled:opacity-40">Shop now <span aria-hidden>→</span></button>
         </div>
 
-        <div className="relative flex min-h-[480px] items-center justify-center overflow-hidden px-4 py-8 sm:min-h-[620px] lg:min-h-[calc(100svh-160px)]" role="region" aria-label="Outerwear studio. Use arrow keys, swipe or scroll to change the jacket." tabIndex={0} onKeyDown={(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"||e.key==="PageDown"){e.preventDefault();changeOuter(outerIndex+1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"||e.key==="PageUp"){e.preventDefault();changeOuter(outerIndex-1);}}} onWheel={(e)=>{e.preventDefault();const now=Date.now();const px=e.deltaMode===1?e.deltaY*16:e.deltaMode===2?e.deltaY*window.innerHeight:e.deltaY;const direction=Math.sign(px);const wheel=outerWheelRef.current;if(direction!==wheel.direction||now-wheel.lastAt>250)wheel.accumulator=0;wheel.direction=direction;wheel.lastAt=now;wheel.accumulator+=Math.abs(px);if(wheel.accumulator>=50&&now-wheel.lastStep>=140){wheel.accumulator-=50;wheel.lastStep=now;changeOuter(outerIndex+direction);}}} style={{touchAction:"none"}} onPointerDown={(e)=>{outerDragRef.current={x:e.clientX,y:e.clientY};setOuterHover(true);}} onPointerUp={(e)=>{const d=outerDragRef.current;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.max(Math.abs(dx),Math.abs(dy))>40)changeOuter(outerIndex+((Math.abs(dx)>Math.abs(dy)?dx<0:dy<0)?1:-1));outerDragRef.current=null;setOuterHover(false);}} onPointerCancel={()=>{outerDragRef.current=null;setOuterHover(false);}}>
+        <div className="relative flex min-h-[480px] items-center justify-center overflow-hidden px-4 py-8 sm:min-h-[620px] lg:min-h-[calc(100svh-160px)]" role="region" aria-label="Outerwear studio. Use arrow keys, swipe or scroll to change the jacket." tabIndex={0} onKeyDown={(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"||e.key==="PageDown"){e.preventDefault();changeOuter(outerIndex+1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"||e.key==="PageUp"){e.preventDefault();changeOuter(outerIndex-1);}}} ref={outerStageRef} style={{touchAction:"none"}} onPointerDown={(e)=>{outerDragRef.current={x:e.clientX,y:e.clientY};setOuterHover(true);}} onPointerUp={(e)=>{const d=outerDragRef.current;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.max(Math.abs(dx),Math.abs(dy))>40)changeOuter(outerIndex+((Math.abs(dx)>Math.abs(dy)?dx<0:dy<0)?1:-1));outerDragRef.current=null;setOuterHover(false);}} onPointerCancel={()=>{outerDragRef.current=null;setOuterHover(false);}}>
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_82%,rgba(255,255,255,.72),transparent_54%)]"/>
           <div className="relative z-20 h-[68vh] max-h-[700px] w-full max-w-[680px]" data-model-asset-slot="outerwear-model">
-            <ModelAssetSlot label={outerProduct?.name||"Outerwear model"} src={`/images/runway/outerwear/coat-${String(outerIndex+1).padStart(2,"0")}.webp`}/>
+            <ModelAssetSlot label={outerProduct?.name||"Outerwear model"}/>
             <div data-base-plate-slot="outerwear-model-base" aria-hidden="true" className="absolute inset-0"/>
             {outerProduct && <img key={"flight-"+outerProduct.id} src={photo(outerProduct)} alt="" aria-hidden="true" draggable={false} className="outerwear-flight pointer-events-none absolute right-[2%] top-[16%] z-30 h-[42%] w-[42%] select-none object-contain"/>}
           </div>
@@ -477,7 +505,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
       <div className="grid max-h-[92svh] w-full max-w-6xl overflow-hidden bg-white lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="relative flex min-h-[420px] items-center justify-center overflow-hidden bg-[#f0f2f2] p-5 sm:min-h-[620px]">
           <div className="relative h-[76vh] max-h-[620px] w-full max-w-[420px]" data-model-asset-slot={"try-look-"+String(active+1).padStart(2,"0")}>
-            <ModelAssetSlot label={lookNames[active]} src={`/images/runway/try-the-look/look-${String(active+1).padStart(2,"0")}.webp`}/>
+            <ModelAssetSlot label={lookNames[active]}/>
           </div>
           {activeLook.map((p,i)=>{
             const pins=LOOK_PINS[active]||LOOK_PINS[0];
