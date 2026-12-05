@@ -268,7 +268,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
     };
     stage.addEventListener("wheel",handleWheel,{passive:true});
     return ()=>stage.removeEventListener("wheel",handleWheel);
-  },[]);
+  },[runwayCount]);
 
   useEffect(()=>{
     const stage=outerStageRef.current;
@@ -330,6 +330,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
         <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-7">
           {([{value:"babies",label:"Babies"},{value:"kids",label:"Kids"},{value:"women",label:"Women"},{value:"men",label:"Men"}] as const).map((item)=><button key={item.value} onClick={()=>{setRunwayCategory(item.value);setSelectedCollectionId(null);setActive(0);targetRef.current=0;positionRef.current=0;setPosition(0);}} className={runwayCategory===item.value?"border-b border-black pb-2 text-[10px] uppercase tracking-[.18em]":"pb-2 text-[10px] uppercase tracking-[.18em] text-stone-500"}>{item.label}</button>)}
         </div>
+        {!activeCollection && runwayCollections.length>0 && <p className="mt-4 text-center text-[10px] uppercase tracking-[.14em] text-stone-500">No published runway collection in this category yet</p>}
         {categoryCollections.length>1 && <div className="mt-4 flex flex-wrap justify-center gap-2">{categoryCollections.map((item)=><button key={item.id} onClick={()=>{setSelectedCollectionId(item.id);setActive(0);targetRef.current=0;positionRef.current=0;setPosition(0);}} className={activeCollection?.id===item.id?"rounded-full bg-black px-4 py-2 text-[9px] uppercase tracking-[.14em] text-white":"rounded-full border border-black/15 px-4 py-2 text-[9px] uppercase tracking-[.14em]"}>{item.title}</button>)}</div>}
       </div>}
         <div className={`relative ${heroOnly ? "min-h-[620px] lg:min-h-[calc(100svh-88px)]" : "min-h-[570px]"} overflow-hidden bg-[linear-gradient(115deg,#eef2f4,#e4eaf0_48%,#f7f7f4)] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-black`} onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>setRunwayHover(false)} ref={stageRef} tabIndex={0} role="region" aria-label="Runway lookbook. Drag, scroll or use arrow keys to change looks." onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={()=>{dragRef.current=null;}} onKeyDown={(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();move(-1);}}}>
