@@ -41,7 +41,7 @@ function makeFrame(scene: THREE.Scene, angle: number, radius: number, inward: bo
   const hit = new THREE.Mesh(new THREE.PlaneGeometry(FRAME_W, FRAME_H), new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide }));
   hit.position.set(0, FRAME_Y, .1); hit.userData = { item: item.id, wing, bay, angle, radius, inward }; group.add(hit);
   scene.add(group);
-  return { group, hit, item, wing, bay, angle, radius, inward, state: "idle" as "idle" | "loading" | "ready" | "failed", model: null as THREE.Object3D | null };
+  return { group, hit, item, wing, bay, angle, radius, inward, state: "idle" as "idle" | "loading" | "ready" | "failed", model: null as THREE.Object3D | null, baseScale: 1 };
 }
 export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: EngineCallbacks) {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -105,7 +105,7 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
       const object = gltf.scene; const box = new THREE.Box3().setFromObject(object);
       const size = box.getSize(new THREE.Vector3()), center = box.getCenter(new THREE.Vector3());
       const scale = Math.min(1.55 / (size.y || 1), 1.08 / (Math.max(size.x, size.z) || 1));
-      object.scale.setScalar(scale);
+      object.scale.setScalar(scale); rec.baseScale = scale;
       object.position.set(-center.x * scale, FRAME_Y - center.y * scale, -center.z * scale + .13);
       object.traverse(n => { const m = n as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
       rec.group.add(object); rec.model = object; rec.state = "ready";
@@ -134,7 +134,8 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
 
   let activeFrame: typeof frames[number] | null = null;
   const focus = (rec: typeof frames[number]) => {
-    activeFrame = rec;
+    activeFrame = rec; inspectScale = 1;
+    if (rec.model) { rec.model.rotation.set(0,0,0); rec.model.scale.setScalar(rec.baseScale); }
     focused = true;
     const dest = rec.angle;
     const delta = Math.atan2(Math.sin(dest - angle), Math.cos(dest - angle));
@@ -160,9 +161,14 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
     if (down) {
       const dx = e.clientX - down.x, dy = e.clientY - down.y;
       if (Math.abs(dx) + Math.abs(dy) > 3) down.moved = true;
-      const speed = down.type === "touch" ? .0042 : .0022;
-      targetAngle -= (Math.abs(dx) >= Math.abs(dy) ? dx : -dy) * speed;
-      targetYaw = targetAngle + Math.PI / 2;
+      if (focused && activeFrame?.model) {
+        activeFrame.model.rotation.y += dx * .011;
+        activeFrame.model.rotation.x = Math.max(-1.45, Math.min(1.45, activeFrame.model.rotation.x + dy * .008));
+      } else {
+        const speed = down.type === "touch" ? .0042 : .0022;
+        targetAngle -= (Math.abs(dx) >= Math.abs(dy) ? dx : -dy) * speed;
+        targetYaw = targetAngle + Math.PI / 2;
+      }
       down.x = e.clientX; down.y = e.clientY;
       cb.onHover(null,0,0);
     } else {
@@ -182,7 +188,7 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
     const hit = ray.intersectObjects(frames.map(f=>f.hit),false)[0];
     if (hit) { const id = hit.object.userData.item as number; const rec = frames.find(f=>f.item.id===id); if (rec) focus(rec); }
   };
-  const wheel = (e: WheelEvent) => { e.preventDefault(); if (focused) { focused = false; targetRadius = WALK; targetY = 1.92; targetYaw = angle + Math.PI/2; } else { targetAngle -= e.deltaY * .0016; targetYaw = targetAngle + Math.PI / 2; } };
+  const wheel = (e: WheelEvent) => { e.preventDefault(); if (focused) { inspectScale = Math.max(.5, Math.min(2.4, inspectScale - e.deltaY * .0012)); if (activeFrame?.model) activeFrame.model.scale.setScalar(activeFrame.baseScale * inspectScale); } else { targetAngle -= e.deltaY * .0016; targetYaw = targetAngle + Math.PI / 2; } };
   dom.addEventListener("pointerdown",pointerDown); dom.addEventListener("pointermove",pointerMove); dom.addEventListener("pointerup",pointerUp);
   dom.addEventListener("wheel",wheel,{passive:false});
 
@@ -211,9 +217,9 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
     goToBay:(wi:number,bi:number)=>{ const list=frames.filter(f=>f.wing===wi&&f.bay===bi); if(list[0]) { const d=Math.atan2(Math.sin(list[0].angle-angle),Math.cos(list[0].angle-angle)); targetAngle=angle+d; targetYaw=targetAngle+Math.PI/2; targetRadius=WALK; targetY=1.92; focused=false; } },
     move:(d:"forward"|"back"|"left"|"right")=>{ const step=TAU/36; if(d==="left")targetAngle-=step;if(d==="right")targetAngle+=step;if(d==="forward")targetRadius=Math.max(14.2,radius-.7);if(d==="back")targetRadius=Math.min(16.6,radius+.7);targetYaw=targetAngle+Math.PI/2; },
     inspect:(id:number,_glbUrl?:string|null,_spinFrameUrls:string[]=[] )=>{const f=frames.find(x=>x.item.id===id);if(f)focus(f);},
-    closeInspect:()=>{focused=false;activeFrame=null;targetRadius=WALK;targetY=1.92;targetYaw=angle+Math.PI/2;},
+    closeInspect:()=>{if(activeFrame?.model){activeFrame.model.rotation.set(0,0,0);activeFrame.model.scale.setScalar(activeFrame.baseScale);}focused=false;activeFrame=null;inspectScale=1;targetRadius=WALK;targetY=1.92;targetYaw=angle+Math.PI/2;},
     setInspectView:(v:InspectView)=>{if(!activeFrame?.model)return;const rotations:Record<InspectView,[number,number]>={front:[0,0],right:[Math.PI/2,0],back:[Math.PI,0],left:[-Math.PI/2,0],top:[0,Math.PI/2-.05]};const [y,x]=rotations[v];activeFrame.model.rotation.set(x,y,0);},
-    zoomInspect:(d:number)=>{targetRadius=Math.max(12.8,Math.min(17.2,targetRadius-d));},
+    zoomInspect:(d:number)=>{inspectScale=Math.max(.5,Math.min(2.4,inspectScale+d));if(activeFrame?.model)activeFrame.model.scale.setScalar(activeFrame.baseScale*inspectScale);},
     dispose:()=>{cancelAnimationFrame(raf);clearInterval(pumpId);ro.disconnect();window.removeEventListener("keydown",keydown);window.removeEventListener("keyup",keyup);dom.removeEventListener("pointerdown",pointerDown);dom.removeEventListener("pointermove",pointerMove);dom.removeEventListener("pointerup",pointerUp);dom.removeEventListener("wheel",wheel);scene.traverse(o=>{const m=o as THREE.Mesh;if(m.geometry)m.geometry.dispose();const mats=Array.isArray(m.material)?m.material:m.material?[m.material]:[];mats.forEach(x=>{(x as THREE.MeshBasicMaterial).map?.dispose();x.dispose();});});renderer.dispose();if(dom.parentNode===container)container.removeChild(dom);}
   };
 }
