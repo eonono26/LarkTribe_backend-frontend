@@ -95,7 +95,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
 
   useEffect(()=>{
     let live=true;
-    api.runwayCollections().then((items)=>{if(live){setRunwayCollections(items||[]);const params=new URLSearchParams(window.location.search);const requestedCategory=params.get("category");if(requestedCategory==="baby_boy"||requestedCategory==="baby_girl"||requestedCategory==="kids_boys"||requestedCategory==="kids_girls"||requestedCategory==="women"||requestedCategory==="men")setRunwayCategory(requestedCategory);const requestedCollection=params.get("collection");const match=(items||[]).find((item)=>item.slug===requestedCollection);if(match){setRunwayCategory(match.category);setSelectedCollectionId(match.id);}}}).catch(()=>{});
+    api.runwayCollections().then((items)=>{if(live){const available=items||[];setRunwayCollections(available);const params=new URLSearchParams(window.location.search);const requestedCategory=params.get("category");const validCategory=requestedCategory==="baby_boy"||requestedCategory==="baby_girl"||requestedCategory==="kids_boys"||requestedCategory==="kids_girls"||requestedCategory==="women"||requestedCategory==="men";const requestedCollection=params.get("collection");const matchedCollection=available.find((item)=>item.slug===requestedCollection);const firstWithLooks=available.find((item)=>item.looks?.some((look)=>Boolean(look.image_url)))||available[0];const initialCollection=matchedCollection||(validCategory?available.find((item)=>item.category===requestedCategory&&item.looks?.some((look)=>Boolean(look.image_url))):null)||firstWithLooks;if(initialCollection){setRunwayCategory(initialCollection.category);setSelectedCollectionId(initialCollection.id);}else if(validCategory){setRunwayCategory(requestedCategory);}}}).catch(()=>{});
     api.products({page_size:"48",ordering:"-created_at"}).then((productData)=>{
       if(live) setProducts((productData.results||[]).filter(p=>photo(p)));
     }).catch(()=>{if(live)setNotice("The collection could not load. Please try again.");})
@@ -113,7 +113,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   },[]);
 
   const categoryCollections = runwayCollections.filter((item)=>item.category===runwayCategory);
-  const activeCollection = categoryCollections.find((item)=>item.id===selectedCollectionId) || categoryCollections[0] || (heroOnly ? runwayCollections[0] : null) || null;
+  const activeCollection = categoryCollections.find((item)=>item.id===selectedCollectionId) || categoryCollections[0] || runwayCollections.find((item)=>item.looks?.some((look)=>Boolean(look.image_url))) || runwayCollections[0] || null;
   const managedLooks = activeCollection?.looks || [];
   const useManagedRunway = runwayCollections.length > 0;
   const looks = useMemo(()=>{
@@ -332,28 +332,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
         <button onClick={openDrawer} className="relative pb-1" aria-label={`Open bag, ${itemCount} items`}>{itemCount}</button>
       </nav>}
 
-      {tab==="lookbook" && <section id={heroOnly ? "home-runway" : "lookbook"} className={`grid grid-cols-1 ${heroOnly ? "min-h-[calc(100svh-88px)] lg:min-h-[calc(100svh-88px)]" : "min-h-[680px] lg:min-h-[calc(100svh-150px)]"} lg:grid-cols-[minmax(0,1fr)_360px]`}>{!heroOnly && <div className="col-span-full border-b border-[#e9e6df] bg-[#f7f6f3] px-4 py-7 sm:px-8 sm:py-9">
-        <div className="mx-auto mb-5 flex max-w-[1600px] items-end justify-between gap-4">
-          <div><p className="text-[9px] uppercase tracking-[.28em] text-stone-500">LarkTribe / The runway</p><h1 className="mt-2 font-serif text-3xl tracking-tight sm:text-4xl">Discover the edit.</h1></div>
-          <span className="hidden pb-1 text-[9px] uppercase tracking-[.2em] text-stone-400 sm:block">Choose your collection</span>
-        </div>
-        <div className="mx-auto grid max-w-[1600px] grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-6">
-          {([{value:"baby_boy",label:"Baby Boy",number:"01"},{value:"baby_girl",label:"Baby Girl",number:"02"},{value:"kids_boys",label:"Kids Boys",number:"03"},{value:"kids_girls",label:"Kids Girls",number:"04"},{value:"women",label:"Women",number:"05"},{value:"men",label:"Men",number:"06"}] as const).map((item)=>{
-            const collection=runwayCollections.find((entry)=>entry.category===item.value&&entry.cover_image_url) || runwayCollections.find((entry)=>entry.category===item.value&&entry.looks?.some((look)=>look.image_url));
-            const image=collection?.cover_image_url || collection?.looks?.find((look)=>look.image_url)?.image_url || "";
-            const selected=runwayCategory===item.value;
-            return <button key={item.value} onClick={()=>{setRunwayCategory(item.value);setSelectedCollectionId(null);setActive(0);targetRef.current=0;positionRef.current=0;setPosition(0);wheelTargetRef.current=0;}} aria-pressed={selected} className={"group relative isolate aspect-[4/5] overflow-hidden text-left transition-all duration-300 "+(selected?"ring-2 ring-inset ring-black":"")}>
-              {image ? <img src={image} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.045]"/> : <span aria-hidden="true" className="absolute inset-0 bg-[linear-gradient(145deg,#e8e4dc,#d7d2c8_52%,#c8c1b5)]"/>}
-              <span className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/5 to-black/10"/>
-              <span className="absolute left-3 top-3 text-[9px] tracking-[.18em] text-white/80">{item.number}</span>
-              <span className="absolute inset-x-3 bottom-3 flex items-end justify-between gap-2 text-white sm:inset-x-4 sm:bottom-4"><span className="font-serif text-xl leading-none sm:text-2xl">{item.label}</span><span className="grid h-7 w-7 shrink-0 place-items-center rounded-full border border-white/65 text-sm transition-transform group-hover:translate-x-1">↗</span></span>
-              {selected && <span className="absolute right-3 top-3 h-2 w-2 rounded-full bg-white shadow-[0_0_0_3px_rgba(0,0,0,.15)]"/>}
-            </button>;
-          })}
-        </div>
-        {categoryCollections.length>1 && <div className="mx-auto mt-4 flex max-w-[1600px] flex-wrap gap-2">{categoryCollections.map((item)=><button key={item.id} onClick={()=>{setSelectedCollectionId(item.id);setActive(0);targetRef.current=0;positionRef.current=0;setPosition(0);wheelTargetRef.current=0;}} className={activeCollection?.id===item.id?"rounded-full bg-black px-4 py-2 text-[9px] uppercase tracking-[.14em] text-white":"rounded-full border border-black/15 bg-white/70 px-4 py-2 text-[9px] uppercase tracking-[.14em]"}>{item.title}</button>)}</div>}
-      </div>}
-        <div className={`relative ${heroOnly ? "min-h-[620px] lg:min-h-[calc(100svh-88px)]" : "min-h-[570px]"} overflow-hidden bg-[linear-gradient(115deg,#eef2f4,#e4eaf0_48%,#f7f7f4)] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-black`} onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>setRunwayHover(false)} ref={stageRef} tabIndex={0} role="region" aria-label="Runway lookbook. Drag, scroll or use arrow keys to change looks." onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={()=>{dragRef.current=null;}} onKeyDown={(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();move(-1);}}}>
+      {tab==="lookbook" && <section id={heroOnly ? "home-runway" : "lookbook"} className={`grid grid-cols-1 ${heroOnly ? "min-h-[calc(100svh-88px)] lg:min-h-[calc(100svh-88px)]" : "min-h-[680px] lg:min-h-[calc(100svh-150px)]"} lg:grid-cols-[minmax(0,1fr)_360px]`}>        <div className={`relative ${heroOnly ? "min-h-[620px] lg:min-h-[calc(100svh-88px)]" : "min-h-[570px]"} overflow-hidden bg-[linear-gradient(115deg,#eef2f4,#e4eaf0_48%,#f7f7f4)] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-black`} onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>setRunwayHover(false)} ref={stageRef} tabIndex={0} role="region" aria-label="Runway lookbook. Drag, scroll or use arrow keys to change looks." onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={()=>{dragRef.current=null;}} onKeyDown={(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();move(-1);}}}>
           <div className="pointer-events-none absolute left-6 top-7 z-20 max-w-[320px] sm:left-10 sm:top-10">
             <p className="text-[9px] uppercase tracking-[.24em] text-[#777e84]">New season · LarkTribe</p>
             <h2 className="mt-3 font-serif text-3xl leading-tight sm:text-5xl">A study in<br/>modern dressing.</h2>
@@ -377,7 +356,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
                 transition:"left 900ms cubic-bezier(.16,1,.3,1),bottom 900ms cubic-bezier(.16,1,.3,1),height 900ms cubic-bezier(.16,1,.3,1),opacity 700ms,filter 700ms"
               };
               return <button key={i} onClick={()=>{targetRef.current=i;setActive(i);kickAnimationRef.current();}} aria-label={"View "+lookNames[i]} className="absolute bottom-0 overflow-hidden bg-white/35 shadow-[0_18px_45px_rgba(28,33,38,.12)]" style={style} data-model-asset-slot={"runway-look-"+String(i+1).padStart(2,"0")}>
-                <ModelAssetSlot label={lookNames[i]} src={src}/>
+                {useManagedRunway ? (src ? <img src={src} alt={lookNames[i]} loading="lazy" decoding="async" className="h-full w-full object-contain"/> : null) : <ModelAssetSlot label={lookNames[i]} src={src}/>}
               </button>;
             })}
           </div>
@@ -416,8 +395,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
 
       {!heroOnly && tab==="try" && <section id="try-the-look" className="py-8 sm:py-12">
         
-        {runwayCollections.length>0 && categoryCollections.length>1 && <div className="mb-6 flex flex-wrap justify-center gap-2">{categoryCollections.map((item)=><button key={item.id} onClick={()=>{setSelectedCollectionId(item.id);setActive(0);targetRef.current=0;positionRef.current=0;setPosition(0);wheelTargetRef.current=0;}} className={activeCollection?.id===item.id?"rounded-full bg-black px-4 py-2 text-[9px] uppercase tracking-[.14em] text-white":"rounded-full border border-black/15 px-4 py-2 text-[9px] uppercase tracking-[.14em]"}>{item.title}</button>)}</div>}
-        <div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><p className="text-[9px] uppercase tracking-[.22em] text-stone-500">Runway / 02</p><h2 className="mt-2 font-serif text-4xl sm:text-5xl">Try the Look.</h2><p className="mt-2 text-xs text-stone-500">{looks.length} curated looks. Tap a numbered piece to explore it.</p></div><div className="flex items-center gap-2"><button onClick={()=>move(-1)} className="h-10 w-10 border border-black/20">←</button><span className="px-2 text-xs tabular-nums">{String(active+1).padStart(2,"0")} / {String(looks.length||6).padStart(2,"0")}</span><button onClick={()=>move(1)} className="h-10 w-10 border border-black/20">→</button></div></div>
+                <div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><p className="text-[9px] uppercase tracking-[.22em] text-stone-500">Runway / 02</p><h2 className="mt-2 font-serif text-4xl sm:text-5xl">Try the Look.</h2><p className="mt-2 text-xs text-stone-500">{looks.length} curated looks. Tap a numbered piece to explore it.</p></div><div className="flex items-center gap-2"><button onClick={()=>move(-1)} className="h-10 w-10 border border-black/20">←</button><span className="px-2 text-xs tabular-nums">{String(active+1).padStart(2,"0")} / {String(looks.length||6).padStart(2,"0")}</span><button onClick={()=>move(1)} className="h-10 w-10 border border-black/20">→</button></div></div>
         <div className="grid min-h-[590px] border border-[#e8e5df] lg:grid-cols-[minmax(0,1fr)_390px]">
           <div className="relative min-h-[480px] overflow-hidden bg-[#f0f2f2] sm:min-h-[590px]" onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>setRunwayHover(false)} role="region" aria-roledescription="carousel" aria-label="Shoppable runway. Select a look or use the arrows." tabIndex={0} onKeyDown={(e)=>{if(e.key==="ArrowRight"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"){e.preventDefault();move(-1);}}}>
             <div className="absolute inset-0 hidden md:block">
@@ -447,7 +425,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
                 const x=offset===-1?5:offset===0?30:72;
                 const scale=offset===0?1:.76;
                 return <button key={offset} onClick={()=>{if(index===active)setLookPopup(true);else{targetRef.current=index;setActive(index);kickAnimationRef.current();}}} aria-label={"View "+lookNames[index]} className="absolute bottom-10 overflow-hidden bg-white shadow-lg" style={{left:x+"%",height:(76*scale)+"%",width:"auto",aspectRatio:"9/16",transform:"translateX(-50%)",zIndex:offset===0?3:1,opacity:offset===0?1:.78}} data-model-asset-slot={"try-look-"+String(index+1).padStart(2,"0")}>
-                  <ModelAssetSlot label={lookNames[index] || "Runway look"} src={lookPhotos[index]}/>
+                  {useManagedRunway ? (lookPhotos[index] ? <img src={lookPhotos[index]} alt={lookNames[index] || "Runway look"} loading="lazy" decoding="async" className="h-full w-full object-contain"/> : null) : <ModelAssetSlot label={lookNames[index] || "Runway look"} src={lookPhotos[index]}/>}
                 </button>;
               })}
             </div>
@@ -543,7 +521,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
       <div className="grid max-h-[92svh] w-full max-w-6xl overflow-hidden bg-white lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="relative flex min-h-[420px] items-center justify-center overflow-hidden bg-[#f0f2f2] p-5 sm:min-h-[620px]">
           <div className="relative h-[76vh] max-h-[620px] w-full max-w-[420px]" data-model-asset-slot={"try-look-"+String(active+1).padStart(2,"0")}>
-            <ModelAssetSlot label={lookNames[active] || activeLookTitle} src={activeLookImage}/>
+            {useManagedRunway ? (activeLookImage ? <img src={activeLookImage} alt={lookNames[active] || activeLookTitle} className="h-full w-full object-contain"/> : null) : <ModelAssetSlot label={lookNames[active] || activeLookTitle} src={activeLookImage}/>}
           </div>
           {activeLook.map((p,i)=>{
             return <button key={p.id} onClick={()=>{setHotPiece(i);setLookPopup(false);openProduct(p);}} aria-label={"View "+p.name} className="absolute grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white bg-white/90 text-xs shadow-lg" style={pinStyle(Number(p.id),i)}>{i+1}</button>;
