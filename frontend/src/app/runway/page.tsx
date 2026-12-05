@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { api } from "@/lib/api";
+import { api, mediaUrl } from "@/lib/api";
 import { useCart } from "@/lib/cart-context";
 import type { Campaign, ProductDetail, ProductListItem } from "@/lib/types";
 
@@ -14,7 +14,7 @@ const DEPTH_BLUR = [0,0,1.5,4,8,12,17];
 const DEPTH_OPACITY = [1,1,1,1,.86,.5,0];
 
 const money = (value: string | number) => new Intl.NumberFormat("en-KE",{style:"currency",currency:"KES",maximumFractionDigits:0}).format(Number(value)||0);
-const photo = (p: ProductListItem) => p.image_url || p.image || p.images?.[0]?.image || "";
+const photo = (p: ProductListItem) => { const value = p.image_url || p.image || p.images?.[0]?.image || ""; return value && !/^https?:/.test(value) ? mediaUrl(value) : value; };
 
 type Tab = "lookbook" | "try" | "outerwear";
 
@@ -61,7 +61,7 @@ export default function RunwayPage() {
   },[products]);
   const activeLook = looks[active%Math.max(looks.length,1)] || [];
   const lookPhotos = useMemo(()=>{
-    const editorial = campaigns.map(item=>item.image).filter((value):value is string=>Boolean(value));
+    const editorial = campaigns.map(item=>item.image ? (/^https?:/.test(item.image) ? item.image : mediaUrl(item.image)) : "").filter(Boolean);
     const productPhotos = products.map(photo).filter(Boolean);
     return Array.from({length:6},(_,i)=>editorial[i] || productPhotos[i] || "");
   },[campaigns,products]);
