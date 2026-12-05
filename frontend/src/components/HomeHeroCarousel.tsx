@@ -7,7 +7,7 @@ import { mediaUrl } from "@/lib/api";
 
 function imageUrl(value: string | null) {
   if (!value) return "";
-  return /^https?:\/\//i.test(value) ? value : mediaUrl(value);
+  return value.startsWith("http://") || value.startsWith("https://") ? value : mediaUrl(value);
 }
 
 export default function HomeHeroCarousel({ campaigns }: { campaigns: Campaign[] }) {
@@ -23,7 +23,7 @@ export default function HomeHeroCarousel({ campaigns }: { campaigns: Campaign[] 
   if (!slides.length) return null;
   const item = slides[active];
   const href = item.link_url || "/shop";
-  const external = /^https?:\/\//i.test(href);
+  const external = href.startsWith("http://") || href.startsWith("https://");
 
   return (
     <section id="home-hero" aria-label="Featured LarkTribe collections" className="relative isolate w-full overflow-hidden bg-[#eeeae4]">
