@@ -394,7 +394,7 @@ export default function FashionStudioPage() {
                 const text=(product.category_name+" "+product.name).toLowerCase();
                 const slot=/shoe|sneaker|boot|sandal|heel|loafer/.test(text)?"shoes":/bag|purse|handbag|backpack/.test(text)?"bags":/trouser|pant|jean|short|skirt|legging/.test(text)?"bottoms":"tops";
                 const position=slot==="tops"?{left:"30%",top:"18%",width:"40%",height:"28%"}:slot==="bottoms"?{left:"31%",top:"43%",width:"38%",height:"34%"}:slot==="shoes"?{left:"29%",top:"78%",width:"42%",height:"15%"}:{left:"61%",top:"42%",width:"24%",height:"27%"};
-                return <div key={product.id} className="absolute z-10" style={position}>
+                return <div key={product.id} className="garment-drop absolute z-10" style={position}>
                   {product.image_url && <img src={product.image_url} alt={product.name} className="h-full w-full object-contain mix-blend-multiply drop-shadow-[0_5px_8px_rgba(0,0,0,.14)]"/>}
                   <button onClick={()=>toggleProduct(product)} aria-label={"Remove "+product.name} className="absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full bg-[#292927] text-xs text-white shadow">×</button>
                 </div>;
@@ -541,7 +541,7 @@ export default function FashionStudioPage() {
             </div>
           </details>
         </section>
-        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-black/10 py-6 text-[9px] uppercase tracking-[.15em] text-stone-500"><span>LarkTribe Studio</span><span>AI previews are visualisations, not fit guarantees.</span><Link href="/shop" className="text-black underline">Shop</Link></footer>
+<style jsx>{`@keyframes garment-drop { 0% { opacity:0; transform:translateY(-72px) rotate(-5deg) scale(1.12); filter:blur(5px); } 65% { opacity:1; transform:translateY(4px) rotate(1deg) scale(1.02); filter:blur(0); } 100% { opacity:1; transform:translateY(0) rotate(0) scale(1); filter:blur(0); } } .garment-drop { animation:garment-drop 480ms cubic-bezier(.16,1,.3,1) both; } @media(prefers-reduced-motion:reduce){.garment-drop{animation:none;}}`}</style>\n        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-black/10 py-6 text-[9px] uppercase tracking-[.15em] text-stone-500"><span>LarkTribe Studio</span><span>AI previews are visualisations, not fit guarantees.</span><Link href="/shop" className="text-black underline">Shop</Link></footer>
       </div>
     </main>
   );
