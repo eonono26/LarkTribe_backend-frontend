@@ -409,7 +409,7 @@ export default function RunwayPage() {
             <div className="border-t border-[#e8e5df] p-5"><div className="mb-4 flex items-center justify-between text-xs"><span>Complete the look</span><span>{money(activeLook.reduce((sum,p)=>sum+Number(p.price||0),0))}</span></div><button onClick={startBundle} className="w-full bg-[#171715] px-5 py-4 text-[9px] uppercase tracking-[.18em] text-white">Add full look to bag</button></div>
           </aside>
         </div>
-        <div className="mt-5 flex flex-wrap justify-center gap-2">{looks.map((_,i)=><button key={i} onClick={()=>setActive(i)} aria-label={`Look ${i+1}`} className={`h-[3px] transition-all ${i===active?"w-12 bg-black":"w-5 bg-stone-300"}`}/>)}</div>
+        <div className="mt-5 flex flex-wrap justify-center gap-2">{looks.map((_,i)=><button key={i} onClick={()=>{targetRef.current=i;setActive(i);kickAnimationRef.current();}} aria-label={`Look ${i+1}`} className={`h-[3px] transition-all ${i===active?"w-12 bg-black":"w-5 bg-stone-300"}`}/>)}</div>
       </section>}
 
       {tab==="outerwear" && <section id="outerwear" className="relative grid min-h-[calc(100svh-160px)] overflow-hidden bg-[#DEE4E8] text-[#18222D] lg:grid-cols-[minmax(260px,.85fr)_minmax(420px,1.2fr)_minmax(210px,.65fr)]">
