@@ -58,6 +58,12 @@ export default function RunwayPage() {
     return ()=>window.clearInterval(timer);
   },[playing,tab,looks.length,move]);
 
+  useEffect(()=>{
+    if(!playing || tab!=="outerwear" || outerwear.length<2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    const timer=window.setInterval(()=>setOuterIndex(i=>(i+1)%outerwear.length),3200);
+    return ()=>window.clearInterval(timer);
+  },[playing,tab,outerwear.length]);
+
   const openProduct = async (product:ProductListItem)=>{
     setBusy(true);setNotice("");
     try {
@@ -196,10 +202,10 @@ export default function RunwayPage() {
       {tab==="outerwear" && <section className="py-8 sm:py-12">
         <div className="mb-8"><p className="text-[9px] uppercase tracking-[.22em] text-stone-500">Runway / 03</p><h2 className="mt-2 font-serif text-4xl sm:text-5xl">The Outerwear Edit.</h2><p className="mt-2 max-w-xl text-xs leading-6 text-stone-500">Explore each layer. The next piece moves into focus while the product story updates alongside it.</p></div>
         <div className="grid min-h-[620px] overflow-hidden bg-[#f2f3f1] lg:grid-cols-[1fr_390px]">
-          <div className="relative flex min-h-[470px] items-center justify-center overflow-hidden">
+          <div className="relative flex min-h-[470px] items-center justify-center overflow-hidden" onWheel={(e)=>{if(Math.abs(e.deltaY)>Math.abs(e.deltaX))setOuterIndex(i=>(i+(e.deltaY>0?1:-1)+Math.max(outerwear.length,1))%Math.max(outerwear.length,1));}}>
             {outerProduct && <div key={outerProduct.id} className="outerwear-reveal flex h-full w-full items-center justify-center p-8 sm:p-14"><img src={photo(outerProduct)} alt={outerProduct.name} className="max-h-[540px] w-full object-contain"/></div>}
             <div className="absolute bottom-6 left-6 text-[9px] uppercase tracking-[.18em] text-stone-500">LarkTribe · Outerwear</div>
-            <div className="absolute bottom-5 right-5 flex gap-2"><button onClick={()=>setOuterIndex(i=>(i-1+Math.max(outerwear.length,1))%Math.max(outerwear.length,1))} className="h-11 w-11 border border-black/20 bg-white/80">←</button><button onClick={()=>setOuterIndex(i=>(i+1)%Math.max(outerwear.length,1))} className="h-11 w-11 border border-black/20 bg-white/80">→</button></div>
+            <div className="absolute bottom-5 right-5 flex gap-2"><button onClick={()=>setOuterIndex(i=>(i-1+Math.max(outerwear.length,1))%Math.max(outerwear.length,1))} aria-label="Previous outerwear piece" className="h-11 w-11 border border-black/20 bg-white/80">←</button><button onClick={()=>setPlaying(v=>!v)} aria-label={playing?"Pause outerwear autoplay":"Play outerwear autoplay"} className="h-11 w-11 border border-black/20 bg-white/80 text-xs">{playing?"Ⅱ":"▶"}</button><button onClick={()=>setOuterIndex(i=>(i+1)%Math.max(outerwear.length,1))} aria-label="Next outerwear piece" className="h-11 w-11 border border-black/20 bg-white/80">→</button></div>
           </div>
           <aside className="flex flex-col bg-white p-6 sm:p-8">
             <p className="text-[9px] uppercase tracking-[.2em] text-stone-500">Selected piece · {String(outerIndex+1).padStart(2,"0")}/{String(outerwear.length||0).padStart(2,"0")}</p>
