@@ -35,6 +35,8 @@ export default function RunwayPage() {
   const [bundleQueue,setBundleQueue] = useState<ProductListItem[]>([]);
   const [hotPiece,setHotPiece] = useState<number | null>(null);
   const [lookPopup,setLookPopup] = useState(false);
+  const [collectionsOpen,setCollectionsOpen] = useState(false);
+  const [aboutOpen,setAboutOpen] = useState(false);
   const [outerIndex,setOuterIndex] = useState(0);
   const [outerHover,setOuterHover] = useState(false);
   const outerDragRef = useRef<{x:number;y:number}|null>(null);
@@ -170,6 +172,7 @@ export default function RunwayPage() {
         <button onClick={()=>setTab("try")} aria-current={tab==="try"?"page":undefined} className={tab==="try"?"border-b border-black pb-1":"pb-1 text-stone-500"}>Try the look</button>
         <Link href="/fashion-studio" className="pb-1 text-stone-500 hover:text-black">Outfit studio</Link>
         <button onClick={()=>setTab("outerwear")} aria-current={tab==="outerwear"?"page":undefined} className={tab==="outerwear"?"border-b border-black pb-1":"pb-1 text-stone-500"}>Outerwear</button>
+        {tab==="outerwear" && <><button onClick={()=>setCollectionsOpen(true)} className="pb-1 text-stone-500">Collections</button><button onClick={()=>setAboutOpen(true)} aria-label="About the outerwear studio" className="grid h-8 w-8 place-items-center rounded-full border border-black/15 text-xs">i</button></>}
         <button onClick={openDrawer} className="relative pb-1" aria-label={`Open bag, ${itemCount} items`}>{itemCount}</button>
       </nav>
 
@@ -293,7 +296,7 @@ export default function RunwayPage() {
 
       {tab==="outerwear" && <section id="outerwear" className="relative grid min-h-[calc(100svh-160px)] overflow-hidden bg-[#DEE4E8] text-[#18222D] lg:grid-cols-[minmax(260px,.85fr)_minmax(420px,1.2fr)_minmax(210px,.65fr)]" onMouseEnter={()=>setOuterHover(true)} onMouseLeave={()=>setOuterHover(false)}>
         <div className="relative z-10 flex flex-col justify-center px-6 py-12 sm:px-10 lg:py-0">
-          <p className="text-[9px] uppercase tracking-[.24em] text-[#56616A]">LarkTribe · Outerwear</p>
+          <div className="flex items-center justify-between"><p className="text-[9px] uppercase tracking-[.24em] text-[#56616A]">LarkTribe · Outerwear</p><button onClick={()=>setAboutOpen(true)} aria-label="About the outerwear studio" className="grid h-8 w-8 place-items-center rounded-full border border-[#18222D]/20 text-xs lg:hidden">i</button></div>
           <div className="mt-5 min-h-[132px] overflow-hidden">
             <h2 key={outerProduct?.id||"outerwear"} className="outerwear-title font-sans text-4xl font-normal leading-[1.04] tracking-[-.04em] sm:text-5xl">{outerProduct?.name||"The outerwear edit"}</h2>
             {outerProduct && <p key={"price-"+outerProduct.id} className="outerwear-price mt-3 text-lg tracking-tight">{money(outerProduct.price)}</p>}
@@ -339,6 +342,14 @@ export default function RunwayPage() {
       {notice && <p role="status" className="pb-4 text-center text-xs text-stone-600">{notice}</p>}
     </div>
 
+    {collectionsOpen && <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/45 p-4" role="dialog" aria-modal="true" aria-label="Outerwear collection" onMouseDown={(e)=>{if(e.target===e.currentTarget)setCollectionsOpen(false);}}>
+      <div className="w-full max-w-3xl bg-white p-5 sm:p-7"><div className="mb-5 flex items-center justify-between"><h2 className="font-serif text-2xl">Outerwear collection</h2><button onClick={()=>setCollectionsOpen(false)} aria-label="Close collections" className="grid h-10 w-10 place-items-center text-2xl">×</button></div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{outerwear.map((product,index)=><button key={product.id} onClick={()=>{setOuterIndex(index);setCollectionsOpen(false);}} className="group text-left"><div className="aspect-[3/4] overflow-hidden bg-[#DEE4E8]"><img src={photo(product)} alt={product.name} className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"/></div><p className="mt-2 text-[10px] uppercase tracking-[.1em]">{product.name}</p><p className="mt-1 text-xs text-stone-500">{money(product.price)}</p></button>)}</div>
+      </div>
+    </div>}
+    {aboutOpen && <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/45 p-4" role="dialog" aria-modal="true" aria-label="About this studio" onMouseDown={(e)=>{if(e.target===e.currentTarget)setAboutOpen(false);}}>
+      <div className="w-full max-w-md bg-white p-6 sm:p-8"><div className="flex items-center justify-between"><h2 className="font-serif text-2xl">About this studio</h2><button onClick={()=>setAboutOpen(false)} aria-label="Close about" className="grid h-10 w-10 place-items-center text-2xl">×</button></div><p className="mt-5 text-sm leading-6 text-stone-600">Explore real LarkTribe catalogue photography. The animated presentation is a visual product preview; it does not claim to simulate fit or fabric physics. Product details, sizes, stock and bag actions are confirmed through the live store.</p><button onClick={()=>setAboutOpen(false)} className="mt-6 h-11 w-full bg-[#18222D] text-[9px] uppercase tracking-[.16em] text-white">Continue</button></div>
+    </div>}
     {lookPopup && <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/55 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label={"Look "+String(active+1)+" details"} onMouseDown={(e)=>{if(e.target===e.currentTarget)setLookPopup(false);}}>
       <div className="grid max-h-[92svh] w-full max-w-6xl overflow-hidden bg-white lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="relative flex min-h-[420px] items-center justify-center overflow-hidden bg-[#f0f2f2] p-5 sm:min-h-[620px]">
