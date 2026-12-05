@@ -1,18 +1,18 @@
 export default function DeliveryPage() {
   return (
-    <main className="container-shell py-12 lg:py-16">
+    <main className="spatial-atelier page-shell py-12 lg:py-16">
       <div className="max-w-4xl mx-auto">
         <p className="text-[11px] uppercase tracking-[0.2em] text-neutral-500 mb-3">LarkTribe delivery</p>
-        <h1 className="font-display text-3xl sm:text-4xl font-black mb-3">From our store to your door.</h1>
+        <h1 className="font-editorial text-4xl sm:text-5xl font-normal tracking-tight mb-4">From our store to your door.</h1>
         <p className="text-sm sm:text-base text-neutral-600 max-w-2xl mb-8">
           Follow your order from dispatch to delivery. Once a driver is assigned, the tracking page shows the courier,
           current location when available, and each delivery status update.
         </p>
 
         <section className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-10">
-          <div className="rounded-2xl border border-[var(--color-line)] p-6">
+          <div className="rounded-none border border-[var(--color-line)] p-6">
             <p className="text-[11px] uppercase tracking-widest text-neutral-500 mb-2">Delivery fee</p>
-            <p className="font-display text-2xl font-bold mb-2">KSh 250</p>
+            <p className="font-editorial text-2xl font-normal mb-2">KSh 250</p>
             <p className="text-sm text-neutral-600">Orders of KSh 5,000 or less. The exact fee is shown in checkout and on your order receipt.</p>
           </div>
           <div className="rounded-2xl border border-[var(--color-line)] p-6">
@@ -24,7 +24,7 @@ export default function DeliveryPage() {
 
         <div className="space-y-6 text-sm leading-relaxed text-neutral-700">
           <section>
-            <h2 className="font-display text-lg font-bold text-[var(--color-ink)] mb-2">Track your order live</h2>
+            <h2 className="font-editorial text-xl font-normal text-[var(--color-ink)] mb-2">Track your order live</h2>
             <p>
               Open your order confirmation page or visit{" "}
               <a href="/account/orders" className="font-semibold underline">My account → Orders</a>.
