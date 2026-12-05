@@ -181,6 +181,18 @@ export default async function HomePage() {
         {/* FOR YOU — personalised recommendations */}
         <ForYouPicks />
 
+        {/* KIDS RING — pieces spin on a ring */}
+        {kidsPieces.length > 0 && (
+          <section className="w-full bg-[#eeece7] py-space-xl" id="kids-ring">
+            <div className={`${PAD} mx-auto max-w-[1400px]`}>
+              <div className="mb-space-md">
+                <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">Kids</h2>
+              </div>
+              <RackCarousel products={kidsPieces} layout="ring" tabs={false} label="Kids ring" />
+            </div>
+          </section>
+        )}
+
         {/* NEARBY — optional location-based discovery */}
         <NearbyPicks />
 
@@ -203,18 +215,6 @@ export default async function HomePage() {
           </section>
         )}
 
-
-        {/* KIDS RING — pieces spin on a ring */}
-        {kidsPieces.length > 0 && (
-          <section className="w-full bg-[#eeece7] py-space-xl" id="kids-ring">
-            <div className={`${PAD} mx-auto max-w-[1400px]`}>
-              <div className="mb-space-md">
-                <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">Kids</h2>
-              </div>
-              <RackCarousel products={kidsPieces} layout="ring" tabs={false} label="Kids ring" />
-            </div>
-          </section>
-        )}
 
       </div>
     </main>
