@@ -466,11 +466,17 @@ export default function RunwayPage() {
       </div>
     </div>}
     <style jsx>{`
-       .outerwear-reveal { animation: outerwear-enter 1.2s cubic-bezier(.22,.9,.3,1) both; }
-      .outerwear-out { animation: outerwear-exit 1.2s ease-in-out both; }
-      @keyframes outerwear-exit { from { opacity:1; } to { opacity:0; } }\n      .outerwear-title { animation: outerwear-title-in .65s cubic-bezier(.22,.61,.36,1) both; }\n      .outerwear-price { animation: outerwear-title-in .7s cubic-bezier(.22,.61,.36,1) both; }\n      @keyframes outerwear-title-in { from { opacity:0; transform:translateY(105%); } to { opacity:1; transform:translateY(0); } }
-      @keyframes outerwear-enter { from { opacity:0; transform:translate(28vw,-8vh) scale(.32) rotate(3deg); filter:blur(8px); } 65% { opacity:1; transform:translate(0,0) scale(1.04) rotate(0); filter:blur(0); } to { opacity:1; transform:translate(0,0) scale(1); filter:blur(0); } }
-      @media (prefers-reduced-motion: reduce) { .outerwear-reveal { animation:none; } }
+      .outerwear-flight { animation: outerwear-flight 1.2s cubic-bezier(.22,.9,.3,1) both; }
+      @keyframes outerwear-flight {
+        0% { opacity:0; transform:translate(28vw,-8vh) scale(.32); }
+        12% { opacity:1; }
+        78% { opacity:1; transform:translate(-18vw,12vh) scale(.9); }
+        100% { opacity:0; transform:translate(-18vw,12vh) scale(1); }
+      }
+      .outerwear-title { animation: outerwear-title-in .65s cubic-bezier(.22,.61,.36,1) both; }
+      .outerwear-price { animation: outerwear-title-in .7s cubic-bezier(.22,.61,.36,1) both; }
+      @keyframes outerwear-title-in { from { opacity:0; transform:translateY(105%); } to { opacity:1; transform:translateY(0); } }
+      @media (prefers-reduced-motion: reduce) { .outerwear-flight,.outerwear-title,.outerwear-price { animation:none; } }
     `}</style>
   </main>;
 }
