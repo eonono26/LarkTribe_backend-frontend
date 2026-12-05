@@ -75,13 +75,26 @@ export default function RunwayPage() {
     setBusy(true);
     try {
       await addItem(detail.id,1,variant?.id);
-      setDetail(null);setNotice("Added to your LarkTribe bag.");openDrawer();
+      const next = bundleQueue[0];
+      if (next) {
+        setBundleQueue(queue => queue.slice(1));
+        setDetail(null);
+        await openProduct(next);
+        setNotice("Piece added. Choose a size for the next item.");
+      } else {
+        setBundleQueue([]);
+        setDetail(null);
+        setNotice("Added to your LarkTribe bag.");
+        openDrawer();
+      }
     } catch {setNotice("We couldn't add this item. Please try again.");}
     finally {setBusy(false);}
   };
 
-  const toggleOutfit = (p:ProductListItem)=>{
-    setSelected(old=>old.some(x=>x.id===p.id)?old.filter(x=>x.id!==p.id):[...old,p]);
+  const startBundle = async () => {
+    if (!activeLook.length) return;
+    setBundleQueue(activeLook.slice(1));
+    await openProduct(activeLook[0]);
   };
 
   const onPointerDown=(e:React.PointerEvent<HTMLDivElement>)=>{
