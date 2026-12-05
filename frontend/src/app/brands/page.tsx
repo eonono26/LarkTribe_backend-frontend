@@ -11,13 +11,13 @@ export default async function BrandsPage() {
   return (
     <main className="pb-12">
       {/* Editorial header band — consistent with the sale/deals page treatment */}
-      <div className="bg-[var(--color-ink)] text-white">
+      <div className="bg-[#f7f6f3] text-black border-b border-[var(--color-line)]">
         <div className="container-shell py-8 sm:py-12">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 backdrop-blur-sm border border-white/30 px-3 py-1 text-[10px] sm:text-xs font-bold uppercase tracking-[0.15em] mb-3">
+          <span className="inline-flex items-center gap-1.5 rounded-none bg-black text-white border border-black px-3 py-1 text-[10px] sm:text-xs font-bold uppercase tracking-[0.15em] mb-3">
             Shop by brand
           </span>
-          <h1 className="font-display text-3xl sm:text-5xl font-black leading-tight">Brands</h1>
-          <p className="text-sm sm:text-base text-white/80 mt-2 max-w-md">
+          <h1 className="font-editorial text-3xl sm:text-5xl font-normal leading-tight tracking-tight">Brands</h1>
+          <p className="text-sm sm:text-base text-stone-600 mt-2 max-w-md">
             {brands.length} brand{brands.length === 1 ? "" : "s"} for baby, kids, women & men, from established names to LarkTribe favorites.
           </p>
         </div>
@@ -32,7 +32,7 @@ export default async function BrandsPage() {
             <Link
               key={b.id}
               href={`/brand/${b.id}`}
-              className="group border border-[var(--color-line)] rounded-xl overflow-hidden hover:shadow-lg hover:-translate-y-0.5 transition-all bg-white"
+              className="group border border-[var(--color-line)] rounded-none overflow-hidden border-0 hover:shadow-none hover:translate-y-0 transition-colors bg-white"
             >
               {/* Brand Image/Logo */}
               <div className="relative h-32 w-full bg-[var(--color-mist)] flex items-center justify-center p-4">
@@ -62,7 +62,7 @@ export default async function BrandsPage() {
               </div>
               
               {/* Brand Info */}
-              <div className="p-4 text-center border-t border-[var(--color-line)]">
+              <div className="p-4 text-left border-t border-[var(--color-line)]">
                 <p className="font-display font-bold break-words sm:truncate text-sm group-hover:text-[var(--color-accent)] transition-colors">
                   {b.name}
                 </p>
