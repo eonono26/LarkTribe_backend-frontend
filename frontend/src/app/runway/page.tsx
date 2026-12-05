@@ -138,14 +138,6 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   },[]);
 
   useEffect(()=>{
-    let live=true;
-    setRunwayReady(false);
-    const urls=runwayAssetKey.split("::").flatMap(part=>part.split("|")).filter(Boolean);
-    Promise.all(urls.map(url=>new Promise<void>(resolve=>{const image=new Image();image.onload=()=>resolve();image.onerror=()=>resolve();image.src=url;}))).then(()=>document.fonts?.ready).then(()=>{if(live)setRunwayReady(true);});
-    return ()=>{live=false;};
-  },[runwayAssetKey]);
-
-  useEffect(()=>{
     const hash=window.location.hash;
     const frame=window.requestAnimationFrame(()=>{
       if(hash==="#outerwear") setTab("outerwear");
@@ -178,6 +170,15 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   const activeLookImage = lookPhotos[wrap(active,Math.max(lookPhotos.length,1))] || "";
   const activeLookTitle = lookNames[wrap(active,Math.max(lookNames.length,1))] || "Runway look";
   const runwayAssetKey=lookPhotos.join("|")+"::"+depthRailProducts.map(product=>photo(product)).join("|");
+
+  useEffect(()=>{
+    let live=true;
+    setRunwayReady(false);
+    const urls=runwayAssetKey.split("::").flatMap(part=>part.split("|")).filter(Boolean);
+    Promise.all(urls.map(url=>new Promise<void>(resolve=>{const image=new Image();image.onload=()=>resolve();image.onerror=()=>resolve();image.src=url;}))).then(()=>document.fonts?.ready).then(()=>{if(live)setRunwayReady(true);});
+    return ()=>{live=false;};
+  },[runwayAssetKey]);
+
   const pinStyle = (productId: number, index: number) => {
     const saved = managedLooks[wrap(active,Math.max(managedLooks.length,1))]?.pin_positions?.find((pin)=>pin.product_id===productId);
     if(saved)return {left:String(saved.x)+"%",top:String(saved.y)+"%"};
