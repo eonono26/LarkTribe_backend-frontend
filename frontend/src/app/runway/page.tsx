@@ -229,7 +229,6 @@ export default function RunwayPage() {
           </div>
           <div className="absolute inset-x-0 bottom-0 top-[145px] flex items-end justify-center sm:top-[120px]">
             {lookPhotos.map((src,i)=>{
-              if(!src)return null;
               const distance=wrap(i-position,6);
               const depth=distance>5?distance-6:distance;
               const style:React.CSSProperties={
@@ -245,8 +244,8 @@ export default function RunwayPage() {
                 zIndex:100-Math.round(depth*10),
                 transition:"left 900ms cubic-bezier(.16,1,.3,1),bottom 900ms cubic-bezier(.16,1,.3,1),height 900ms cubic-bezier(.16,1,.3,1),opacity 700ms,filter 700ms"
               };
-              return <button key={i} onClick={()=>setActive(i%Math.max(looks.length,1))} aria-label={"View "+lookNames[i]} className="absolute bottom-0 overflow-hidden bg-white/35 shadow-[0_18px_45px_rgba(28,33,38,.12)]" style={style}>
-                <img src={src} alt={lookNames[i]} loading={i===active?"eager":"lazy"} decoding="async" className="h-full w-full object-contain"/>
+              return <button key={i} onClick={()=>{targetRef.current=i;setActive(i);kickAnimationRef.current();}} aria-label={"View "+lookNames[i]} className="absolute bottom-0 overflow-hidden bg-white/35 shadow-[0_18px_45px_rgba(28,33,38,.12)]" style={style} data-model-asset-slot={"runway-look-"+String(i+1).padStart(2,"0")}>
+                {src ? <img src={src} alt={lookNames[i]} loading={i===active?"eager":"lazy"} decoding="async" className="h-full w-full object-contain"/> : "<span className=\"pointer-events-none absolute inset-0 grid place-items-end bg-[linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.48))]\">\n                  <span className=\"relative mb-[3%] block h-[78%] w-[48%]\">\n                    <span className=\"absolute left-1/2 top-0 h-[13%] w-[17%] -translate-x-1/2 rounded-full bg-[#c9cdd0]\"/>\n                    <span className=\"absolute left-1/2 top-[12%] h-[43%] w-[44%] -translate-x-1/2 rounded-[42%_42%_18%_18%] bg-[#c9cdd0]\"/>\n                    <span className=\"absolute left-[12%] top-[15%] h-[39%] w-[15%] rotate-[9deg] rounded-full bg-[#c9cdd0]\"/>\n                    <span className=\"absolute right-[12%] top-[15%] h-[39%] w-[15%] -rotate-[9deg] rounded-full bg-[#c9cdd0]\"/>\n                    <span className=\"absolute left-[30%] top-[52%] h-[44%] w-[17%] rounded-b-full bg-[#c9cdd0]\"/>\n                    <span className=\"absolute right-[30%] top-[52%] h-[44%] w-[17%] rounded-b-full bg-[#c9cdd0]\"/>\n                  </span>\n                </span>"}
               </button>;
             })}
           </div>
@@ -294,9 +293,9 @@ export default function RunwayPage() {
                 const opacity=Math.max(0,Math.min(1,(Math.cos(phi)+.55)/.3));
                 const style:React.CSSProperties={left:x+"%",bottom:(100-feet)+"%",height:(88*scale)+"%",width:"auto",aspectRatio:"9/16",maxWidth:"34%",transform:"translateX(-50%)",opacity,filter:blur>.05?"blur("+blur+"px)":"none",zIndex:Math.round(scale*1000),transition:"left .8s cubic-bezier(.16,1,.3,1),bottom .8s cubic-bezier(.16,1,.3,1),height .8s cubic-bezier(.16,1,.3,1),opacity .6s,filter .6s"};
                 const lookIndex=a%6;
-                return lookPhotos[lookIndex] ? <button key={a} onClick={()=>{if(lookIndex===active)setLookPopup(true);else setActive(lookIndex);}} aria-label={"View "+lookNames[lookIndex]} className="absolute bottom-0 overflow-hidden bg-white shadow-[0_18px_45px_rgba(28,33,38,.14)]" style={style}>
-                  <img src={lookPhotos[lookIndex]} alt={lookNames[lookIndex]} loading="lazy" decoding="async" className="h-full w-full object-contain"/>
-                </button> : null;
+                return <button key={a} onClick={()=>{if(lookIndex===active)setLookPopup(true);else{targetRef.current=lookIndex;setActive(lookIndex);kickAnimationRef.current();}}} aria-label={"View "+lookNames[lookIndex]} className="absolute bottom-0 overflow-hidden bg-white shadow-[0_18px_45px_rgba(28,33,38,.14)]" style={style} data-model-asset-slot={"try-look-"+String(lookIndex+1).padStart(2,"0")}>
+                  "<span className=\"pointer-events-none absolute inset-0 grid place-items-end bg-[linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.48))]\">\n                  <span className=\"relative mb-[3%] block h-[78%] w-[48%]\">\n                    <span className=\"absolute left-1/2 top-0 h-[13%] w-[17%] -translate-x-1/2 rounded-full bg-[#c9cdd0]\"/>\n                    <span className=\"absolute left-1/2 top-[12%] h-[43%] w-[44%] -translate-x-1/2 rounded-[42%_42%_18%_18%] bg-[#c9cdd0]\"/>\n                    <span className=\"absolute left-[12%] top-[15%] h-[39%] w-[15%] rotate-[9deg] rounded-full bg-[#c9cdd0]\"/>\n                    <span className=\"absolute right-[12%] top-[15%] h-[39%] w-[15%] -rotate-[9deg] rounded-full bg-[#c9cdd0]\"/>\n                    <span className=\"absolute left-[30%] top-[52%] h-[44%] w-[17%] rounded-b-full bg-[#c9cdd0]\"/>\n                    <span className=\"absolute right-[30%] top-[52%] h-[44%] w-[17%] rounded-b-full bg-[#c9cdd0]\"/>\n                  </span>\n                </span>"
+                </button>;
               })}
             </div>
             <div className="absolute inset-0 md:hidden">
@@ -304,9 +303,9 @@ export default function RunwayPage() {
                 const index=wrap(active+offset,6);
                 const x=offset===-1?5:offset===0?30:72;
                 const scale=offset===0?1:.76;
-                return lookPhotos[index] ? <button key={offset} onClick={()=>{if(index===active)setLookPopup(true);else setActive(index);}} aria-label={"View "+lookNames[index]} className="absolute bottom-10 overflow-hidden bg-white shadow-lg" style={{left:x+"%",height:(76*scale)+"%",width:"auto",aspectRatio:"9/16",transform:"translateX(-50%)",zIndex:offset===0?3:1,opacity:offset===0?1:.78}}>
-                  <img src={lookPhotos[index]} alt={lookNames[index]} className="h-full w-full object-cover"/>
-                </button> : null;
+                return <button key={offset} onClick={()=>{if(index===active)setLookPopup(true);else{targetRef.current=index;setActive(index);kickAnimationRef.current();}}} aria-label={"View "+lookNames[index]} className="absolute bottom-10 overflow-hidden bg-white shadow-lg" style={{left:x+"%",height:(76*scale)+"%",width:"auto",aspectRatio:"9/16",transform:"translateX(-50%)",zIndex:offset===0?3:1,opacity:offset===0?1:.78}} data-model-asset-slot={"try-look-"+String(index+1).padStart(2,"0")}>
+                  "<span className=\"pointer-events-none absolute inset-0 grid place-items-end bg-[linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.48))]\">\n                  <span className=\"relative mb-[3%] block h-[78%] w-[48%]\">\n                    <span className=\"absolute left-1/2 top-0 h-[13%] w-[17%] -translate-x-1/2 rounded-full bg-[#c9cdd0]\"/>\n                    <span className=\"absolute left-1/2 top-[12%] h-[43%] w-[44%] -translate-x-1/2 rounded-[42%_42%_18%_18%] bg-[#c9cdd0]\"/>\n                    <span className=\"absolute left-[12%] top-[15%] h-[39%] w-[15%] rotate-[9deg] rounded-full bg-[#c9cdd0]\"/>\n                    <span className=\"absolute right-[12%] top-[15%] h-[39%] w-[15%] -rotate-[9deg] rounded-full bg-[#c9cdd0]\"/>\n                    <span className=\"absolute left-[30%] top-[52%] h-[44%] w-[17%] rounded-b-full bg-[#c9cdd0]\"/>\n                    <span className=\"absolute right-[30%] top-[52%] h-[44%] w-[17%] rounded-b-full bg-[#c9cdd0]\"/>\n                  </span>\n                </span>"
+                </button>;
               })}
             </div>
             <div className="absolute left-5 top-5 z-30 text-[9px] uppercase tracking-[.2em] text-stone-500">Look {String(active+1).padStart(2,"0")}</div>
@@ -397,7 +396,9 @@ export default function RunwayPage() {
     {lookPopup && <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/55 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label={"Look "+String(active+1)+" details"} onMouseDown={(e)=>{if(e.target===e.currentTarget)setLookPopup(false);}}>
       <div className="grid max-h-[92svh] w-full max-w-6xl overflow-hidden bg-white lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="relative flex min-h-[420px] items-center justify-center overflow-hidden bg-[#f0f2f2] p-5 sm:min-h-[620px]">
-          {lookPhotos[active] && <img src={lookPhotos[active]} alt={lookNames[active]} className="max-h-[76vh] w-full object-contain"/>}
+          <div className="relative h-[76vh] max-h-[620px] w-full max-w-[420px]" data-model-asset-slot={"try-look-"+String(active+1).padStart(2,"0")}>
+            "<span className=\"pointer-events-none absolute inset-0 grid place-items-end bg-[linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.48))]\">\n                  <span className=\"relative mb-[3%] block h-[78%] w-[48%]\">\n                    <span className=\"absolute left-1/2 top-0 h-[13%] w-[17%] -translate-x-1/2 rounded-full bg-[#c9cdd0]\"/>\n                    <span className=\"absolute left-1/2 top-[12%] h-[43%] w-[44%] -translate-x-1/2 rounded-[42%_42%_18%_18%] bg-[#c9cdd0]\"/>\n                    <span className=\"absolute left-[12%] top-[15%] h-[39%] w-[15%] rotate-[9deg] rounded-full bg-[#c9cdd0]\"/>\n                    <span className=\"absolute right-[12%] top-[15%] h-[39%] w-[15%] -rotate-[9deg] rounded-full bg-[#c9cdd0]\"/>\n                    <span className=\"absolute left-[30%] top-[52%] h-[44%] w-[17%] rounded-b-full bg-[#c9cdd0]\"/>\n                    <span className=\"absolute right-[30%] top-[52%] h-[44%] w-[17%] rounded-b-full bg-[#c9cdd0]\"/>\n                  </span>\n                </span>"
+          </div>
           {activeLook.map((p,i)=>{
             const pins=[{left:"50%",top:"28%"},{left:"50%",top:"53%"},{left:"50%",top:"78%"}];
             return <button key={p.id} onClick={()=>{setHotPiece(i);setLookPopup(false);openProduct(p);}} aria-label={"View "+p.name} className="absolute grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white bg-white/90 text-xs shadow-lg" style={pins[i]||pins[0]}>{i+1}</button>;
