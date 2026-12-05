@@ -436,7 +436,9 @@ export default function FashionStudioPage() {
                 const slot=/shoe|sneaker|boot|sandal|heel|loafer/.test(text)?"shoes":/bag|purse|handbag|backpack/.test(text)?"bags":/trouser|pant|jean|short|skirt|legging/.test(text)?"bottoms":"tops";
                 const position=slot==="tops"?{left:"30%",top:"18%",width:"40%",height:"28%"}:slot==="bottoms"?{left:"31%",top:"43%",width:"38%",height:"34%"}:slot==="shoes"?{left:"29%",top:"78%",width:"42%",height:"15%"}:{left:"61%",top:"42%",width:"24%",height:"27%"};
                 return <div key={product.id} className="garment-drop absolute z-10" style={position}>
-                  {product.image_url && <img src={product.image_url} alt={product.name} className="h-full w-full object-contain mix-blend-multiply drop-shadow-[0_5px_8px_rgba(0,0,0,.14)]"/>}
+                  <div data-garment-asset-slot={slot} data-product-id={product.id} aria-label={product.name+" wearable image slot"} className="flex h-full w-full items-center justify-center border border-dashed border-[#aaa59b] bg-[#d9d5cd]/70 px-2 text-center shadow-[0_5px_8px_rgba(0,0,0,.08)]">
+                    <span className="text-[8px] uppercase leading-4 tracking-[.12em] text-[#55534d]">{product.name}</span>
+                  </div>
                   <button onClick={()=>toggleProduct(product)} aria-label={"Remove "+product.name} className="absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full bg-[#292927] text-xs text-white shadow">×</button>
                 </div>;
               })}
