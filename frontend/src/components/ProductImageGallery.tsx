@@ -134,8 +134,9 @@ export default function ProductImageGallery({
                 w-10 h-10
                 flex items-center justify-center
                 bg-white/90
-                opacity-0
-                group-hover:opacity-100
+                z-10
+                opacity-100 md:opacity-0
+                md:group-hover:opacity-100
                 transition-opacity duration-300
                 hover:bg-white
               "
@@ -168,8 +169,9 @@ export default function ProductImageGallery({
                 w-10 h-10
                 flex items-center justify-center
                 bg-white/90
-                opacity-0
-                group-hover:opacity-100
+                z-10
+                opacity-100 md:opacity-0
+                md:group-hover:opacity-100
                 transition-opacity duration-300
                 hover:bg-white
               "
@@ -223,8 +225,8 @@ export default function ProductImageGallery({
                   transition-opacity
                   ${
                     i === idx
-                      ? "opacity-100"
-                      : "opacity-45 hover:opacity-100"
+                      ? "opacity-100 ring-1 ring-inset ring-black"
+                      : "opacity-65 hover:opacity-100"
                   }
                 `}
               >
