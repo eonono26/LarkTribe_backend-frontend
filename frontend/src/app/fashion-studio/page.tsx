@@ -461,7 +461,7 @@ function ProductTile({ product, selected, onSelect, onWardrobe }: { product: Pro
     const start = pointer.current;
     if (!start || start.id !== event.pointerId) return;
     if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 8) {
-      start.dragging = true;
+      start.dragging = true;\n      setDragging(true);
     }
   };
   const onPointerUp = (event: React.PointerEvent<HTMLImageElement>) => {
@@ -485,7 +485,7 @@ function ProductTile({ product, selected, onSelect, onWardrobe }: { product: Pro
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
-          onPointerCancel={() => { pointer.current = null; }}
+          onPointerCancel={() => { pointer.current = null; setDragging(false); }}
           onClick={(event) => {
             if (suppressClick.current) {
               event.preventDefault();
