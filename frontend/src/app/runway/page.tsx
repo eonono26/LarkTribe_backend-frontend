@@ -20,6 +20,20 @@ const photo = (p: ProductListItem) => { const value = p.image_url || p.image || 
 
 type Tab = "lookbook" | "try" | "outerwear";
 
+function ModelAssetSlot({label}:{label:string}) {
+  return <span className="pointer-events-none absolute inset-0 grid place-items-end bg-[linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.48))]">
+    <span className="relative mb-[3%] block h-[78%] w-[48%]">
+      <span className="absolute left-1/2 top-0 h-[13%] w-[17%] -translate-x-1/2 rounded-full bg-[#c9cdd0]"/>
+      <span className="absolute left-1/2 top-[12%] h-[43%] w-[44%] -translate-x-1/2 rounded-[42%_42%_18%_18%] bg-[#c9cdd0]"/>
+      <span className="absolute left-[12%] top-[15%] h-[39%] w-[15%] rotate-[9deg] rounded-full bg-[#c9cdd0]"/>
+      <span className="absolute right-[12%] top-[15%] h-[39%] w-[15%] -rotate-[9deg] rounded-full bg-[#c9cdd0]"/>
+      <span className="absolute left-[30%] top-[52%] h-[44%] w-[17%] rounded-b-full bg-[#c9cdd0]"/>
+      <span className="absolute right-[30%] top-[52%] h-[44%] w-[17%] rounded-b-full bg-[#c9cdd0]"/>
+    </span>
+    <span className="absolute bottom-2 left-0 right-0 text-center text-[7px] uppercase tracking-[.16em] text-[#777e84]">{label}</span>
+  </span>;
+}
+
 export default function RunwayPage() {
   const [products,setProducts] = useState<ProductListItem[]>([]);
   const [loading,setLoading] = useState(true);
@@ -245,7 +259,7 @@ export default function RunwayPage() {
                 transition:"left 900ms cubic-bezier(.16,1,.3,1),bottom 900ms cubic-bezier(.16,1,.3,1),height 900ms cubic-bezier(.16,1,.3,1),opacity 700ms,filter 700ms"
               };
               return <button key={i} onClick={()=>{targetRef.current=i;setActive(i);kickAnimationRef.current();}} aria-label={"View "+lookNames[i]} className="absolute bottom-0 overflow-hidden bg-white/35 shadow-[0_18px_45px_rgba(28,33,38,.12)]" style={style} data-model-asset-slot={"runway-look-"+String(i+1).padStart(2,"0")}>
-                {src ? <img src={src} alt={lookNames[i]} loading={i===active?"eager":"lazy"} decoding="async" className="h-full w-full object-contain"/> : "<span className=\"pointer-events-none absolute inset-0 grid place-items-end bg-[linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.48))]\">\n                  <span className=\"relative mb-[3%] block h-[78%] w-[48%]\">\n                    <span className=\"absolute left-1/2 top-0 h-[13%] w-[17%] -translate-x-1/2 rounded-full bg-[#c9cdd0]\"/>\n                    <span className=\"absolute left-1/2 top-[12%] h-[43%] w-[44%] -translate-x-1/2 rounded-[42%_42%_18%_18%] bg-[#c9cdd0]\"/>\n                    <span className=\"absolute left-[12%] top-[15%] h-[39%] w-[15%] rotate-[9deg] rounded-full bg-[#c9cdd0]\"/>\n                    <span className=\"absolute right-[12%] top-[15%] h-[39%] w-[15%] -rotate-[9deg] rounded-full bg-[#c9cdd0]\"/>\n                    <span className=\"absolute left-[30%] top-[52%] h-[44%] w-[17%] rounded-b-full bg-[#c9cdd0]\"/>\n                    <span className=\"absolute right-[30%] top-[52%] h-[44%] w-[17%] rounded-b-full bg-[#c9cdd0]\"/>\n                  </span>\n                </span>"}
+                {src ? <img src={src} alt={lookNames[i]} loading={i===active?"eager":"lazy"} decoding="async" className="h-full w-full object-contain"/> : <ModelAssetSlot label={"Look"} />}
               </button>;
             })}
           </div>
@@ -294,7 +308,7 @@ export default function RunwayPage() {
                 const style:React.CSSProperties={left:x+"%",bottom:(100-feet)+"%",height:(88*scale)+"%",width:"auto",aspectRatio:"9/16",maxWidth:"34%",transform:"translateX(-50%)",opacity,filter:blur>.05?"blur("+blur+"px)":"none",zIndex:Math.round(scale*1000),transition:"left .8s cubic-bezier(.16,1,.3,1),bottom .8s cubic-bezier(.16,1,.3,1),height .8s cubic-bezier(.16,1,.3,1),opacity .6s,filter .6s"};
                 const lookIndex=a%6;
                 return <button key={a} onClick={()=>{if(lookIndex===active)setLookPopup(true);else{targetRef.current=lookIndex;setActive(lookIndex);kickAnimationRef.current();}}} aria-label={"View "+lookNames[lookIndex]} className="absolute bottom-0 overflow-hidden bg-white shadow-[0_18px_45px_rgba(28,33,38,.14)]" style={style} data-model-asset-slot={"try-look-"+String(lookIndex+1).padStart(2,"0")}>
-                  "<span className=\"pointer-events-none absolute inset-0 grid place-items-end bg-[linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.48))]\">\n                  <span className=\"relative mb-[3%] block h-[78%] w-[48%]\">\n                    <span className=\"absolute left-1/2 top-0 h-[13%] w-[17%] -translate-x-1/2 rounded-full bg-[#c9cdd0]\"/>\n                    <span className=\"absolute left-1/2 top-[12%] h-[43%] w-[44%] -translate-x-1/2 rounded-[42%_42%_18%_18%] bg-[#c9cdd0]\"/>\n                    <span className=\"absolute left-[12%] top-[15%] h-[39%] w-[15%] rotate-[9deg] rounded-full bg-[#c9cdd0]\"/>\n                    <span className=\"absolute right-[12%] top-[15%] h-[39%] w-[15%] -rotate-[9deg] rounded-full bg-[#c9cdd0]\"/>\n                    <span className=\"absolute left-[30%] top-[52%] h-[44%] w-[17%] rounded-b-full bg-[#c9cdd0]\"/>\n                    <span className=\"absolute right-[30%] top-[52%] h-[44%] w-[17%] rounded-b-full bg-[#c9cdd0]\"/>\n                  </span>\n                </span>"
+                  <ModelAssetSlot label={"Look"} />
                 </button>;
               })}
             </div>
@@ -304,7 +318,7 @@ export default function RunwayPage() {
                 const x=offset===-1?5:offset===0?30:72;
                 const scale=offset===0?1:.76;
                 return <button key={offset} onClick={()=>{if(index===active)setLookPopup(true);else{targetRef.current=index;setActive(index);kickAnimationRef.current();}}} aria-label={"View "+lookNames[index]} className="absolute bottom-10 overflow-hidden bg-white shadow-lg" style={{left:x+"%",height:(76*scale)+"%",width:"auto",aspectRatio:"9/16",transform:"translateX(-50%)",zIndex:offset===0?3:1,opacity:offset===0?1:.78}} data-model-asset-slot={"try-look-"+String(index+1).padStart(2,"0")}>
-                  "<span className=\"pointer-events-none absolute inset-0 grid place-items-end bg-[linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.48))]\">\n                  <span className=\"relative mb-[3%] block h-[78%] w-[48%]\">\n                    <span className=\"absolute left-1/2 top-0 h-[13%] w-[17%] -translate-x-1/2 rounded-full bg-[#c9cdd0]\"/>\n                    <span className=\"absolute left-1/2 top-[12%] h-[43%] w-[44%] -translate-x-1/2 rounded-[42%_42%_18%_18%] bg-[#c9cdd0]\"/>\n                    <span className=\"absolute left-[12%] top-[15%] h-[39%] w-[15%] rotate-[9deg] rounded-full bg-[#c9cdd0]\"/>\n                    <span className=\"absolute right-[12%] top-[15%] h-[39%] w-[15%] -rotate-[9deg] rounded-full bg-[#c9cdd0]\"/>\n                    <span className=\"absolute left-[30%] top-[52%] h-[44%] w-[17%] rounded-b-full bg-[#c9cdd0]\"/>\n                    <span className=\"absolute right-[30%] top-[52%] h-[44%] w-[17%] rounded-b-full bg-[#c9cdd0]\"/>\n                  </span>\n                </span>"
+                  <ModelAssetSlot label={"Look"} />
                 </button>;
               })}
             </div>
@@ -397,7 +411,7 @@ export default function RunwayPage() {
       <div className="grid max-h-[92svh] w-full max-w-6xl overflow-hidden bg-white lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="relative flex min-h-[420px] items-center justify-center overflow-hidden bg-[#f0f2f2] p-5 sm:min-h-[620px]">
           <div className="relative h-[76vh] max-h-[620px] w-full max-w-[420px]" data-model-asset-slot={"try-look-"+String(active+1).padStart(2,"0")}>
-            "<span className=\"pointer-events-none absolute inset-0 grid place-items-end bg-[linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.48))]\">\n                  <span className=\"relative mb-[3%] block h-[78%] w-[48%]\">\n                    <span className=\"absolute left-1/2 top-0 h-[13%] w-[17%] -translate-x-1/2 rounded-full bg-[#c9cdd0]\"/>\n                    <span className=\"absolute left-1/2 top-[12%] h-[43%] w-[44%] -translate-x-1/2 rounded-[42%_42%_18%_18%] bg-[#c9cdd0]\"/>\n                    <span className=\"absolute left-[12%] top-[15%] h-[39%] w-[15%] rotate-[9deg] rounded-full bg-[#c9cdd0]\"/>\n                    <span className=\"absolute right-[12%] top-[15%] h-[39%] w-[15%] -rotate-[9deg] rounded-full bg-[#c9cdd0]\"/>\n                    <span className=\"absolute left-[30%] top-[52%] h-[44%] w-[17%] rounded-b-full bg-[#c9cdd0]\"/>\n                    <span className=\"absolute right-[30%] top-[52%] h-[44%] w-[17%] rounded-b-full bg-[#c9cdd0]\"/>\n                  </span>\n                </span>"
+            <ModelAssetSlot label={"Look"} />
           </div>
           {activeLook.map((p,i)=>{
             const pins=[{left:"50%",top:"28%"},{left:"50%",top:"53%"},{left:"50%",top:"78%"}];
