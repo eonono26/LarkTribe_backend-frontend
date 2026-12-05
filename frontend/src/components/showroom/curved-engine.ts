@@ -128,7 +128,7 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
   };
   const pumpId = window.setInterval(pump, 120);
 
-  const focus = (rec: typeof frames[number]) => {
+  let activeFrame: typeof frames[number] | null = null;\n  let inspectScale = 1;\n  const focus = (rec: typeof frames[number]) => {\n    activeFrame = rec;
     focused = true;
     const offset = rec.inward ? 0 : Math.PI;
     const dest = rec.angle + offset;
