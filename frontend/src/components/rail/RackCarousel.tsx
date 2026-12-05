@@ -59,6 +59,8 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
   const [open, setOpen] = useState<ProductListItem | null>(null);
   const [touched, setTouched] = useState(false);
   const [ready, setReady] = useState(false);
+  const [ringBack, setRingBack] = useState<Record<string, boolean>>({});
+  const [ringFrame, setRingFrame] = useState<Record<string, number>>({});
 
   const cats = useMemo(() => {
     const c = new Map<string, number>();
@@ -167,9 +169,50 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
     return () => { window.clearInterval(id); io.disconnect(); };
   }, [autoplay, autoplayMs, n, goTo]);
 
-  // drag
+  // Drag the centred Kids-ring garment itself; prefer the catalogue spin_frames
+  // API, falling back to the real FRONT/BACK product-image views.
   const onDown = (e: React.PointerEvent) => {
-    if (e.pointerType !== "mouse" || e.button !== 0) return;
+    if (layoutRef.current === "ring") {
+      const targetEl = (e.target as HTMLElement).closest<HTMLElement>("[data-ring-turn]");
+      const turnIndex = targetEl ? Number(targetEl.dataset.ringIndex) : -1;
+      const centred = Math.round(target.current);
+      const activeIndex = ((centred % nRef.current) + nRef.current) % nRef.current;
+      const product = turnIndex === activeIndex ? list[activeIndex] : null;
+      if (product) {
+        const frames = product.spin_frames || [];
+        const startX = e.clientX;
+        const startFrame = ringFrame[product.id] || 0;
+        const startBack = Boolean(ringBack[product.id]);
+        let didTurn = false;
+        const moveTurn = (ev: PointerEvent) => {
+          const dx = ev.clientX - startX;
+          if (Math.abs(dx) < 5) return;
+          didTurn = true;
+          moved.current = true;
+          if (frames.length > 1) {
+            const step = Math.round(dx / 9);
+            setRingFrame((old) => ({ ...old, [product.id]: ((startFrame + step) % frames.length + frames.length) % frames.length }));
+          } else if (Math.abs(dx) > 28) {
+            setRingBack((old) => ({ ...old, [product.id]: dx < 0 ? !startBack : startBack }));
+          }
+        };
+        const endTurn = () => {
+          window.removeEventListener("pointermove", moveTurn);
+          window.removeEventListener("pointerup", endTurn);
+          window.removeEventListener("pointercancel", endTurn);
+          if (didTurn) {
+            window.setTimeout(() => { moved.current = false; }, 220);
+            lastUser.current = performance.now();
+          }
+        };
+        window.addEventListener("pointermove", moveTurn);
+        window.addEventListener("pointerup", endTurn);
+        window.addEventListener("pointercancel", endTurn);
+        return;
+      }
+    }
+    if (e.pointerType !== "mouse" && layoutRef.current !== "ring") return;
+    if (e.pointerType === "mouse" && e.button !== 0) return;
     e.preventDefault();
     const startX = e.clientX, startPos = pos.current, t0 = performance.now();
     let lastX = startX, lastT = t0, v = 0;
@@ -274,12 +317,25 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
             const poster = leadImage(p);
             const src = layout === "rail" ? null : poster;
             const usdzUrl = p.model_usdz_url || p.model_3d_ios_url || p.ar_assets?.find((asset) => asset.model_usdz_url)?.model_usdz_url || null;
+            const frontShot = p.images?.find((image) => image.view === "front" && image.is_primary)
+              || p.images?.find((image) => image.view === "front")
+              || p.images?.find((image) => image.is_primary);
+            const backShot = p.images?.find((image) => image.view === "back"
+              && (!frontShot?.color || image.color?.trim().toLowerCase() === frontShot.color.trim().toLowerCase()))
+              || p.images?.find((image) => image.view === "back");
+            const spinFrames = p.spin_frames || [];
+            const activeSpinFrame = spinFrames[ringFrame[p.id] % Math.max(1, spinFrames.length)];
+            const ringImage = activeSpinFrame?.url
+              || ((ringBack[p.id] && backShot?.image) ? backShot.image : frontShot?.image)
+              || poster;
             return (
               <li key={p.id} ref={(el) => { els.current[i] = el; }} className="rack-item" aria-hidden={i !== active}>
                 <button
                   type="button"
                   tabIndex={-1}
                   className={`rack-card ${layout === "rail" && glbUrl ? "rack-rail-model-card" : ""} ${i === active ? "is-active rack-sway" : ""}`}
+                  data-ring-turn={layout === "ring" ? "true" : undefined}
+                  data-ring-index={layout === "ring" ? i : undefined}
                   style={layout === "rail" && glbUrl ? { height: "clamp(300px, 38vw, 480px)", paddingTop: 0 } : undefined}
                   onClick={() => onItem(i)}
                   aria-label={`${sentenceCase(p.name)}${i === active ? " — view product" : ""}`}
@@ -325,7 +381,10 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
                       <span className="rack-hover-price">{formatPrice(Number(p.price))}</span>
                     </span>
                   )}
-                  {src && /* eslint-disable-next-line @next/next/no-img-element */ <img src={src} alt="" draggable={false} decoding="async" loading={i < 3 ? "eager" : "lazy"} />}
+                  {layout === "ring" && ringImage && /* eslint-disable-next-line @next/next/no-img-element */ (
+                    <img src={ringImage} alt={`${p.name} ${ringBack[p.id] ? "back" : "front"} view`} draggable={false} decoding="async" loading={i < 3 ? "eager" : "lazy"} className="rack-ring-garment" />
+                  )}
+                  {layout === "rail" && src && /* eslint-disable-next-line @next/next/no-img-element */ <img src={src} alt="" draggable={false} decoding="async" loading={i < 3 ? "eager" : "lazy"} />}
                   {layout === "ring" && (p.model_glb_url || p.model_3d_url) && (
                     <span className="absolute right-2 top-9 z-10 bg-white/95 px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.16em] text-espresso shadow-sm">
                       3D
@@ -345,12 +404,21 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
             <span className="rack-count">{String(active + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</span>
             <span className="rack-name">{sentenceCase(current.name)}</span>
             <span className="rack-price">{formatPrice(Number(current.price))}</span>
-            <button type="button" className="rack-take" onClick={() => setOpen(current)}>Take it off the rail</button>
+            <div className="rack-ring-actions">
+              {(current.spin_frames?.length || 0) > 1 ? (
+                <span className="rack-ring-turn-hint">Drag the garment to turn it 360°</span>
+              ) : (
+                <button type="button" className="rack-ring-turn" onClick={() => setRingBack((old) => ({ ...old, [current.id]: !old[current.id] }))}>
+                  Show {ringBack[current.id] ? "front" : "back"}
+                </button>
+              )}
+              <button type="button" className="rack-take" onClick={() => setOpen(current)}>Take it off the rail</button>
+            </div>
           </div>
         </div>
       )}
       {layout === "rail" && !touched && n > 1 && <p className="rack-hint">←　Drag to explore　→</p>}
-      {layout === "ring" && !touched && !autoplay && n > 1 && <p className="rack-hint">Drag or swipe · tap the front piece to take it off</p>}
+      {layout === "ring" && !touched && n > 1 && <p className="rack-hint">Swipe to move around the ring · drag the centre garment to turn it · select to shop</p>}
       {n === 0 && <p className="rack-hint">Nothing on this rail yet.</p>}
 
       {open && <TakeOffPanel product={open} onClose={() => setOpen(null)} />}
