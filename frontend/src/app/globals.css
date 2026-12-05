@@ -1638,3 +1638,45 @@ main.lt-home :where(#kids-ring) {
     font-size: .72rem;
   }
 }
+
+.lt-customer-shell .lt-product-grid .lt-product-card {
+  min-width: 0;
+  background: transparent;
+}
+
+.lt-customer-shell .lt-product-grid .lt-product-card > a > div:first-child {
+  aspect-ratio: 3 / 4;
+  background: #f4f2ee;
+}
+
+.lt-customer-shell .lt-product-grid .lt-product-card > a > div:first-child > img {
+  object-fit: cover;
+}
+
+.lt-customer-shell .lt-product-grid .lt-product-card > a > div:last-child {
+  padding-inline: 0;
+}
+
+.lt-customer-shell .lt-product-grid .lt-product-card h3 {
+  font-family: var(--font-body), Arial, sans-serif;
+  font-size: .76rem;
+  line-height: 1.35;
+  font-weight: 400;
+  letter-spacing: .035em;
+}
+
+.lt-customer-shell .lt-product-grid .lt-product-card > a > div:last-child > div > span:first-child {
+  font-size: .78rem;
+  font-weight: 500;
+}
+
+.lt-customer-shell .lt-product-grid .lt-product-card .px-3.pt-3 {
+  padding-inline: 0;
+}
+
+@media (max-width: 639px) {
+  .lt-customer-shell .lt-product-grid .lt-product-card h3,
+  .lt-customer-shell .lt-product-grid .lt-product-card > a > div:last-child > div > span:first-child {
+    font-size: .71rem;
+  }
+}
