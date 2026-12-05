@@ -61,6 +61,14 @@ class RunwayProductIdListField(serializers.ListField):
     def to_internal_value(self, data):
         import json
 
+        # DRF's multipart parser may expose a single FormData field as
+        # a one-item list, even when the field itself contains JSON text.
+        # Unwrap that representation before parsing the JSON array.
+        if isinstance(data, (list, tuple)) and len(data) == 1 and isinstance(data[0], str):
+            wrapped = data[0].strip()
+            if wrapped.startswith("[") or wrapped.startswith("{"):
+                data = wrapped
+
         if isinstance(data, str):
             try:
                 data = json.loads(data)
