@@ -12,6 +12,8 @@ const DEPTH_FEET = [1.14,.89,.777,.704,.651,.616,.59];
 const DEPTH_HEIGHT = [1.18,.832,.574,.436,.334,.258,.19];
 const DEPTH_BLUR = [0,0,1.5,4,8,12,17];
 const DEPTH_OPACITY = [1,1,1,1,.86,.5,0];
+const wrap = (value:number, length:number) => ((value % length) + length) % length;
+const sampleDepth = (values:number[], depth:number) => { const point=Math.max(0,Math.min(6,depth+1)); const lo=Math.floor(point); const hi=Math.min(6,lo+1); return values[lo]+(values[hi]-values[lo])*(point-lo); };
 
 const money = (value: string | number) => new Intl.NumberFormat("en-KE",{style:"currency",currency:"KES",maximumFractionDigits:0}).format(Number(value)||0);
 const photo = (p: ProductListItem) => { const value = p.image_url || p.image || p.images?.[0]?.image || ""; return value && !/^https?:/.test(value) ? mediaUrl(value) : value; };
@@ -23,6 +25,7 @@ export default function RunwayPage() {
   const [campaigns,setCampaigns] = useState<Campaign[]>([]);
   const [loading,setLoading] = useState(true);
   const [active,setActive] = useState(0);
+  const [dragOffset,setDragOffset] = useState(0);
   const [tab,setTab] = useState<Tab>("lookbook");
   const [playing,setPlaying] = useState(true);
   const [detail,setDetail] = useState<ProductDetail|null>(null);
@@ -33,6 +36,8 @@ export default function RunwayPage() {
   const [outerIndex,setOuterIndex] = useState(0);
   const stageRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{x:number;start:number;pointer:number}|null>(null);
+  const wheelTargetRef = useRef(0);
+  const wheelTimerRef = useRef<number | null>(null);
   const {addItem,openDrawer,itemCount} = useCart();
 
   useEffect(()=>{
@@ -71,7 +76,7 @@ export default function RunwayPage() {
 
   const move = useCallback((direction:number)=>{
     if(!looks.length)return;
-    setActive(current=>(current+direction+looks.length)%looks.length);
+    setActive(current=>wrap(current+direction,looks.length));
   },[looks.length]);
 
   useEffect(()=>{
@@ -126,14 +131,32 @@ export default function RunwayPage() {
   };
 
   const onPointerDown=(e:React.PointerEvent<HTMLDivElement>)=>{
+    if(e.pointerType==="mouse" && e.button!==0)return;
     dragRef.current={x:e.clientX,start:active,pointer:e.pointerId};
     e.currentTarget.setPointerCapture(e.pointerId);
   };
+  const onPointerMove=(e:React.PointerEvent<HTMLDivElement>)=>{
+    const d=dragRef.current;if(!d || d.pointer!==e.pointerId)return;
+    const unit=Math.max(150,(stageRef.current?.clientWidth||750)*.2);
+    setDragOffset((e.clientX-d.x)/unit);
+  };
   const onPointerUp=(e:React.PointerEvent<HTMLDivElement>)=>{
-    const d=dragRef.current;if(!d)return;
+    const d=dragRef.current;if(!d || d.pointer!==e.pointerId)return;
+    const unit=Math.max(150,(stageRef.current?.clientWidth||750)*.2);
     const delta=e.clientX-d.x;
-    if(Math.abs(delta)>35)move(delta<0?1:-1);
+    if(Math.abs(delta)>6)setActive(wrap(Math.round(d.start+delta/unit),Math.max(looks.length,1)));
+    setDragOffset(0);
     dragRef.current=null;
+  };
+  const onWheel=(e:React.WheelEvent<HTMLDivElement>)=>{
+    e.preventDefault();
+    const delta=Math.max(-120,Math.min(120,e.deltaY+e.deltaX))/420;
+    wheelTargetRef.current=wrap((wheelTimerRef.current===null?active:wheelTargetRef.current)+delta,Math.max(looks.length,1));
+    if(wheelTimerRef.current!==null)window.clearTimeout(wheelTimerRef.current);
+    wheelTimerRef.current=window.setTimeout(()=>{
+      setActive(wrap(Math.round(wheelTargetRef.current),Math.max(looks.length,1)));
+      wheelTimerRef.current=null;
+    },150);
   };
 
   return <main className="min-h-screen bg-white text-[#171715]">
@@ -147,7 +170,7 @@ export default function RunwayPage() {
       </nav>
 
       {tab==="lookbook" && <section id="lookbook" className="grid min-h-[680px] grid-cols-1 lg:min-h-[calc(100svh-150px)] lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="relative min-h-[570px] overflow-hidden bg-[linear-gradient(115deg,#eef2f4,#e4eaf0_48%,#f7f7f4)] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-black" ref={stageRef} tabIndex={0} role="region" aria-label="Runway lookbook. Drag, scroll or use arrow keys to change looks." onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={()=>{dragRef.current=null;}} onWheel={(e)=>{e.preventDefault();move(e.deltaY+e.deltaX>0?1:-1);}} onKeyDown={(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();move(-1);}}}>
+        <div className="relative min-h-[570px] overflow-hidden bg-[linear-gradient(115deg,#eef2f4,#e4eaf0_48%,#f7f7f4)] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-black" ref={stageRef} tabIndex={0} role="region" aria-label="Runway lookbook. Drag, scroll or use arrow keys to change looks." onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={()=>{dragRef.current=null;setDragOffset(0);}} onWheel={onWheel} onKeyDown={(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();move(-1);}}}>
           <div className="pointer-events-none absolute left-6 top-7 z-20 max-w-[320px] sm:left-10 sm:top-10">
             <p className="text-[9px] uppercase tracking-[.24em] text-[#777e84]">New season · LarkTribe</p>
             <h2 className="mt-3 font-serif text-3xl leading-tight sm:text-5xl">A study in<br/>modern dressing.</h2>
@@ -156,20 +179,19 @@ export default function RunwayPage() {
           <div className="absolute inset-x-0 bottom-0 top-[145px] flex items-end justify-center sm:top-[120px]">
             {lookPhotos.map((src,i)=>{
               if(!src)return null;
-              const distance=(i-active+6)%6;
-              const depth=distance===5?-1:distance;
-              const stop=depth+1;
+              const distance=wrap(i-(active+dragOffset),6);
+              const depth=distance>5?distance-6:distance;
               const style:React.CSSProperties={
-                left:String(DEPTH_X[stop]*100)+"%",
-                bottom:String((1-DEPTH_FEET[stop])*100)+"%",
-                height:String(DEPTH_HEIGHT[stop]*100)+"%",
+                left:String(sampleDepth(DEPTH_X,depth)*100)+"%",
+                bottom:String((1-sampleDepth(DEPTH_FEET,depth))*100)+"%",
+                height:String(sampleDepth(DEPTH_HEIGHT,depth)*100)+"%",
                 width:"auto",
                 aspectRatio:"3/4",
                 maxWidth:"31%",
                 transform:"translateX(-50%)",
-                opacity:DEPTH_OPACITY[stop],
-                filter:DEPTH_BLUR[stop]?"blur("+DEPTH_BLUR[stop]+"px)":"none",
-                zIndex:100-depth*10,
+                opacity:sampleDepth(DEPTH_OPACITY,depth),
+                filter:sampleDepth(DEPTH_BLUR,depth)>.05?"blur("+sampleDepth(DEPTH_BLUR,depth)+"px)":"none",
+                zIndex:100-Math.round(depth*10),
                 transition:"left 900ms cubic-bezier(.16,1,.3,1),bottom 900ms cubic-bezier(.16,1,.3,1),height 900ms cubic-bezier(.16,1,.3,1),opacity 700ms,filter 700ms"
               };
               return <button key={i} onClick={()=>setActive(i%Math.max(looks.length,1))} aria-label={"View "+lookNames[i]} className="absolute bottom-0 overflow-hidden bg-white/35 shadow-[0_18px_45px_rgba(28,33,38,.12)]" style={style}>
