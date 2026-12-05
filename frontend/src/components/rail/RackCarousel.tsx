@@ -180,7 +180,7 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
       const centred = Math.round(target.current);
       const activeIndex = ((centred % nRef.current) + nRef.current) % nRef.current;
       const product = turnIndex === activeIndex ? list[activeIndex] : null;
-      if (product?.images?.some((image) => image.view === "back")) {
+      if (product && ringViews(product, ringColor[product.id] || product.colors?.[0] || "").back) {
         const startX = e.clientX;
         const startBack = Boolean(ringBack[product.id]);
         let didTurn = false;
@@ -440,6 +440,7 @@ function ringViews(product: ProductListItem, color: string) {
   const group = exact.length ? exact : general.length ? general : images;
   const front = group.find((image) => image.view === "front" && image.is_primary)
     || group.find((image) => image.view === "front")
+    || (exact.length ? general.find((image) => image.view === "front") : undefined)
     || group.find((image) => image.is_primary);
   const back = group.find((image) => image.view === "back")
     || (exact.length ? general.find((image) => image.view === "back") : undefined);
