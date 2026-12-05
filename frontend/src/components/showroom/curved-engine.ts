@@ -86,7 +86,7 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
     const angle = (slot / Math.max(count, 1)) * TAU + offset;
     frames.push(makeFrame(scene, angle, isOuter ? OUTER - .08 : INNER + .08, isOuter, entry.item, entry.wi, entry.bi));
   });
-  const total = frames.length; let done = 0; cb.onProgress(0, Math.max(1, total));
+  const total = frames.length; const initialLoadTotal = Math.min(12, total); let done = 0; cb.onProgress(0, Math.max(1, initialLoadTotal));
 
   let angle = -.30, targetAngle = angle, yaw = Math.PI / 2 - .30, targetYaw = yaw;
   let pitch = -.12, radius = WALK, targetRadius = WALK, cameraY = 1.92, targetY = cameraY;
@@ -110,7 +110,7 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
       object.traverse(n => { const m = n as THREE.Mesh; if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; } });
       rec.group.add(object); rec.model = object; rec.state = "ready";
     } catch { rec.state = "failed"; rec.group.visible = false; }
-    finally { done++; cb.onProgress(done, Math.max(1, total)); }
+    finally { done++; cb.onProgress(Math.min(done, initialLoadTotal), Math.max(1, initialLoadTotal)); }
   };
   let loading = 0;
   const pump = () => {
@@ -134,7 +134,7 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
     const dest = rec.angle + offset;
     const delta = Math.atan2(Math.sin(dest - angle), Math.cos(dest - angle));
     targetAngle = angle + delta;
-    targetYaw = rec.angle + (rec.inward ? Math.PI / 2 : -Math.PI / 2);
+    targetYaw = rec.angle + (rec.inward ? Math.PI : 0);
     targetRadius = rec.inward ? 16.46 : 13.74;
     targetY = 1.43; pitch = 0;
     cb.onSelect(rec.item.id);
