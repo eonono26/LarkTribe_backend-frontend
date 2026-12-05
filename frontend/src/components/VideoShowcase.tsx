@@ -12,7 +12,7 @@ function VideoTile({ item }: { item: ShowcaseVideoItem }) {
   const [failed, setFailed] = useState(false);
 
   const href = item.resolved_link || item.link_url || (item.product_slug ? `/product/${item.product_slug}` : null);
-  const isExternal = Boolean(href && /^https?:\\/\\//i.test(href));
+  const isExternal = Boolean(href && /^https?:\/\//i.test(href));
 
   async function togglePlayback() {
     const video = videoRef.current;
