@@ -33,6 +33,7 @@ export default function RunwayPage() {
   const [busy,setBusy] = useState(false);
   const [notice,setNotice] = useState("");
   const [bundleQueue,setBundleQueue] = useState<ProductListItem[]>([]);
+  const [hotPiece,setHotPiece] = useState<number | null>(null);
   const [outerIndex,setOuterIndex] = useState(0);
   const [outerHover,setOuterHover] = useState(false);
   const outerDragRef = useRef<{x:number;y:number}|null>(null);
@@ -228,22 +229,56 @@ export default function RunwayPage() {
       {tab==="try" && <section id="try-the-look" className="py-8 sm:py-12">
         <div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><p className="text-[9px] uppercase tracking-[.22em] text-stone-500">Runway / 02</p><h2 className="mt-2 font-serif text-4xl sm:text-5xl">Try the Look.</h2><p className="mt-2 text-xs text-stone-500">Six curated looks. Tap a numbered piece to explore it.</p></div><div className="flex items-center gap-2"><button onClick={()=>move(-1)} className="h-10 w-10 border border-black/20">←</button><span className="px-2 text-xs tabular-nums">{String(active+1).padStart(2,"0")} / {String(looks.length||6).padStart(2,"0")}</span><button onClick={()=>move(1)} className="h-10 w-10 border border-black/20">→</button></div></div>
         <div className="grid min-h-[590px] border border-[#e8e5df] lg:grid-cols-[minmax(0,1fr)_390px]">
-          <div className="relative flex min-h-[480px] items-center justify-center overflow-hidden bg-[#f0f2f2] p-5 sm:p-10">
-            <div className="absolute left-6 top-6 z-10 text-[9px] uppercase tracking-[.2em] text-stone-500">Look {String(active+1).padStart(2,"0")} · Tap a pin to shop</div>
-            {lookPhotos[active] && <img src={lookPhotos[active]} alt={lookNames[active]} className="h-[440px] max-h-[70vh] w-auto max-w-[72%] object-contain" loading="eager" decoding="async"/>}
-            {activeLook.map((p,i)=>{
-              const pins=[{left:"58%",top:"28%"},{left:"43%",top:"51%"},{left:"56%",top:"74%"}];
-              return <button key={p.id} onClick={()=>openProduct(p)} aria-label={"Shop piece "+(i+1)+": "+p.name} className="absolute z-20 grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-black/20 bg-white/90 text-xs shadow-lg backdrop-blur-sm transition hover:scale-110" style={pins[i]||pins[0]}>{i+1}</button>;
-            })}
-            <div className="absolute bottom-5 left-5 right-5 z-10 flex items-center justify-between">
-              <span className="text-[9px] uppercase tracking-[.16em] text-stone-500">LarkTribe · Runway</span>
-              <div className="flex gap-2"><button onClick={()=>move(-1)} aria-label="Previous look" className="grid h-10 w-10 place-items-center border border-black/20 bg-white/90">←</button><button onClick={()=>move(1)} aria-label="Next look" className="grid h-10 w-10 place-items-center border border-black/20 bg-white/90">→</button></div>
+          <div className="relative min-h-[480px] overflow-hidden bg-[#f0f2f2] sm:min-h-[590px]" role="region" aria-roledescription="carousel" aria-label="Shoppable runway. Select a look or use the arrows." tabIndex={0} onKeyDown={(e)=>{if(e.key==="ArrowRight"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"){e.preventDefault();move(-1);}}}>
+            <div className="absolute inset-0 hidden md:block">
+              {Array.from({length:12},(_,a)=>{
+                const step=Math.PI/6;
+                let phi=((a-active)*step)%(Math.PI*2);
+                if(phi<=-Math.PI)phi+=Math.PI*2;
+                if(phi>Math.PI)phi-=Math.PI*2;
+                const depth=62*(1-Math.cos(phi));
+                const perspective=165/(165+depth);
+                const slots=Math.abs(phi)/step;
+                const scale=perspective*(1+.08*Math.max(0,Math.min(1,1-slots)));
+                const x=50+62*Math.sin(phi)*perspective;
+                const feet=36+(94-36)*perspective;
+                const blur=slots<=1?1.8*slots:Math.min(1.8+(slots-1)*2,6.5);
+                const opacity=Math.max(0,Math.min(1,(Math.cos(phi)+.55)/.3));
+                const style:React.CSSProperties={left:x+"%",bottom:(100-feet)+"%",height:(88*scale)+"%",width:"auto",aspectRatio:"9/16",maxWidth:"34%",transform:"translateX(-50%)",opacity,filter:blur>.05?"blur("+blur+"px)":"none",zIndex:Math.round(scale*1000),transition:"left .8s cubic-bezier(.16,1,.3,1),bottom .8s cubic-bezier(.16,1,.3,1),height .8s cubic-bezier(.16,1,.3,1),opacity .6s,filter .6s"};
+                const lookIndex=a%6;
+                return lookPhotos[lookIndex] ? <button key={a} onClick={()=>setActive(lookIndex)} aria-label={"View "+lookNames[lookIndex]} className="absolute bottom-0 overflow-hidden bg-white shadow-[0_18px_45px_rgba(28,33,38,.14)]" style={style}>
+                  <img src={lookPhotos[lookIndex]} alt={lookNames[lookIndex]} loading="lazy" decoding="async" className="h-full w-full object-cover"/>
+                </button> : null;
+              })}
             </div>
+            <div className="absolute inset-0 md:hidden">
+              {[-1,0,1].map((offset)=>{
+                const index=wrap(active+offset,6);
+                const x=offset===-1?5:offset===0?30:72;
+                const scale=offset===0?1:.76;
+                return lookPhotos[index] ? <button key={offset} onClick={()=>setActive(index)} aria-label={"View "+lookNames[index]} className="absolute bottom-10 overflow-hidden bg-white shadow-lg" style={{left:x+"%",height:(76*scale)+"%",width:"auto",aspectRatio:"9/16",transform:"translateX(-50%)",zIndex:offset===0?3:1,opacity:offset===0?1:.78}}>
+                  <img src={lookPhotos[index]} alt={lookNames[index]} className="h-full w-full object-cover"/>
+                </button> : null;
+              })}
+            </div>
+            <div className="absolute left-5 top-5 z-30 text-[9px] uppercase tracking-[.2em] text-stone-500">Look {String(active+1).padStart(2,"0")}</div>
+            <div className="absolute bottom-5 left-5 right-5 z-30 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <button onClick={()=>move(-1)} aria-label="Previous look" className="grid h-10 w-10 place-items-center border border-black/20 bg-white/90">←</button>
+                <button onClick={()=>setPlaying(v=>!v)} aria-label={playing?"Pause runway":"Play runway"} className="grid h-10 w-10 place-items-center border border-black/20 bg-white/90 text-xs">{playing?"Ⅱ":"▶"}</button>
+                <button onClick={()=>move(1)} aria-label="Next look" className="grid h-10 w-10 place-items-center border border-black/20 bg-white/90">→</button>
+              </div>
+              <span className="text-[9px] uppercase tracking-[.16em] text-stone-500">{String(active+1).padStart(2,"0")} / 06</span>
+            </div>
+            {activeLook.map((p,i)=>{
+              const pins=[{left:"50%",top:"30%"},{left:"50%",top:"54%"},{left:"50%",top:"78%"}];
+              return <button key={p.id} onClick={()=>{setHotPiece(i);document.getElementById("look-row-"+i)?.scrollIntoView({behavior:"smooth",block:"nearest"});}} aria-label={"Shop "+p.name} className={`absolute z-20 grid h-9 w-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/80 bg-white/90 text-[11px] shadow-lg backdrop-blur-sm transition hover:scale-110 ${hotPiece===i?"bg-[#151413] text-white":"text-[#151413]"}`} style={pins[i]||pins[0]}>{i+1}</button>;
+            })}
           </div>
           <aside className="flex flex-col bg-white">
             <div className="flex items-center justify-between border-b border-[#e8e5df] px-6 py-5"><h3 className="font-serif text-xl">In this look</h3><span className="text-[9px] uppercase tracking-[.15em] text-stone-500">{activeLook.length} pieces</span></div>
             <div className="flex-1 divide-y divide-[#eeeae4]">
-              {activeLook.map((p,i)=><div key={p.id} className="grid grid-cols-[82px_1fr_34px] items-center gap-3 px-5 py-4">
+              {activeLook.map((p,i)=><div id={"look-row-"+i} key={p.id} onMouseEnter={()=>setHotPiece(i)} className={`grid grid-cols-[82px_1fr_34px] items-center gap-3 px-5 py-4 transition-colors ${hotPiece===i?"bg-[#f5f5f3]":""}`}>
                 <button onClick={()=>openProduct(p)} className="grid h-[96px] place-items-center bg-[#f6f5f2] p-2"><img src={photo(p)} alt={p.name} className="max-h-full object-contain"/></button>
                 <div><p className="text-[8px] uppercase tracking-[.15em] text-stone-500">Piece 0{i+1}</p><p className="mt-1 text-[10px] uppercase tracking-[.08em]">{p.name}</p><p className="mt-2 text-xs">{money(p.price)}</p><button onClick={()=>openProduct(p)} className="mt-2 text-[8px] uppercase tracking-[.15em] underline">Choose size & add</button></div>
                 <button onClick={()=>openProduct(p)} aria-label={`Add ${p.name}`} className="grid h-8 w-8 place-items-center border border-black/20 text-lg">+</button>
