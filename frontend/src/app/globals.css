@@ -578,8 +578,6 @@ h1, h2, h3, h4, h5, h6, .font-display {
 .rack-ring-view-switch button.on { background:var(--color-ink); color:#fff; }
 .rack-ring-view-switch button:disabled { opacity:.3; cursor:not-allowed; }
 .rack-ring-garment { touch-action:pan-y; cursor:ew-resize; }
-.rack-ring-turn, .rack-ring-turn-hint { font-size:.68rem; letter-spacing:.13em; text-transform:uppercase; color:var(--color-stone); }
-.rack-ring-turn { border-bottom:1px solid currentColor; padding-bottom:2px; color:var(--color-ink); }
 .rack-floor { position:absolute; left:10%; right:10%; bottom:18px; height:26px; background:radial-gradient(ellipse at center, rgba(0,0,0,.16), transparent 70%); pointer-events:none; }
 .rack-meta { display:flex; align-items:center; justify-content:center; gap:1.25rem; padding:1.25rem 0 0; }
 .rack-arrow { width:42px; height:42px; border:1px solid rgba(0,0,0,.2); border-radius:50%; display:grid; place-items:center; transition:background .2s,color .2s; }
