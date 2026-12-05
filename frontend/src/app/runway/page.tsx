@@ -41,6 +41,7 @@ export default function RunwayPage() {
   const [outerHover,setOuterHover] = useState(false);
   const [outerPreviousIndex,setOuterPreviousIndex] = useState<number|null>(null);
   const outerTransitionTimerRef = useRef<number|null>(null);
+  const outerHoldUntilRef = useRef(0);
   const outerDragRef = useRef<{x:number;y:number}|null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{x:number;start:number;pointer:number}|null>(null);
@@ -82,9 +83,10 @@ export default function RunwayPage() {
   const outerwear = useMemo(()=>{const matches=products.filter(p=>/coat|jacket|blazer|cardigan|outerwear|trench|hoodie/i.test(p.category_name+" "+p.name));return (matches.length?matches:products).slice(0,4);},[products]);
   const outerProduct = outerwear[outerIndex] || products[outerIndex] || null;
   const outerPreviousProduct = outerPreviousIndex===null ? null : outerwear[outerPreviousIndex] || null;
-  const changeOuter = useCallback((index:number)=>{
+  const changeOuter = useCallback((index:number,userInput=true)=>{
     const next=wrap(index,Math.max(outerwear.length,1));
     if(next===outerIndex)return;
+    if(userInput)outerHoldUntilRef.current=Date.now()+6000;
     setOuterPreviousIndex(outerIndex);
     setOuterIndex(next);
     if(outerTransitionTimerRef.current!==null)window.clearTimeout(outerTransitionTimerRef.current);
@@ -106,7 +108,7 @@ export default function RunwayPage() {
 
   useEffect(()=>{
     if(!playing || outerHover || tab!=="outerwear" || outerwear.length<2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-    const timer=window.setInterval(()=>changeOuter(outerIndex+1),3200);
+    const timer=window.setInterval(()=>{if(!document.hidden && Date.now()>=outerHoldUntilRef.current)changeOuter(outerIndex+1,false);},3200);
     return ()=>window.clearInterval(timer);
   },[playing,outerHover,tab,outerwear.length,changeOuter,outerIndex]);
 
@@ -307,7 +309,7 @@ export default function RunwayPage() {
         <div className="mt-5 flex flex-wrap justify-center gap-2">{looks.map((_,i)=><button key={i} onClick={()=>setActive(i)} aria-label={`Look ${i+1}`} className={`h-[3px] transition-all ${i===active?"w-12 bg-black":"w-5 bg-stone-300"}`}/>)}</div>
       </section>}
 
-      {tab==="outerwear" && <section id="outerwear" className="relative grid min-h-[calc(100svh-160px)] overflow-hidden bg-[#DEE4E8] text-[#18222D] lg:grid-cols-[minmax(260px,.85fr)_minmax(420px,1.2fr)_minmax(210px,.65fr)]" onMouseEnter={()=>setOuterHover(true)} onMouseLeave={()=>setOuterHover(false)}>
+      {tab==="outerwear" && <section id="outerwear" className="relative grid min-h-[calc(100svh-160px)] overflow-hidden bg-[#DEE4E8] text-[#18222D] lg:grid-cols-[minmax(260px,.85fr)_minmax(420px,1.2fr)_minmax(210px,.65fr)]">
         <div className="relative z-10 flex flex-col justify-center px-6 py-12 sm:px-10 lg:py-0">
           <div className="flex items-center justify-between"><p className="text-[9px] uppercase tracking-[.24em] text-[#56616A]">LarkTribe · Outerwear</p><button onClick={()=>setAboutOpen(true)} aria-label="About the outerwear studio" className="grid h-8 w-8 place-items-center rounded-full border border-[#18222D]/20 text-xs lg:hidden">i</button></div>
           <div className="mt-5 min-h-[132px] overflow-hidden">
@@ -325,7 +327,7 @@ export default function RunwayPage() {
           </div>
         </div>
 
-        <div className="relative z-10 flex flex-row gap-3 overflow-x-auto border-t border-[#18222D]/10 bg-[#F5F7F8]/70 p-4 lg:flex-col lg:justify-center lg:gap-5 lg:overflow-visible lg:border-l lg:border-t-0 lg:p-5">
+        <div onMouseEnter={()=>setOuterHover(true)} onMouseLeave={()=>setOuterHover(false)} onFocusCapture={()=>setOuterHover(true)} onBlurCapture={()=>setOuterHover(false)} className="relative z-10 flex flex-row gap-3 overflow-x-auto border-t border-[#18222D]/10 bg-[#F5F7F8]/70 p-4 lg:flex-col lg:justify-center lg:gap-5 lg:overflow-visible lg:border-l lg:border-t-0 lg:p-5">
           {outerwear.map((p,i)=>{
             if(i===outerIndex)return null;
             const slot=wrap(i-outerIndex,outerwear.length);
@@ -338,7 +340,7 @@ export default function RunwayPage() {
           })}
         </div>
 
-        <div className="z-20 flex flex-wrap items-center justify-between gap-3 border-t border-[#18222D]/10 bg-[#F5F7F8] px-4 py-3 sm:px-6 lg:col-span-3 lg:px-8">
+        <div onMouseEnter={()=>setOuterHover(true)} onMouseLeave={()=>setOuterHover(false)} onFocusCapture={()=>setOuterHover(true)} onBlurCapture={()=>setOuterHover(false)} className="z-20 flex flex-wrap items-center justify-between gap-3 border-t border-[#18222D]/10 bg-[#F5F7F8] px-4 py-3 sm:px-6 lg:col-span-3 lg:px-8">
           {outerProduct ? <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
             <img src={photo(outerProduct)} alt="" className="h-12 w-12 shrink-0 object-contain"/>
             <div className="min-w-0"><p className="truncate text-[10px] font-medium uppercase tracking-[.1em]">{outerProduct.name}</p><p className="mt-1 text-[10px] text-[#56616A]">{outerProduct.category_name} · {money(outerProduct.price)}</p></div>
