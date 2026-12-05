@@ -130,7 +130,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   },[managedLooks,products,useManagedRunway]);
   const runwayCount = Math.max(looks.length,1);
   const activeLook = looks[wrap(active,runwayCount)] || [];
-  const depthRailProducts = useManagedRunway ? managedLooks.flatMap((look)=>look.products||[]).filter((p,i,all)=>all.findIndex((candidate)=>candidate.id===p.id)===i).slice(0,12) : products.slice(0,12);
+  const depthRailProducts = useManagedRunway ? (activeLook.length ? Array.from({length:12},(_,i)=>activeLook[i%activeLook.length]) : []) : products.slice(0,12);
   const lookPhotos = useManagedRunway ? managedLooks.map((look)=>look.image_url) : Array.from({length:6},() => "");
   const lookNames = useManagedRunway ? managedLooks.map((look,i)=>look.title||("Look "+String(i+1).padStart(2,"0"))) : LOOK_NAMES;
   const activeLookImage = lookPhotos[wrap(active,Math.max(lookPhotos.length,1))] || "";
@@ -401,7 +401,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
       </section>}
 
       {!heroOnly && tab==="try" && <section id="try-the-look" className="py-8 sm:py-12">
-        <div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><p className="text-[9px] uppercase tracking-[.22em] text-stone-500">Runway / 02</p><h2 className="mt-2 font-serif text-4xl sm:text-5xl">Try the Look.</h2><p className="mt-2 text-xs text-stone-500">Six curated looks. Tap a numbered piece to explore it.</p></div><div className="flex items-center gap-2"><button onClick={()=>move(-1)} className="h-10 w-10 border border-black/20">←</button><span className="px-2 text-xs tabular-nums">{String(active+1).padStart(2,"0")} / {String(looks.length||6).padStart(2,"0")}</span><button onClick={()=>move(1)} className="h-10 w-10 border border-black/20">→</button></div></div>
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><p className="text-[9px] uppercase tracking-[.22em] text-stone-500">Runway / 02</p><h2 className="mt-2 font-serif text-4xl sm:text-5xl">Try the Look.</h2><p className="mt-2 text-xs text-stone-500">{looks.length} curated looks. Tap a numbered piece to explore it.</p></div><div className="flex items-center gap-2"><button onClick={()=>move(-1)} className="h-10 w-10 border border-black/20">←</button><span className="px-2 text-xs tabular-nums">{String(active+1).padStart(2,"0")} / {String(looks.length||6).padStart(2,"0")}</span><button onClick={()=>move(1)} className="h-10 w-10 border border-black/20">→</button></div></div>
         <div className="grid min-h-[590px] border border-[#e8e5df] lg:grid-cols-[minmax(0,1fr)_390px]">
           <div className="relative min-h-[480px] overflow-hidden bg-[#f0f2f2] sm:min-h-[590px]" onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>setRunwayHover(false)} role="region" aria-roledescription="carousel" aria-label="Shoppable runway. Select a look or use the arrows." tabIndex={0} onKeyDown={(e)=>{if(e.key==="ArrowRight"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"){e.preventDefault();move(-1);}}}>
             <div className="absolute inset-0 hidden md:block">
