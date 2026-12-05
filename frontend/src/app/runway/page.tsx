@@ -93,6 +93,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   const railRef = useRef<HTMLElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
   const cursorRef = useRef({x:0,y:0,cx:0,cy:0,visible:false,dragging:false,unit:1});
+  const cursorStartRef = useRef<()=>void>(()=>{});
   const outerStageRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{x:number;start:number;pointer:number}|null>(null);
   const wheelTargetRef = useRef(0);
@@ -113,14 +114,15 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
     let raf=0;
     const tick=()=>{
       const cursor=cursorRef.current;
+      if(!cursor.visible){if(ringRef.current)ringRef.current.style.opacity="0";raf=0;return;}
       cursor.unit=Math.min((stageRef.current?.clientWidth||1600)/1600,(stageRef.current?.clientHeight||900)/900)||1;
       cursor.cx+=(cursor.x-cursor.cx)*.32;cursor.cy+=(cursor.y-cursor.cy)*.32;
       const ring=ringRef.current;
-      if(ring){ring.style.opacity=cursor.visible?"1":"0";ring.style.width=cursor.dragging?(84*cursor.unit)+"px":(46*cursor.unit)+"px";ring.style.height=cursor.dragging?(34*cursor.unit)+"px":(46*cursor.unit)+"px";ring.style.margin=cursor.dragging?(-17*cursor.unit)+"px 0 0 "+(-42*cursor.unit)+"px":(-23*cursor.unit)+"px 0 0 "+(-23*cursor.unit)+"px";ring.style.transform="translate3d("+cursor.cx.toFixed(1)+"px,"+cursor.cy.toFixed(1)+"px,0)";}
+      if(ring){ring.style.opacity="1";ring.style.width=cursor.dragging?(84*cursor.unit)+"px":(46*cursor.unit)+"px";ring.style.height=cursor.dragging?(34*cursor.unit)+"px":(46*cursor.unit)+"px";ring.style.margin=cursor.dragging?(-17*cursor.unit)+"px 0 0 "+(-42*cursor.unit)+"px":(-23*cursor.unit)+"px 0 0 "+(-23*cursor.unit)+"px";ring.style.transform="translate3d("+cursor.cx.toFixed(1)+"px,"+cursor.cy.toFixed(1)+"px,0)";}
       raf=window.requestAnimationFrame(tick);
     };
-    raf=window.requestAnimationFrame(tick);
-    return ()=>window.cancelAnimationFrame(raf);
+    cursorStartRef.current=()=>{if(!raf)raf=window.requestAnimationFrame(tick);};
+    return ()=>{window.cancelAnimationFrame(raf);cursorStartRef.current=()=>{};};
   },[]);
 
   useEffect(()=>{
@@ -355,7 +357,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   return <main className={`${heroOnly ? "min-h-0" : "min-h-screen"} bg-white text-[#171715]`}>
     <div className="w-full">
       {tab==="lookbook" && <section id={heroOnly ? "home-runway" : "lookbook"} className="grid min-h-0 w-full overflow-hidden bg-white" style={{height:heroOnly?"calc(100svh - 88px)":"calc(100svh - 150px)",minHeight:520,gridTemplateColumns:stageSize.mobile?"minmax(0,1fr)":"minmax(0,1fr) min(23.25vw,41.333vh,372px)",gridTemplateRows:stageSize.mobile?"minmax(0,1fr) 190px":"minmax(0,1fr)"}}>
-        <div className="stage relative min-h-0 min-w-0 overflow-hidden outline-none" style={{background:"linear-gradient(transparent 60%,rgba(255,255,255,.72) 100%),linear-gradient(90deg,#f1f5fa 0%,#e7eff6 38%,#eef4f9 62%,#f6f9fc 100%)",touchAction:"pan-y",userSelect:"none",cursor:stageSize.mobile?"auto":"none"}} onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>{setRunwayHover(false);cursorRef.current.visible=false;cursorRef.current.dragging=false;}} onPointerEnter={e=>{if(e.pointerType==="mouse")cursorRef.current.visible=true;}} onPointerLeave={()=>{cursorRef.current.visible=false;cursorRef.current.dragging=false;}} ref={stageRef} tabIndex={0} role="region" aria-label="Runway. Drag, scroll or use arrow keys to change looks." onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={()=>{dragRef.current=null;}} onKeyDown={(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();move(-1);}}}>
+        <div className="stage relative min-h-0 min-w-0 overflow-hidden outline-none" style={{background:"linear-gradient(transparent 60%,rgba(255,255,255,.72) 100%),linear-gradient(90deg,#f1f5fa 0%,#e7eff6 38%,#eef4f9 62%,#f6f9fc 100%)",touchAction:"pan-y",userSelect:"none",cursor:stageSize.mobile?"auto":"none"}} onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>{setRunwayHover(false);cursorRef.current.visible=false;cursorRef.current.dragging=false;}} onPointerEnter={e=>{if(e.pointerType==="mouse"){cursorRef.current.visible=true;cursorStartRef.current();}}} onPointerLeave={()=>{cursorRef.current.visible=false;cursorRef.current.dragging=false;}} ref={stageRef} tabIndex={0} role="region" aria-label="Runway. Drag, scroll or use arrow keys to change looks." onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={()=>{dragRef.current=null;}} onKeyDown={(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();move(-1);}}}>
           <div className="absolute inset-0">
             {lookPhotos.slice(0,6).map((src,i)=>{
               if(!src)return null;
@@ -396,13 +398,13 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
               if(offset>track-cardSize)offset-=track;
               const saved=savedRail.includes(String(product.id));
               return <article key={product.id} className={"absolute left-0 top-0 flex flex-col overflow-hidden "+(i%2?"bg-white":"bg-[#f3f6fa]")} style={{width:stageSize.mobile?"160px":"100%",height:stageSize.mobile?"190px":cardSize+"px",padding:stageSize.mobile?"10px":(18*runwayUnit)+"px "+(24*runwayUnit)+"px",transform:stageSize.mobile?"translate3d("+offset.toFixed(2)+"px,0,0)":"translate3d(0,"+offset.toFixed(2)+"px,0)",willChange:"transform"}}>
-                <button type="button" onClick={()=>setSavedRail(items=>items.includes(String(product.id))?items.filter(id=>id!==String(product.id)):[...items,String(product.id)])} aria-label={saved?"Unsave "+product.name:"Save "+product.name} aria-pressed={saved} className="absolute z-10 text-xl leading-none" style={{left:stageSize.mobile?10:22*runwayUnit,top:stageSize.mobile?10:18*runwayUnit,width:stageSize.mobile?18:22*runwayUnit,height:stageSize.mobile?18:22*runwayUnit,color:saved?"#b98179":"#16191f"}}>{saved?"♥":"♡"}</button>
+                <button type="button" onClick={()=>setSavedRail(items=>items.includes(String(product.id))?items.filter(id=>id!==String(product.id)):[...items,String(product.id)])} aria-label={saved?"Unsave "+product.name:"Save "+product.name} aria-pressed={saved} className="absolute z-10 grid place-items-center" style={{left:stageSize.mobile?10:22*runwayUnit,top:stageSize.mobile?10:22*runwayUnit,width:stageSize.mobile?18:18*runwayUnit,height:stageSize.mobile?18:18*runwayUnit,color:saved?"#b98179":"#16191f"}}><svg viewBox="0 0 24 24" className="h-full w-full" aria-hidden="true"><path d="M12 20S3.5 15 3.5 9A4.6 4.6 0 0 1 12 6.6 4.6 4.6 0 0 1 20.5 9C20.5 15 12 20 12 20Z" fill={saved?"#d8a7a0":"none"} stroke="currentColor" strokeWidth="1.4"/></svg></button>
                 <button type="button" onClick={()=>openProduct(product)} aria-label={"View "+product.name} className="min-h-0 flex-1 pt-5">
                   <img src={photo(product)} alt={product.name} draggable={false} loading="lazy" className="h-full w-full object-contain"/>
                 </button>
                 <div className="relative mt-2 grid grid-cols-[1fr_26px] items-end gap-2">
-                  <div className="min-w-0"><p className="truncate text-[9.5px] uppercase tracking-[.12em] text-[#16191f]" style={{fontFamily:"Michroma,sans-serif"}}>{product.name}</p><p className="mt-1 text-[12.5px] tracking-[.03em] text-[#737b86]">{money(product.price)}</p></div>
-                  <button type="button" onClick={()=>openProduct(product)} aria-label={"Add "+product.name+" to bag"} className="relative h-[26px] w-[26px] transition-transform duration-200 hover:rotate-90"><span className="absolute left-1/2 top-1/2 h-px w-[15px] -translate-x-1/2 bg-[#16191f]"/><span className="absolute left-1/2 top-1/2 h-px w-[15px] -translate-x-1/2 rotate-90 bg-[#16191f]"/></button>
+                  <div className="min-w-0"><p className="truncate text-[9.5px] uppercase tracking-[.14em] text-[#16191f]" style={{fontFamily:"Michroma,sans-serif"}}>{product.name}</p><p className="mt-1 text-[12.5px] tracking-[.03em] text-[#737b86]">{money(product.price)}</p></div>
+                  <button type="button" onClick={()=>openProduct(product)} aria-label={"Add "+product.name+" to bag"} className="relative transition-transform duration-200 hover:rotate-90" style={{width:26*runwayUnit,height:26*runwayUnit}}><span className="absolute left-1/2 top-1/2 h-px w-[15px] -translate-x-1/2 bg-[#16191f]"/><span className="absolute left-1/2 top-1/2 h-px w-[15px] -translate-x-1/2 rotate-90 bg-[#16191f]"/></button>
                 </div>
               </article>;
             })}
