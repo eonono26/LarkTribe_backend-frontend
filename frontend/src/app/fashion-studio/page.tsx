@@ -442,10 +442,17 @@ export default function FashionStudioPage() {
                 builderProducts.map((product)=><div key={product.id} className="w-[148px] shrink-0 lg:w-auto lg:min-w-0"><ProductTile key={product.id} product={product} selected={selected.some((item)=>item.id===product.id)} onSelect={()=>toggleProduct(product)} onWardrobe={()=>addWardrobe(product)} saved={wardrobe.some((entry)=>entry.product_id===Number(product.id))} onDragState={(active,point)=>dragState(product,active,point)} onDrop={(dropped)=>{toggleProduct(dropped);setBuilderMobileTab("Style preview");}}/></div>)}
               {!collectionLoading && !builderProducts.length && <p className="col-span-2 py-12 text-center text-xs text-stone-500">No matching pieces.</p>}
             </div>
+            <nav aria-label="Outfit studio navigation" className="grid shrink-0 grid-cols-5 border-t border-black/10 bg-[#f5f4f0] px-2 py-3">
+              <button onClick={()=>{setBuilderMobileTab("Shop");setBuilderCategory("All");setBuilderVendor("All");setBuilderSearch("");window.scrollTo({top:0,behavior:"smooth"});}} className="text-[8px] uppercase tracking-[.1em]">Home</button>
+              <button onClick={()=>{setBuilderMobileTab("Shop");setBuilderCategory("All");setBuilderVendor("All");setBuilderSearch("");}} className="text-[8px] uppercase tracking-[.1em]">Explore</button>
+              <button onClick={()=>{const node=document.getElementById("saved-outfits");if(node instanceof HTMLDetailsElement)node.open=true;node?.scrollIntoView({behavior:"smooth",block:"start"});}} className="text-[8px] uppercase tracking-[.1em]">Outfits</button>
+              <button onClick={()=>{const node=document.getElementById("saved-wardrobe");if(node instanceof HTMLDetailsElement)node.open=true;node?.scrollIntoView({behavior:"smooth",block:"start"});}} className="text-[8px] uppercase tracking-[.1em]">Saved</button>
+              <button onClick={()=>{setProfileName(window.localStorage.getItem("larktribe-studio-profile-name")||"");setProfileStyle(window.localStorage.getItem("larktribe-studio-profile-style")||"Minimal");setProfileOpen(true);}} className="text-[8px] uppercase tracking-[.1em]">Profile</button>
+            </nav>
           </div>
 
           <div className={`order-1 relative flex min-h-0 flex-col items-center justify-center overflow-hidden px-4 py-5 transition lg:order-2 ${builderMobileTab==="Your look"?"hidden lg:flex":""} ${dropActive?"bg-[#e4e2dc] ring-2 ring-inset ring-[#292927]":"bg-[#efeeea]"}`} data-outfit-dropzone onDragOver={(e)=>e.preventDefault()} onDrop={(e)=>{e.preventDefault();const id=e.dataTransfer.getData("text/plain");const product=collectionProducts.find((item)=>String(item.id)===id);if(product){toggleProduct(product);setBuilderMobileTab("Style preview");}}}>
-            <div className="absolute left-5 right-5 top-5 z-30 flex items-center justify-between gap-2"><span className="text-[9px] uppercase tracking-[.18em] text-[#72726c]">{draggingPiece?"Release to style":"Your fitting"}</span><div className="flex gap-1"><button onClick={shuffleOutfit} aria-label="Shuffle outfit" className="grid h-9 w-9 place-items-center bg-white/80 text-sm">⤨</button><button onClick={()=>setBuilderZoom(value=>Math.max(1,value-.1))} aria-label="Zoom out" className="grid h-9 w-9 place-items-center bg-white/80">−</button><button onClick={()=>setBuilderZoom(value=>Math.min(1.8,value+.1))} aria-label="Zoom in" className="grid h-9 w-9 place-items-center bg-white/80">+</button><button onClick={downloadLook} aria-label="Download look" className="grid h-9 w-9 place-items-center bg-white/80">↓</button></div></div>
+            <div className="absolute left-5 right-5 top-5 z-30 flex items-center justify-between gap-2"><span className="text-[9px] uppercase tracking-[.18em] text-[#72726c]">{draggingPiece?"Release to style":"Your fitting"}</span><div className="flex gap-1"><button onClick={()=>{setSelected(initialOutfitRef.current);setTryOnPhotos({});}} aria-label="Reset outfit" className="grid h-9 w-9 place-items-center bg-white/80 text-sm">↺</button><button onClick={shuffleOutfit} aria-label="Shuffle outfit" className="grid h-9 w-9 place-items-center bg-white/80 text-sm">⤨</button><button onClick={()=>setBuilderZoom(value=>Math.max(1,value-.1))} aria-label="Zoom out" className="grid h-9 w-9 place-items-center bg-white/80">−</button><button onClick={()=>setBuilderZoom(value=>Math.min(1.8,value+.1))} aria-label="Zoom in" className="grid h-9 w-9 place-items-center bg-white/80">+</button><button onClick={downloadLook} aria-label="Download look" className="grid h-9 w-9 place-items-center bg-white/80">↓</button></div></div>
             <div className={`relative flex ${builderMobileTab==="Style preview"?"h-[62svh]":"h-[42svh]"} w-full max-w-[390px] items-end justify-center transition-transform duration-300 lg:h-[470px]`} style={{transform:`scale(${builderZoom})`}}>
               <svg viewBox="0 0 260 620" className="absolute inset-0 h-full w-full" aria-hidden="true">
                 <defs><linearGradient id="lt-mannequin" x1="0" x2="1"><stop offset="0" stopColor="#d5d2cb"/><stop offset=".5" stopColor="#faf9f6"/><stop offset="1" stopColor="#d5d2cb"/></linearGradient></defs>
@@ -466,6 +473,12 @@ export default function FashionStudioPage() {
                 </div>;
               })}
               {draggingPiece && <div className="pointer-events-none absolute bottom-2 left-1/2 z-20 -translate-x-1/2 border border-black/15 bg-white/85 px-3 py-2 text-[9px] uppercase tracking-[.12em] shadow-sm">{dropActive?"Drop to add":"Move onto the model"}</div>}
+            </div>
+            <div aria-label="Current look garment rail" className="absolute right-2 top-1/2 z-30 hidden -translate-y-1/2 flex-col gap-2 sm:flex lg:right-5">
+              {selected.map((product)=> <button key={product.id} onClick={()=>toggleProduct(product)} aria-label={"Remove "+product.name+" from current look"} className="group relative grid h-14 w-12 place-items-center border border-black/10 bg-white/85 p-1 shadow-sm transition hover:border-black">
+                <img src={product.image_url||product.image||""} alt="" className="h-full w-full object-contain"/>
+                <span className="absolute -right-1 -top-1 grid h-4 w-4 place-items-center rounded-full bg-[#292927] text-[9px] text-white opacity-0 group-hover:opacity-100">×</span>
+              </button>)}
             </div>
           </div>
 
@@ -596,7 +609,7 @@ export default function FashionStudioPage() {
             </div>
           </details>
 
-          <details className="group border-b border-black/10 py-4">
+          <details id="saved-wardrobe" className="group border-b border-black/10 py-4">
             <summary className="flex cursor-pointer list-none items-center justify-between font-editorial text-2xl">Your wardrobe <span className="text-lg transition group-open:rotate-45">＋</span></summary>
             <div className="pt-6">
               {(localFavoriteProducts.length>0 || (loggedIn && wardrobe.length>0)) ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-5">
