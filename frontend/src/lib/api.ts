@@ -2,7 +2,14 @@ import type { BodyProfile, Cart, Category, Department, Paginated, ProductDetail,
 import { getToken } from "./auth";
 import axios from "axios";
 
-export type RunwayCollection = {\n  id: number; category: "babies" | "kids" | "women" | "men"; title: string; slug: string; subtitle: string;\n  description: string; cover_image_url: string; sort_order: number;\n  looks: { id: number; title: string; image_url: string; alt_text: string; sort_order: number;\n    products: ProductListItem[]; pin_positions: { product_id: number; x: number; y: number }[] }[];\n};\n\nexport type PaymentSnapshot = {
+export type RunwayCollection = {
+  id: number; category: "babies" | "kids" | "women" | "men"; title: string; slug: string; subtitle: string;
+  description: string; cover_image_url: string; sort_order: number;
+  looks: { id: number; title: string; image_url: string; alt_text: string; sort_order: number;
+    products: ProductListItem[]; pin_positions: { product_id: number; x: number; y: number }[] }[];
+};
+
+export type PaymentSnapshot = {
   order_status: string;
   payment_status: "none" | "pending" | "paid" | "failed" | "cancelled" | "expired" | "review";
   message: string;
