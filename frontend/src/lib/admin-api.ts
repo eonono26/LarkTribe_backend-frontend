@@ -115,7 +115,7 @@ export const adminApi = {
   departments: { ...crud<T.Department>(`${AP}/departments`), ...withMedia(`${AP}/departments`) },
   categories: { ...crud<T.Category>(`${AP}/categories`), ...withMedia(`${AP}/categories`) },
   brands: { ...crud<T.Brand>(`${AP}/brands`), ...withMedia(`${AP}/brands`) },
-  ageGroups: { ...crud<T.AgeGroup>(`${AP}/age-groups`), ...withMedia(`${AP}/age-groups`) },
+  ageGroups: { ...crud<T.AgeGroup>(`${AP}/age-groups`), ...withMedia(`${AP}/age-groups`) },\n  runway: {\n    collections: crud<Record<string, any>>("/fashion-studio/admin/runway/collections"),\n    looks: crud<Record<string, any>>("/fashion-studio/admin/runway/looks"),\n  },
 
   orders: {
     list: (p?: Params) => call<T.Page<T.AdminOrder>>(`${AP}/orders/${qs(p)}`),
