@@ -101,7 +101,7 @@ export default function VideoShowcase({ videos }: { videos: ShowcaseVideoItem[] 
 
   return (
     <section aria-label="LarkTribe campaign films" className="w-full">
-      <div className="-mx-page-x flex snap-x snap-mandatory gap-2 overflow-x-auto px-page-x pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-2 sm:overflow-visible sm:px-0 sm:pb-0">
+      <div className="flex snap-x snap-mandatory gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:grid sm:grid-cols-3 sm:gap-2 sm:overflow-visible sm:pb-0">
         {items.map((item) => <VideoTile key={item.id} item={item} />)}
       </div>
     </section>
