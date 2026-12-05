@@ -67,7 +67,7 @@ export default function RunwayPage() {
   const [aboutOpen,setAboutOpen] = useState(false);
   const [outerIndex,setOuterIndex] = useState(0);
   const [outerHover,setOuterHover] = useState(false);
-  const [,setOuterPreviousIndex] = useState<number|null>(null);
+  const [outerPreviousIndex,setOuterPreviousIndex] = useState<number|null>(null);
   const outerTransitionTimerRef = useRef<number|null>(null);
   const outerHoldUntilRef = useRef(0);
   const outerDragRef = useRef<{x:number;y:number}|null>(null);
@@ -105,6 +105,7 @@ export default function RunwayPage() {
   const lookNames = LOOK_NAMES;
   const outerwear = useMemo(()=>products.filter(p=>/coat|jacket|blazer|cardigan|outerwear|trench|hoodie/i.test(p.category_name+" "+p.name)).slice(0,4),[products]);
   const outerProduct = outerwear[outerIndex] || null;
+  const outerPreviousProduct = outerPreviousIndex===null ? null : outerwear[outerPreviousIndex] || null;
   const changeOuter = useCallback((index:number,userInput=true)=>{
     const next=wrap(index,Math.max(outerwear.length,1));
     if(next===outerIndex)return;
@@ -380,9 +381,10 @@ export default function RunwayPage() {
       {tab==="outerwear" && <section id="outerwear" className="relative grid min-h-[calc(100svh-160px)] overflow-hidden bg-[#DEE4E8] text-[#18222D] lg:grid-cols-[minmax(260px,.85fr)_minmax(420px,1.2fr)_minmax(210px,.65fr)]">
         <div className="relative z-10 flex flex-col justify-center px-6 py-12 sm:px-10 lg:py-0">
           <div className="flex items-center justify-between"><p className="text-[9px] uppercase tracking-[.24em] text-[#56616A]">LarkTribe · Outerwear</p><button onClick={()=>setAboutOpen(true)} aria-label="About the outerwear studio" className="grid h-8 w-8 place-items-center rounded-full border border-[#18222D]/20 text-xs lg:hidden">i</button></div>
-          <div className="mt-5 min-h-[132px] overflow-hidden">
-            <h2 key={outerProduct?.id||"outerwear"} className="outerwear-title font-sans text-4xl font-normal leading-[1.04] tracking-[-.04em] sm:text-5xl">{outerProduct?.name||"The outerwear edit"}</h2>
-            {outerProduct && <p key={"price-"+outerProduct.id} className="outerwear-price mt-3 text-lg tracking-tight">{money(outerProduct.price)}</p>}
+          <div className="relative mt-5 min-h-[132px] overflow-hidden">
+            {outerPreviousProduct && <div aria-hidden="true" className="outerwear-title-out absolute inset-x-0 top-0"><h2 className="font-sans text-4xl font-normal leading-[1.04] tracking-[-.04em] sm:text-5xl">{outerPreviousProduct.name}</h2><p className="mt-3 text-lg tracking-tight">{money(outerPreviousProduct.price)}</p></div>}
+            <div key={outerProduct?.id||"outerwear"} className="outerwear-title-in"><h2 className="font-sans text-4xl font-normal leading-[1.04] tracking-[-.04em] sm:text-5xl">{outerProduct?.name||"The outerwear edit"}</h2>
+            {outerProduct && <p className="mt-3 text-lg tracking-tight">{money(outerProduct.price)}</p>}</div>
           </div>
           <button disabled={!outerProduct} onClick={()=>outerProduct&&openProduct(outerProduct)} onMouseEnter={()=>setOuterHover(true)} onMouseLeave={()=>setOuterHover(false)} className="mt-7 inline-flex h-11 w-fit items-center gap-4 border border-[#18222D] px-5 text-[10px] uppercase tracking-[.12em] transition hover:bg-[#18222D] hover:text-white disabled:opacity-40">Shop now <span aria-hidden>→</span></button>
         </div>
@@ -475,10 +477,11 @@ export default function RunwayPage() {
         78% { opacity:1; transform:translate(-18vw,12vh) scale(.9); }
         100% { opacity:0; transform:translate(-18vw,12vh) scale(1); }
       }
-      .outerwear-title { animation: outerwear-title-in .65s cubic-bezier(.22,.61,.36,1) both; }
-      .outerwear-price { animation: outerwear-title-in .7s cubic-bezier(.22,.61,.36,1) both; }
+      .outerwear-title-out { animation: outerwear-title-out .25s cubic-bezier(.55,0,.8,.3) .1s both; }
+      .outerwear-title-in { animation: outerwear-title-in .45s cubic-bezier(.22,.61,.36,1) .35s both; }
+      @keyframes outerwear-title-out { from { opacity:1; transform:translateY(0); } to { opacity:0; transform:translateY(-105%); } }
       @keyframes outerwear-title-in { from { opacity:0; transform:translateY(105%); } to { opacity:1; transform:translateY(0); } }
-      @media (prefers-reduced-motion: reduce) { .outerwear-flight,.outerwear-title,.outerwear-price { animation:none; } }
+      @media (prefers-reduced-motion: reduce) { .outerwear-flight,.outerwear-title-out,.outerwear-title-in { animation:none; } }
     `}</style>
   </main>;
 }
