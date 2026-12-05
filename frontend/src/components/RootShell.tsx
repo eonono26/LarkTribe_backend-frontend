@@ -44,7 +44,7 @@ export default function RootShell({
         <WishlistProvider>
           <TopBarOffset />
           <Header />
-          <main className={isStorefrontRoute ? "lt-customer-shell min-h-[60vh]" : "min-h-[60vh]"}>{children}</main>
+          <div className={isStorefrontRoute ? "lt-customer-shell min-h-[60vh]" : "min-h-[60vh]"}>{children}</div>
           <ComingSoonModal />
           <Footer />
           <CartDrawer />
