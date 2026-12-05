@@ -92,7 +92,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   const stageRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
-  const cursorRef = useRef({x:0,y:0,cx:0,cy:0,visible:false,dragging:false});
+  const cursorRef = useRef({x:0,y:0,cx:0,cy:0,visible:false,dragging:false,unit:1});
   const outerStageRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{x:number;start:number;pointer:number}|null>(null);
   const wheelTargetRef = useRef(0);
@@ -113,9 +113,10 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
     let raf=0;
     const tick=()=>{
       const cursor=cursorRef.current;
+      cursor.unit=Math.min((stageRef.current?.clientWidth||1600)/1600,(stageRef.current?.clientHeight||900)/900)||1;
       cursor.cx+=(cursor.x-cursor.cx)*.32;cursor.cy+=(cursor.y-cursor.cy)*.32;
       const ring=ringRef.current;
-      if(ring){ring.style.opacity=cursor.visible?"1":"0";ring.style.width=cursor.dragging?"84px":"46px";ring.style.height=cursor.dragging?"34px":"46px";ring.style.margin=cursor.dragging?"-17px 0 0 -42px":"-23px 0 0 -23px";ring.style.transform="translate3d("+cursor.cx.toFixed(1)+"px,"+cursor.cy.toFixed(1)+"px,0)";}
+      if(ring){ring.style.opacity=cursor.visible?"1":"0";ring.style.width=cursor.dragging?(84*cursor.unit)+"px":(46*cursor.unit)+"px";ring.style.height=cursor.dragging?(34*cursor.unit)+"px":(46*cursor.unit)+"px";ring.style.margin=cursor.dragging?(-17*cursor.unit)+"px 0 0 "+(-42*cursor.unit)+"px":(-23*cursor.unit)+"px 0 0 "+(-23*cursor.unit)+"px";ring.style.transform="translate3d("+cursor.cx.toFixed(1)+"px,"+cursor.cy.toFixed(1)+"px,0)";}
       raf=window.requestAnimationFrame(tick);
     };
     raf=window.requestAnimationFrame(tick);
@@ -349,7 +350,8 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
     }
     dragRef.current=null;
   };
-  const runwayUnit=Math.min(stageSize.width/1600,stageSize.height/900)||1;
+  const runwayUnit=stageSize.mobile?1:(Math.min(stageSize.width/1600,stageSize.height/900)||1);
+  const lookLine=stageSize.mobile?30:38*runwayUnit;
   return <main className={`${heroOnly ? "min-h-0" : "min-h-screen"} bg-white text-[#171715]`}>
     <div className="w-full">
       {tab==="lookbook" && <section id={heroOnly ? "home-runway" : "lookbook"} className="grid min-h-0 w-full overflow-hidden bg-white" style={{height:heroOnly?"calc(100svh - 88px)":"calc(100svh - 150px)",minHeight:520,gridTemplateColumns:stageSize.mobile?"minmax(0,1fr)":"minmax(0,1fr) min(23.25vw,41.333vh,372px)",gridTemplateRows:stageSize.mobile?"minmax(0,1fr) 190px":"minmax(0,1fr)"}}>
@@ -373,13 +375,13 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
               </button>;
             })}
           </div>
-          {activeCollection?.title && <h2 className="absolute z-10 max-w-[55%] truncate text-[clamp(12px,1.4vw,22px)] font-normal tracking-[.16em] text-[#16191f]" style={{left:46*runwayUnit,top:36*runwayUnit,fontFamily:"Michroma,sans-serif"}}>{activeCollection.title}</h2>}
-          <div className="absolute z-20" style={{left:46*runwayUnit,bottom:44*runwayUnit}}>
-            <div className="flex items-center gap-[.5em] tracking-[.14em]" style={{fontFamily:"Michroma,sans-serif",fontSize:stageSize.mobile?22:29*runwayUnit,lineHeight:38*runwayUnit+"px"}}><span>Look</span><span className="overflow-hidden" style={{height:38*runwayUnit}}><span className="block transition-none" style={{transform:"translate3d(0,"+(-wrap(position,6)*38*runwayUnit)+"px,0)"}}>{Array.from({length:7},(_,i)=><span key={i} className="block font-normal" style={{height:38*runwayUnit}}>{String((i%6)+1).padStart(2,"0")}</span>)}</span></span></div>
+          {activeCollection?.title && <h2 className="absolute z-10 max-w-[55%] truncate font-normal tracking-[.16em] text-[#16191f]" style={{left:stageSize.mobile?16:46*runwayUnit,top:stageSize.mobile?18:36*runwayUnit,fontSize:stageSize.mobile?17:22*runwayUnit,fontFamily:"Michroma,sans-serif"}}>{activeCollection.title}</h2>}
+          <div className="absolute z-20" style={{left:stageSize.mobile?16:46*runwayUnit,bottom:stageSize.mobile?18:44*runwayUnit}}>
+            <div className="flex items-center gap-[.5em] tracking-[.14em]" style={{fontFamily:"Michroma,sans-serif",fontSize:stageSize.mobile?22:29*runwayUnit,lineHeight:lookLine+"px"}}><span>Look</span><span className="overflow-hidden" style={{height:lookLine}}><span className="block transition-none" style={{transform:"translate3d(0,"+(-wrap(position,6)*lookLine)+"px,0)"}}>{Array.from({length:7},(_,i)=><span key={i} className="block font-normal" style={{height:lookLine}}>{String((i%6)+1).padStart(2,"0")}</span>)}</span></span></div>
             <button type="button" onClick={()=>heroOnly?window.location.assign("/runway#try-the-look"):setTab("try")} className="border-b border-[#16191f] pb-1 text-[9.5px] uppercase tracking-[.14em]" style={{marginTop:13*runwayUnit}}>Shop the look</button>
           </div>
           {!stageSize.mobile && <div ref={ringRef} aria-hidden="true" className="pointer-events-none absolute left-0 top-0 z-40 rounded-full border-[2.5px] border-[#16191f] opacity-0" style={{width:46*runwayUnit,height:46*runwayUnit,transition:"width .22s cubic-bezier(.2,.8,.2,1),height .22s cubic-bezier(.2,.8,.2,1),margin .22s cubic-bezier(.2,.8,.2,1),opacity .2s"}}/>}
-          <div className="absolute right-7 bottom-7 z-20 flex items-center gap-2" style={{right:46*runwayUnit,bottom:44*runwayUnit}}>
+          <div className="absolute right-7 bottom-7 z-20 flex items-center gap-2" style={{right:stageSize.mobile?16:46*runwayUnit,bottom:stageSize.mobile?14:44*runwayUnit}}>
             <button type="button" onClick={()=>move(-1)} aria-label="Previous look" className="grid h-9 w-9 place-items-center rounded-full border border-[#16191f]/20 bg-white/75 text-lg">‹</button>
             <button type="button" onClick={()=>move(1)} aria-label="Next look" className="grid h-9 w-9 place-items-center rounded-full border border-[#16191f]/20 bg-white/75 text-lg">›</button>
           </div>
@@ -394,7 +396,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
               if(offset>track-cardSize)offset-=track;
               const saved=savedRail.includes(String(product.id));
               return <article key={product.id} className={"absolute left-0 top-0 flex flex-col overflow-hidden "+(i%2?"bg-white":"bg-[#f3f6fa]")} style={{width:stageSize.mobile?"160px":"100%",height:stageSize.mobile?"190px":cardSize+"px",padding:stageSize.mobile?"10px":(18*runwayUnit)+"px "+(24*runwayUnit)+"px",transform:stageSize.mobile?"translate3d("+offset.toFixed(2)+"px,0,0)":"translate3d(0,"+offset.toFixed(2)+"px,0)",willChange:"transform"}}>
-                <button type="button" onClick={()=>setSavedRail(items=>items.includes(String(product.id))?items.filter(id=>id!==String(product.id)):[...items,String(product.id)])} aria-label={saved?"Unsave "+product.name:"Save "+product.name} aria-pressed={saved} className="absolute z-10 text-xl leading-none" style={{left:22*runwayUnit,top:18*runwayUnit,width:22*runwayUnit,height:22*runwayUnit}} style={{color:saved?"#b98179":"#16191f"}}>{saved?"♥":"♡"}</button>
+                <button type="button" onClick={()=>setSavedRail(items=>items.includes(String(product.id))?items.filter(id=>id!==String(product.id)):[...items,String(product.id)])} aria-label={saved?"Unsave "+product.name:"Save "+product.name} aria-pressed={saved} className="absolute z-10 text-xl leading-none" style={{left:stageSize.mobile?10:22*runwayUnit,top:stageSize.mobile?10:18*runwayUnit,width:stageSize.mobile?18:22*runwayUnit,height:stageSize.mobile?18:22*runwayUnit,color:saved?"#b98179":"#16191f"}}>{saved?"♥":"♡"}</button>
                 <button type="button" onClick={()=>openProduct(product)} aria-label={"View "+product.name} className="min-h-0 flex-1 pt-5">
                   <img src={photo(product)} alt={product.name} draggable={false} loading="lazy" className="h-full w-full object-contain"/>
                 </button>
