@@ -1340,3 +1340,129 @@ main.lt-home :where(#kids-ring) {
     animation-duration: .01ms !important;
   }
 }
+
+/* LARKTRIBE CUSTOMER EXPERIENCE — shared visual system for every storefront route.
+   The admin, vendor and driver workspaces are intentionally outside this scope. */
+.lt-customer-shell {
+  --lt-page-ink: #171717;
+  --lt-page-muted: #77736d;
+  --lt-page-line: #e7e4df;
+  --lt-page-paper: #fff;
+  color: var(--lt-page-ink);
+  background: var(--lt-page-paper);
+  min-width: 0;
+}
+
+.lt-customer-shell > :where(main, section, article, div) {
+  min-width: 0;
+}
+
+.lt-customer-shell :where(h1, h2, h3) {
+  color: #171717;
+  text-wrap: balance;
+}
+
+.lt-customer-shell :where(h1) {
+  letter-spacing: -.045em;
+}
+
+.lt-customer-shell :where(p) {
+  text-wrap: pretty;
+}
+
+.lt-customer-shell :where(button, .btn, .hb) {
+  border-radius: 0 !important;
+  box-shadow: none;
+  text-transform: uppercase;
+  letter-spacing: .11em;
+  font-weight: 500;
+}
+
+.lt-customer-shell :where(input, select, textarea) {
+  border-radius: 0 !important;
+  border-color: #d9d6d0;
+  background-color: #fff;
+  color: #171717;
+  box-shadow: none;
+}
+
+.lt-customer-shell :where(input, select, textarea):focus {
+  outline: 1px solid #171717;
+  outline-offset: 1px;
+  border-color: #171717;
+}
+
+.lt-customer-shell :where(.rounded-full:not(img):not(svg)) {
+  /* Keep circular controls such as swatches and avatars; only remove pill styling
+     from action controls above. */
+}
+
+.lt-customer-shell :where(.rounded-2xl, .rounded-xl, .rounded-lg) {
+  border-radius: 0 !important;
+}
+
+.lt-customer-shell :where(.shadow-xl, .shadow-lg, .shadow-md, .shadow-sm) {
+  box-shadow: none;
+}
+
+.lt-customer-shell :where(.border-stone-100, .border-stone-200, .border-neutral-200) {
+  border-color: var(--lt-page-line);
+}
+
+.lt-customer-shell :where(.text-stone-400, .text-stone-500, .text-stone-600, .text-neutral-500) {
+  color: var(--lt-page-muted);
+}
+
+.lt-customer-shell :where(.bg-stone-50, .bg-neutral-50, .bg-gray-50) {
+  background-color: #f7f6f3;
+}
+
+.lt-customer-shell :where(a) {
+  text-underline-offset: 4px;
+  transition: color .2s ease, opacity .2s ease;
+}
+
+.lt-customer-shell :where(img) {
+  border-radius: 0;
+}
+
+.lt-customer-shell :where(.spatial-product-grid) {
+  display: grid;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 1rem .65rem;
+}
+
+@media (min-width: 640px) {
+  .lt-customer-shell :where(.spatial-product-grid) {
+    grid-template-columns: repeat(3,minmax(0,1fr));
+    gap: 1.4rem .9rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .lt-customer-shell :where(.spatial-product-grid) {
+    grid-template-columns: repeat(4,minmax(0,1fr));
+    gap: 1.7rem 1rem;
+  }
+}
+
+@media (min-width: 1440px) {
+  .lt-customer-shell :where(.spatial-product-grid) {
+    grid-template-columns: repeat(5,minmax(0,1fr));
+  }
+}
+
+.lt-customer-shell :where(.product-card, [data-product-card]) {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.lt-customer-shell :where(model-viewer, canvas, video) {
+  border-radius: 0;
+}
+
+@media (max-width: 639px) {
+  .lt-customer-shell :where(.page-shell, .container-shell) {
+    padding-inline: 1rem;
+  }
+}
