@@ -105,7 +105,7 @@ export default async function HomePage() {
         <HomeHeroCarousel campaigns={heroCampaigns} />
 
         {/* 02 — PILLARS */}
-        <section className="spatial-category-section w-full bg-white py-10 md:py-16">
+        <section className="spatial-category-section w-full bg-white pt-3 pb-10 md:pt-6 md:pb-16">
           <div className={PAD}>
             <div className="flex items-center justify-between mb-space-md">
               <span className="t-label-sm uppercase tracking-[0.2em] text-stone-500">Shop by category</span>
