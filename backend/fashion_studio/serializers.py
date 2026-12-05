@@ -40,8 +40,19 @@ class ARSceneSerializer(serializers.ModelSerializer):
                   "model_url", "model_usdz_url", "video_url", "poster_url", "cta_label", "active")
 
 
+class RunwayProductIdListField(serializers.ListField):
+    def to_internal_value(self, data):
+        if isinstance(data, str):
+            import json
+            try:
+                data = json.loads(data)
+            except (TypeError, ValueError):
+                raise serializers.ValidationError("Product IDs must be a JSON list.")
+        return super().to_internal_value(data)
+
+
 class RunwayLookAdminSerializer(serializers.ModelSerializer):
-    product_ids = serializers.ListField(child=serializers.IntegerField(), required=False)
+    product_ids = RunwayProductIdListField(child=serializers.IntegerField(), required=False)
     image_url = serializers.SerializerMethodField()
 
     class Meta:
