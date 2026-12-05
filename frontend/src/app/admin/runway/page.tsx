@@ -259,12 +259,12 @@ export default function RunwayAdminPage() {
             <Button component="label" variant="outlined" startIcon={<Iconify icon="mingcute:add-line" />}>{lookImage ? lookImage.name : editingLook ? 'Replace model image' : 'Upload model image'}<input hidden type="file" accept="image/*" onChange={(e) => setLookImage(e.target.files?.[0] || null)} /></Button>
             {editingLook?.image_url && !lookImage && <Box component="img" src={editingLook.image_url} sx={{ width: 130, height: 170, objectFit: 'cover', borderRadius: 1 }} />}
             <TextField type="number" label="Display order" value={lookForm.sort_order} onChange={(e) => setLookForm((f) => ({ ...f, sort_order: e.target.value }))} />
-            <Autocomplete multiple options={products} value={lookProducts} onChange={(_, value) => setLookProducts(value)} getOptionLabel={(p) => `${p.name}${p.sku ? ` · ${p.sku}` : ''}`} isOptionEqualToValue={(a, b) => a.id === b.id} renderInput={(params) => <TextField {...params} label="Link catalogue products" placeholder="Search products" helperText="These products appear beside this runway look and power Shop the Look." />
+            <Autocomplete multiple options={products} value={lookProducts} onChange={(_, value) => setLookProducts(value)} getOptionLabel={(p) => p.name + (p.sku ? " · " + p.sku : "")} isOptionEqualToValue={(a, b) => a.id === b.id} renderInput={(params) => <TextField {...params} label="Link catalogue products" placeholder="Search products" helperText="These products appear beside this runway look and power Shop the Look." />} />
             {lookProducts.map((product) => <Stack key={product.id} direction="row" spacing={1} alignItems="center">
               <Typography variant="body2" sx={{ flex: 1 }}>{product.name}</Typography>
-              <TextField size="small" type="number" label="Pin X %" value={pinPositions[product.id]?.x ?? '50'} onChange={(e) => setPinPositions((current) => ({ ...current, [product.id]: { x: e.target.value, y: current[product.id]?.y ?? '50' } }))} sx={{ width: 105 }} />
-              <TextField size="small" type="number" label="Pin Y %" value={pinPositions[product.id]?.y ?? '50'} onChange={(e) => setPinPositions((current) => ({ ...current, [product.id]: { x: current[product.id]?.x ?? '50', y: e.target.value } }))} sx={{ width: 105 }} />
-            </Stack>)}} />
+              <TextField size="small" type="number" label="Pin X %" value={pinPositions[product.id]?.x ?? "50"} onChange={(e) => setPinPositions((current) => ({ ...current, [product.id]: { x: e.target.value, y: current[product.id]?.y ?? "50" } }))} sx={{ width: 105 }} />
+              <TextField size="small" type="number" label="Pin Y %" value={pinPositions[product.id]?.y ?? "50"} onChange={(e) => setPinPositions((current) => ({ ...current, [product.id]: { x: current[product.id]?.x ?? "50", y: e.target.value } }))} sx={{ width: 105 }} />
+            </Stack>)}
           </Stack>
         </DialogContent>
         <DialogActions><Button onClick={() => setLookDialog(false)} color="inherit">Cancel</Button><Button onClick={() => void saveLook()} variant="contained" color="inherit" disabled={saving}>{saving ? 'Saving…' : 'Save look'}</Button></DialogActions>
