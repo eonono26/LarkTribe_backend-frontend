@@ -66,6 +66,7 @@ export default function FashionStudioPage() {
   });
   const outfitTotal = selected.reduce((total, product) => total + Number(product.price || 0), 0);
   const localOutfitCards = localOutfits.map((entry,index)=>({...entry,key:entry.saved_at+"-"+index,products:entry.product_ids.map(id=>collectionProducts.find(product=>Number(product.id)===id)).filter((product):product is ProductListItem=>Boolean(product))}));
+  const localFavoriteProducts = localFavorites.map(id=>collectionProducts.find(product=>Number(product.id)===id)).filter((product):product is ProductListItem=>Boolean(product));
   const dragState = (product: ProductListItem, active: boolean, point?: { x: number; y: number }) => {
     setDraggingPiece(active ? product : null);
     if (active && point) setDropActive(Boolean(document.elementFromPoint(point.x, point.y)?.closest("[data-outfit-dropzone]")));
@@ -597,7 +598,12 @@ export default function FashionStudioPage() {
 
           <details className="group border-b border-black/10 py-4">
             <summary className="flex cursor-pointer list-none items-center justify-between font-editorial text-2xl">Your wardrobe <span className="text-lg transition group-open:rotate-45">＋</span></summary>
-            <div className="pt-6">{!loggedIn ? <Link href="/login?next=%2Ffashion-studio" className="text-xs underline">Sign in</Link> : wardrobe.length ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-5">{wardrobe.map((entry) => <div key={entry.id}><ProductTile product={entry.product} selected={selected.some((p) => p.id === entry.product.id)} onSelect={() => toggleProduct(entry.product)} onWardrobe={() => {}}/><button onClick={() => deleteWardrobe(entry.id)} className="mt-2 text-[9px] uppercase tracking-[.16em] underline">Remove</button></div>)}</div> : <p className="text-xs text-stone-500">No saved pieces yet.</p>}</div>
+            <div className="pt-6">
+              {(localFavoriteProducts.length>0 || (loggedIn && wardrobe.length>0)) ? <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-5">
+                {localFavoriteProducts.map(product=><div key={"local-"+product.id}><ProductTile product={product} selected={selected.some(p=>p.id===product.id)} onSelect={()=>toggleProduct(product)} onWardrobe={()=>addWardrobe(product)} saved/><button onClick={()=>addWardrobe(product)} className="mt-2 text-[9px] uppercase tracking-[.16em] underline">Remove</button></div>)}
+                {loggedIn && wardrobe.filter(entry=>!localFavorites.includes(entry.product_id)).map(entry=><div key={"account-"+entry.id}><ProductTile product={entry.product} selected={selected.some(p=>p.id===entry.product.id)} onSelect={()=>toggleProduct(entry.product)} onWardrobe={()=>addWardrobe(entry.product)} saved/><button onClick={()=>deleteWardrobe(entry.id)} className="mt-2 text-[9px] uppercase tracking-[.16em] underline">Remove</button></div>)}
+              </div> : <p className="text-xs text-stone-500">No saved pieces yet.</p>}
+            </div>
           </details>
 
           <details id="saved-outfits" className="group border-b border-black/10 py-4">
