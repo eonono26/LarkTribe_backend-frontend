@@ -61,6 +61,7 @@ export default function RunwayPage() {
   const outerTransitionTimerRef = useRef<number|null>(null);
   const outerHoldUntilRef = useRef(0);
   const outerDragRef = useRef<{x:number;y:number}|null>(null);
+  const outerWheelRef = useRef({accumulator:0,direction:0,lastAt:0,lastStep:0});
   const stageRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{x:number;start:number;pointer:number}|null>(null);
   const wheelTargetRef = useRef(0);
@@ -367,10 +368,10 @@ export default function RunwayPage() {
             <h2 key={outerProduct?.id||"outerwear"} className="outerwear-title font-sans text-4xl font-normal leading-[1.04] tracking-[-.04em] sm:text-5xl">{outerProduct?.name||"The outerwear edit"}</h2>
             {outerProduct && <p key={"price-"+outerProduct.id} className="outerwear-price mt-3 text-lg tracking-tight">{money(outerProduct.price)}</p>}
           </div>
-          <button disabled={!outerProduct} onClick={()=>outerProduct&&openProduct(outerProduct)} className="mt-7 inline-flex h-11 w-fit items-center gap-4 border border-[#18222D] px-5 text-[10px] uppercase tracking-[.12em] transition hover:bg-[#18222D] hover:text-white disabled:opacity-40">Shop now <span aria-hidden>→</span></button>
+          <button disabled={!outerProduct} onClick={()=>outerProduct&&openProduct(outerProduct)} onMouseEnter={()=>setOuterHover(true)} onMouseLeave={()=>setOuterHover(false)} className="mt-7 inline-flex h-11 w-fit items-center gap-4 border border-[#18222D] px-5 text-[10px] uppercase tracking-[.12em] transition hover:bg-[#18222D] hover:text-white disabled:opacity-40">Shop now <span aria-hidden>→</span></button>
         </div>
 
-        <div className="relative flex min-h-[480px] items-center justify-center overflow-hidden px-4 py-8 sm:min-h-[620px] lg:min-h-[calc(100svh-160px)]" onWheel={(e)=>{e.preventDefault();changeOuter(outerIndex+(e.deltaY+e.deltaX>0?1:-1));}} onPointerDown={(e)=>{outerDragRef.current={x:e.clientX,y:e.clientY};setOuterHover(true);}} onPointerUp={(e)=>{const d=outerDragRef.current;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.max(Math.abs(dx),Math.abs(dy))>40)changeOuter(outerIndex+((Math.abs(dx)>Math.abs(dy)?dx<0:dy<0)?1:-1));outerDragRef.current=null;setOuterHover(false);}} onPointerCancel={()=>{outerDragRef.current=null;setOuterHover(false);}}>
+        <div className="relative flex min-h-[480px] items-center justify-center overflow-hidden px-4 py-8 sm:min-h-[620px] lg:min-h-[calc(100svh-160px)]" role="region" aria-label="Outerwear studio. Use arrow keys, swipe or scroll to change the jacket." tabIndex={0} onKeyDown={(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"||e.key==="PageDown"){e.preventDefault();changeOuter(outerIndex+1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"||e.key==="PageUp"){e.preventDefault();changeOuter(outerIndex-1);}}} onWheel={(e)=>{e.preventDefault();const now=Date.now();const px=e.deltaMode===1?e.deltaY*16:e.deltaMode===2?e.deltaY*window.innerHeight:e.deltaY;const direction=Math.sign(px);const wheel=outerWheelRef.current;if(direction!==wheel.direction||now-wheel.lastAt>250)wheel.accumulator=0;wheel.direction=direction;wheel.lastAt=now;wheel.accumulator+=Math.abs(px);if(wheel.accumulator>=50&&now-wheel.lastStep>=140){wheel.accumulator-=50;wheel.lastStep=now;changeOuter(outerIndex+direction);}}} onPointerDown={(e)=>{outerDragRef.current={x:e.clientX,y:e.clientY};setOuterHover(true);}} onPointerUp={(e)=>{const d=outerDragRef.current;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.max(Math.abs(dx),Math.abs(dy))>40)changeOuter(outerIndex+((Math.abs(dx)>Math.abs(dy)?dx<0:dy<0)?1:-1));outerDragRef.current=null;setOuterHover(false);}} onPointerCancel={()=>{outerDragRef.current=null;setOuterHover(false);}}>
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_82%,rgba(255,255,255,.72),transparent_54%)]"/>
           <div className="relative z-20 h-[68vh] max-h-[700px] w-full max-w-[680px]" data-model-asset-slot="outerwear-model">
             <div className="absolute bottom-[3%] left-1/2 h-[18%] w-[18%] -translate-x-1/2 rounded-full bg-[#c4ccd1]"/>
