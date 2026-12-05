@@ -40,6 +40,17 @@ class ARSceneSerializer(serializers.ModelSerializer):
                   "model_url", "model_usdz_url", "video_url", "poster_url", "cta_label", "active")
 
 
+class RunwayJSONField(serializers.JSONField):
+    def to_internal_value(self, data):
+        if isinstance(data, str):
+            import json
+            try:
+                data = json.loads(data)
+            except (TypeError, ValueError):
+                raise serializers.ValidationError("Enter valid JSON.")
+        return super().to_internal_value(data)
+
+
 class RunwayProductIdListField(serializers.ListField):
     def to_internal_value(self, data):
         if isinstance(data, str):
@@ -53,6 +64,7 @@ class RunwayProductIdListField(serializers.ListField):
 
 class RunwayLookAdminSerializer(serializers.ModelSerializer):
     product_ids = RunwayProductIdListField(child=serializers.IntegerField(), required=False)
+    pin_positions = RunwayJSONField(required=False)
     image_url = serializers.SerializerMethodField()
 
     class Meta:
