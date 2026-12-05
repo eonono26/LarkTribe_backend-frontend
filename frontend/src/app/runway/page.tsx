@@ -74,7 +74,7 @@ export default function RunwayPage() {
     if(detail.available_sizes?.length && !variant){setNotice("Choose an available size first.");return;}
     setBusy(true);
     try {
-      await addItem(detail.id,1,variant?.id);
+      await addItem(detail.id,1,variant?.id,{silent:true});
       const next = bundleQueue[0];
       if (next) {
         setBundleQueue(queue => queue.slice(1));
