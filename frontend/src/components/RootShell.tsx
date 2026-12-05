@@ -36,13 +36,15 @@ export default function RootShell({
     return <>{children}</>;
   }
 
+  const isStorefrontRoute = !pathname?.startsWith("/vendor") && !pathname?.startsWith("/driver");
+
   return (
     <LocalizationProvider>
       <CartProvider>
         <WishlistProvider>
           <TopBarOffset />
           <Header />
-          <main className="min-h-[60vh]">{children}</main>
+          <main className={isStorefrontRoute ? "lt-customer-shell min-h-[60vh]" : "min-h-[60vh]"}>{children}</main>
           <ComingSoonModal />
           <Footer />
           <CartDrawer />
