@@ -74,12 +74,10 @@ export default function RunwayPage() {
     return Array.from({length:Math.min(6,Math.ceil(products.length/3))},(_,i)=>products.slice(i*3,i*3+3));
   },[products]);
   const activeLook = looks[active%Math.max(looks.length,1)] || [];
-  const lookPhotos = useMemo(()=>{
-    const editorial = campaigns.map(item=>item.image ? (/^https?:/.test(item.image) ? item.image : mediaUrl(item.image)) : "").filter(Boolean);
-    const productPhotos = products.map(photo).filter(Boolean);
-    return Array.from({length:6},(_,i)=>editorial[i] || productPhotos[i] || "");
-  },[campaigns,products]);
-  const lookNames = useMemo(()=>Array.from({length:6},(_,i)=>campaigns[i]?.title || "Look "+String(i+1).padStart(2,"0")),[campaigns]);
+  // LarkTribe does not have the reference's six registered model assets.
+  // Use real catalogue photography and keep each runway look tied to its own pieces.
+  const lookPhotos = useMemo(()=>looks.map((look)=>look[0] ? photo(look[0]) : ""),[looks]);
+  const lookNames = useMemo(()=>looks.map((_,i)=>"Look "+String(i+1).padStart(2,"0")),[looks]);
   const outerwear = useMemo(()=>{const matches=products.filter(p=>/coat|jacket|blazer|cardigan|outerwear|trench|hoodie/i.test(p.category_name+" "+p.name));return (matches.length?matches:products).slice(0,4);},[products]);
   const outerProduct = outerwear[outerIndex] || products[outerIndex] || null;
   const outerPreviousProduct = outerPreviousIndex===null ? null : outerwear[outerPreviousIndex] || null;
