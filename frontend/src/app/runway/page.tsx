@@ -137,18 +137,14 @@ export default function RunwayPage() {
   };
 
   return <main className="min-h-screen bg-white text-[#171715]">
-    <div className="border-b border-[#e9e6df] bg-[#f5f4f0] px-4 py-2 text-center text-[9px] uppercase tracking-[.2em] text-[#77736b]">LarkTribe · The fashion experience</div>
-    <div className="mx-auto max-w-[1600px] px-4 sm:px-7 lg:px-10">
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#e9e6df] py-5">
-        <div><p className="text-[9px] uppercase tracking-[.25em] text-[#8a857b]">Discover · Style · Shop</p><h1 className="mt-1 font-serif text-3xl tracking-tight sm:text-4xl">The Runway</h1></div>
-        <div className="flex items-center gap-2 text-[9px] uppercase tracking-[.14em] sm:gap-5">
-          <button onClick={()=>setTab("lookbook")} className={tab==="lookbook"?"border-b border-black pb-2":"pb-2 text-stone-500"}>Lookbook</button>
-          <button onClick={()=>setTab("try")} className={tab==="try"?"border-b border-black pb-2":"pb-2 text-stone-500"}>Try the look</button>
-          <Link href="/fashion-studio" className="pb-2 text-stone-500 hover:text-black">Outfit builder ↗</Link>
-          <button onClick={()=>setTab("outerwear")} className={tab==="outerwear"?"border-b border-black pb-2":"pb-2 text-stone-500"}>Outerwear studio</button>
-          <button onClick={openDrawer} className="relative ml-1 pb-2" aria-label={`Open bag, ${itemCount} items`}>Bag ({itemCount})</button>
-        </div>
-      </div>
+    <div className="w-full">
+      <nav aria-label="Fashion experiences" className="flex items-center justify-center gap-5 border-b border-[#e9e6df] px-4 py-3 text-[9px] uppercase tracking-[.14em] sm:gap-8">
+        <button onClick={()=>setTab("lookbook")} aria-current={tab==="lookbook"?"page":undefined} className={tab==="lookbook"?"border-b border-black pb-1":"pb-1 text-stone-500"}>Lookbook</button>
+        <button onClick={()=>setTab("try")} aria-current={tab==="try"?"page":undefined} className={tab==="try"?"border-b border-black pb-1":"pb-1 text-stone-500"}>Try the look</button>
+        <Link href="/fashion-studio" className="pb-1 text-stone-500 hover:text-black">Outfit studio</Link>
+        <button onClick={()=>setTab("outerwear")} aria-current={tab==="outerwear"?"page":undefined} className={tab==="outerwear"?"border-b border-black pb-1":"pb-1 text-stone-500"}>Outerwear</button>
+        <button onClick={openDrawer} className="relative pb-1" aria-label={`Open bag, ${itemCount} items`}>{itemCount}</button>
+      </nav>
 
       {tab==="lookbook" && <section id="lookbook" className="grid min-h-[680px] grid-cols-1 lg:min-h-[calc(100svh-150px)] lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="relative min-h-[570px] overflow-hidden bg-[linear-gradient(115deg,#eef2f4,#e4eaf0_48%,#f7f7f4)] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-black" ref={stageRef} tabIndex={0} role="region" aria-label="Runway lookbook. Drag, scroll or use arrow keys to change looks." onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={()=>{dragRef.current=null;}} onWheel={(e)=>{e.preventDefault();move(e.deltaY+e.deltaX>0?1:-1);}} onKeyDown={(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();move(-1);}}}>
