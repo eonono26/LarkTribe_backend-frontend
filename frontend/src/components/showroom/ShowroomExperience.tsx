@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Eye, Minus, Plus, RotateCw, ShoppingBag, X } from "lucide-react";
-import { createShowroom, type InspectView, type ShowWing } from "@/components/showroom/engine";
-import { type StoreWing } from "@/components/showroom/data";
+import { createShowroom, type InspectView, type ShowWing } from "@/components/showroom/curved-engine";
+import { productImage, type StoreWing } from "@/components/showroom/data";
 import TryOnButton from "@/components/TryOnButton";
 import QuickViewModal from "@/components/QuickViewModal";
 import { useCart } from "@/lib/cart-context";
@@ -30,7 +30,7 @@ export default function ShowroomExperience({ wings }: { wings: StoreWing[] }) {
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState(false);
   const [err, setErr] = useState("");
-  const [view, setView] = useState<InspectView>("front");
+  const [view, setView] = useState<InspectView>("front");\n  const [mode, setMode] = useState<"gallery" | "index">("gallery");\n  const [saved, setSaved] = useState<number[]>([]);\n  const [about, setAbout] = useState(false);\n  useEffect(() => { try { setSaved(JSON.parse(localStorage.getItem("larktribe-showroom-saved") || "[]")); } catch { setSaved([]); } }, []);\n  const toggleSaved = (id: number) => setSaved((current) => { const next = current.includes(id) ? current.filter((x) => x !== id) : [...current, id]; try { localStorage.setItem("larktribe-showroom-saved", JSON.stringify(next)); } catch {} return next; });
 
   const byId = useMemo(() => new Map(wings.flatMap((w) => w.bays.flatMap((b) => b.products)).map((p) => [Number(p.id), p] as [number, ProductListItem])), [wings]);
 
@@ -113,7 +113,7 @@ export default function ShowroomExperience({ wings }: { wings: StoreWing[] }) {
       <div ref={host} className="absolute inset-0" />
 
       {/* departments, in shopping order */}
-      <div className="absolute top-3 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 max-w-[96vw]">
+      {mode === "gallery" && <div className="absolute top-16 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 max-w-[96vw]">
         <div className="flex max-w-full flex-nowrap items-center gap-1 bg-white/95 p-1.5 shadow-md backdrop-blur overflow-x-auto overscroll-x-contain">
           {wings.map((w, i) => (
             <button key={w.slug} onClick={() => { close(); engine.current?.goToWing(i); }} className={`${chip} shrink-0 ${loc.w === i ? "text-white" : "hover:bg-stone-100"}`} style={loc.w === i ? { background: "#" + w.accent.toString(16).padStart(6, "0") } : undefined}>
@@ -132,9 +132,9 @@ export default function ShowroomExperience({ wings }: { wings: StoreWing[] }) {
 
       <Link href="/shop" className="absolute top-3 right-3 z-20 bg-white/95 backdrop-blur px-4 py-3 text-[10px] uppercase tracking-widest hover:bg-white shadow-md">Grid view</Link>
 
-      {loading && <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-10 bg-white/90 px-4 py-2 text-[11px] tracking-wide shadow-sm">Loading · {Math.round((progress.done / progress.total) * 100)}%</div>}
+      {mode === "gallery" && loading && <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-10 bg-white/90 px-4 py-2 text-[11px] tracking-wide shadow-sm">Loading · {Math.round((progress.done / progress.total) * 100)}%</div>}
 
-      {hint && !loading && !selected && (
+      {mode === "gallery" && hint && !loading && !selected && (
         <div className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 bg-black/80 text-white px-4 py-2.5 text-[11px] text-center max-w-[calc(100vw-9rem)] sm:max-w-[90vw] shadow-lg cursor-pointer" onClick={() => setHint(false)}>
           Drag to explore · Select a piece to inspect
         </div>
@@ -153,7 +153,7 @@ export default function ShowroomExperience({ wings }: { wings: StoreWing[] }) {
       )}
 
       {/* Floating product label: live catalogue name + price */}
-      {hover && !selected && (
+      {mode === "gallery" && hover && !selected && (
         <div className="pointer-events-none fixed z-30 -translate-x-1/2 -translate-y-full bg-white px-3 py-2 shadow-lg text-center" style={{ left: hover.x, top: hover.y - 14 }}>
           <p className="text-[10px] normal-case tracking-normal">{hover.p.name.charAt(0).toUpperCase() + hover.p.name.slice(1).toLowerCase()}</p>
           <p className="text-sm font-medium">{formatPrice(parseFloat(hover.p.price) || 0)}</p>
@@ -161,7 +161,7 @@ export default function ShowroomExperience({ wings }: { wings: StoreWing[] }) {
       )}
 
       {/* picked-up product: controls + quick view */}
-      {selected && (
+      {mode === "gallery" && selected && (
         <aside className="absolute z-20 bg-white/95 backdrop-blur shadow-xl bottom-0 inset-x-0 max-h-[46vh] overflow-y-auto sm:inset-x-auto sm:right-0 sm:top-0 sm:bottom-auto sm:h-full sm:max-h-none sm:w-[330px]">
           <button onClick={close} aria-label="Close" className="absolute top-3 right-3 p-1.5 hover:bg-stone-100"><X size={16} /></button>
           <div className="p-5 sm:p-6 sm:pt-16">
