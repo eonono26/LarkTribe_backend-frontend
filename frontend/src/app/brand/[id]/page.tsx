@@ -139,8 +139,8 @@ export default async function BrandDetailPage({ params }: { params: Promise<{ id
         {/* Brand Media Gallery */}
         {galleryImages.length > 0 && (
           <div className="mb-8">
-            <h2 className="font-display text-lg font-bold mb-4">Brand Gallery</h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+            <h2 className="font-editorial text-2xl font-normal mb-4">Brand Gallery</h2>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4">
               {galleryImages.slice(0, 8).map((media, index) => (
                 <div key={media.id || index} className="relative aspect-square rounded-lg overflow-hidden bg-[var(--color-mist)] group">
                   <Image
@@ -160,7 +160,7 @@ export default async function BrandDetailPage({ params }: { params: Promise<{ id
         {data.products.length === 0 ? (
           <p className="text-neutral-500">No products from this brand yet.</p>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
+          <div className="lt-product-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3 sm:gap-4">
             {data.products.map((p: ProductListItem) => (
               <ProductCard key={p.id} product={p} />
             ))}
