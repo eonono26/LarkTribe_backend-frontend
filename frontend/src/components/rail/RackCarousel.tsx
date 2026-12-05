@@ -273,6 +273,7 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
             const glbUrl = p.model_glb_url || p.model_3d_url || p.ar_assets?.find((asset) => asset.model_glb_url)?.model_glb_url || null;
             const show3DModel = !!glbUrl;
             const mount3DModel = show3DModel && Math.abs(i - active) <= 2;
+            const poster = leadImage(p);
             const usdzUrl = p.model_usdz_url || p.model_3d_ios_url || p.ar_assets?.find((asset) => asset.model_usdz_url)?.model_usdz_url || null;
             return (
               <li key={p.id} ref={(el) => { els.current[i] = el; }} className="rack-item" aria-hidden={i !== active}>
