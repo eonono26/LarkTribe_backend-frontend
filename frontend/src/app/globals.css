@@ -1691,3 +1691,26 @@ main.lt-home :where(#kids-ring) {
 .lt-customer-shell :where(.btn,.hb) {
   border-radius: 0 !important;
 }
+
+.lt-customer-shell .lt-shop-filter-bar {
+  border-color: var(--lt-page-line);
+  backdrop-filter: blur(14px);
+}
+
+.lt-customer-shell .lt-shop-filter-bar button {
+  border-radius: 0 !important;
+}
+
+.lt-customer-shell .lt-shop-filter-bar .container-shell {
+  padding-block: .15rem;
+}
+
+.lt-customer-shell .lt-shop-filter-bar select {
+  min-height: 2.35rem;
+  border: 0;
+  border-bottom: 1px solid #171717;
+  padding-inline: .25rem 1.25rem;
+  font-size: .68rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
