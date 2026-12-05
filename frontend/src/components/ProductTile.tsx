@@ -45,8 +45,8 @@ export default function ProductTile({ product, priority = false }: { product: Pr
   const bar = "opacity-100 lg:opacity-0 lg:group-hover:opacity-100 lg:group-focus-within:opacity-100 transition-opacity duration-300";
 
   return (
-    <article className="flex flex-col group cv-auto" onPointerEnter={() => setPeek(true)} onFocus={() => setPeek(true)} onTouchStart={() => setPeek(true)}>
-      <div className="relative w-full aspect-[3/4] bg-white overflow-hidden mb-space-sm">
+    <article className="lt-product-tile flex flex-col group cv-auto" onPointerEnter={() => setPeek(true)} onFocus={() => setPeek(true)} onTouchStart={() => setPeek(true)}>
+      <div className="lt-product-tile__media relative w-full aspect-[3/4] bg-[#f4f2ee] overflow-hidden mb-3">
         <Link href={href} aria-label={sentenceCase(product.name)} className="absolute inset-0 block">
           {first && (
             // eslint-disable-next-line @next/next/no-img-element
@@ -89,10 +89,10 @@ export default function ProductTile({ product, priority = false }: { product: Pr
         </div>
       </div>
 
-      <Link href={href} className="flex flex-col">
-        <div className="flex items-baseline justify-between">
-          <h3 className="font-body-md text-body-md text-primary font-normal line-clamp-1">{sentenceCase(product.name)}</h3>
-          <span className="font-label-md text-label-md text-primary font-medium ml-space-xs whitespace-nowrap">{formatPrice(Number(product.price))}</span>
+      <Link href={href} className="lt-product-tile__meta flex flex-col gap-1">
+        <div className="flex items-baseline justify-between gap-2">
+          <h3 className="font-body-md text-body-md text-primary font-normal line-clamp-2">{sentenceCase(product.name)}</h3>
+          <span className="font-label-md text-label-md text-primary font-medium whitespace-nowrap">{formatPrice(Number(product.price))}</span>
         </div>
         <span className="font-body-sm text-body-sm text-secondary mt-0.5 line-clamp-1">{product.category_name || product.vendor_name}</span>
       </Link>
