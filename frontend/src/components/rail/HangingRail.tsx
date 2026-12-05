@@ -84,7 +84,7 @@ export default function HangingRail({ products }: { products: ProductListItem[] 
                   hideArButton
                   transparent
                   shadowIntensity={0}
-                  loading={index < 3 ? "eager" : "lazy"}
+                  loading={index === 0 ? "eager" : "lazy"}
                   maxTextureSize={2048}
                 />
               </span>
