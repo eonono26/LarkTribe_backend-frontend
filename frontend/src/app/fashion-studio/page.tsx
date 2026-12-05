@@ -462,6 +462,7 @@ function ProductTile({ product, selected, onSelect, onWardrobe }: { product: Pro
   const onPointerMove = (event: React.PointerEvent<HTMLImageElement>) => {
     const start = pointer.current;
     if (!start || start.id !== event.pointerId) return;
+    if (start.dragging) setDragPoint({ x: event.clientX, y: event.clientY });
     if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 8 && !start.dragging) {
       start.dragging = true;
       setDragging(true);
@@ -475,6 +476,7 @@ function ProductTile({ product, selected, onSelect, onWardrobe }: { product: Pro
       const target = document.elementFromPoint(event.clientX, event.clientY);
       if (target?.closest("[data-outfit-dropzone]") && !selected) onSelect();
       suppressClick.current = true;
+      window.setTimeout(() => { suppressClick.current = false; }, 0);
     }
     pointer.current = null;
     setDragging(false);
