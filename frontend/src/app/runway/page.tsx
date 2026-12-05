@@ -95,7 +95,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
 
   useEffect(()=>{
     let live=true;
-    api.runwayCollections().then((items)=>{if(live)setRunwayCollections(items||[]);}).catch(()=>{});
+    api.runwayCollections().then((items)=>{if(live){setRunwayCollections(items||[]);const params=new URLSearchParams(window.location.search);const requestedCategory=params.get("category");if(requestedCategory==="babies"||requestedCategory==="kids"||requestedCategory==="women"||requestedCategory==="men")setRunwayCategory(requestedCategory);const requestedCollection=params.get("collection");const match=(items||[]).find((item)=>item.slug===requestedCollection);if(match){setRunwayCategory(match.category);setSelectedCollectionId(match.id);}}}).catch(()=>{});
     api.products({page_size:"48",ordering:"-created_at"}).then((productData)=>{
       if(live) setProducts((productData.results||[]).filter(p=>photo(p)));
     }).catch(()=>{if(live)setNotice("The collection could not load. Please try again.");})
