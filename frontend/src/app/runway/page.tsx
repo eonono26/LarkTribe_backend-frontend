@@ -26,6 +26,13 @@ const LOOK_PINS=[
 
 const money = (value: string | number) => new Intl.NumberFormat("en-KE",{style:"currency",currency:"KES",maximumFractionDigits:0}).format(Number(value)||0);
 const photo = (p: ProductListItem) => { const value = p.image_url || p.image || p.images?.[0]?.image || ""; return value && !/^https?:/.test(value) ? mediaUrl(value) : value; };
+const productSlot = (product:ProductListItem) => {
+  const value=(product.category_name+" "+product.name).toLowerCase();
+  if(/shoe|sneaker|boot|sandal|heel|loafer/.test(value))return "shoes";
+  if(/bag|purse|handbag|backpack/.test(value))return "bags";
+  if(/trouser|pant|jean|short|skirt|legging/.test(value))return "bottoms";
+  return "tops";
+};
 
 type Tab = "lookbook" | "try" | "outerwear";
 
@@ -96,7 +103,17 @@ export default function RunwayPage() {
     return ()=>window.cancelAnimationFrame(frame);
   },[]);
 
-  const looks = useMemo(()=>Array.from({length:6},(_,i)=>products.slice(i*3,i*3+3)),[products]);
+  const looks = useMemo(()=>{
+    const tops=products.filter(p=>productSlot(p)==="tops");
+    const bottoms=products.filter(p=>productSlot(p)==="bottoms");
+    const shoes=products.filter(p=>productSlot(p)==="shoes");
+    const bags=products.filter(p=>productSlot(p)==="bags");
+    return Array.from({length:6},(_,i)=>{
+      const styled=[tops[i%Math.max(tops.length,1)],bottoms[i%Math.max(bottoms.length,1)],(shoes.length?shoes:bags)[i%Math.max((shoes.length?shoes:bags).length,1)]].filter((p):p is ProductListItem=>Boolean(p));
+      if(styled.length===3)return styled;
+      return products.slice(i*3,i*3+3);
+    });
+  },[products]);
   const activeLook = looks[wrap(active,6)] || [];
   const depthRailProducts = products.slice(0,12);
   // Model photography is an explicit replaceable asset slot. Product packshots are
