@@ -112,6 +112,13 @@ export default function RunwayPage() {
     return ()=>window.clearInterval(timer);
   },[playing,outerHover,tab,outerwear.length,changeOuter,outerIndex]);
 
+  useEffect(()=>{
+    if(!lookPopup)return;
+    const onKeyDown=(event:KeyboardEvent)=>{if(event.key==="Escape")setLookPopup(false);};
+    window.addEventListener("keydown",onKeyDown);
+    return ()=>window.removeEventListener("keydown",onKeyDown);
+  },[lookPopup]);
+
   const openProduct = async (product:ProductListItem)=>{
     setBusy(true);setNotice("");
     try {
@@ -265,7 +272,7 @@ export default function RunwayPage() {
                 const opacity=Math.max(0,Math.min(1,(Math.cos(phi)+.55)/.3));
                 const style:React.CSSProperties={left:x+"%",bottom:(100-feet)+"%",height:(88*scale)+"%",width:"auto",aspectRatio:"9/16",maxWidth:"34%",transform:"translateX(-50%)",opacity,filter:blur>.05?"blur("+blur+"px)":"none",zIndex:Math.round(scale*1000),transition:"left .8s cubic-bezier(.16,1,.3,1),bottom .8s cubic-bezier(.16,1,.3,1),height .8s cubic-bezier(.16,1,.3,1),opacity .6s,filter .6s"};
                 const lookIndex=a%6;
-                return lookPhotos[lookIndex] ? <button key={a} onClick={()=>setActive(lookIndex)} aria-label={"View "+lookNames[lookIndex]} className="absolute bottom-0 overflow-hidden bg-white shadow-[0_18px_45px_rgba(28,33,38,.14)]" style={style}>
+                return lookPhotos[lookIndex] ? <button key={a} onClick={()=>{if(lookIndex===active)setLookPopup(true);else setActive(lookIndex);}} aria-label={"View "+lookNames[lookIndex]} className="absolute bottom-0 overflow-hidden bg-white shadow-[0_18px_45px_rgba(28,33,38,.14)]" style={style}>
                   <img src={lookPhotos[lookIndex]} alt={lookNames[lookIndex]} loading="lazy" decoding="async" className="h-full w-full object-cover"/>
                 </button> : null;
               })}
@@ -275,7 +282,7 @@ export default function RunwayPage() {
                 const index=wrap(active+offset,6);
                 const x=offset===-1?5:offset===0?30:72;
                 const scale=offset===0?1:.76;
-                return lookPhotos[index] ? <button key={offset} onClick={()=>setActive(index)} aria-label={"View "+lookNames[index]} className="absolute bottom-10 overflow-hidden bg-white shadow-lg" style={{left:x+"%",height:(76*scale)+"%",width:"auto",aspectRatio:"9/16",transform:"translateX(-50%)",zIndex:offset===0?3:1,opacity:offset===0?1:.78}}>
+                return lookPhotos[index] ? <button key={offset} onClick={()=>{if(index===active)setLookPopup(true);else setActive(index);}} aria-label={"View "+lookNames[index]} className="absolute bottom-10 overflow-hidden bg-white shadow-lg" style={{left:x+"%",height:(76*scale)+"%",width:"auto",aspectRatio:"9/16",transform:"translateX(-50%)",zIndex:offset===0?3:1,opacity:offset===0?1:.78}}>
                   <img src={lookPhotos[index]} alt={lookNames[index]} className="h-full w-full object-cover"/>
                 </button> : null;
               })}
@@ -371,7 +378,7 @@ export default function RunwayPage() {
           {lookPhotos[active] && <img src={lookPhotos[active]} alt={lookNames[active]} className="max-h-[76vh] w-full object-contain"/>}
           {activeLook.map((p,i)=>{
             const pins=[{left:"50%",top:"28%"},{left:"50%",top:"53%"},{left:"50%",top:"78%"}];
-            return <button key={p.id} onClick={()=>{setHotPiece(i);setLookPopup(false);}} aria-label={"View "+p.name} className="absolute grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white bg-white/90 text-xs shadow-lg" style={pins[i]||pins[0]}>{i+1}</button>;
+            return <button key={p.id} onClick={()=>{setHotPiece(i);setLookPopup(false);openProduct(p);}} aria-label={"View "+p.name} className="absolute grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white bg-white/90 text-xs shadow-lg" style={pins[i]||pins[0]}>{i+1}</button>;
           })}
         </div>
         <aside className="flex min-h-0 flex-col overflow-y-auto">
