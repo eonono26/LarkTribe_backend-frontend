@@ -49,8 +49,8 @@ export default function WishlistPage() {
   }
 
   return (
-    <main className="bg-stone-50 text-espresso font-sans min-h-screen">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-10">
+    <main className="spatial-atelier bg-white text-black font-sans min-h-screen">
+      <div className="account-page">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
           <div>
             <span className="text-[11px] uppercase tracking-widest text-stone-500 font-semibold block mb-1">Saved Curations</span>
@@ -62,7 +62,7 @@ export default function WishlistPage() {
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value as "newest" | "oldest")}
-              className="appearance-none bg-stone-100 hover:bg-stone-200 text-espresso text-xs uppercase tracking-wider py-2 pl-3 pr-6 rounded-full focus:outline-none cursor-pointer transition-colors self-start"
+              className="appearance-none bg-white border border-stone-300 text-black text-xs uppercase tracking-wider py-3 pl-3 pr-8 rounded-none focus:outline-none cursor-pointer transition-colors self-start"
             >
               <option value="newest">Newest Saved</option>
               <option value="oldest">Oldest Saved</option>
@@ -75,7 +75,7 @@ export default function WishlistPage() {
         {loading ? (
           <p className="text-stone-400 mt-8">Loading…</p>
         ) : items.length === 0 ? (
-          <div className="text-center py-16 bg-white rounded-2xl border border-dashed border-stone-300 max-w-lg mt-8">
+          <div className="text-center py-16 bg-white border border-dashed border-stone-300 max-w-lg mt-8">
             <p className="text-stone-600 font-medium">Nothing saved yet</p>
             <p className="text-sm text-stone-400 mt-1 mb-5">Tap the heart on any product to add it here.</p>
             <Link
@@ -88,7 +88,7 @@ export default function WishlistPage() {
         ) : (
           <>
             {/* Summary bar */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-stone-900 text-stone-100 rounded-2xl px-6 py-5 mt-8 mb-10">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#f5f3ef] text-black border border-stone-200 px-6 py-5 mt-8 mb-10">
               <div className="flex items-center gap-8">
                 <div>
                   <p className="text-[10px] uppercase tracking-widest text-stone-400">Pieces Saved</p>
