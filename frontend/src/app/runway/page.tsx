@@ -5,6 +5,7 @@ import Link from "next/link";
 import { api, mediaUrl } from "@/lib/api";
 import { useCart } from "@/lib/cart-context";
 import type { ProductDetail, ProductListItem } from "@/lib/types";
+import type { RunwayCollection } from "@/lib/api";
 
 
 const DEPTH_X = [1.2,.744,.496,.346,.235,.15,.085];
@@ -53,6 +54,9 @@ function ModelAssetSlot({label,src}:{label:string;src?:string}) {
 
 export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean }) {
   const [products,setProducts] = useState<ProductListItem[]>([]);
+  const [runwayCollections,setRunwayCollections] = useState<RunwayCollection[]>([]);
+  const [runwayCategory,setRunwayCategory] = useState<"babies"|"kids"|"women"|"men">("women");
+  const [selectedCollectionId,setSelectedCollectionId] = useState<number|null>(null);
   const [loading,setLoading] = useState(true);
   const [active,setActive] = useState(0);
   const [position,setPosition] = useState(0);
@@ -91,6 +95,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
 
   useEffect(()=>{
     let live=true;
+    api.runwayCollections().then((items)=>{if(live)setRunwayCollections(items||[]);}).catch(()=>{});
     api.products({page_size:"48",ordering:"-created_at"}).then((productData)=>{
       if(live) setProducts((productData.results||[]).filter(p=>photo(p)));
     }).catch(()=>{if(live)setNotice("The collection could not load. Please try again.");})
@@ -107,7 +112,11 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
     return ()=>window.cancelAnimationFrame(frame);
   },[]);
 
+  const categoryCollections = runwayCollections.filter((item)=>item.category===runwayCategory);
+  const activeCollection = categoryCollections.find((item)=>item.id===selectedCollectionId) || categoryCollections[0] || null;
+  const managedLooks = activeCollection?.looks || [];
   const looks = useMemo(()=>{
+    if(managedLooks.length) return managedLooks.map((look)=>look.products||[]);
     const tops=products.filter(p=>productSlot(p)==="tops");
     const bottoms=products.filter(p=>productSlot(p)==="bottoms");
     const shoes=products.filter(p=>productSlot(p)==="shoes");
@@ -117,13 +126,14 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
       if(styled.length===3)return styled;
       return products.slice(i*3,i*3+3);
     });
-  },[products]);
-  const activeLook = looks[wrap(active,6)] || [];
-  const depthRailProducts = products.slice(0,12);
-  // Model photography is an explicit replaceable asset slot. Product packshots are
-  // never misrepresented as full-body model photography.
-  const lookPhotos = useMemo(()=>Array.from({length:6},() => ""),[]);
-  const lookNames = LOOK_NAMES;
+  },[managedLooks,products]);
+  const runwayCount = Math.max(looks.length,1);
+  const activeLook = looks[wrap(active,runwayCount)] || [];
+  const depthRailProducts = activeCollection ? Array.from(new Map(managedLooks.flatMap((look)=>look.products||[]).map((p)=>[p.id,p])).values()).slice(0,12) : products.slice(0,12);
+  const lookPhotos = activeCollection ? managedLooks.map((look)=>look.image_url) : Array.from({length:6},() => "");
+  const lookNames = activeCollection ? managedLooks.map((look,i)=>look.title||("Look "+String(i+1).padStart(2,"0"))) : LOOK_NAMES;
+  const activeLookImage = lookPhotos[wrap(active,Math.max(lookPhotos.length,1))] || "";
+  const activeLookTitle = lookNames[wrap(active,Math.max(lookNames.length,1))] || "Runway look";
   const outerwear = useMemo(()=>products.filter(p=>/coat|jacket|blazer|cardigan|outerwear|trench|hoodie/i.test(p.category_name+" "+p.name)).slice(0,4),[products]);
   const outerProduct = outerwear[outerIndex] || null;
   const outerPreviousProduct = outerPreviousIndex===null ? null : outerwear[outerPreviousIndex] || null;
@@ -157,9 +167,9 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   const move = useCallback((direction:number)=>{
     const next=Math.round(targetRef.current)+direction;
     targetRef.current=next;
-    setActive(wrap(next,6));
+    setActive(wrap(next,runwayCount));
     kickAnimationRef.current();
-  },[]);
+  },[runwayCount]);
 
   useEffect(()=>{
     let last=0;
@@ -315,7 +325,12 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
         <button onClick={openDrawer} className="relative pb-1" aria-label={`Open bag, ${itemCount} items`}>{itemCount}</button>
       </nav>}
 
-      {tab==="lookbook" && <section id={heroOnly ? "home-runway" : "lookbook"} className={`grid grid-cols-1 ${heroOnly ? "min-h-[calc(100svh-88px)] lg:min-h-[calc(100svh-88px)]" : "min-h-[680px] lg:min-h-[calc(100svh-150px)]"} lg:grid-cols-[minmax(0,1fr)_360px]`}>
+      {tab==="lookbook" && <section id={heroOnly ? "home-runway" : "lookbook"} className={`grid grid-cols-1 ${heroOnly ? "min-h-[calc(100svh-88px)] lg:min-h-[calc(100svh-88px)]" : "min-h-[680px] lg:min-h-[calc(100svh-150px)]"} lg:grid-cols-[minmax(0,1fr)_360px]`}>{!heroOnly && <div className="col-span-full border-b border-[#e9e6df] px-4 py-5 sm:px-8">
+        <div className="flex flex-wrap items-center justify-center gap-3 sm:gap-7">
+          {([{value:"babies",label:"Babies"},{value:"kids",label:"Kids"},{value:"women",label:"Women"},{value:"men",label:"Men"}] as const).map((item)=><button key={item.value} onClick={()=>{setRunwayCategory(item.value);setSelectedCollectionId(null);setActive(0);targetRef.current=0;positionRef.current=0;setPosition(0);}} className={runwayCategory===item.value?"border-b border-black pb-2 text-[10px] uppercase tracking-[.18em]":"pb-2 text-[10px] uppercase tracking-[.18em] text-stone-500"}>{item.label}</button>)}
+        </div>
+        {categoryCollections.length>1 && <div className="mt-4 flex flex-wrap justify-center gap-2">{categoryCollections.map((item)=><button key={item.id} onClick={()=>{setSelectedCollectionId(item.id);setActive(0);targetRef.current=0;positionRef.current=0;setPosition(0);}} className={activeCollection?.id===item.id?"rounded-full bg-black px-4 py-2 text-[9px] uppercase tracking-[.14em] text-white":"rounded-full border border-black/15 px-4 py-2 text-[9px] uppercase tracking-[.14em]"}>{item.title}</button>)}</div>}
+      </div>}
         <div className={`relative ${heroOnly ? "min-h-[620px] lg:min-h-[calc(100svh-88px)]" : "min-h-[570px]"} overflow-hidden bg-[linear-gradient(115deg,#eef2f4,#e4eaf0_48%,#f7f7f4)] outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-black`} onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>setRunwayHover(false)} ref={stageRef} tabIndex={0} role="region" aria-label="Runway lookbook. Drag, scroll or use arrow keys to change looks." onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={()=>{dragRef.current=null;}} onKeyDown={(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();move(-1);}}}>
           <div className="pointer-events-none absolute left-6 top-7 z-20 max-w-[320px] sm:left-10 sm:top-10">
             <p className="text-[9px] uppercase tracking-[.24em] text-[#777e84]">New season · LarkTribe</p>
@@ -324,7 +339,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
           </div>
           <div className="absolute inset-x-0 bottom-0 top-[145px] flex items-end justify-center sm:top-[120px]">
             {lookPhotos.map((src,i)=>{
-              const distance=wrap(i-position,6);
+              const distance=wrap(i-position,runwayCount);
               const depth=distance>5?distance-6:distance;
               const style:React.CSSProperties={
                 left:String(sampleDepth(DEPTH_X,depth)*100)+"%",
@@ -505,7 +520,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
       <div className="grid max-h-[92svh] w-full max-w-6xl overflow-hidden bg-white lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="relative flex min-h-[420px] items-center justify-center overflow-hidden bg-[#f0f2f2] p-5 sm:min-h-[620px]">
           <div className="relative h-[76vh] max-h-[620px] w-full max-w-[420px]" data-model-asset-slot={"try-look-"+String(active+1).padStart(2,"0")}>
-            <ModelAssetSlot label={lookNames[active]}/>
+            <ModelAssetSlot label={lookNames[active] || activeLookTitle} src={activeLookImage}/>
           </div>
           {activeLook.map((p,i)=>{
             const pins=LOOK_PINS[active]||LOOK_PINS[0];
