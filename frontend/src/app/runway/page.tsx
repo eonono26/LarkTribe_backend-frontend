@@ -39,6 +39,8 @@ export default function RunwayPage() {
   const [aboutOpen,setAboutOpen] = useState(false);
   const [outerIndex,setOuterIndex] = useState(0);
   const [outerHover,setOuterHover] = useState(false);
+  const [outerPreviousIndex,setOuterPreviousIndex] = useState<number|null>(null);
+  const outerTransitionTimerRef = useRef<number|null>(null);
   const outerDragRef = useRef<{x:number;y:number}|null>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{x:number;start:number;pointer:number}|null>(null);
@@ -79,6 +81,17 @@ export default function RunwayPage() {
   const lookNames = useMemo(()=>Array.from({length:6},(_,i)=>campaigns[i]?.title || "Look "+String(i+1).padStart(2,"0")),[campaigns]);
   const outerwear = useMemo(()=>{const matches=products.filter(p=>/coat|jacket|blazer|cardigan|outerwear|trench|hoodie/i.test(p.category_name+" "+p.name));return (matches.length?matches:products).slice(0,4);},[products]);
   const outerProduct = outerwear[outerIndex] || products[outerIndex] || null;
+  const outerPreviousProduct = outerPreviousIndex===null ? null : outerwear[outerPreviousIndex] || null;
+  const changeOuter = useCallback((index:number)=>{
+    const next=wrap(index,Math.max(outerwear.length,1));
+    if(next===outerIndex)return;
+    setOuterPreviousIndex(outerIndex);
+    setOuterIndex(next);
+    if(outerTransitionTimerRef.current!==null)window.clearTimeout(outerTransitionTimerRef.current);
+    outerTransitionTimerRef.current=window.setTimeout(()=>{setOuterPreviousIndex(null);outerTransitionTimerRef.current=null;},1200);
+  },[outerIndex,outerwear.length]);
+
+  useEffect(()=>()=>{if(outerTransitionTimerRef.current!==null)window.clearTimeout(outerTransitionTimerRef.current);},[]);
 
   const move = useCallback((direction:number)=>{
     if(!looks.length)return;
@@ -93,9 +106,9 @@ export default function RunwayPage() {
 
   useEffect(()=>{
     if(!playing || outerHover || tab!=="outerwear" || outerwear.length<2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-    const timer=window.setInterval(()=>setOuterIndex(i=>(i+1)%outerwear.length),3200);
+    const timer=window.setInterval(()=>changeOuter(outerIndex+1),3200);
     return ()=>window.clearInterval(timer);
-  },[playing,outerHover,tab,outerwear.length]);
+  },[playing,outerHover,tab,outerwear.length,changeOuter,outerIndex]);
 
   const openProduct = async (product:ProductListItem)=>{
     setBusy(true);setNotice("");
@@ -304,11 +317,11 @@ export default function RunwayPage() {
           <button disabled={!outerProduct} onClick={()=>outerProduct&&openProduct(outerProduct)} className="mt-7 inline-flex h-11 w-fit items-center gap-4 border border-[#18222D] px-5 text-[10px] uppercase tracking-[.12em] transition hover:bg-[#18222D] hover:text-white disabled:opacity-40">Shop now <span aria-hidden>→</span></button>
         </div>
 
-        <div className="relative flex min-h-[480px] items-center justify-center overflow-hidden px-4 py-8 sm:min-h-[620px] lg:min-h-[calc(100svh-160px)]" onWheel={(e)=>{e.preventDefault();setOuterIndex(i=>wrap(i+(e.deltaY+e.deltaX>0?1:-1),Math.max(outerwear.length,1)));}} onPointerDown={(e)=>{outerDragRef.current={x:e.clientX,y:e.clientY};}} onPointerUp={(e)=>{const d=outerDragRef.current;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.max(Math.abs(dx),Math.abs(dy))>40)setOuterIndex(i=>wrap(i+((Math.abs(dx)>Math.abs(dy)?dx<0:dy<0)?1:-1),Math.max(outerwear.length,1)));outerDragRef.current=null;}}>
+        <div className="relative flex min-h-[480px] items-center justify-center overflow-hidden px-4 py-8 sm:min-h-[620px] lg:min-h-[calc(100svh-160px)]" onWheel={(e)=>{e.preventDefault();changeOuter(outerIndex+(e.deltaY+e.deltaX>0?1:-1));}} onPointerDown={(e)=>{outerDragRef.current={x:e.clientX,y:e.clientY};}} onPointerUp={(e)=>{const d=outerDragRef.current;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.max(Math.abs(dx),Math.abs(dy))>40)changeOuter(outerIndex+((Math.abs(dx)>Math.abs(dy)?dx<0:dy<0)?1:-1));outerDragRef.current=null;}}>
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_82%,rgba(255,255,255,.72),transparent_54%)]"/>
-          {outerProduct && <img key={outerProduct.id} src={photo(outerProduct)} alt={outerProduct.name} draggable={false} className="outerwear-reveal relative z-10 max-h-[68vh] w-full max-w-[680px] select-none object-contain drop-shadow-[0_24px_38px_rgba(24,34,45,.13)]" />}
+          {outerPreviousProduct && <img key={"previous-"+outerPreviousProduct.id} src={photo(outerPreviousProduct)} alt="" aria-hidden="true" className="outerwear-out pointer-events-none absolute z-10 max-h-[68vh] w-full max-w-[680px] select-none object-contain"/>}{outerProduct && <img key={outerProduct.id} src={photo(outerProduct)} alt={outerProduct.name} draggable={false} className="outerwear-reveal relative z-20 max-h-[68vh] w-full max-w-[680px] select-none object-contain drop-shadow-[0_24px_38px_rgba(24,34,45,.13)]" />}
           <div className="absolute bottom-8 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2">
-            {outerwear.map((p,i)=><button key={p.id} onClick={()=>setOuterIndex(i)} aria-label={"Show "+p.name} aria-current={i===outerIndex?"true":undefined} className={`h-[3px] rounded-full transition-all duration-300 ${i===outerIndex?"w-8 bg-[#18222D]":"w-3 bg-[#18222D]/25"}`}/>)}
+            {outerwear.map((p,i)=><button key={p.id} onClick={()=>changeOuter(i)} aria-label={"Show "+p.name} aria-current={i===outerIndex?"true":undefined} className={`h-[3px] rounded-full transition-all duration-300 ${i===outerIndex?"w-8 bg-[#18222D]":"w-3 bg-[#18222D]/25"}`}/>)}
           </div>
         </div>
 
@@ -331,9 +344,9 @@ export default function RunwayPage() {
             <div className="min-w-0"><p className="truncate text-[10px] font-medium uppercase tracking-[.1em]">{outerProduct.name}</p><p className="mt-1 text-[10px] text-[#56616A]">{outerProduct.category_name} · {money(outerProduct.price)}</p></div>
           </div> : <span className="text-xs text-[#56616A]">{loading?"Loading collection…":"No outerwear pieces available."}</span>}
           <div className="flex items-center gap-1 sm:gap-2">
-            <button onClick={()=>setOuterIndex(i=>wrap(i-1,Math.max(outerwear.length,1)))} aria-label="Previous outerwear" className="grid h-10 w-10 place-items-center text-lg hover:bg-[#18222D]/5">←</button>
+            <button onClick={()=>changeOuter(outerIndex-1)} aria-label="Previous outerwear" className="grid h-10 w-10 place-items-center text-lg hover:bg-[#18222D]/5">←</button>
             <button onClick={()=>setPlaying(v=>!v)} aria-label={playing?"Pause outerwear autoplay":"Play outerwear autoplay"} aria-pressed={!playing} className="grid h-10 w-10 place-items-center text-xs hover:bg-[#18222D]/5">{playing?"Ⅱ":"▶"}</button>
-            <button onClick={()=>setOuterIndex(i=>wrap(i+1,Math.max(outerwear.length,1)))} aria-label="Next outerwear" className="grid h-10 w-10 place-items-center text-lg hover:bg-[#18222D]/5">→</button>
+            <button onClick={()=>changeOuter(outerIndex+1)} aria-label="Next outerwear" className="grid h-10 w-10 place-items-center text-lg hover:bg-[#18222D]/5">→</button>
             <button disabled={!outerProduct} onClick={()=>outerProduct&&openProduct(outerProduct)} className="ml-2 h-10 bg-[#18222D] px-5 text-[9px] uppercase tracking-[.14em] text-white transition hover:bg-[#344250] disabled:opacity-40">Add to bag</button>
           </div>
         </div>
@@ -344,7 +357,7 @@ export default function RunwayPage() {
 
     {collectionsOpen && <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/45 p-4" role="dialog" aria-modal="true" aria-label="Outerwear collection" onMouseDown={(e)=>{if(e.target===e.currentTarget)setCollectionsOpen(false);}}>
       <div className="w-full max-w-3xl bg-white p-5 sm:p-7"><div className="mb-5 flex items-center justify-between"><h2 className="font-serif text-2xl">Outerwear collection</h2><button onClick={()=>setCollectionsOpen(false)} aria-label="Close collections" className="grid h-10 w-10 place-items-center text-2xl">×</button></div>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{outerwear.map((product,index)=><button key={product.id} onClick={()=>{setOuterIndex(index);setCollectionsOpen(false);}} className="group text-left"><div className="aspect-[3/4] overflow-hidden bg-[#DEE4E8]"><img src={photo(product)} alt={product.name} className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"/></div><p className="mt-2 text-[10px] uppercase tracking-[.1em]">{product.name}</p><p className="mt-1 text-xs text-stone-500">{money(product.price)}</p></button>)}</div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">{outerwear.map((product,index)=><button key={product.id} onClick={()=>{changeOuter(index);setCollectionsOpen(false);}} className="group text-left"><div className="aspect-[3/4] overflow-hidden bg-[#DEE4E8]"><img src={photo(product)} alt={product.name} className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-105"/></div><p className="mt-2 text-[10px] uppercase tracking-[.1em]">{product.name}</p><p className="mt-1 text-xs text-stone-500">{money(product.price)}</p></button>)}</div>
       </div>
     </div>}
     {aboutOpen && <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/45 p-4" role="dialog" aria-modal="true" aria-label="About this studio" onMouseDown={(e)=>{if(e.target===e.currentTarget)setAboutOpen(false);}}>
@@ -376,7 +389,9 @@ export default function RunwayPage() {
       </div>
     </div>}
     <style jsx>{`
-      .outerwear-reveal { animation: outerwear-enter 1.2s cubic-bezier(.22,.9,.3,1) both; }\n      .outerwear-title { animation: outerwear-title-in .65s cubic-bezier(.22,.61,.36,1) both; }\n      .outerwear-price { animation: outerwear-title-in .7s cubic-bezier(.22,.61,.36,1) both; }\n      @keyframes outerwear-title-in { from { opacity:0; transform:translateY(105%); } to { opacity:1; transform:translateY(0); } }
+       .outerwear-reveal { animation: outerwear-enter 1.2s cubic-bezier(.22,.9,.3,1) both; }
+      .outerwear-out { animation: outerwear-exit 1.2s ease-in-out both; }
+      @keyframes outerwear-exit { from { opacity:1; } to { opacity:0; } }\n      .outerwear-title { animation: outerwear-title-in .65s cubic-bezier(.22,.61,.36,1) both; }\n      .outerwear-price { animation: outerwear-title-in .7s cubic-bezier(.22,.61,.36,1) both; }\n      @keyframes outerwear-title-in { from { opacity:0; transform:translateY(105%); } to { opacity:1; transform:translateY(0); } }
       @keyframes outerwear-enter { from { opacity:0; transform:translate(28vw,-8vh) scale(.32) rotate(3deg); filter:blur(8px); } 65% { opacity:1; transform:translate(0,0) scale(1.04) rotate(0); filter:blur(0); } to { opacity:1; transform:translate(0,0) scale(1); filter:blur(0); } }
       @media (prefers-reduced-motion: reduce) { .outerwear-reveal { animation:none; } }
     `}</style>
