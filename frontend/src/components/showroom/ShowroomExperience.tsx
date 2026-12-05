@@ -30,7 +30,12 @@ export default function ShowroomExperience({ wings }: { wings: StoreWing[] }) {
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState(false);
   const [err, setErr] = useState("");
-  const [view, setView] = useState<InspectView>("front");\n  const [mode, setMode] = useState<"gallery" | "index">("gallery");\n  const [saved, setSaved] = useState<number[]>([]);\n  const [about, setAbout] = useState(false);\n  useEffect(() => { try { setSaved(JSON.parse(localStorage.getItem("larktribe-showroom-saved") || "[]")); } catch { setSaved([]); } }, []);\n  const toggleSaved = (id: number) => setSaved((current) => { const next = current.includes(id) ? current.filter((x) => x !== id) : [...current, id]; try { localStorage.setItem("larktribe-showroom-saved", JSON.stringify(next)); } catch {} return next; });
+  const [view, setView] = useState<InspectView>("front");
+  const [mode, setMode] = useState<"gallery" | "index">("gallery");
+  const [saved, setSaved] = useState<number[]>([]);
+  const [about, setAbout] = useState(false);
+  useEffect(() => { try { setSaved(JSON.parse(localStorage.getItem("larktribe-showroom-saved") || "[]")); } catch { setSaved([]); } }, []);
+  const toggleSaved = (id: number) => setSaved((current) => { const next = current.includes(id) ? current.filter((x) => x !== id) : [...current, id]; try { localStorage.setItem("larktribe-showroom-saved", JSON.stringify(next)); } catch {} return next; });
 
   const byId = useMemo(() => new Map(wings.flatMap((w) => w.bays.flatMap((b) => b.products)).map((p) => [Number(p.id), p] as [number, ProductListItem])), [wings]);
 
