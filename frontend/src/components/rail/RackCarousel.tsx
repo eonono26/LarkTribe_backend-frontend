@@ -179,7 +179,12 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
       const activeIndex = ((centred % nRef.current) + nRef.current) % nRef.current;
       const product = turnIndex === activeIndex ? list[activeIndex] : null;
       if (product) {
-        const frames = product.spin_frames || [];
+        const primaryFront = product.images?.find((image) => image.view === "front" && image.is_primary)
+          || product.images?.find((image) => image.view === "front");
+        const allFrames = product.spin_frames || [];
+        const matchingFrames = allFrames.filter((frame) => !primaryFront?.color || !frame.color
+          || frame.color.trim().toLowerCase() === primaryFront.color.trim().toLowerCase());
+        const frames = matchingFrames.length ? matchingFrames : allFrames;
         const startX = e.clientX;
         const startFrame = ringFrame[product.id] || 0;
         const startBack = Boolean(ringBack[product.id]);
