@@ -105,7 +105,7 @@ class RunwayLookAdminSerializer(serializers.ModelSerializer):
 
 class RunwayCollectionAdminSerializer(serializers.ModelSerializer):
     cover_image_url = serializers.SerializerMethodField()
-    look_count = serializers.IntegerField(source="looks.count", read_only=True)
+    look_count = serializers.SerializerMethodField()
 
     class Meta:
         from .models import RunwayCollection
@@ -115,6 +115,9 @@ class RunwayCollectionAdminSerializer(serializers.ModelSerializer):
                   "publish_at", "unpublish_at", "look_count", "created_at", "updated_at")
         read_only_fields = ("id", "cover_image_url", "look_count", "created_at", "updated_at")
         extra_kwargs = {"slug": {"required": False, "allow_blank": True}}
+
+    def get_look_count(self, obj):
+        return obj.looks.count()
 
     def get_cover_image_url(self, obj):
         request = self.context.get("request")
