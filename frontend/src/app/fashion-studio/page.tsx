@@ -27,6 +27,9 @@ export default function FashionStudioPage() {
   const [builderZoom, setBuilderZoom] = useState(1);
   const [builderMobileTab, setBuilderMobileTab] = useState<"Shop"|"Style preview"|"Your look">("Shop");
   const [shopLookOpen, setShopLookOpen] = useState(false);
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [profileName, setProfileName] = useState("");
+  const [profileStyle, setProfileStyle] = useState("Minimal");
   const [selected, setSelected] = useState<ProductListItem[]>([]);
   const [wardrobe, setWardrobe] = useState<WardrobeEntry[]>([]);
   const [outfits, setOutfits] = useState<OutfitEntry[]>([]);
@@ -271,7 +274,14 @@ export default function FashionStudioPage() {
     if (!selected.length) { setMessage("Choose at least one product first."); return; }
     setBusy(true);
     try {
-      await features.outfitSave({ name: name.trim() || "My outfit", product_ids: selected.map((p) => Number(p.id)), is_public: true });
+      const productIds = selected.map((p) => Number(p.id));
+      await features.outfitSave({ name: name.trim() || "My outfit", product_ids: productIds, is_public: true });
+      const localKey = "larktribe-studio-outfits";
+      const stored = JSON.parse(window.localStorage.getItem(localKey) || "[]") as Array<{ product_ids: number[]; name: string; saved_at: string }>;
+      if (!stored.some((item) => item.product_ids.join(",") === productIds.join(","))) {
+        stored.unshift({ product_ids: productIds, name: name.trim() || "My outfit", saved_at: new Date().toISOString() });
+        window.localStorage.setItem(localKey, JSON.stringify(stored.slice(0,30)));
+      }
       setMessage("Outfit saved. Your selected pieces are still ready for try-on.");
       await refreshPersonal();
     } catch (err) { setMessage(err instanceof Error ? err.message : "Could not save this outfit."); }
@@ -439,7 +449,7 @@ export default function FashionStudioPage() {
               {selected.map((product)=> <div key={product.id} className="flex items-center gap-3 py-3"><img src={product.image_url||product.image||""} alt="" className="h-16 w-14 bg-[#efeeea] object-contain"/><div className="min-w-0 flex-1"><p className="truncate text-[10px] uppercase tracking-[.08em]">{product.name}</p><p className="mt-1 text-xs text-stone-500">KES {Number(product.price).toLocaleString("en-KE")}</p></div><button onClick={()=>toggleProduct(product)} aria-label={"Remove "+product.name} className="grid h-9 w-9 place-items-center text-lg">×</button></div>)}
               {!selected.length && <p className="py-12 text-center text-xs text-stone-500">Drag a piece onto the model.</p>}
             </div>
-            <div className="border-t border-black/10 pt-4"><div className="mb-4 flex items-center justify-between text-xs"><span>Total</span><strong className="font-medium">KES {outfitTotal.toLocaleString("en-KE")}</strong></div><button onClick={saveOutfit} disabled={busy||!loggedIn||!selected.length} className="h-12 w-full bg-[#292927] text-[9px] uppercase tracking-[.16em] text-white disabled:opacity-40">Save this outfit</button><button onClick={()=>setShopLookOpen(true)} disabled={!selected.length} className="mt-2 h-12 w-full border border-[#292927] text-[9px] uppercase tracking-[.16em] disabled:opacity-40">Shop the look</button><button onClick={downloadLook} disabled={!selected.length} className="mt-2 w-full py-2 text-[9px] uppercase tracking-[.14em] text-stone-500 disabled:opacity-30">Download PNG</button>{!loggedIn && <Link href="/login?next=%2Ffashion-studio" className="mt-3 block text-center text-[9px] uppercase tracking-[.14em] underline">Sign in to save</Link>}<button onClick={()=>{setSelected(initialOutfitRef.current);setTryOnPhotos({});}} disabled={!selected.length} className="mt-3 w-full py-2 text-[9px] uppercase tracking-[.14em] text-stone-500 disabled:opacity-30">Reset</button></div>
+            <div className="border-t border-black/10 pt-4"><div className="mb-4 flex items-center justify-between text-xs"><span>Total</span><strong className="font-medium">KES {outfitTotal.toLocaleString("en-KE")}</strong></div><button onClick={saveOutfit} disabled={busy||!loggedIn||!selected.length} className="h-12 w-full bg-[#292927] text-[9px] uppercase tracking-[.16em] text-white disabled:opacity-40">Save this outfit</button><button onClick={()=>setShopLookOpen(true)} disabled={!selected.length} className="mt-2 h-12 w-full border border-[#292927] text-[9px] uppercase tracking-[.16em] disabled:opacity-40">Shop the look</button><button onClick={downloadLook} disabled={!selected.length} className="mt-2 w-full py-2 text-[9px] uppercase tracking-[.14em] text-stone-500 disabled:opacity-30">Download PNG</button>{!loggedIn && <Link href="/login?next=%2Ffashion-studio" className="mt-3 block text-center text-[9px] uppercase tracking-[.14em] underline">Sign in to save</Link>}<button onClick={()=>{setSelected(initialOutfitRef.current);setTryOnPhotos({});}} disabled={!selected.length} className="mt-3 w-full py-2 text-[9px] uppercase tracking-[.14em] text-stone-500 disabled:opacity-30">Reset</button><button onClick={()=>{setProfileName(window.localStorage.getItem("larktribe-studio-profile-name")||"");setProfileStyle(window.localStorage.getItem("larktribe-studio-profile-style")||"Minimal");setProfileOpen(true);}} className="mt-2 w-full py-2 text-[9px] uppercase tracking-[.14em] text-stone-500">Style preferences</button></div>
           </aside>
         </section>
 
@@ -524,6 +534,14 @@ export default function FashionStudioPage() {
         </section>
 
 
+        {profileOpen && <div className="fixed inset-0 z-[130] flex items-center justify-center bg-black/45 p-4" role="dialog" aria-modal="true" aria-label="Style preferences" onMouseDown={(e)=>{if(e.target===e.currentTarget)setProfileOpen(false);}}>
+          <div className="w-full max-w-md bg-[#faf9f6] p-6 sm:p-8"><div className="flex items-center justify-between"><h2 className="font-editorial text-2xl">Style preferences</h2><button onClick={()=>setProfileOpen(false)} aria-label="Close preferences" className="grid h-10 w-10 place-items-center text-2xl">×</button></div>
+            <label className="mt-6 block text-[9px] uppercase tracking-[.15em] text-stone-500">Your name<input value={profileName} onChange={(e)=>setProfileName(e.target.value)} className="mt-2 h-11 w-full border-b border-black/20 bg-transparent text-sm outline-none"/></label>
+            <label className="mt-5 block text-[9px] uppercase tracking-[.15em] text-stone-500">Style direction<select value={profileStyle} onChange={(e)=>setProfileStyle(e.target.value)} className="mt-2 h-11 w-full border-b border-black/20 bg-transparent text-sm outline-none"><option>Minimal</option><option>Classic</option><option>Relaxed</option><option>Bold</option></select></label>
+            <p className="mt-4 text-[10px] leading-5 text-stone-500">Saved only in this browser. These preferences do not create or replace a LarkTribe account.</p>
+            <button onClick={()=>{window.localStorage.setItem("larktribe-studio-profile-name",profileName);window.localStorage.setItem("larktribe-studio-profile-style",profileStyle);setProfileOpen(false);setMessage("Style preferences saved on this device.");}} className="mt-6 h-12 w-full bg-[#292927] text-[9px] uppercase tracking-[.16em] text-white">Save preferences</button>
+          </div>
+        </div>}
         {shopLookOpen && <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/45 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label="Shop this look" onMouseDown={(e)=>{if(e.target===e.currentTarget)setShopLookOpen(false);}}>
           <div className="max-h-[90svh] w-full max-w-xl overflow-y-auto bg-[#faf9f6] p-5 sm:p-7">
             <div className="flex items-center justify-between"><h2 className="font-editorial text-2xl">Your look</h2><button onClick={()=>setShopLookOpen(false)} aria-label="Close" className="grid h-10 w-10 place-items-center text-2xl">×</button></div>
