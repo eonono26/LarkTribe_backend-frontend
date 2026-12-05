@@ -363,7 +363,16 @@ export default function RunwayPage() {
 
         <div className="relative flex min-h-[480px] items-center justify-center overflow-hidden px-4 py-8 sm:min-h-[620px] lg:min-h-[calc(100svh-160px)]" onWheel={(e)=>{e.preventDefault();changeOuter(outerIndex+(e.deltaY+e.deltaX>0?1:-1));}} onPointerDown={(e)=>{outerDragRef.current={x:e.clientX,y:e.clientY};setOuterHover(true);}} onPointerUp={(e)=>{const d=outerDragRef.current;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.max(Math.abs(dx),Math.abs(dy))>40)changeOuter(outerIndex+((Math.abs(dx)>Math.abs(dy)?dx<0:dy<0)?1:-1));outerDragRef.current=null;setOuterHover(false);}} onPointerCancel={()=>{outerDragRef.current=null;setOuterHover(false);}}>
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_82%,rgba(255,255,255,.72),transparent_54%)]"/>
-          {outerPreviousProduct && <img key={"previous-"+outerPreviousProduct.id} src={photo(outerPreviousProduct)} alt="" aria-hidden="true" className="outerwear-out pointer-events-none absolute z-10 max-h-[68vh] w-full max-w-[680px] select-none object-contain"/>}{outerProduct && <img key={outerProduct.id} src={photo(outerProduct)} alt={outerProduct.name} draggable={false} className="outerwear-reveal relative z-20 max-h-[68vh] w-full max-w-[680px] select-none object-contain drop-shadow-[0_24px_38px_rgba(24,34,45,.13)]" />}
+          <div className="relative z-20 h-[68vh] max-h-[700px] w-full max-w-[680px]" data-model-asset-slot="outerwear-model">
+            <div className="absolute bottom-[3%] left-1/2 h-[18%] w-[18%] -translate-x-1/2 rounded-full bg-[#c4ccd1]"/>
+            <div className="absolute bottom-[20%] left-1/2 h-[52%] w-[36%] -translate-x-1/2 rounded-[42%_42%_18%_18%] bg-[#c4ccd1]"/>
+            <div className="absolute bottom-[23%] left-[25%] h-[47%] w-[13%] rotate-[8deg] rounded-full bg-[#c4ccd1]"/>
+            <div className="absolute bottom-[23%] right-[25%] h-[47%] w-[13%] -rotate-[8deg] rounded-full bg-[#c4ccd1]"/>
+            <div data-wear-plate-slot data-product-id={outerProduct?.id||""} className="absolute bottom-[28%] left-1/2 z-10 flex h-[39%] w-[43%] -translate-x-1/2 items-center justify-center border border-dashed border-[#87939b] bg-[#aebbc3]/65 px-3 text-center shadow-[0_16px_30px_rgba(24,34,45,.12)]">
+              <span className="text-[9px] uppercase leading-5 tracking-[.16em] text-[#34424c]">{outerProduct?.name||"Outerwear image slot"}</span>
+            </div>
+            {outerProduct && <img key={"flight-"+outerProduct.id} src={photo(outerProduct)} alt="" aria-hidden="true" draggable={false} className="outerwear-flight pointer-events-none absolute right-[2%] top-[16%] z-30 h-[42%] w-[42%] select-none object-contain"/>}
+          </div>
           <div className="absolute bottom-8 left-1/2 z-20 flex -translate-x-1/2 items-center gap-2">
             {outerwear.map((p,i)=><button key={p.id} onClick={()=>changeOuter(i)} aria-label={"Show "+p.name} aria-current={i===outerIndex?"true":undefined} className={`h-[3px] rounded-full transition-all duration-300 ${i===outerIndex?"w-8 bg-[#18222D]":"w-3 bg-[#18222D]/25"}`}/>)}
           </div>
