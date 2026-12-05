@@ -228,12 +228,6 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   },[]);
 
   useEffect(()=>{
-    if(!playing || runwayHover || (tab!=="lookbook" && tab!=="try") || window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
-    const timer=window.setInterval(()=>{if(!document.hidden)move(1);},5000);
-    return ()=>window.clearInterval(timer);
-  },[playing,runwayHover,tab,looks.length,move]);
-
-  useEffect(()=>{
     if(!playing || outerHover || tab!=="outerwear" || outerwear.length<2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
     const timer=window.setInterval(()=>{if(!document.hidden && Date.now()>=outerHoldUntilRef.current)changeOuter(outerIndex+1,false);},3200);
     return ()=>window.clearInterval(timer);
@@ -355,9 +349,10 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
     }
     dragRef.current=null;
   };
+  const runwayUnit=Math.min(stageSize.width/1600,stageSize.height/900)||1;
   return <main className={`${heroOnly ? "min-h-0" : "min-h-screen"} bg-white text-[#171715]`}>
     <div className="w-full">
-      {tab==="lookbook" && <section id={heroOnly ? "home-runway" : "lookbook"} className="grid min-h-0 w-full overflow-hidden bg-white" style={{height:heroOnly?"calc(100svh - 88px)":"calc(100svh - 150px)",minHeight:520,gridTemplateColumns:stageSize.mobile?"minmax(0,1fr)":"minmax(0,1fr) 372px",gridTemplateRows:stageSize.mobile?"minmax(0,1fr) 190px":"minmax(0,1fr)"}}>
+      {tab==="lookbook" && <section id={heroOnly ? "home-runway" : "lookbook"} className="grid min-h-0 w-full overflow-hidden bg-white" style={{height:heroOnly?"calc(100svh - 88px)":"calc(100svh - 150px)",minHeight:520,gridTemplateColumns:stageSize.mobile?"minmax(0,1fr)":"minmax(0,1fr) min(23.25vw,41.333vh,372px)",gridTemplateRows:stageSize.mobile?"minmax(0,1fr) 190px":"minmax(0,1fr)"}}>
         <div className="stage relative min-h-0 min-w-0 overflow-hidden outline-none" style={{background:"linear-gradient(transparent 60%,rgba(255,255,255,.72) 100%),linear-gradient(90deg,#f1f5fa 0%,#e7eff6 38%,#eef4f9 62%,#f6f9fc 100%)",touchAction:"pan-y",userSelect:"none",cursor:stageSize.mobile?"auto":"none"}} onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>{setRunwayHover(false);cursorRef.current.visible=false;cursorRef.current.dragging=false;}} onPointerEnter={e=>{if(e.pointerType==="mouse")cursorRef.current.visible=true;}} onPointerLeave={()=>{cursorRef.current.visible=false;cursorRef.current.dragging=false;}} ref={stageRef} tabIndex={0} role="region" aria-label="Runway. Drag, scroll or use arrow keys to change looks." onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={()=>{dragRef.current=null;}} onKeyDown={(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();move(-1);}}}>
           <div className="absolute inset-0">
             {lookPhotos.slice(0,6).map((src,i)=>{
@@ -378,13 +373,13 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
               </button>;
             })}
           </div>
-          {activeCollection?.title && <h2 className="absolute left-[46px] top-[36px] z-10 max-w-[55%] truncate text-[clamp(12px,1.4vw,22px)] font-normal tracking-[.16em] text-[#16191f]" style={{fontFamily:"Michroma,sans-serif"}}>{activeCollection.title}</h2>}
-          <div className="absolute bottom-[44px] left-[46px] z-20">
-            <div className="flex items-center gap-[.5em] text-[clamp(22px,1.8vw,29px)] leading-[38px] tracking-[.14em]" style={{fontFamily:"Michroma,sans-serif"}}><span>Look</span><span className="h-[38px] overflow-hidden"><span className="block transition-none" style={{transform:"translate3d(0,"+(-wrap(position,6)*38)+"px,0)"}}>{Array.from({length:7},(_,i)=><span key={i} className="block h-[38px] font-normal">{String((i%6)+1).padStart(2,"0")}</span>)}</span></span></div>
-            <button type="button" onClick={()=>heroOnly?window.location.assign("/runway#try-the-look"):setTab("try")} className="mt-[13px] border-b border-[#16191f] pb-1 text-[9.5px] uppercase tracking-[.14em]">Shop the look</button>
+          {activeCollection?.title && <h2 className="absolute z-10 max-w-[55%] truncate text-[clamp(12px,1.4vw,22px)] font-normal tracking-[.16em] text-[#16191f]" style={{left:46*runwayUnit,top:36*runwayUnit,fontFamily:"Michroma,sans-serif"}}>{activeCollection.title}</h2>}
+          <div className="absolute z-20" style={{left:46*runwayUnit,bottom:44*runwayUnit}}>
+            <div className="flex items-center gap-[.5em] tracking-[.14em]" style={{fontFamily:"Michroma,sans-serif",fontSize:stageSize.mobile?22:29*runwayUnit,lineHeight:38*runwayUnit+"px"}}><span>Look</span><span className="overflow-hidden" style={{height:38*runwayUnit}}><span className="block transition-none" style={{transform:"translate3d(0,"+(-wrap(position,6)*38*runwayUnit)+"px,0)"}}>{Array.from({length:7},(_,i)=><span key={i} className="block font-normal" style={{height:38*runwayUnit}}>{String((i%6)+1).padStart(2,"0")}</span>)}</span></span></div>
+            <button type="button" onClick={()=>heroOnly?window.location.assign("/runway#try-the-look"):setTab("try")} className="border-b border-[#16191f] pb-1 text-[9.5px] uppercase tracking-[.14em]" style={{marginTop:13*runwayUnit}}>Shop the look</button>
           </div>
-          {!stageSize.mobile && <div ref={ringRef} aria-hidden="true" className="pointer-events-none absolute left-0 top-0 z-40 rounded-full border-[2.5px] border-[#16191f] opacity-0" style={{width:46,height:46,transition:"width .22s cubic-bezier(.2,.8,.2,1),height .22s cubic-bezier(.2,.8,.2,1),margin .22s cubic-bezier(.2,.8,.2,1),opacity .2s"}}/>}
-          <div className="absolute bottom-7 right-7 z-20 flex items-center gap-2">
+          {!stageSize.mobile && <div ref={ringRef} aria-hidden="true" className="pointer-events-none absolute left-0 top-0 z-40 rounded-full border-[2.5px] border-[#16191f] opacity-0" style={{width:46*runwayUnit,height:46*runwayUnit,transition:"width .22s cubic-bezier(.2,.8,.2,1),height .22s cubic-bezier(.2,.8,.2,1),margin .22s cubic-bezier(.2,.8,.2,1),opacity .2s"}}/>}
+          <div className="absolute right-7 bottom-7 z-20 flex items-center gap-2" style={{right:46*runwayUnit,bottom:44*runwayUnit}}>
             <button type="button" onClick={()=>move(-1)} aria-label="Previous look" className="grid h-9 w-9 place-items-center rounded-full border border-[#16191f]/20 bg-white/75 text-lg">‹</button>
             <button type="button" onClick={()=>move(1)} aria-label="Next look" className="grid h-9 w-9 place-items-center rounded-full border border-[#16191f]/20 bg-white/75 text-lg">›</button>
           </div>
@@ -398,8 +393,8 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
               let offset=track?wrap(i*cardSize-position*2*cardSize,track):0;
               if(offset>track-cardSize)offset-=track;
               const saved=savedRail.includes(String(product.id));
-              return <article key={product.id} className={"absolute left-0 top-0 flex flex-col overflow-hidden "+(i%2?"bg-white":"bg-[#f3f6fa]")} style={{width:stageSize.mobile?"160px":"100%",height:stageSize.mobile?"190px":cardSize+"px",padding:stageSize.mobile?"10px":"18px 24px",transform:stageSize.mobile?"translate3d("+offset.toFixed(2)+"px,0,0)":"translate3d(0,"+offset.toFixed(2)+"px,0)",willChange:"transform"}}>
-                <button type="button" onClick={()=>setSavedRail(items=>items.includes(String(product.id))?items.filter(id=>id!==String(product.id)):[...items,String(product.id)])} aria-label={saved?"Unsave "+product.name:"Save "+product.name} aria-pressed={saved} className="absolute left-[22px] top-[18px] z-10 h-[22px] w-[22px] text-xl leading-none" style={{color:saved?"#b98179":"#16191f"}}>{saved?"♥":"♡"}</button>
+              return <article key={product.id} className={"absolute left-0 top-0 flex flex-col overflow-hidden "+(i%2?"bg-white":"bg-[#f3f6fa]")} style={{width:stageSize.mobile?"160px":"100%",height:stageSize.mobile?"190px":cardSize+"px",padding:stageSize.mobile?"10px":(18*runwayUnit)+"px "+(24*runwayUnit)+"px",transform:stageSize.mobile?"translate3d("+offset.toFixed(2)+"px,0,0)":"translate3d(0,"+offset.toFixed(2)+"px,0)",willChange:"transform"}}>
+                <button type="button" onClick={()=>setSavedRail(items=>items.includes(String(product.id))?items.filter(id=>id!==String(product.id)):[...items,String(product.id)])} aria-label={saved?"Unsave "+product.name:"Save "+product.name} aria-pressed={saved} className="absolute z-10 text-xl leading-none" style={{left:22*runwayUnit,top:18*runwayUnit,width:22*runwayUnit,height:22*runwayUnit}} style={{color:saved?"#b98179":"#16191f"}}>{saved?"♥":"♡"}</button>
                 <button type="button" onClick={()=>openProduct(product)} aria-label={"View "+product.name} className="min-h-0 flex-1 pt-5">
                   <img src={photo(product)} alt={product.name} draggable={false} loading="lazy" className="h-full w-full object-contain"/>
                 </button>
