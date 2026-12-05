@@ -193,7 +193,7 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
             const step = Math.round(dx / 9);
             setRingFrame((old) => ({ ...old, [product.id]: ((startFrame + step) % frames.length + frames.length) % frames.length }));
           } else if (Math.abs(dx) > 28) {
-            setRingBack((old) => ({ ...old, [product.id]: dx < 0 ? !startBack : startBack }));
+            setRingBack((old) => ({ ...old, [product.id]: !startBack }));
           }
         };
         const endTurn = () => {
@@ -323,7 +323,9 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
             const backShot = p.images?.find((image) => image.view === "back"
               && (!frontShot?.color || image.color?.trim().toLowerCase() === frontShot.color.trim().toLowerCase()))
               || p.images?.find((image) => image.view === "back");
-            const spinFrames = p.spin_frames || [];
+            const allSpinFrames = p.spin_frames || [];
+            const matchingSpinFrames = allSpinFrames.filter((frame) => !frontShot?.color || !frame.color || frame.color.trim().toLowerCase() === frontShot.color.trim().toLowerCase());
+            const spinFrames = matchingSpinFrames.length ? matchingSpinFrames : allSpinFrames;
             const activeSpinFrame = spinFrames[(ringFrame[p.id] || 0) % Math.max(1, spinFrames.length)];
             const ringImage = abs(activeSpinFrame?.url)
               || abs((ringBack[p.id] && backShot?.image) ? backShot.image : frontShot?.image)
