@@ -12,6 +12,7 @@ const ForYouPicks = dynamic(() => import("@/components/ForYouPicks"));
 const NearbyPicks = dynamic(() => import("@/components/NearbyPicks"));
 const VideoShowcase = dynamic(() => import("@/components/VideoShowcase"));
 const ShowroomStage = dynamic(() => import("@/components/ShowroomStage"));
+const HomeHeroCarousel = dynamic(() => import("@/components/HomeHeroCarousel"));
 import EditorialFeature from "@/components/EditorialFeature";
 import DraggableProductRow from "@/components/rail/DraggableProductRow";
 
@@ -40,7 +41,7 @@ const PAD = "w-full page-x";
 const arrow = <span className="material-symbols-outlined text-[16px]">arrow_forward</span>;
 
 export default async function HomePage() {
-  let editorialCampaigns: Campaign[] = [], departments: Department[] = [], arrivals: ProductListItem[] = [], showroom: ProductListItem[] = [], videos: ShowcaseVideoItem[] = [];
+  let heroCampaigns: Campaign[] = [], editorialCampaigns: Campaign[] = [], departments: Department[] = [], arrivals: ProductListItem[] = [], showroom: ProductListItem[] = [], videos: ShowcaseVideoItem[] = [];
   let womenProducts: ProductListItem[] = [], menProducts: ProductListItem[] = [], babyProducts: ProductListItem[] = [], kidsCatalogProducts: ProductListItem[] = [];
   try {
     const [d, editorialData, videoData, womenData, menData, babyData, kidsData] = await Promise.all([
@@ -54,6 +55,7 @@ export default async function HomePage() {
     ]);
     editorialCampaigns = (editorialData.results || []).filter((c) => c.placement === "category_banner" && c.style === "split" && Boolean(c.image)).slice(0, 1);
     videos = videoData.results || [];
+    heroCampaigns = (d.hero_campaigns || []).filter((campaign) => Boolean(campaign.active && campaign.image));
     departments = d.departments || [];
     arrivals = d.new_arrivals || [];
     showroom = (d.showroom_products || []).filter((p) => Boolean(p.model_glb_url || p.model_3d_url || p.ar_assets?.some((asset) => asset.model_glb_url)));
@@ -99,8 +101,8 @@ export default async function HomePage() {
   return (
     <main className="ds-classic lt-home w-full bg-white min-h-screen">
       <div className="flex flex-col w-full">
-        {/* RUNWAY HERO — the interactive depth runway leads the homepage */}
-        <RunwayExperience heroOnly />
+        {/* HERO — admin-managed campaign banners only */}
+        <HomeHeroCarousel campaigns={heroCampaigns} />
 
         {/* 02 — PILLARS */}
         <section className="spatial-category-section w-full bg-white py-10 md:py-16">
@@ -125,36 +127,10 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* RUNWAY — curated visual entry to the LarkTribe runway */}
-        {(() => {
-          const visual = [
-            { title: "The Runway", href: "/runway#lookbook", product: allProducts[0] },
-            { title: "Shop the Look", href: "/runway#try-the-look", product: allProducts[1] || allProducts[0] },
-            { title: "Outfit Studio", href: "/fashion-studio", product: allProducts[2] || allProducts[0] },
-            { title: "Outerwear", href: "/runway#outerwear", product: allProducts[3] || allProducts[0] },
-          ].map((item) => ({ ...item, image: prodImage(item.product) })).filter((item) => item.image);
-          return visual.length > 0 ? (
-            <section className="w-full bg-[#f7f6f3] py-7 md:py-10" id="runway-experience">
-              <div className={`${PAD} mx-auto max-w-[1480px]`}>
-                <div className="mb-4 flex items-center justify-between">
-                  <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg tracking-tight text-[#292722]">Runway</h2>
-                  <Link href="/runway" className="text-[9px] uppercase tracking-[.16em] text-[#292722] underline underline-offset-4">Explore</Link>
-                </div>
-                <div className="grid grid-cols-2 gap-2 md:grid-cols-4 md:gap-3">
-                  {visual.map((item) => (
-                    <Link key={item.title} href={item.href} className="group relative block aspect-[4/5] overflow-hidden bg-[#e9e7e1]">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={item.image || ""} alt={item.product?.name || item.title} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]" />
-                      <span className="absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-transparent" />
-                      <span className="absolute bottom-3 left-3 text-[9px] uppercase tracking-[.16em] text-white md:bottom-5 md:left-5 md:text-[10px]">{item.title}</span>
-                      <span aria-hidden="true" className="absolute bottom-3 right-3 text-sm text-white transition-transform group-hover:translate-x-1 md:bottom-5 md:right-5">↗</span>
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            </section>
-          ) : null;
-        })()}
+        {/* RUNWAY — immersive shoppable lookbook */}
+        <RunwayExperience heroOnly />
+
+
 
         {/* THE RAIL — interactive 3D product carousel */}
         {hangingRailProducts.length > 0 && (
@@ -205,18 +181,6 @@ export default async function HomePage() {
         {/* FOR YOU — personalised recommendations */}
         <ForYouPicks />
 
-        {/* KIDS RING — pieces spin on a ring */}
-        {kidsPieces.length > 0 && (
-          <section className="w-full bg-[#eeece7] py-space-xl" id="kids-ring">
-            <div className={`${PAD} mx-auto max-w-[1400px]`}>
-              <div className="mb-space-md">
-                <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">Kids</h2>
-              </div>
-              <RackCarousel products={kidsPieces} layout="ring" tabs={false} label="Kids ring" />
-            </div>
-          </section>
-        )}
-
         {/* NEARBY — optional location-based discovery */}
         <NearbyPicks />
 
@@ -239,6 +203,18 @@ export default async function HomePage() {
           </section>
         )}
 
+
+        {/* KIDS RING — pieces spin on a ring */}
+        {kidsPieces.length > 0 && (
+          <section className="w-full bg-[#eeece7] py-space-xl" id="kids-ring">
+            <div className={`${PAD} mx-auto max-w-[1400px]`}>
+              <div className="mb-space-md">
+                <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">Kids</h2>
+              </div>
+              <RackCarousel products={kidsPieces} layout="ring" tabs={false} label="Kids ring" />
+            </div>
+          </section>
+        )}
 
       </div>
     </main>
