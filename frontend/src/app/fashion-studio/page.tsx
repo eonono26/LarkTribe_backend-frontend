@@ -452,6 +452,7 @@ export default function FashionStudioPage() {
 function ProductTile({ product, selected, onSelect, onWardrobe }: { product: ProductListItem; selected: boolean; onSelect: () => void; onWardrobe: () => void }) {
   const pointer = useRef<{ id: number; x: number; y: number; dragging: boolean } | null>(null);
   const suppressClick = useRef(false);
+  const [dragging, setDragging] = useState(false);
   const onPointerDown = (event: React.PointerEvent<HTMLImageElement>) => {
     if (event.button !== 0) return;
     pointer.current = { id: event.pointerId, x: event.clientX, y: event.clientY, dragging: false };
@@ -460,8 +461,9 @@ function ProductTile({ product, selected, onSelect, onWardrobe }: { product: Pro
   const onPointerMove = (event: React.PointerEvent<HTMLImageElement>) => {
     const start = pointer.current;
     if (!start || start.id !== event.pointerId) return;
-    if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 8) {
-      start.dragging = true;\n      setDragging(true);
+    if (Math.hypot(event.clientX - start.x, event.clientY - start.y) > 8 && !start.dragging) {
+      start.dragging = true;
+      setDragging(true);
     }
   };
   const onPointerUp = (event: React.PointerEvent<HTMLImageElement>) => {
@@ -473,8 +475,9 @@ function ProductTile({ product, selected, onSelect, onWardrobe }: { product: Pro
       suppressClick.current = true;
     }
     pointer.current = null;
+    setDragging(false);
   };
-  return <article className={`group min-w-0 ${pointer.current?.dragging ? "cursor-grabbing" : "cursor-grab"}`}>
+  return <article className={`group min-w-0 ${dragging ? "cursor-grabbing" : "cursor-grab"}`}>
     <div className="relative overflow-hidden bg-[#e8e3da]">
       <Link href={`/product/${product.slug}`} className="block">
         {product.image_url ? <img
