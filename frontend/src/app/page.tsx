@@ -3,15 +3,13 @@ import dynamic from "next/dynamic";
 import { api, mediaUrl, webpMediaUrl } from "@/lib/api";
 import { sentenceCase } from "@/lib/format";
 import { defaultCategoryImage, DEFAULT_PRODUCT_IMAGE } from "@/lib/default-images";
-import type { Campaign, Department, ProductListItem, ShowcaseVideoItem } from "@/lib/types";
+import type { Campaign, Department, ProductListItem } from "@/lib/types";
 const RackCarousel = dynamic(() => import("@/components/rail/RackCarousel"));
 const ShopTheLook = dynamic(() => import("@/components/rail/ShopTheLook"));
 const ForYouPicks = dynamic(() => import("@/components/ForYouPicks"));
 const NearbyPicks = dynamic(() => import("@/components/NearbyPicks"));
-const VideoShowcase = dynamic(() => import("@/components/VideoShowcase"));
 const ShowroomStage = dynamic(() => import("@/components/ShowroomStage"));
 import HeroCarousel from "@/components/HeroCarousel";
-import StoryCircles from "@/components/StoryCircles";
 import EditorialFeature from "@/components/EditorialFeature";
 import DraggableProductRow from "@/components/rail/DraggableProductRow";
 
@@ -40,12 +38,11 @@ const PAD = "w-full page-x";
 const arrow = <span className="material-symbols-outlined text-[16px]">arrow_forward</span>;
 
 export default async function HomePage() {
-  let campaigns: Campaign[] = [], editorialCampaigns: Campaign[] = [], departments: Department[] = [], arrivals: ProductListItem[] = [], showroom: ProductListItem[] = [], videos: ShowcaseVideoItem[] = [];
+  let campaigns: Campaign[] = [], editorialCampaigns: Campaign[] = [], departments: Department[] = [], arrivals: ProductListItem[] = [], showroom: ProductListItem[] = [];
   let womenProducts: ProductListItem[] = [], menProducts: ProductListItem[] = [], babyProducts: ProductListItem[] = [], kidsCatalogProducts: ProductListItem[] = [];
   try {
-    const [d, videoData, editorialData, womenData, menData, babyData, kidsData] = await Promise.all([
+    const [d, editorialData, womenData, menData, babyData, kidsData] = await Promise.all([
       api.homeLite(),
-      api.showcaseVideos().catch(() => ({ results: [] as ShowcaseVideoItem[] })),
       api.campaigns().catch(() => ({ results: [] as Campaign[], count: 0 })),
       api.products({ department: "women", page_size: "12" }).catch(() => ({ results: [] as ProductListItem[] })),
       api.products({ department: "men", page_size: "12" }).catch(() => ({ results: [] as ProductListItem[] })),
@@ -57,7 +54,6 @@ export default async function HomePage() {
     departments = d.departments || [];
     arrivals = d.new_arrivals || [];
     showroom = (d.showroom_products || []).filter((p) => Boolean(p.model_glb_url || p.model_3d_url || p.ar_assets?.some((asset) => asset.model_glb_url)));
-    videos = videoData.results || [];
     womenProducts = womenData.results || [];
     menProducts = menData.results || [];
     babyProducts = babyData.results || [];
@@ -131,9 +127,6 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* STORIES — admin-managed campaign videos presented as quick visual discovery */}
-        <StoryCircles videos={videos} />
-
         {/* THE RAIL — the same clean product-shelf presentation as New In, rendered in real 3D */}
         {railProducts.length > 0 && (
           <section className="spatial-new-in lt-3d-rail-section w-full bg-white py-12 md:py-16" id="the-rail">
@@ -165,16 +158,6 @@ export default async function HomePage() {
                 <Link href="/shop?sort=-created_at" className="t-label-sm uppercase tracking-widest text-primary hover:underline">Shop all</Link>
               </div>
               <DraggableProductRow products={arrivals} priorityCount={2} label="New in products" />
-            </div>
-          </section>
-        )}
-
-        {/* VIDEO — admin-managed moving campaign content */}
-        {videos.length > 0 && (
-          <section className="w-full bg-white py-12 md:py-16" id="video-stories">
-            <div className={PAD}>
-              <div className="mb-5"><h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary">Stories</h2></div>
-              <VideoShowcase videos={videos} />
             </div>
           </section>
         )}
