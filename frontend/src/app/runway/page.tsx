@@ -36,16 +36,17 @@ const productSlot = (product:ProductListItem) => {
 
 type Tab = "lookbook" | "try" | "outerwear";
 
-function ModelAssetSlot({label}:{label:string}) {
+function ModelAssetSlot({label,src}:{label:string;src?:string}) {
+  const [failed,setFailed]=useState(false);
   return <span className="pointer-events-none absolute inset-0 grid place-items-end bg-[linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.48))]">
-    <span className="relative mb-[3%] block h-[78%] w-[48%]">
+    {src && !failed ? <img src={src} alt={label} loading="lazy" decoding="async" onError={()=>setFailed(true)} className="absolute inset-0 h-full w-full object-contain"/> : <span className="relative mb-[3%] block h-[78%] w-[48%]">
       <span className="absolute left-1/2 top-0 h-[13%] w-[17%] -translate-x-1/2 rounded-full bg-[#c9cdd0]"/>
       <span className="absolute left-1/2 top-[12%] h-[43%] w-[44%] -translate-x-1/2 rounded-[42%_42%_18%_18%] bg-[#c9cdd0]"/>
       <span className="absolute left-[12%] top-[15%] h-[39%] w-[15%] rotate-[9deg] rounded-full bg-[#c9cdd0]"/>
       <span className="absolute right-[12%] top-[15%] h-[39%] w-[15%] -rotate-[9deg] rounded-full bg-[#c9cdd0]"/>
       <span className="absolute left-[30%] top-[52%] h-[44%] w-[17%] rounded-b-full bg-[#c9cdd0]"/>
       <span className="absolute right-[30%] top-[52%] h-[44%] w-[17%] rounded-b-full bg-[#c9cdd0]"/>
-    </span>
+    </span>}
     <span className="absolute bottom-2 left-0 right-0 text-center text-[7px] uppercase tracking-[.16em] text-[#777e84]">{label}</span>
   </span>;
 }
@@ -120,7 +121,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   const depthRailProducts = products.slice(0,12);
   // Model photography is an explicit replaceable asset slot. Product packshots are
   // never misrepresented as full-body model photography.
-  const lookPhotos = useMemo(()=>Array.from({length:6},() => ""),[]);
+  const lookPhotos = useMemo(()=>Array.from({length:6},(_,i)=>`/images/runway/lookbook/look-${String(i+1).padStart(2,"0")}.webp`),[]);
   const lookNames = LOOK_NAMES;
   const outerwear = useMemo(()=>products.filter(p=>/coat|jacket|blazer|cardigan|outerwear|trench|hoodie/i.test(p.category_name+" "+p.name)).slice(0,4),[products]);
   const outerProduct = outerwear[outerIndex] || null;
@@ -311,7 +312,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
                 transition:"left 900ms cubic-bezier(.16,1,.3,1),bottom 900ms cubic-bezier(.16,1,.3,1),height 900ms cubic-bezier(.16,1,.3,1),opacity 700ms,filter 700ms"
               };
               return <button key={i} onClick={()=>{targetRef.current=i;setActive(i);kickAnimationRef.current();}} aria-label={"View "+lookNames[i]} className="absolute bottom-0 overflow-hidden bg-white/35 shadow-[0_18px_45px_rgba(28,33,38,.12)]" style={style} data-model-asset-slot={"runway-look-"+String(i+1).padStart(2,"0")}>
-                {src ? <img src={src} alt={lookNames[i]} loading={i===active?"eager":"lazy"} decoding="async" className="h-full w-full object-contain"/> : <ModelAssetSlot label={lookNames[i]} />}
+                <ModelAssetSlot label={lookNames[i]} src={src}/>
               </button>;
             })}
           </div>
@@ -480,7 +481,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
       <div className="grid max-h-[92svh] w-full max-w-6xl overflow-hidden bg-white lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="relative flex min-h-[420px] items-center justify-center overflow-hidden bg-[#f0f2f2] p-5 sm:min-h-[620px]">
           <div className="relative h-[76vh] max-h-[620px] w-full max-w-[420px]" data-model-asset-slot={"try-look-"+String(active+1).padStart(2,"0")}>
-            <ModelAssetSlot label={lookNames[active]} />
+            <ModelAssetSlot label={lookNames[active]} src={`/images/runway/try-the-look/look-${String(active+1).padStart(2,"0")}.webp`}/>
           </div>
           {activeLook.map((p,i)=>{
             const pins=LOOK_PINS[active]||LOOK_PINS[0];
