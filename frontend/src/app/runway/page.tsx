@@ -215,7 +215,7 @@ export default function RunwayPage() {
                 transition:"left 900ms cubic-bezier(.16,1,.3,1),bottom 900ms cubic-bezier(.16,1,.3,1),height 900ms cubic-bezier(.16,1,.3,1),opacity 700ms,filter 700ms"
               };
               return <button key={i} onClick={()=>setActive(i%Math.max(looks.length,1))} aria-label={"View "+lookNames[i]} className="absolute bottom-0 overflow-hidden bg-white/35 shadow-[0_18px_45px_rgba(28,33,38,.12)]" style={style}>
-                <img src={src} alt={lookNames[i]} loading={i===active?"eager":"lazy"} decoding="async" className="h-full w-full object-cover object-center"/>
+                <img src={src} alt={lookNames[i]} loading={i===active?"eager":"lazy"} decoding="async" className="h-full w-full object-contain"/>
               </button>;
             })}
           </div>
@@ -264,7 +264,7 @@ export default function RunwayPage() {
                 const style:React.CSSProperties={left:x+"%",bottom:(100-feet)+"%",height:(88*scale)+"%",width:"auto",aspectRatio:"9/16",maxWidth:"34%",transform:"translateX(-50%)",opacity,filter:blur>.05?"blur("+blur+"px)":"none",zIndex:Math.round(scale*1000),transition:"left .8s cubic-bezier(.16,1,.3,1),bottom .8s cubic-bezier(.16,1,.3,1),height .8s cubic-bezier(.16,1,.3,1),opacity .6s,filter .6s"};
                 const lookIndex=a%6;
                 return lookPhotos[lookIndex] ? <button key={a} onClick={()=>{if(lookIndex===active)setLookPopup(true);else setActive(lookIndex);}} aria-label={"View "+lookNames[lookIndex]} className="absolute bottom-0 overflow-hidden bg-white shadow-[0_18px_45px_rgba(28,33,38,.14)]" style={style}>
-                  <img src={lookPhotos[lookIndex]} alt={lookNames[lookIndex]} loading="lazy" decoding="async" className="h-full w-full object-cover"/>
+                  <img src={lookPhotos[lookIndex]} alt={lookNames[lookIndex]} loading="lazy" decoding="async" className="h-full w-full object-contain"/>
                 </button> : null;
               })}
             </div>
