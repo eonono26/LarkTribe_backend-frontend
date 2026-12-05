@@ -100,7 +100,7 @@ export default function RunwayAdminPage() {
     try {
       const fd = new FormData();
       Object.entries(collectionForm).forEach(([key, value]) => {
-        if (key === 'publish_at' || key === 'unpublish_at') { if (value) fd.append(key, isoDate(value)); }
+        if (key === 'publish_at' || key === 'unpublish_at') { fd.append(key, value ? isoDate(value) : ''); }
         else fd.append(key, String(value));
       });
       if (cover) fd.append('cover_image', cover);
@@ -138,7 +138,7 @@ export default function RunwayAdminPage() {
       fd.append('title', lookForm.title);
       fd.append('alt_text', lookForm.alt_text);
       fd.append('sort_order', lookForm.sort_order);
-      lookProducts.forEach((p) => fd.append('product_ids', String(p.id)));
+      fd.append('product_ids', JSON.stringify(lookProducts.map((p) => p.id)));
       if (lookImage) fd.append('image', lookImage);
       if (editingLook) await adminApi.runway.looks.update(editingLook.id, fd);
       else await adminApi.runway.looks.create(fd);
