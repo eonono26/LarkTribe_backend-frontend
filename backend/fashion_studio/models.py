@@ -77,8 +77,10 @@ class OutfitTryOnJob(models.Model):
 class RunwayCollection(models.Model):
     """Admin-managed customer-facing runway collection, independent of product 3D assets."""
     class Category(models.TextChoices):
-        BABIES = "babies", "Babies"
-        KIDS = "kids", "Kids"
+        BABY_BOY = "baby_boy", "Baby Boy"
+        BABY_GIRL = "baby_girl", "Baby Girl"
+        KIDS_BOYS = "kids_boys", "Kids Boys"
+        KIDS_GIRLS = "kids_girls", "Kids Girls"
         WOMEN = "women", "Women"
         MEN = "men", "Men"
 
