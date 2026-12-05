@@ -278,7 +278,7 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
 
   const current = list[active];
   const currentColor = current ? (ringColor[current.id] || current.colors?.[0] || "") : "";
-  const { back: currentBack } = current ? ringViews(current, currentColor) : { front: undefined, back: undefined };
+  const { back: currentBack } = current ? ringViews(current, currentColor) : { back: undefined };
   return (
     <div className={`rack rack-${layout} ${ready ? "is-ready" : ""}`} role="region" aria-roledescription="carousel" aria-label={label}>
       {tabs && cats.length > 2 && (
