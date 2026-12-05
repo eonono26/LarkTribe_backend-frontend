@@ -1,0 +1,219 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { api } from "@/lib/api";
+import { useCart } from "@/lib/cart-context";
+import type { ProductDetail, ProductListItem } from "@/lib/types";
+
+const MODEL_SHEET = "https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261102_042056_1a704ff7-b0e5-4a9f-bbda-62392b819fb6.png&w=3840&q=85";
+const MODEL_BOXES = [[12,176],[178,330],[331,470],[476,633],[634,767],[767,956]];
+const LOOK_NAMES = ["The Soft Edit","The Sculpted Edit","The Modern Layer","The New Classic","The City Edit","The Occasion Edit"];
+const money = (value: string | number) => new Intl.NumberFormat("en-KE",{style:"currency",currency:"KES",maximumFractionDigits:0}).format(Number(value)||0);
+const photo = (p: ProductListItem) => p.image_url || p.image || p.images?.[0]?.image || "";
+
+type Tab = "lookbook" | "try" | "outerwear";
+
+export default function RunwayPage() {
+  const [products,setProducts] = useState<ProductListItem[]>([]);
+  const [loading,setLoading] = useState(true);
+  const [active,setActive] = useState(0);
+  const [tab,setTab] = useState<Tab>("lookbook");
+  const [playing,setPlaying] = useState(true);
+  const [detail,setDetail] = useState<ProductDetail|null>(null);
+  const [size,setSize] = useState("M");
+  const [busy,setBusy] = useState(false);
+  const [notice,setNotice] = useState("");
+  const [selected,setSelected] = useState<ProductListItem[]>([]);
+  const [outerIndex,setOuterIndex] = useState(0);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const dragRef = useRef<{x:number;start:number;pointer:number}|null>(null);
+  const {addItem,openDrawer,itemCount} = useCart();
+
+  useEffect(()=>{
+    let live=true;
+    api.products({page_size:"48",ordering:"-created_at"}).then(r=>{
+      if(live) setProducts((r.results||[]).filter(p=>p.status==="active" && photo(p)));
+    }).catch(()=>{if(live)setNotice("The collection could not load. Please try again.");})
+      .finally(()=>{if(live)setLoading(false);});
+    return ()=>{live=false;};
+  },[]);
+
+  const looks = useMemo(()=>{
+    if(!products.length) return [];
+    return Array.from({length:Math.min(6,Math.ceil(products.length/3))},(_,i)=>products.slice(i*3,i*3+3));
+  },[products]);
+  const activeLook = looks[active%Math.max(looks.length,1)] || [];
+  const outerwear = useMemo(()=>products.filter(p=>/coat|jacket|blazer|cardigan|outerwear|trench|hoodie/i.test(p.category_name+" "+p.name)).slice(0,4),[products]);
+  const outerProduct = outerwear[outerIndex] || products[outerIndex] || null;
+
+  const move = useCallback((direction:number)=>{
+    if(!looks.length)return;
+    setActive(current=>(current+direction+looks.length)%looks.length);
+  },[looks.length]);
+
+  useEffect(()=>{
+    if(!playing || tab!=="lookbook" || looks.length<2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    const timer=window.setInterval(()=>move(1),5000);
+    return ()=>window.clearInterval(timer);
+  },[playing,tab,looks.length,move]);
+
+  const openProduct = async (product:ProductListItem)=>{
+    setBusy(true);setNotice("");
+    try {
+      const full=await api.product(product.slug);
+      setDetail(full);
+      setSize(full.available_sizes?.includes("M")?"M":full.available_sizes?.[0]||"");
+    } catch { setNotice("Product details are temporarily unavailable."); }
+    finally {setBusy(false);}
+  };
+
+  const addProduct = async ()=>{
+    if(!detail)return;
+    const variant=detail.variants?.find(v=>v.size===size && v.stock>0);
+    if(detail.available_sizes?.length && !variant){setNotice("Choose an available size first.");return;}
+    setBusy(true);
+    try {
+      await addItem(detail.id,1,variant?.id);
+      setDetail(null);setNotice("Added to your LarkTribe bag.");openDrawer();
+    } catch {setNotice("We couldn't add this item. Please try again.");}
+    finally {setBusy(false);}
+  };
+
+  const toggleOutfit = (p:ProductListItem)=>{
+    setSelected(old=>old.some(x=>x.id===p.id)?old.filter(x=>x.id!==p.id):[...old,p]);
+  };
+
+  const onPointerDown=(e:React.PointerEvent<HTMLDivElement>)=>{
+    dragRef.current={x:e.clientX,start:active,pointer:e.pointerId};
+    e.currentTarget.setPointerCapture(e.pointerId);
+  };
+  const onPointerUp=(e:React.PointerEvent<HTMLDivElement>)=>{
+    const d=dragRef.current;if(!d)return;
+    const delta=e.clientX-d.x;
+    if(Math.abs(delta)>35)move(delta<0?1:-1);
+    dragRef.current=null;
+  };
+
+  return <main className="min-h-screen bg-white text-[#171715]">
+    <div className="border-b border-[#e9e6df] bg-[#f5f4f0] px-4 py-2 text-center text-[9px] uppercase tracking-[.2em] text-[#77736b]">LarkTribe · The fashion experience</div>
+    <div className="mx-auto max-w-[1600px] px-4 sm:px-7 lg:px-10">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[#e9e6df] py-5">
+        <div><p className="text-[9px] uppercase tracking-[.25em] text-[#8a857b]">Discover · Style · Shop</p><h1 className="mt-1 font-serif text-3xl tracking-tight sm:text-4xl">The Runway</h1></div>
+        <div className="flex items-center gap-2 text-[9px] uppercase tracking-[.14em] sm:gap-5">
+          <button onClick={()=>setTab("lookbook")} className={tab==="lookbook"?"border-b border-black pb-2":"pb-2 text-stone-500"}>Lookbook</button>
+          <button onClick={()=>setTab("try")} className={tab==="try"?"border-b border-black pb-2":"pb-2 text-stone-500"}>Try the look</button>
+          <Link href="/fashion-studio" className="pb-2 text-stone-500 hover:text-black">Outfit builder ↗</Link>
+          <button onClick={()=>setTab("outerwear")} className={tab==="outerwear"?"border-b border-black pb-2":"pb-2 text-stone-500"}>Outerwear studio</button>
+          <button onClick={openDrawer} className="relative ml-1 pb-2" aria-label={`Open bag, ${itemCount} items`}>Bag ({itemCount})</button>
+        </div>
+      </div>
+
+      {tab==="lookbook" && <section className="grid min-h-[680px] grid-cols-1 lg:min-h-[calc(100svh-150px)] lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="relative min-h-[570px] overflow-hidden bg-[linear-gradient(115deg,#eef2f4,#e4eaf0_48%,#f7f7f4)]" ref={stageRef} onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={()=>{dragRef.current=null;}}>
+          <div className="pointer-events-none absolute left-6 top-7 z-20 max-w-[320px] sm:left-10 sm:top-10">
+            <p className="text-[9px] uppercase tracking-[.24em] text-[#777e84]">New season · LarkTribe</p>
+            <h2 className="mt-3 font-serif text-3xl leading-tight sm:text-5xl">A study in<br/>modern dressing.</h2>
+            <p className="mt-3 max-w-[280px] text-xs leading-6 text-[#687078]">Explore curated looks, discover the pieces and make each one your own.</p>
+          </div>
+          <div className="absolute inset-x-0 bottom-0 top-[145px] flex items-end justify-center sm:top-[120px]">
+            {MODEL_BOXES.map((box,i)=>{
+              const distance=((i-active+6)%6);const d=distance>3?distance-6:distance;
+              const x=[0,1,2,3,4,5].indexOf(i);
+              const transforms=["translateX(0) scale(1)","translateX(47%) scale(.78)","translateX(84%) scale(.59)","translateX(116%) scale(.43)","translateX(-115%) scale(.40)","translateX(-66%) scale(.65)"];
+              const style:React.CSSProperties={transform:transforms[(d+6)%6],opacity:Math.abs(d)>2?.18:Math.abs(d)===2?.45:1,filter:Math.abs(d)>1?"blur(2px)":"none",zIndex:20-Math.abs(d),transition:"transform 900ms cubic-bezier(.16,1,.3,1),opacity 700ms,filter 700ms"};
+              return <button key={i} onClick={()=>setActive(i%Math.max(looks.length,1))} aria-label={`View ${LOOK_NAMES[i]}`} className="absolute bottom-0 h-full w-[31%] max-w-[310px] cursor-pointer" style={style}>
+                <svg viewBox={`${box[0]} 48 ${box[1]-box[0]} 448`} className="h-full w-full overflow-visible" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><image href={MODEL_SHEET} x="0" y="0" width="960" height="540"/></svg>
+              </button>;
+            })}
+          </div>
+          <div className="absolute bottom-6 left-6 z-20 sm:bottom-10 sm:left-10">
+            <div className="flex items-baseline gap-3"><span className="text-[9px] uppercase tracking-[.2em]">Look</span><span className="font-serif text-4xl tabular-nums">{String(active+1).padStart(2,"0")}</span><span className="text-xs text-stone-500">/ {String(looks.length||6).padStart(2,"0")}</span></div>
+            <button onClick={()=>setTab("try")} className="mt-2 border-b border-black pb-1 text-[9px] uppercase tracking-[.18em]">Shop this look ↗</button>
+          </div>
+          <div className="absolute bottom-7 right-6 z-20 flex items-center gap-2 sm:right-10">
+            <button onClick={()=>move(-1)} aria-label="Previous look" className="grid h-10 w-10 place-items-center rounded-full border border-black/20 bg-white/70 text-xl">‹</button>
+            <button onClick={()=>setPlaying(v=>!v)} aria-label={playing?"Pause autoplay":"Play autoplay"} className="grid h-10 w-10 place-items-center rounded-full border border-black/20 bg-white/70 text-xs">{playing?"Ⅱ":"▶"}</button>
+            <button onClick={()=>move(1)} aria-label="Next look" className="grid h-10 w-10 place-items-center rounded-full border border-black/20 bg-white/70 text-xl">›</button>
+          </div>
+          <div className="absolute right-0 top-0 flex h-full w-1/3 items-center justify-end pr-3 opacity-20" aria-hidden="true"><div className="h-[75%] w-px bg-[#777]"/></div>
+        </div>
+        <aside className="flex min-h-[520px] flex-col bg-[#f3f5f7]">
+          <div className="flex items-center justify-between border-b border-[#e0e4e7] px-5 py-5"><div><p className="text-[9px] uppercase tracking-[.2em] text-stone-500">Selected collection</p><h3 className="mt-1 font-serif text-xl">{LOOK_NAMES[active%6]}</h3></div><span className="text-[9px] uppercase tracking-[.16em] text-stone-500">{activeLook.length} pieces</span></div>
+          <div className="grid flex-1 grid-rows-3">
+            {activeLook.map((p,i)=><article key={p.id} className={`relative grid min-h-[150px] grid-cols-[112px_1fr] items-center gap-4 px-4 py-3 ${i%2?"bg-white":""}`}>
+              <button onClick={()=>openProduct(p)} className="flex h-full min-h-[128px] items-center justify-center bg-white p-2"><img src={photo(p)} alt={p.name} className="max-h-[145px] w-full object-contain"/></button>
+              <div className="min-w-0"><p className="text-[8px] uppercase tracking-[.18em] text-stone-500">0{i+1} · LarkTribe</p><h4 className="mt-2 line-clamp-2 text-[11px] uppercase tracking-[.08em]">{p.name}</h4><p className="mt-2 text-xs text-stone-600">{money(p.price)}</p><button onClick={()=>openProduct(p)} className="mt-3 border-b border-black pb-1 text-[8px] uppercase tracking-[.16em]">View piece +</button></div>
+            </article>)}
+            {!activeLook.length && <div className="grid place-items-center text-xs text-stone-500">{loading?"Loading collection…":"No products available yet."}</div>}
+          </div>
+          <div className="border-t border-[#e0e4e7] px-5 py-4"><button onClick={()=>setTab("try")} className="w-full bg-[#171715] px-5 py-4 text-[9px] uppercase tracking-[.2em] text-white transition hover:bg-[#3a3935]">Explore this complete look</button></div>
+        </aside>
+      </section>}
+
+      {tab==="try" && <section className="py-8 sm:py-12">
+        <div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><p className="text-[9px] uppercase tracking-[.22em] text-stone-500">Runway / 02</p><h2 className="mt-2 font-serif text-4xl sm:text-5xl">Try the Look.</h2><p className="mt-2 text-xs text-stone-500">Six curated looks. Tap a numbered piece to explore it.</p></div><div className="flex items-center gap-2"><button onClick={()=>move(-1)} className="h-10 w-10 border border-black/20">←</button><span className="px-2 text-xs tabular-nums">{String(active+1).padStart(2,"0")} / {String(looks.length||6).padStart(2,"0")}</span><button onClick={()=>move(1)} className="h-10 w-10 border border-black/20">→</button></div></div>
+        <div className="grid min-h-[590px] border border-[#e8e5df] lg:grid-cols-[minmax(0,1fr)_390px]">
+          <div className="relative flex min-h-[480px] items-center justify-center overflow-hidden bg-[#f0f2f2] p-5 sm:p-10">
+            <div className="absolute left-6 top-6 text-[9px] uppercase tracking-[.2em] text-stone-500">Look {String(active+1).padStart(2,"0")}</div>
+            <div className="grid w-full max-w-[760px] grid-cols-2 gap-3 sm:grid-cols-3">
+              {activeLook.map((p,i)=><button key={p.id} onClick={()=>openProduct(p)} className="group relative flex aspect-[3/4] items-center justify-center bg-white p-4 transition hover:shadow-lg">
+                <img src={photo(p)} alt={p.name} className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.04]"/>
+                <span className="absolute left-3 top-3 grid h-7 w-7 place-items-center rounded-full bg-white text-[10px] shadow">{i+1}</span>
+                <span className="absolute inset-x-0 bottom-0 translate-y-2 bg-white/95 px-3 py-3 text-left opacity-0 transition group-hover:translate-y-0 group-hover:opacity-100"><span className="block line-clamp-1 text-[9px] uppercase tracking-[.12em]">{p.name}</span><span className="mt-1 block text-[10px]">{money(p.price)}</span></span>
+              </button>)}
+              {activeLook.length===0 && <p className="col-span-full py-20 text-center text-xs text-stone-500">{loading?"Loading runway…":"No looks available."}</p>}
+            </div>
+          </div>
+          <aside className="flex flex-col bg-white">
+            <div className="flex items-center justify-between border-b border-[#e8e5df] px-6 py-5"><h3 className="font-serif text-xl">In this look</h3><span className="text-[9px] uppercase tracking-[.15em] text-stone-500">{activeLook.length} pieces</span></div>
+            <div className="flex-1 divide-y divide-[#eeeae4]">
+              {activeLook.map((p,i)=><div key={p.id} className="grid grid-cols-[82px_1fr_34px] items-center gap-3 px-5 py-4">
+                <button onClick={()=>openProduct(p)} className="grid h-[96px] place-items-center bg-[#f6f5f2] p-2"><img src={photo(p)} alt={p.name} className="max-h-full object-contain"/></button>
+                <div><p className="text-[8px] uppercase tracking-[.15em] text-stone-500">Piece 0{i+1}</p><p className="mt-1 text-[10px] uppercase tracking-[.08em]">{p.name}</p><p className="mt-2 text-xs">{money(p.price)}</p><button onClick={()=>openProduct(p)} className="mt-2 text-[8px] uppercase tracking-[.15em] underline">Choose size & add</button></div>
+                <button onClick={()=>openProduct(p)} aria-label={`Add ${p.name}`} className="grid h-8 w-8 place-items-center border border-black/20 text-lg">+</button>
+              </div>)}
+            </div>
+            <div className="border-t border-[#e8e5df] p-5"><div className="mb-4 flex items-center justify-between text-xs"><span>Complete the look</span><span>{money(activeLook.reduce((sum,p)=>sum+Number(p.price||0),0))}</span></div><button onClick={async()=>{for(const p of activeLook) await openProduct(p);}} className="w-full bg-[#171715] px-5 py-4 text-[9px] uppercase tracking-[.18em] text-white">Select pieces for your bag</button></div>
+          </aside>
+        </div>
+        <div className="mt-5 flex flex-wrap justify-center gap-2">{looks.map((_,i)=><button key={i} onClick={()=>setActive(i)} aria-label={`Look ${i+1}`} className={`h-[3px] transition-all ${i===active?"w-12 bg-black":"w-5 bg-stone-300"}`}/>)}</div>
+      </section>}
+
+      {tab==="outerwear" && <section className="py-8 sm:py-12">
+        <div className="mb-8"><p className="text-[9px] uppercase tracking-[.22em] text-stone-500">Runway / 03</p><h2 className="mt-2 font-serif text-4xl sm:text-5xl">The Outerwear Edit.</h2><p className="mt-2 max-w-xl text-xs leading-6 text-stone-500">Explore each layer. The next piece moves into focus while the product story updates alongside it.</p></div>
+        <div className="grid min-h-[620px] overflow-hidden bg-[#f2f3f1] lg:grid-cols-[1fr_390px]">
+          <div className="relative flex min-h-[470px] items-center justify-center overflow-hidden">
+            {outerProduct && <div key={outerProduct.id} className="outerwear-reveal flex h-full w-full items-center justify-center p-8 sm:p-14"><img src={photo(outerProduct)} alt={outerProduct.name} className="max-h-[540px] w-full object-contain"/></div>}
+            <div className="absolute bottom-6 left-6 text-[9px] uppercase tracking-[.18em] text-stone-500">LarkTribe · Outerwear</div>
+            <div className="absolute bottom-5 right-5 flex gap-2"><button onClick={()=>setOuterIndex(i=>(i-1+Math.max(outerwear.length,1))%Math.max(outerwear.length,1))} className="h-11 w-11 border border-black/20 bg-white/80">←</button><button onClick={()=>setOuterIndex(i=>(i+1)%Math.max(outerwear.length,1))} className="h-11 w-11 border border-black/20 bg-white/80">→</button></div>
+          </div>
+          <aside className="flex flex-col bg-white p-6 sm:p-8">
+            <p className="text-[9px] uppercase tracking-[.2em] text-stone-500">Selected piece · {String(outerIndex+1).padStart(2,"0")}/{String(outerwear.length||0).padStart(2,"0")}</p>
+            <div className="mt-6 min-h-[100px]"><h3 className="font-serif text-3xl">{outerProduct?.name||"Outerwear collection"}</h3>{outerProduct&&<p className="mt-3 text-sm">{money(outerProduct.price)}</p>}</div>
+            <div className="mt-5 grid grid-cols-4 gap-2">{outerwear.map((p,i)=><button key={p.id} onClick={()=>setOuterIndex(i)} className={`aspect-[3/4] border p-1 ${i===outerIndex?"border-black":"border-transparent bg-[#f5f4f1]"}`}><img src={photo(p)} alt={p.name} className="h-full w-full object-contain"/></button>)}</div>
+            <div className="mt-auto pt-8"><button disabled={!outerProduct} onClick={()=>outerProduct&&openProduct(outerProduct)} className="w-full bg-[#171715] px-5 py-4 text-[9px] uppercase tracking-[.18em] text-white disabled:opacity-40">Shop this piece</button><p className="mt-3 text-[9px] leading-5 text-stone-500">Product imagery is from the live LarkTribe catalogue. Availability and size options are checked before adding to your bag.</p></div>
+          </aside>
+        </div>
+      </section>}
+
+      <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[#e9e6df] py-6 text-[9px] uppercase tracking-[.15em] text-stone-500"><span>Designed to discover · LarkTribe</span><Link href="/fashion-studio" className="text-black underline">Open the outfit builder</Link><Link href="/shop" className="text-black underline">Shop all</Link></div>
+      {notice && <p role="status" className="pb-4 text-center text-xs text-stone-600">{notice}</p>}
+    </div>
+
+    {detail && <div className="fixed inset-0 z-[100] flex items-end justify-center bg-black/45 p-0 sm:items-center sm:p-5" role="dialog" aria-modal="true" aria-label={detail.name} onMouseDown={e=>{if(e.target===e.currentTarget)setDetail(null);}}>
+      <div className="grid max-h-[92svh] w-full max-w-3xl grid-cols-1 overflow-y-auto bg-white sm:grid-cols-2">
+        <div className="flex min-h-[300px] items-center justify-center bg-[#f4f3ef] p-6"><img src={detail.image_url||detail.images?.[0]?.image||""} alt={detail.name} className="max-h-[440px] w-full object-contain"/></div>
+        <div className="flex flex-col p-6 sm:p-8"><div className="flex justify-end"><button onClick={()=>setDetail(null)} aria-label="Close product details" className="text-2xl">×</button></div><p className="mt-4 text-[9px] uppercase tracking-[.2em] text-stone-500">{detail.category?.name||"LarkTribe"}</p><h3 className="mt-2 font-serif text-3xl">{detail.name}</h3><p className="mt-3 text-sm">{money(detail.price)}</p><p className="mt-5 text-xs leading-6 text-stone-600">{detail.description}</p>
+          {detail.available_sizes?.length>0 && <div className="mt-7"><p className="mb-3 text-[9px] uppercase tracking-[.16em]">Choose size</p><div className="flex flex-wrap gap-2">{detail.available_sizes.map(s=><button key={s} onClick={()=>setSize(s)} className={`min-w-11 border px-3 py-2 text-xs ${size===s?"border-black bg-black text-white":"border-stone-300"}`}>{s}</button>)}</div></div>}
+          <div className="mt-auto pt-8"><button disabled={busy||detail.stock<=0} onClick={addProduct} className="w-full bg-[#171715] px-5 py-4 text-[9px] uppercase tracking-[.18em] text-white disabled:opacity-40">{busy?"Please wait…":detail.stock<=0?"Sold out":"Add to bag"}</button><Link href={`/product/${detail.slug}`} className="mt-4 block text-center text-[9px] uppercase tracking-[.16em] underline">View full product</Link></div>
+        </div>
+      </div>
+    </div>}
+    <style jsx>{`
+      .outerwear-reveal { animation: outerwear-enter 1.2s cubic-bezier(.22,.9,.3,1) both; }
+      @keyframes outerwear-enter { from { opacity:0; transform:translateY(18px) scale(.96); filter:blur(8px); } to { opacity:1; transform:translateY(0) scale(1); filter:blur(0); } }
+      @media (prefers-reduced-motion: reduce) { .outerwear-reveal { animation:none; } }
+    `}</style>
+  </main>;
+}
