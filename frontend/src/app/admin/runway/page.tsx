@@ -15,7 +15,7 @@ import { useToast } from '@/admin-ui/components/feedback';
 type ProductOption = { id: number; name: string; sku?: string; price?: string | number };
 type RunwayLook = {
   id: number; collection: number; title: string; image_url: string; alt_text: string;
-  sort_order: number; product_ids: number[];
+  sort_order: number; product_ids: number[]; pin_positions?: { product_id: number; x: number; y: number }[];
 };
 type Collection = {
   id: number; category: string; title: string; slug: string; subtitle: string;
@@ -53,6 +53,7 @@ export default function RunwayAdminPage() {
   const [lookForm, setLookForm] = useState({ title: '', alt_text: '', sort_order: '0' });
   const [lookImage, setLookImage] = useState<File | null>(null);
   const [lookProducts, setLookProducts] = useState<ProductOption[]>([]);
+  const [pinPositions, setPinPositions] = useState<Record<number, { x: string; y: string }>>({});
 
   const load = useCallback(async () => {
     setLoading(true); setError('');
@@ -119,12 +120,13 @@ export default function RunwayAdminPage() {
     catch (e) { toast.error(errorMessage(e)); }
   };
   const openNewLook = () => {
-    setEditingLook(null); setLookImage(null); setLookProducts([]);
+    setEditingLook(null); setLookImage(null); setLookProducts([]); setPinPositions({});
     setLookForm({ title: '', alt_text: '', sort_order: String(looks.length) }); setLookDialog(true);
   };
   const openEditLook = (look: RunwayLook) => {
     setEditingLook(look); setLookImage(null);
     setLookProducts(products.filter((p) => look.product_ids?.includes(p.id)));
+    setPinPositions(Object.fromEntries((look.pin_positions || []).map((pin) => [pin.product_id, { x: String(pin.x), y: String(pin.y) }])));
     setLookForm({ title: look.title || '', alt_text: look.alt_text || '', sort_order: String(look.sort_order) });
     setLookDialog(true);
   };
@@ -139,6 +141,7 @@ export default function RunwayAdminPage() {
       fd.append('alt_text', lookForm.alt_text);
       fd.append('sort_order', lookForm.sort_order);
       fd.append('product_ids', JSON.stringify(lookProducts.map((p) => p.id)));
+      fd.append('pin_positions', JSON.stringify(lookProducts.map((p, index) => ({ product_id: p.id, x: Number(pinPositions[p.id]?.x ?? 50), y: Number(pinPositions[p.id]?.y ?? (28 + index * 25)) }))));
       if (lookImage) fd.append('image', lookImage);
       if (editingLook) await adminApi.runway.looks.update(editingLook.id, fd);
       else await adminApi.runway.looks.create(fd);
@@ -256,7 +259,12 @@ export default function RunwayAdminPage() {
             <Button component="label" variant="outlined" startIcon={<Iconify icon="mingcute:add-line" />}>{lookImage ? lookImage.name : editingLook ? 'Replace model image' : 'Upload model image'}<input hidden type="file" accept="image/*" onChange={(e) => setLookImage(e.target.files?.[0] || null)} /></Button>
             {editingLook?.image_url && !lookImage && <Box component="img" src={editingLook.image_url} sx={{ width: 130, height: 170, objectFit: 'cover', borderRadius: 1 }} />}
             <TextField type="number" label="Display order" value={lookForm.sort_order} onChange={(e) => setLookForm((f) => ({ ...f, sort_order: e.target.value }))} />
-            <Autocomplete multiple options={products} value={lookProducts} onChange={(_, value) => setLookProducts(value)} getOptionLabel={(p) => `${p.name}${p.sku ? ` · ${p.sku}` : ''}`} isOptionEqualToValue={(a, b) => a.id === b.id} renderInput={(params) => <TextField {...params} label="Link catalogue products" placeholder="Search products" helperText="These products appear beside this runway look and power Shop the Look." />} />
+            <Autocomplete multiple options={products} value={lookProducts} onChange={(_, value) => setLookProducts(value)} getOptionLabel={(p) => `${p.name}${p.sku ? ` · ${p.sku}` : ''}`} isOptionEqualToValue={(a, b) => a.id === b.id} renderInput={(params) => <TextField {...params} label="Link catalogue products" placeholder="Search products" helperText="These products appear beside this runway look and power Shop the Look." />
+            {lookProducts.map((product) => <Stack key={product.id} direction="row" spacing={1} alignItems="center">
+              <Typography variant="body2" sx={{ flex: 1 }}>{product.name}</Typography>
+              <TextField size="small" type="number" label="Pin X %" value={pinPositions[product.id]?.x ?? '50'} onChange={(e) => setPinPositions((current) => ({ ...current, [product.id]: { x: e.target.value, y: current[product.id]?.y ?? '50' } }))} sx={{ width: 105 }} />
+              <TextField size="small" type="number" label="Pin Y %" value={pinPositions[product.id]?.y ?? '50'} onChange={(e) => setPinPositions((current) => ({ ...current, [product.id]: { x: current[product.id]?.x ?? '50', y: e.target.value } }))} sx={{ width: 105 }} />
+            </Stack>)}} />
           </Stack>
         </DialogContent>
         <DialogActions><Button onClick={() => setLookDialog(false)} color="inherit">Cancel</Button><Button onClick={() => void saveLook()} variant="contained" color="inherit" disabled={saving}>{saving ? 'Saving…' : 'Save look'}</Button></DialogActions>
