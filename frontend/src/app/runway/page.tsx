@@ -135,6 +135,12 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   const lookNames = useManagedRunway ? managedLooks.map((look,i)=>look.title||("Look "+String(i+1).padStart(2,"0"))) : LOOK_NAMES;
   const activeLookImage = lookPhotos[wrap(active,Math.max(lookPhotos.length,1))] || "";
   const activeLookTitle = lookNames[wrap(active,Math.max(lookNames.length,1))] || "Runway look";
+  const pinStyle = (productId: number, index: number) => {
+    const saved = managedLooks[wrap(active,Math.max(managedLooks.length,1))]?.pin_positions?.find((pin)=>pin.product_id===productId);
+    if(saved)return {left:String(saved.x)+"%",top:String(saved.y)+"%"};
+    const defaults = LOOK_PINS[wrap(active,6)] || LOOK_PINS[0];
+    return defaults[index] || defaults[0];
+  };
   const outerwear = useMemo(()=>products.filter(p=>/coat|jacket|blazer|cardigan|outerwear|trench|hoodie/i.test(p.category_name+" "+p.name)).slice(0,4),[products]);
   const outerProduct = outerwear[outerIndex] || null;
   const outerPreviousProduct = outerPreviousIndex===null ? null : outerwear[outerPreviousIndex] || null;
@@ -439,8 +445,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
               <div className="flex items-center gap-3"><button onClick={()=>setLookPopup(true)} aria-label="Open full look" className="grid h-10 w-10 place-items-center border border-black/20 bg-white/90 text-sm">↗</button><span className="text-[9px] uppercase tracking-[.16em] text-stone-500">{String(active+1).padStart(2,"0")} / {String(runwayCount).padStart(2,"0")}</span></div>
             </div>
             {activeLook.map((p,i)=>{
-              const pins=LOOK_PINS[active]||LOOK_PINS[0];
-              return <button key={p.id} onClick={()=>{setHotPiece(i);document.getElementById("look-row-"+i)?.scrollIntoView({behavior:"smooth",block:"nearest"});}} aria-label={"Shop "+p.name} className={`absolute z-20 grid h-9 w-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/80 bg-white/90 text-[11px] shadow-lg backdrop-blur-sm transition hover:scale-110 ${hotPiece===i?"bg-[#151413] text-white":"text-[#151413]"}`} style={pins[i]||pins[0]}>{i+1}</button>;
+              return <button key={p.id} onClick={()=>{setHotPiece(i);document.getElementById("look-row-"+i)?.scrollIntoView({behavior:"smooth",block:"nearest"});}} aria-label={"Shop "+p.name} className={`absolute z-20 grid h-9 w-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white/80 bg-white/90 text-[11px] shadow-lg backdrop-blur-sm transition hover:scale-110 ${hotPiece===i?"bg-[#151413] text-white":"text-[#151413]"}`} style={pinStyle(p.id,i)}>{i+1}</button>;
             })}
           </div>
           <aside onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>setRunwayHover(false)} className="flex flex-col bg-white">
@@ -526,7 +531,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
           </div>
           {activeLook.map((p,i)=>{
             const pins=LOOK_PINS[active]||LOOK_PINS[0];
-            return <button key={p.id} onClick={()=>{setHotPiece(i);setLookPopup(false);openProduct(p);}} aria-label={"View "+p.name} className="absolute grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white bg-white/90 text-xs shadow-lg" style={pins[i]||pins[0]}>{i+1}</button>;
+            return <button key={p.id} onClick={()=>{setHotPiece(i);setLookPopup(false);openProduct(p);}} aria-label={"View "+p.name} className="absolute grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white bg-white/90 text-xs shadow-lg" style={pinStyle(p.id,i)}>{i+1}</button>;
           })}
         </div>
         <aside className="flex min-h-0 flex-col overflow-y-auto">
