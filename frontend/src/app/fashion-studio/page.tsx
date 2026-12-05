@@ -206,10 +206,16 @@ export default function FashionStudioPage() {
 
   async function addWardrobe(product: ProductListItem) {
     try {
-      await features.wardrobeAdd(Number(product.id));
+      const saved = wardrobe.find((entry) => entry.product_id === Number(product.id));
+      if (saved) {
+        await features.wardrobeDelete(saved.id);
+        setMessage("Removed from your saved pieces.");
+      } else {
+        await features.wardrobeAdd(Number(product.id));
+        setMessage("Saved to your wardrobe.");
+      }
       await refreshPersonal();
-      setMessage("Added to your digital wardrobe.");
-    } catch (err) { setMessage(err instanceof Error ? err.message : "Could not save this item."); }
+    } catch (err) { setMessage(err instanceof Error ? err.message : "Could not update your saved pieces."); }
   }
 
   function shuffleOutfit() {
@@ -380,8 +386,10 @@ export default function FashionStudioPage() {
       <div className="mx-auto max-w-[1500px] px-4 sm:px-8">
         {message && <div role="status" className="mx-auto mt-4 max-w-4xl border-b border-black/15 px-2 py-2 text-xs text-stone-700">{message}</div>}
 
-        <section id="outfit-builder" className="grid min-h-[calc(100svh-120px)] grid-rows-[minmax(52svh,auto)_minmax(48svh,auto)_auto] overflow-hidden bg-[#efeeea] lg:min-h-[min(860px,calc(100svh-180px))] lg:grid-cols-[minmax(280px,.85fr)_minmax(320px,1.1fr)_minmax(250px,.7fr)] lg:grid-rows-1">
-          <div className="order-2 flex min-h-0 flex-col border-b border-black/10 bg-[#faf9f6] lg:order-1 lg:border-b-0 lg:border-r">
+        <section id="outfit-builder" className="grid h-[calc(100svh-150px)] min-h-[640px] grid-rows-[40px_minmax(0,52fr)_minmax(0,48fr)_auto] overflow-hidden bg-[#efeeea] lg:h-[min(860px,calc(100svh-180px))] lg:min-h-[720px] lg:grid-cols-[minmax(280px,.85fr)_minmax(320px,1.1fr)_minmax(250px,.7fr)] lg:grid-rows-1"><div className="col-span-full grid grid-cols-3 border-b border-black/10 bg-[#faf9f6] lg:hidden">
+            {(["Shop","Style preview","Your look"] as const).map((tab)=><button key={tab} onClick={()=>setBuilderMobileTab(tab)} aria-pressed={builderMobileTab===tab} className={`h-10 text-[9px] uppercase tracking-[.12em] ${builderMobileTab===tab?"border-b-2 border-[#292927] text-[#292927]":"text-stone-400"}`}>{tab}</button>)}
+          </div>
+          <div className={`order-2 flex min-h-0 max-h-[48svh] flex-col border-b border-black/10 bg-[#faf9f6] lg:order-1 lg:max-h-none lg:border-b-0 lg:border-r ${builderMobileTab==="Shop"?"":"hidden lg:flex"}`}>
             <div className="p-4 sm:p-5">
               <div className="flex items-center justify-between"><h2 className="font-editorial text-2xl">The wardrobe</h2><span className="text-[9px] text-stone-500">{builderProducts.length}</span></div>
               <label className="mt-4 flex h-10 items-center gap-2 border-b border-black/20 px-1"><span className="text-stone-400">⌕</span><input value={builderSearch} onChange={(e)=>setBuilderSearch(e.target.value)} placeholder="Search pieces" className="min-w-0 flex-1 bg-transparent text-xs outline-none"/></label>
@@ -396,14 +404,14 @@ export default function FashionStudioPage() {
             </div>
             <div className="grid min-h-0 flex-1 grid-cols-2 gap-3 overflow-y-auto px-4 pb-5 sm:px-5 lg:content-start">
               {collectionLoading ? Array.from({length:8},(_,i)=><div key={i} className="aspect-[3/4] animate-pulse bg-[#e8e5df]"/>) :
-                builderProducts.map((product)=><ProductTile key={product.id} product={product} selected={selected.some((item)=>item.id===product.id)} onSelect={()=>toggleProduct(product)} onWardrobe={()=>addWardrobe(product)} onDragState={(active,point)=>dragState(product,active,point)}/>)}
+                builderProducts.map((product)=><div key={product.id} className="min-w-[148px] lg:min-w-0"><ProductTile key={product.id} product={product} selected={selected.some((item)=>item.id===product.id)} onSelect={()=>toggleProduct(product)} onWardrobe={()=>addWardrobe(product)} saved={wardrobe.some((entry)=>entry.product_id===Number(product.id))} onDragState={(active,point)=>dragState(product,active,point)} onDrop={(dropped)=>{toggleProduct(dropped);setBuilderMobileTab("Style preview");}}/></div>)}
               {!collectionLoading && !builderProducts.length && <p className="col-span-2 py-12 text-center text-xs text-stone-500">No matching pieces.</p>}
             </div>
           </div>
 
-          <div className={`order-1 relative flex min-h-[52svh] flex-col items-center justify-center overflow-hidden px-4 py-8 transition lg:order-2 lg:min-h-0 ${dropActive?"bg-[#e4e2dc] ring-2 ring-inset ring-[#292927]":"bg-[#efeeea]"}`} data-outfit-dropzone onDragOver={(e)=>e.preventDefault()} onDrop={(e)=>{e.preventDefault();const id=e.dataTransfer.getData("text/plain");const product=collectionProducts.find((item)=>String(item.id)===id);if(product)toggleProduct(product);}}>
+          <div className={`order-1 relative flex min-h-0 flex-col items-center justify-center overflow-hidden px-4 py-5 transition lg:order-2 ${builderMobileTab==="Your look"?"hidden lg:flex":""} ${dropActive?"bg-[#e4e2dc] ring-2 ring-inset ring-[#292927]":"bg-[#efeeea]"}`} data-outfit-dropzone onDragOver={(e)=>e.preventDefault()} onDrop={(e)=>{e.preventDefault();const id=e.dataTransfer.getData("text/plain");const product=collectionProducts.find((item)=>String(item.id)===id);if(product){toggleProduct(product);setBuilderMobileTab("Style preview");}}}>
             <div className="absolute left-5 right-5 top-5 z-30 flex items-center justify-between gap-2"><span className="text-[9px] uppercase tracking-[.18em] text-[#72726c]">{draggingPiece?"Release to style":"Your fitting"}</span><div className="flex gap-1"><button onClick={shuffleOutfit} aria-label="Shuffle outfit" className="grid h-9 w-9 place-items-center bg-white/80 text-sm">⤨</button><button onClick={()=>setBuilderZoom(value=>Math.max(1,value-.1))} aria-label="Zoom out" className="grid h-9 w-9 place-items-center bg-white/80">−</button><button onClick={()=>setBuilderZoom(value=>Math.min(1.8,value+.1))} aria-label="Zoom in" className="grid h-9 w-9 place-items-center bg-white/80">+</button><button onClick={downloadLook} aria-label="Download look" className="grid h-9 w-9 place-items-center bg-white/80">↓</button></div></div>
-            <div className="relative flex h-[470px] w-full max-w-[390px] items-end justify-center transition-transform duration-300" style={{transform:`scale(${builderZoom})`}}>
+            <div className={`relative flex ${builderMobileTab==="Style preview"?"h-[62svh]":"h-[42svh]"} w-full max-w-[390px] items-end justify-center transition-transform duration-300 lg:h-[470px]`} style={{transform:`scale(${builderZoom})`}}>
               <svg viewBox="0 0 260 620" className="absolute inset-0 h-full w-full" aria-hidden="true">
                 <defs><linearGradient id="lt-mannequin" x1="0" x2="1"><stop offset="0" stopColor="#d5d2cb"/><stop offset=".5" stopColor="#faf9f6"/><stop offset="1" stopColor="#d5d2cb"/></linearGradient></defs>
                 <ellipse cx="130" cy="596" rx="92" ry="13" fill="#c9c6bf" opacity=".5"/>
@@ -425,13 +433,13 @@ export default function FashionStudioPage() {
             </div>
           </div>
 
-          <aside className="order-3 flex min-h-0 flex-col bg-[#faf9f6] p-5 sm:p-6 lg:border-l lg:border-black/10">
+          <aside className={`order-3 flex min-h-0 flex-col bg-[#faf9f6] p-5 sm:p-6 lg:border-l lg:border-black/10 ${builderMobileTab==="Your look"?"":"hidden lg:flex"}`}>
             <div className="flex items-center justify-between"><h2 className="font-editorial text-2xl">Your look</h2><span className="text-[9px] text-stone-500">{selected.length}/4</span></div>
             <div className="mt-5 flex-1 divide-y divide-black/10 overflow-y-auto">
               {selected.map((product)=> <div key={product.id} className="flex items-center gap-3 py-3"><img src={product.image_url||product.image||""} alt="" className="h-16 w-14 bg-[#efeeea] object-contain"/><div className="min-w-0 flex-1"><p className="truncate text-[10px] uppercase tracking-[.08em]">{product.name}</p><p className="mt-1 text-xs text-stone-500">KES {Number(product.price).toLocaleString("en-KE")}</p></div><button onClick={()=>toggleProduct(product)} aria-label={"Remove "+product.name} className="grid h-9 w-9 place-items-center text-lg">×</button></div>)}
               {!selected.length && <p className="py-12 text-center text-xs text-stone-500">Drag a piece onto the model.</p>}
             </div>
-            <div className="border-t border-black/10 pt-4"><div className="mb-4 flex items-center justify-between text-xs"><span>Total</span><strong className="font-medium">KES {outfitTotal.toLocaleString("en-KE")}</strong></div><button onClick={saveOutfit} disabled={busy||!loggedIn||!selected.length} className="h-12 w-full bg-[#292927] text-[9px] uppercase tracking-[.16em] text-white disabled:opacity-40">Save this outfit</button><button onClick={()=>setShopLookOpen(true)} disabled={!selected.length} className="mt-2 h-12 w-full border border-[#292927] text-[9px] uppercase tracking-[.16em] disabled:opacity-40">Shop the look</button><button onClick={downloadLook} disabled={!selected.length} className="mt-2 w-full py-2 text-[9px] uppercase tracking-[.14em] text-stone-500 disabled:opacity-30">Download PNG</button>{!loggedIn && <Link href="/login?next=%2Ffashion-studio" className="mt-3 block text-center text-[9px] uppercase tracking-[.14em] underline">Sign in to save</Link>}<button onClick={()=>setSelected([])} disabled={!selected.length} className="mt-3 w-full py-2 text-[9px] uppercase tracking-[.14em] text-stone-500 disabled:opacity-30">Reset</button></div>
+            <div className="border-t border-black/10 pt-4"><div className="mb-4 flex items-center justify-between text-xs"><span>Total</span><strong className="font-medium">KES {outfitTotal.toLocaleString("en-KE")}</strong></div><button onClick={saveOutfit} disabled={busy||!loggedIn||!selected.length} className="h-12 w-full bg-[#292927] text-[9px] uppercase tracking-[.16em] text-white disabled:opacity-40">Save this outfit</button><button onClick={()=>setShopLookOpen(true)} disabled={!selected.length} className="mt-2 h-12 w-full border border-[#292927] text-[9px] uppercase tracking-[.16em] disabled:opacity-40">Shop the look</button><button onClick={downloadLook} disabled={!selected.length} className="mt-2 w-full py-2 text-[9px] uppercase tracking-[.14em] text-stone-500 disabled:opacity-30">Download PNG</button>{!loggedIn && <Link href="/login?next=%2Ffashion-studio" className="mt-3 block text-center text-[9px] uppercase tracking-[.14em] underline">Sign in to save</Link>}<button onClick={()=>{setSelected(initialOutfitRef.current);setTryOnPhotos({});}} disabled={!selected.length} className="mt-3 w-full py-2 text-[9px] uppercase tracking-[.14em] text-stone-500 disabled:opacity-30">Reset</button></div>
           </aside>
         </section>
 
