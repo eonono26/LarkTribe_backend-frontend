@@ -60,7 +60,6 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
   const [open, setOpen] = useState<ProductListItem | null>(null);
   const [touched, setTouched] = useState(false);
   const [ready, setReady] = useState(false);
-  const [ringBack, setRingBack] = useState<Record<string, boolean>>({});
   const [ringColor, setRingColor] = useState<Record<string, string>>({});
 
 
@@ -71,10 +70,8 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
   }, [products]);
   const list = useMemo(() => {
     const filtered = cat === "All" ? products : products.filter((p) => p.category_name === cat);
-    // The Rail is a 3D-only experience; products without a published GLB are not shown.
-    return layout === "rail"
-      ? filtered.filter((p) => Boolean(p.model_glb_url || p.model_3d_url || p.ar_assets?.some((asset) => asset.model_glb_url)))
-      : filtered;
+    // Both The Rail and Kids Ring are 3D-only: never fall back to flat hanger or packshot images.
+    return filtered.filter((p) => Boolean(p.model_glb_url || p.model_3d_url || p.ar_assets?.some((asset) => asset.model_glb_url)));
   }, [products, cat, layout]);
   const n = list.length;
 
@@ -171,43 +168,7 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
     return () => { window.clearInterval(id); io.disconnect(); };
   }, [autoplay, autoplayMs, n, goTo]);
 
-  // Drag the centred Kids-ring garment to switch between its real FRONT/BACK
-  // catalogue photos. The product list API already supplies these tagged images.
   const onDown = (e: React.PointerEvent) => {
-    if (layoutRef.current === "ring") {
-      const targetEl = (e.target as HTMLElement).closest<HTMLElement>("[data-ring-turn]");
-      const turnIndex = targetEl ? Number(targetEl.dataset.ringIndex) : -1;
-      const centred = Math.round(target.current);
-      const activeIndex = ((centred % nRef.current) + nRef.current) % nRef.current;
-      const product = turnIndex === activeIndex ? list[activeIndex] : null;
-      if (product && ringViews(product, ringColor[product.id] || product.colors?.[0] || "").back) {
-        const startX = e.clientX;
-        const startBack = Boolean(ringBack[product.id]);
-        let didTurn = false;
-        const moveTurn = (ev: PointerEvent) => {
-          const dx = ev.clientX - startX;
-          if (Math.abs(dx) < 5) return;
-          didTurn = true;
-          moved.current = true;
-          if (Math.abs(dx) > 28) {
-            setRingBack((old) => old[product.id] === !startBack ? old : ({ ...old, [product.id]: !startBack }));
-          }
-        };
-        const endTurn = () => {
-          window.removeEventListener("pointermove", moveTurn);
-          window.removeEventListener("pointerup", endTurn);
-          window.removeEventListener("pointercancel", endTurn);
-          if (didTurn) {
-            window.setTimeout(() => { moved.current = false; }, 220);
-            lastUser.current = performance.now();
-          }
-        };
-        window.addEventListener("pointermove", moveTurn);
-        window.addEventListener("pointerup", endTurn);
-        window.addEventListener("pointercancel", endTurn);
-        return;
-      }
-    }
     if (e.pointerType !== "mouse" && layoutRef.current !== "ring") return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
     e.preventDefault();
@@ -278,7 +239,6 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
 
   const current = list[active];
   const currentColor = current ? (ringColor[current.id] || current.colors?.[0] || "") : "";
-  const { back: currentBack } = current ? ringViews(current, currentColor) : { back: undefined };
   return (
     <div className={`rack rack-${layout} ${ready ? "is-ready" : ""}`} role="region" aria-roledescription="carousel" aria-label={label}>
       {tabs && cats.length > 2 && (
@@ -311,15 +271,9 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
             // Render a real 3D viewer for every Rail garment with a published GLB.
             // model-viewer lazy loading fetches assets as their cards approach the viewport.
             const glbUrl = p.model_glb_url || p.model_3d_url || p.ar_assets?.find((asset) => asset.model_glb_url)?.model_glb_url || null;
-            const showRailModel = layout === "rail" && !!glbUrl;
-            const mountRailModel = showRailModel && Math.abs(i - active) <= 2;
-            const poster = leadImage(p);
-            const src = layout === "rail" ? null : poster;
+            const show3DModel = !!glbUrl;
+            const mount3DModel = show3DModel && Math.abs(i - active) <= 2;
             const usdzUrl = p.model_usdz_url || p.model_3d_ios_url || p.ar_assets?.find((asset) => asset.model_usdz_url)?.model_usdz_url || null;
-            const selectedColor = ringColor[p.id] || p.colors?.[0] || "";
-            const { front: frontShot, back: backShot } = ringViews(p, selectedColor);
-            const ringImage = abs((ringBack[p.id] && backShot?.image) ? backShot.image : frontShot?.image)
-              || poster;
             return (
               <li key={p.id} ref={(el) => { els.current[i] = el; }} className="rack-item" aria-hidden={i !== active}>
                 <button
@@ -332,23 +286,8 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
                   onClick={() => onItem(i)}
                   aria-label={`${sentenceCase(p.name)}${i === active ? " — view product" : ""}`}
                 >
-                  {mountRailModel && (
-                    <span className="rack-hanging-set" aria-label={`${p.name} on a wooden hanger`}>
-                      <span className="rack-hanger" aria-hidden="true">
-                        <svg viewBox="0 0 88 54" width="88" height="54" role="presentation">
-                          <defs>
-                            <linearGradient id={`wood-hanger-${p.id}`} x1="0" y1="0" x2="0" y2="1">
-                              <stop offset="0" stopColor="#e4c397" />
-                              <stop offset=".48" stopColor="#bd8a56" />
-                              <stop offset="1" stopColor="#8b5a35" />
-                            </linearGradient>
-                          </defs>
-                          <path d="M44 26 C44 19 44 14 44 10 C44 5 48 3 52 5 C56 7 55 12 51 14" fill="none" stroke="#766b5d" strokeWidth="2.1" strokeLinecap="round" />
-                          <path d="M44 25 C36 29 21 37 7 46 C4 48 5 51 9 51 H79 C83 51 84 48 81 46 C67 37 52 29 44 25 Z" fill={`url(#wood-hanger-${p.id})`} stroke="#875a37" strokeWidth="1.15" strokeLinejoin="round" />
-                          <path d="M13 47 C29 45 59 45 75 47" fill="none" stroke="#f2d8b0" strokeOpacity=".78" strokeWidth="1.1" strokeLinecap="round" />
-                          <path d="M44 28 L44 32" stroke="#875a37" strokeWidth="1.4" strokeLinecap="round" />
-                        </svg>
-                      </span>
+                  {mount3DModel && (
+                    <span className={layout === "ring" ? "rack-ring-3d-model" : "rack-hanging-set"} aria-label={`${p.name} interactive 3D model`}>
                       <span className="rack-3d-model" onClick={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()}>
                         <ModelViewer
                           glbUrl={glbUrl!}
@@ -373,15 +312,9 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
                       <span className="rack-hover-price">{formatPrice(Number(p.price))}</span>
                     </span>
                   )}
-                  {layout === "ring" && ringImage && /* eslint-disable-next-line @next/next/no-img-element */ (
-                    <img src={ringImage} alt={`${p.name} ${ringBack[p.id] ? "back" : "front"} view`} draggable={false} decoding="async" loading={i < 3 ? "eager" : "lazy"} className="rack-ring-garment" />
-                  )}
+                  {layout === "rail" && !glbUrl && poster && /* eslint-disable-next-line @next/next/no-img-element */ <img src={poster} alt="" draggable={false} decoding="async" loading={i < 3 ? "eager" : "lazy"} />}
                   {layout === "rail" && src && /* eslint-disable-next-line @next/next/no-img-element */ <img src={src} alt="" draggable={false} decoding="async" loading={i < 3 ? "eager" : "lazy"} />}
-                  {layout === "ring" && (p.model_glb_url || p.model_3d_url) && (
-                    <span className="absolute right-2 top-9 z-10 bg-white/95 px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.16em] text-espresso shadow-sm">
-                      3D
-                    </span>
-                  )}
+                  {layout === "ring" && <span className="absolute right-2 top-9 z-10 bg-white/95 px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.16em] text-espresso shadow-sm">3D</span>}
                 </button>
               </li>
             );
@@ -414,37 +347,19 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
                   ))}
                 </div>
               )}
-              <div className="rack-ring-view-switch" role="group" aria-label="Garment view">
-                <button type="button" className={!ringBack[current.id] ? "on" : ""} aria-pressed={!ringBack[current.id]} onClick={() => setRingBack((old) => ({ ...old, [current.id]: false }))}>Front</button>
-                <button type="button" className={ringBack[current.id] ? "on" : ""} aria-pressed={!!ringBack[current.id]} disabled={!currentBack} onClick={() => setRingBack((old) => ({ ...old, [current.id]: true }))}>Back</button>
-              </div>
+              <span className="rack-ring-rotation-note">Drag the 3D piece to rotate</span>
               <button type="button" className="rack-take" onClick={() => setOpen(current)}>Take it off the rail</button>
             </div>
           </div>
         </div>
       )}
       {layout === "rail" && !touched && n > 1 && <p className="rack-hint">←　Drag to explore　→</p>}
-      {layout === "ring" && !touched && n > 1 && <p className="rack-hint">Swipe to move around the ring · drag the centre garment to turn it · select to shop</p>}
+      {layout === "ring" && !touched && n > 1 && <p className="rack-hint">Swipe to move around the ring · drag a 3D piece to rotate · select to shop</p>}
       {n === 0 && <p className="rack-hint">Nothing on this rail yet.</p>}
 
       {open && <TakeOffPanel product={open} onClose={() => setOpen(null)} />}
     </div>
   );
-}
-
-function ringViews(product: ProductListItem, color: string) {
-  const images = product.images || [];
-  const key = color.trim().toLowerCase();
-  const exact = key ? images.filter((image) => image.color.trim().toLowerCase() === key) : [];
-  const general = images.filter((image) => !image.color);
-  const group = exact.length ? exact : general.length ? general : images;
-  const front = group.find((image) => image.view === "front" && image.is_primary)
-    || group.find((image) => image.view === "front")
-    || (exact.length ? general.find((image) => image.view === "front") : undefined)
-    || group.find((image) => image.is_primary);
-  const back = group.find((image) => image.view === "back")
-    || (exact.length ? general.find((image) => image.view === "back") : undefined);
-  return { front, back };
 }
 
 function shortest(d: number, n: number) {
