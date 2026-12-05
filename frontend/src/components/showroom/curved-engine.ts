@@ -121,7 +121,11 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
       return da - db;
     });
     while (loading < 2 && nearest.length) {
-      const f = nearest.shift()!; loading++;
+      const f = nearest.shift()!;
+      const delta = Math.abs(Math.atan2(Math.sin(f.angle - angle), Math.cos(f.angle - angle)));
+      const initialPhase = done + loading < initialLoadTotal;
+      if (!initialPhase && delta > 1.05) break;
+      loading++;
       void loadFrame(f).finally(() => loading--);
     }
     void p;
