@@ -378,9 +378,9 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
               </button>;
             })}
           </div>
-          {activeCollection?.title && <h2 className="absolute left-[46px] top-[36px] z-10 max-w-[55%] truncate text-[clamp(12px,1.4vw,22px)] font-normal tracking-[.16em] text-[#16191f]">{activeCollection.title}</h2>}
+          {activeCollection?.title && <h2 className="absolute left-[46px] top-[36px] z-10 max-w-[55%] truncate text-[clamp(12px,1.4vw,22px)] font-normal tracking-[.16em] text-[#16191f]" style={{fontFamily:"Michroma,sans-serif"}}>{activeCollection.title}</h2>}
           <div className="absolute bottom-[44px] left-[46px] z-20">
-            <div className="flex items-center gap-[.5em] text-[clamp(22px,1.8vw,29px)] leading-[38px] tracking-[.14em]"><span>Look</span><span className="h-[38px] overflow-hidden"><span className="block transition-none" style={{transform:"translate3d(0,"+(-wrap(position,6)*38)+"px,0)"}}>{Array.from({length:7},(_,i)=><span key={i} className="block h-[38px] font-normal">{String((i%6)+1).padStart(2,"0")}</span>)}</span></span></div>
+            <div className="flex items-center gap-[.5em] text-[clamp(22px,1.8vw,29px)] leading-[38px] tracking-[.14em]" style={{fontFamily:"Michroma,sans-serif"}}><span>Look</span><span className="h-[38px] overflow-hidden"><span className="block transition-none" style={{transform:"translate3d(0,"+(-wrap(position,6)*38)+"px,0)"}}>{Array.from({length:7},(_,i)=><span key={i} className="block h-[38px] font-normal">{String((i%6)+1).padStart(2,"0")}</span>)}</span></span></div>
             <button type="button" onClick={()=>heroOnly?window.location.assign("/runway#try-the-look"):setTab("try")} className="mt-[13px] border-b border-[#16191f] pb-1 text-[9.5px] uppercase tracking-[.14em]">Shop the look</button>
           </div>
           {!stageSize.mobile && <div ref={ringRef} aria-hidden="true" className="pointer-events-none absolute left-0 top-0 z-40 rounded-full border-[2.5px] border-[#16191f] opacity-0" style={{width:46,height:46,transition:"width .22s cubic-bezier(.2,.8,.2,1),height .22s cubic-bezier(.2,.8,.2,1),margin .22s cubic-bezier(.2,.8,.2,1),opacity .2s"}}/>}
@@ -404,7 +404,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
                   <img src={photo(product)} alt={product.name} draggable={false} loading="lazy" className="h-full w-full object-contain"/>
                 </button>
                 <div className="relative mt-2 grid grid-cols-[1fr_26px] items-end gap-2">
-                  <div className="min-w-0"><p className="truncate text-[9.5px] uppercase tracking-[.12em] text-[#16191f]">{product.name}</p><p className="mt-1 text-[12.5px] tracking-[.03em] text-[#737b86]">{money(product.price)}</p></div>
+                  <div className="min-w-0"><p className="truncate text-[9.5px] uppercase tracking-[.12em] text-[#16191f]" style={{fontFamily:"Michroma,sans-serif"}}>{product.name}</p><p className="mt-1 text-[12.5px] tracking-[.03em] text-[#737b86]">{money(product.price)}</p></div>
                   <button type="button" onClick={()=>openProduct(product)} aria-label={"Add "+product.name+" to bag"} className="relative h-[26px] w-[26px] transition-transform duration-200 hover:rotate-90"><span className="absolute left-1/2 top-1/2 h-px w-[15px] -translate-x-1/2 bg-[#16191f]"/><span className="absolute left-1/2 top-1/2 h-px w-[15px] -translate-x-1/2 rotate-90 bg-[#16191f]"/></button>
                 </div>
               </article>;
