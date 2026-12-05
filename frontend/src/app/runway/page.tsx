@@ -24,7 +24,7 @@ export default function RunwayPage() {
   const [size,setSize] = useState("M");
   const [busy,setBusy] = useState(false);
   const [notice,setNotice] = useState("");
-  const [selected,setSelected] = useState<ProductListItem[]>([]);
+  const [bundleQueue,setBundleQueue] = useState<ProductListItem[]>([]);
   const [outerIndex,setOuterIndex] = useState(0);
   const stageRef = useRef<HTMLDivElement>(null);
   const dragRef = useRef<{x:number;start:number;pointer:number}|null>(null);
@@ -44,7 +44,7 @@ export default function RunwayPage() {
     return Array.from({length:Math.min(6,Math.ceil(products.length/3))},(_,i)=>products.slice(i*3,i*3+3));
   },[products]);
   const activeLook = looks[active%Math.max(looks.length,1)] || [];
-  const outerwear = useMemo(()=>products.filter(p=>/coat|jacket|blazer|cardigan|outerwear|trench|hoodie/i.test(p.category_name+" "+p.name)).slice(0,4),[products]);
+  const outerwear = useMemo(()=>{const matches=products.filter(p=>/coat|jacket|blazer|cardigan|outerwear|trench|hoodie/i.test(p.category_name+" "+p.name));return (matches.length?matches:products).slice(0,4);},[products]);
   const outerProduct = outerwear[outerIndex] || products[outerIndex] || null;
 
   const move = useCallback((direction:number)=>{
@@ -122,7 +122,7 @@ export default function RunwayPage() {
               const x=[0,1,2,3,4,5].indexOf(i);
               const transforms=["translateX(0) scale(1)","translateX(47%) scale(.78)","translateX(84%) scale(.59)","translateX(116%) scale(.43)","translateX(-115%) scale(.40)","translateX(-66%) scale(.65)"];
               const style:React.CSSProperties={transform:transforms[(d+6)%6],opacity:Math.abs(d)>2?.18:Math.abs(d)===2?.45:1,filter:Math.abs(d)>1?"blur(2px)":"none",zIndex:20-Math.abs(d),transition:"transform 900ms cubic-bezier(.16,1,.3,1),opacity 700ms,filter 700ms"};
-              return <button key={i} onClick={()=>setActive(i%Math.max(looks.length,1))} aria-label={`View ${LOOK_NAMES[i]}`} className="absolute bottom-0 h-full w-[31%] max-w-[310px] cursor-pointer" style={style}>
+              return <button key={i} onClick={()=>setActive(i%Math.max(looks.length,1))} aria-label={`View ${LOOK_NAMES[i]}`} className="absolute bottom-0 left-1/2 h-full w-[31%] max-w-[310px] cursor-pointer" style={style}>
                 <svg viewBox={`${box[0]} 48 ${box[1]-box[0]} 448`} className="h-full w-full overflow-visible" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><image href={MODEL_SHEET} x="0" y="0" width="960" height="540"/></svg>
               </button>;
             })}
@@ -174,7 +174,7 @@ export default function RunwayPage() {
                 <button onClick={()=>openProduct(p)} aria-label={`Add ${p.name}`} className="grid h-8 w-8 place-items-center border border-black/20 text-lg">+</button>
               </div>)}
             </div>
-            <div className="border-t border-[#e8e5df] p-5"><div className="mb-4 flex items-center justify-between text-xs"><span>Complete the look</span><span>{money(activeLook.reduce((sum,p)=>sum+Number(p.price||0),0))}</span></div><button onClick={async()=>{for(const p of activeLook) await openProduct(p);}} className="w-full bg-[#171715] px-5 py-4 text-[9px] uppercase tracking-[.18em] text-white">Select pieces for your bag</button></div>
+            <div className="border-t border-[#e8e5df] p-5"><div className="mb-4 flex items-center justify-between text-xs"><span>Complete the look</span><span>{money(activeLook.reduce((sum,p)=>sum+Number(p.price||0),0))}</span></div><button onClick={startBundle} className="w-full bg-[#171715] px-5 py-4 text-[9px] uppercase tracking-[.18em] text-white">Select pieces for your bag</button></div>
           </aside>
         </div>
         <div className="mt-5 flex flex-wrap justify-center gap-2">{looks.map((_,i)=><button key={i} onClick={()=>setActive(i)} aria-label={`Look ${i+1}`} className={`h-[3px] transition-all ${i===active?"w-12 bg-black":"w-5 bg-stone-300"}`}/>)}</div>
