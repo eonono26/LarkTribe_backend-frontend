@@ -25,6 +25,7 @@ export default function FashionStudioPage() {
   const [draggingPiece, setDraggingPiece] = useState<ProductListItem | null>(null);
   const [dropActive, setDropActive] = useState(false);
   const [builderZoom, setBuilderZoom] = useState(1);
+  const [builderMobileTab, setBuilderMobileTab] = useState<"Shop"|"Style preview"|"Your look">("Shop");
   const [shopLookOpen, setShopLookOpen] = useState(false);
   const [selected, setSelected] = useState<ProductListItem[]>([]);
   const [wardrobe, setWardrobe] = useState<WardrobeEntry[]>([]);
@@ -53,7 +54,7 @@ export default function FashionStudioPage() {
       || (builderCategory === "Bottoms" && /trouser|pant|jean|short|skirt|legging/.test(categoryText))
       || (builderCategory === "Shoes" && /shoe|sneaker|boot|sandal|heel|loafer/.test(categoryText))
       || (builderCategory === "Bags" && /bag|purse|handbag|backpack/.test(categoryText));
-    const searchMatch = !builderSearch.trim() || (product.name + " " + product.category_name + " " + product.vendor_name).toLowerCase().includes(builderSearch.toLowerCase());
+    const searchMatch = !builderSearch.trim() || (product.name + " " + product.category_name + " " + product.vendor_name + " " + (product.colors || []).join(" ")).toLowerCase().includes(builderSearch.toLowerCase());
     const vendorMatch = builderVendor === "All" || product.vendor_name === builderVendor;
     return categoryMatch && searchMatch && vendorMatch;
   });
@@ -65,6 +66,7 @@ export default function FashionStudioPage() {
   };
 
   const autoTryOnKeyRef = useRef<string | null>(null);
+  const initialOutfitRef = useRef<ProductListItem[]>([]);
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const frameRef = useRef<number>(0);
@@ -81,7 +83,20 @@ export default function FashionStudioPage() {
     let active = true;
     Promise.resolve().then(() => { if (active) setLoggedIn(isLoggedIn()); });
     features.studioProducts()
-      .then((data) => { if (active) setCollectionProducts(data.results || []); })
+      .then((data) => {
+        if (!active) return;
+        const products = data.results || [];
+        setCollectionProducts(products);
+        const firstFor = (pattern: RegExp) => products.find((product) => pattern.test((product.category_name + " " + product.name).toLowerCase()));
+        const initial = [
+          firstFor(/top|shirt|blouse|tee|sweater|hoodie|jacket|coat|dress/),
+          firstFor(/trouser|pant|jean|short|skirt|legging/),
+          firstFor(/shoe|sneaker|boot|sandal|heel|loafer/),
+          firstFor(/bag|purse|handbag|backpack/)
+        ].filter((product): product is ProductListItem => Boolean(product));
+        initialOutfitRef.current = initial;
+        setSelected((current) => current.length ? current : initial);
+      })
       .catch(() => { if (active) setCollectionProducts([]); })
       .finally(() => { if (active) setCollectionLoading(false); });
     features.arScenes().then((data) => { if (active) setScenes(data); }).catch(() => { if (active) setScenes([]); });
