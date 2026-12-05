@@ -200,7 +200,7 @@ export default function RunwayAdminPage() {
             <CardContent>
               <Stack direction="row" justifyContent="space-between" alignItems="center" sx={{ mb: 2 }}>
                 <Box><Typography variant="h6">{selected.title}</Typography><Typography variant="caption" color="text.secondary">{selected.category.toUpperCase()} · {looks.length} looks</Typography></Box>
-                <Button variant="contained" color="inherit" startIcon={<Iconify icon="mingcute:add-line" />} onClick={openNewLook}>Add runway look</Button>
+                <Stack direction="row" spacing={1}><Button size="small" disabled={!selected.is_published} onClick={()=>window.open("/runway?category="+selected.category+"&collection="+selected.slug,"_blank","noopener,noreferrer")}>Preview customer view</Button><Button variant="contained" color="inherit" startIcon={<Iconify icon="mingcute:add-line" />} onClick={openNewLook}>Add runway look</Button></Stack>
               </Stack>
               <Divider sx={{ mb: 2 }} />
               {looks.length === 0 ? <Typography color="text.secondary" variant="body2">Add the first model image to this collection.</Typography> : (
