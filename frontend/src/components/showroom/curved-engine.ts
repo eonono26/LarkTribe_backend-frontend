@@ -128,7 +128,10 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
   };
   const pumpId = window.setInterval(pump, 120);
 
-  let activeFrame: typeof frames[number] | null = null;\n  let inspectScale = 1;\n  const focus = (rec: typeof frames[number]) => {\n    activeFrame = rec;
+  let activeFrame: typeof frames[number] | null = null;
+  let inspectScale = 1;
+  const focus = (rec: typeof frames[number]) => {
+    activeFrame = rec;
     focused = true;
     const offset = rec.inward ? 0 : Math.PI;
     const dest = rec.angle + offset;
@@ -182,7 +185,7 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
 
   const resize = () => { const w=container.clientWidth||1,h=container.clientHeight||1; renderer.setSize(w,h,false); camera.aspect=w/h; camera.fov=w/h<.8?70:56; camera.updateProjectionMatrix(); };
   const ro = new ResizeObserver(resize); ro.observe(container); resize();
-  let raf=0,last=performance.now();
+  let raf=0,last=performance.now(),lastWing=-1,lastBay=-1;
   const loop = () => {
     raf=requestAnimationFrame(loop); const now=performance.now(),dt=Math.min((now-last)/1000,.05); last=now;
     const ease = reduced ? 1 : 1 - Math.exp(-dt/.36);
@@ -191,6 +194,13 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
     cameraY += (targetY-cameraY)*(reduced?1:1-Math.exp(-dt/.34));
     camera.position.set(Math.sin(angle)*radius,cameraY,Math.cos(angle)*radius);
     camera.rotation.set(pitch,yaw,0);
+    if (frames.length) {
+      const sector = ((angle % TAU) + TAU) % TAU / TAU;
+      const wi = Math.min(wings.length - 1, Math.floor(sector * Math.max(1, wings.length)));
+      const closest = frames.filter(f => f.wing === wi).sort((a,b) => Math.abs(Math.atan2(Math.sin(a.angle-angle),Math.cos(a.angle-angle))) - Math.abs(Math.atan2(Math.sin(b.angle-angle),Math.cos(b.angle-angle))))[0];
+      const bi = closest?.bay ?? 0;
+      if (wi !== lastWing || bi !== lastBay) { lastWing = wi; lastBay = bi; cb.onLocation(wi,bi); }
+    }
     renderer.render(scene,camera);
   };
   loop();
@@ -202,10 +212,10 @@ export function createShowroom(container: HTMLElement, wings: ShowWing[], cb: En
     goToWing:(i:number)=>{ const a=(Math.max(0,i)+.5)/Math.max(1,wings.length)*TAU; targetAngle=a; targetYaw=a+Math.PI/2; focused=false; targetRadius=WALK; targetY=1.92; },
     goToBay:(wi:number,bi:number)=>{ const list=frames.filter(f=>f.wing===wi&&f.bay===bi); if(list[0]) { const d=Math.atan2(Math.sin(list[0].angle-angle),Math.cos(list[0].angle-angle)); targetAngle=angle+d; targetYaw=targetAngle+Math.PI/2; targetRadius=WALK; targetY=1.92; focused=false; } },
     move:(d:"forward"|"back"|"left"|"right")=>{ const step=TAU/36; if(d==="left")targetAngle-=step;if(d==="right")targetAngle+=step;if(d==="forward")targetRadius=Math.max(14.2,radius-.7);if(d==="back")targetRadius=Math.min(16.6,radius+.7); },
-    inspect:(id:number)=>{const f=frames.find(x=>x.item.id===id);if(f)focus(f);},
-    closeInspect:()=>{focused=false;targetRadius=WALK;targetY=1.92;targetYaw=angle+Math.PI/2;},
-    setInspectView:(_v:InspectView)=>{},
-    zoomInspect:(d:number)=>{targetRadius=Math.max(12.8,Math.min(17.2,targetRadius-d));},
+    inspect:(id:number,_glbUrl?:string|null,_spinFrameUrls:string[]=[] )=>{const f=frames.find(x=>x.item.id===id);if(f)focus(f);},
+    closeInspect:()=>{focused=false;activeFrame=null;inspectScale=1;targetRadius=WALK;targetY=1.92;targetYaw=angle+Math.PI/2;},
+    setInspectView:(v:InspectView)=>{if(!activeFrame?.model)return;const rotations:Record<InspectView,[number,number]>={front:[0,0],right:[Math.PI/2,0],back:[Math.PI,0],left:[-Math.PI/2,0],top:[0,Math.PI/2-.05]};const [y,x]=rotations[v];activeFrame.model.rotation.set(x,y,0);},
+    zoomInspect:(d:number)=>{inspectScale=Math.max(.5,Math.min(2.4,inspectScale+d));if(activeFrame?.model)activeFrame.model.scale.setScalar(inspectScale);},
     dispose:()=>{cancelAnimationFrame(raf);clearInterval(pumpId);ro.disconnect();window.removeEventListener("keydown",keydown);window.removeEventListener("keyup",keyup);dom.removeEventListener("pointerdown",pointerDown);dom.removeEventListener("pointermove",pointerMove);dom.removeEventListener("pointerup",pointerUp);dom.removeEventListener("wheel",wheel);scene.traverse(o=>{const m=o as THREE.Mesh;if(m.geometry)m.geometry.dispose();const mats=Array.isArray(m.material)?m.material:m.material?[m.material]:[];mats.forEach(x=>{(x as THREE.MeshBasicMaterial).map?.dispose();x.dispose();});});renderer.dispose();if(dom.parentNode===container)container.removeChild(dom);}
   };
 }
