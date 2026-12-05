@@ -67,7 +67,7 @@ export default function RunwayPage() {
   const [aboutOpen,setAboutOpen] = useState(false);
   const [outerIndex,setOuterIndex] = useState(0);
   const [outerHover,setOuterHover] = useState(false);
-  const [outerPreviousIndex,setOuterPreviousIndex] = useState<number|null>(null);
+  const [,setOuterPreviousIndex] = useState<number|null>(null);
   const outerTransitionTimerRef = useRef<number|null>(null);
   const outerHoldUntilRef = useRef(0);
   const outerDragRef = useRef<{x:number;y:number}|null>(null);
@@ -101,7 +101,6 @@ export default function RunwayPage() {
   const lookNames = LOOK_NAMES;
   const outerwear = useMemo(()=>products.filter(p=>/coat|jacket|blazer|cardigan|outerwear|trench|hoodie/i.test(p.category_name+" "+p.name)).slice(0,4),[products]);
   const outerProduct = outerwear[outerIndex] || null;
-  const outerPreviousProduct = outerPreviousIndex===null ? null : outerwear[outerPreviousIndex] || null;
   const changeOuter = useCallback((index:number,userInput=true)=>{
     const next=wrap(index,Math.max(outerwear.length,1));
     if(next===outerIndex)return;
@@ -273,7 +272,7 @@ export default function RunwayPage() {
                 transition:"left 900ms cubic-bezier(.16,1,.3,1),bottom 900ms cubic-bezier(.16,1,.3,1),height 900ms cubic-bezier(.16,1,.3,1),opacity 700ms,filter 700ms"
               };
               return <button key={i} onClick={()=>{targetRef.current=i;setActive(i);kickAnimationRef.current();}} aria-label={"View "+lookNames[i]} className="absolute bottom-0 overflow-hidden bg-white/35 shadow-[0_18px_45px_rgba(28,33,38,.12)]" style={style} data-model-asset-slot={"runway-look-"+String(i+1).padStart(2,"0")}>
-                {src ? <img src={src} alt={lookNames[i]} loading={i===active?"eager":"lazy"} decoding="async" className="h-full w-full object-contain"/> : <ModelAssetSlot label={"Look"} />}
+                {src ? <img src={src} alt={lookNames[i]} loading={i===active?"eager":"lazy"} decoding="async" className="h-full w-full object-contain"/> : <ModelAssetSlot label={lookNames[i]} />}
               </button>;
             })}
           </div>
@@ -331,7 +330,7 @@ export default function RunwayPage() {
                 const style:React.CSSProperties={left:x+"%",bottom:(100-feet)+"%",height:(88*scale)+"%",width:"auto",aspectRatio:"9/16",maxWidth:"34%",transform:"translateX(-50%)",opacity,filter:blur>.05?"blur("+blur+"px)":"none",zIndex:Math.round(scale*1000),transition:"left .8s cubic-bezier(.16,1,.3,1),bottom .8s cubic-bezier(.16,1,.3,1),height .8s cubic-bezier(.16,1,.3,1),opacity .6s,filter .6s"};
                 const lookIndex=a%6;
                 return <button key={a} onClick={()=>{if(lookIndex===active)setLookPopup(true);else{targetRef.current=lookIndex;setActive(lookIndex);kickAnimationRef.current();}}} aria-label={"View "+lookNames[lookIndex]} className="absolute bottom-0 overflow-hidden bg-white shadow-[0_18px_45px_rgba(28,33,38,.14)]" style={style} data-model-asset-slot={"try-look-"+String(lookIndex+1).padStart(2,"0")}>
-                  <ModelAssetSlot label={"Look"} />
+                  <ModelAssetSlot label={lookNames[lookIndex]} />
                 </button>;
               })}
             </div>
@@ -341,7 +340,7 @@ export default function RunwayPage() {
                 const x=offset===-1?5:offset===0?30:72;
                 const scale=offset===0?1:.76;
                 return <button key={offset} onClick={()=>{if(index===active)setLookPopup(true);else{targetRef.current=index;setActive(index);kickAnimationRef.current();}}} aria-label={"View "+lookNames[index]} className="absolute bottom-10 overflow-hidden bg-white shadow-lg" style={{left:x+"%",height:(76*scale)+"%",width:"auto",aspectRatio:"9/16",transform:"translateX(-50%)",zIndex:offset===0?3:1,opacity:offset===0?1:.78}} data-model-asset-slot={"try-look-"+String(index+1).padStart(2,"0")}>
-                  <ModelAssetSlot label={"Look"} />
+                  <ModelAssetSlot label={lookNames[index]} />
                 </button>;
               })}
             </div>
@@ -443,7 +442,7 @@ export default function RunwayPage() {
       <div className="grid max-h-[92svh] w-full max-w-6xl overflow-hidden bg-white lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="relative flex min-h-[420px] items-center justify-center overflow-hidden bg-[#f0f2f2] p-5 sm:min-h-[620px]">
           <div className="relative h-[76vh] max-h-[620px] w-full max-w-[420px]" data-model-asset-slot={"try-look-"+String(active+1).padStart(2,"0")}>
-            <ModelAssetSlot label={"Look"} />
+            <ModelAssetSlot label={lookNames[active]} />
           </div>
           {activeLook.map((p,i)=>{
             const pins=LOOK_PINS[active]||LOOK_PINS[0];
