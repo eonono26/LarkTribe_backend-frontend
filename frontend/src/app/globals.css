@@ -573,6 +573,7 @@ h1, h2, h3, h4, h5, h6, .font-display {
 .rack-ring .rack-card img { border-radius:50% 50% 14px 14px / 30% 30% 14px 14px; }
 .rack-ring .rack-card img.rack-ring-garment { object-fit:contain; background:transparent; box-shadow:none; border-radius:0; }
 .rack-ring-actions { display:flex; flex-direction:column; align-items:center; gap:.4rem; margin-top:.5rem; }
+.rack-ring-colours { display:flex; align-items:center; justify-content:center; gap:.65rem; padding:.25rem 0 .45rem; }
 .rack-ring-view-switch { display:flex; align-items:center; gap:.25rem; padding:3px; border:1px solid rgba(0,0,0,.14); }
 .rack-ring-view-switch button { min-width:66px; padding:.4rem .65rem; font-size:.62rem; letter-spacing:.12em; text-transform:uppercase; color:var(--color-stone); }
 .rack-ring-view-switch button.on { background:var(--color-ink); color:#fff; }
