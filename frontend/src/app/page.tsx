@@ -74,9 +74,11 @@ export default async function HomePage() {
     .filter((x, index, list) => list.findIndex((p) => p.id === x.id) === index)
     .filter((x) => x.age_groups?.some((g) => g.stage === "baby" || g.stage === "kids"));
   // The Rail is 3D-only. Do not show flat product photos or hanger mockups.
-  const hangingRailProducts = allProducts.filter((p) =>
-    Boolean(p.model_glb_url || p.model_3d_url || p.ar_assets?.some((asset) => asset.model_glb_url))
-  );
+  const hangingRailProducts = [...new Map(
+    [...showroom, ...allProducts]
+      .filter((p) => Boolean(p.model_glb_url || p.model_3d_url || p.ar_assets?.some((asset) => asset.model_glb_url)))
+      .map((product) => [product.id, product] as const)
+  ).values()];
   const looks = [0, 1, 2].map((k) => ({ id: `look${k}`, title: ["The weekend", "Out & about", "Dressed up"][k], products: allProducts.slice(k * 3, k * 3 + 3) }));
   // Match department identity exactly. Substring matching is unsafe:
   // "men" is contained in "women", which caused the Men tile to reuse Women's image.
