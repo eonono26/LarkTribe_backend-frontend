@@ -68,13 +68,13 @@ export function MegaPanel({
 }) {
   return (
     <div className="w-full bg-white px-6 py-6 md:px-10">
-      <nav aria-label={`${label} categories`} className="mx-auto grid max-w-[1480px] grid-cols-2 gap-x-8 gap-y-3 sm:grid-cols-3 lg:grid-cols-5">
+      <nav aria-label={`${label} categories`} className="mx-auto flex max-w-[1480px] flex-col items-start gap-y-2">
         {data.nodes.map((node) => (
           <Link
             key={node.id}
             href={node.href}
             onClick={onNavigate}
-            className="w-fit py-1 text-sm text-stone-700 transition-colors hover:text-black hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4"
+            className="w-full py-1.5 text-sm text-stone-700 transition-colors hover:text-black hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4"
           >
             {node.label}
           </Link>
