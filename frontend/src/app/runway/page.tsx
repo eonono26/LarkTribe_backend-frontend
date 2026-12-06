@@ -147,13 +147,22 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   },[]);
 
   useEffect(()=>{
-    const hash=window.location.hash;
-    const frame=window.requestAnimationFrame(()=>{
-      if(hash==="#outerwear") setTab("outerwear");
-      else if(hash==="#try-the-look") setTab("try");
-    });
-    return ()=>window.cancelAnimationFrame(frame);
+    const syncTabFromHash=()=>{
+      if(window.location.hash==="#outerwear") setTab("outerwear");
+      else if(window.location.hash==="#try-the-look") setTab("try");
+    };
+    syncTabFromHash();
+    window.addEventListener("hashchange",syncTabFromHash);
+    return ()=>window.removeEventListener("hashchange",syncTabFromHash);
   },[]);
+
+  useEffect(()=>{
+    const id=window.location.hash.slice(1);
+    if((id==="outerwear"&&tab==="outerwear")||(id==="try-the-look"&&tab==="try")){
+      const frame=window.requestAnimationFrame(()=>document.getElementById(id)?.scrollIntoView({block:"start",behavior:"instant"}));
+      return ()=>window.cancelAnimationFrame(frame);
+    }
+  },[tab,loading,runwayCollections.length]);
 
   const availableRunwayCategories = [
     { value:"baby_boy", label:"Baby Boy" }, { value:"baby_girl", label:"Baby Girl" },
@@ -469,7 +478,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
           </div>
         </aside>
       </section>}
-      {!heroOnly && tab==="try" && <section id="try-the-look" className="py-8 sm:py-12">
+      {!heroOnly && tab==="try" && <section id="try-the-look" className="scroll-mt-20 py-8 sm:py-12">
         
                 <div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><p className="text-[9px] uppercase tracking-[.22em] text-stone-500">Runway / 02</p><h2 className="mt-2 font-serif text-4xl sm:text-5xl">Try the Look.</h2><p className="mt-2 text-xs text-stone-500">{looks.length} curated looks. Tap a numbered piece to explore it.</p></div><div className="flex items-center gap-2"><button onClick={()=>move(-1)} className="h-10 w-10 border border-black/20">←</button><span className="px-2 text-xs tabular-nums">{String(active+1).padStart(2,"0")} / {String(looks.length||6).padStart(2,"0")}</span><button onClick={()=>move(1)} className="h-10 w-10 border border-black/20">→</button></div></div>
         <div className="grid min-h-[590px] border border-[#e8e5df] lg:grid-cols-[minmax(0,1fr)_390px]">
@@ -531,7 +540,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
         <div className="mt-5 flex flex-wrap justify-center gap-2" aria-label="Runway progress">{looks.map((_,i)=><button key={i} onClick={()=>{targetRef.current=i;wheelTargetRef.current=i;setActive(i);kickAnimationRef.current();}} aria-current={i===active?"true":undefined} aria-label={`Go to look ${i+1}`} className={`relative h-[3px] overflow-hidden transition-all ${i===active?"w-12 bg-stone-200":"w-5 bg-stone-300"}`}><span key={i===active?"active-"+active:"idle-"+i} className="absolute inset-y-0 left-0 origin-left bg-black" style={{width:"100%",transform:i===active&&!playing?"scaleX(1)":undefined,animation:i===active&&playing?"try-progress 5s linear forwards":"none",animationPlayState:runwayHover?"paused":"running"}}/></button>)}</div>
       </section>}
 
-      {!heroOnly && tab==="outerwear" && <section id="outerwear" className="relative grid min-h-[calc(100svh-160px)] overflow-hidden bg-[#DEE4E8] text-[#18222D] lg:grid-cols-[minmax(260px,.85fr)_minmax(420px,1.2fr)_minmax(210px,.65fr)]">
+      {!heroOnly && tab==="outerwear" && <section id="outerwear" className="scroll-mt-20 relative grid min-h-[calc(100svh-160px)] overflow-hidden bg-[#DEE4E8] text-[#18222D] lg:grid-cols-[minmax(260px,.85fr)_minmax(420px,1.2fr)_minmax(210px,.65fr)]">
         <div className="relative z-10 flex flex-col justify-center px-6 py-12 sm:px-10 lg:py-0">
           <div className="flex items-center justify-between gap-3"><p className="text-[9px] uppercase tracking-[.24em] text-[#56616A]">LarkTribe · Outerwear</p><div className="flex items-center gap-2"><button onClick={()=>setCollectionsOpen(true)} className="min-h-10 border-b border-[#18222D]/35 px-1 text-[9px] uppercase tracking-[.14em]">Collections</button><button onClick={()=>setAboutOpen(true)} aria-label="About the outerwear studio" className="grid h-9 w-9 place-items-center rounded-full border border-[#18222D]/20 text-xs">i</button></div></div>
           <div className="relative mt-5 min-h-[132px] overflow-hidden">
