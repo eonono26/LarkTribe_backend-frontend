@@ -54,8 +54,10 @@ export default function FashionStudioPage() {
   const [dropActive, setDropActive] = useState(false);
   const [builderZoom, setBuilderZoom] = useState(1);
   const [modelBaseLoaded, setModelBaseLoaded] = useState(false);
+  const aboutCloseRef = useRef<HTMLButtonElement>(null);
   const [builderMobileTab, setBuilderMobileTab] = useState<"Shop"|"Style preview"|"Your look">("Shop");
   const [shopLookOpen, setShopLookOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const [profileOpen, setProfileOpen] = useState(false);
   const [profileName, setProfileName] = useState("");
   const [profileStyle, setProfileStyle] = useState("Minimal");
@@ -157,6 +159,18 @@ export default function FashionStudioPage() {
   }, [refreshPersonal]);
 
   useEffect(() => () => stopScanner(), []);
+
+  useEffect(() => {
+    if (!aboutOpen) return;
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    aboutCloseRef.current?.focus();
+    const onKeyDown = (event: KeyboardEvent) => { if (event.key === "Escape") setAboutOpen(false); };
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      previousFocus?.focus();
+    };
+  }, [aboutOpen]);
 
   useEffect(() => {
     const incomingCode = new URLSearchParams(window.location.search).get("qr");
@@ -638,13 +652,20 @@ export default function FashionStudioPage() {
             <button onClick={()=>{window.localStorage.setItem("larktribe-studio-profile-name",profileName);window.localStorage.setItem("larktribe-studio-profile-style",profileStyle);setProfileOpen(false);setMessage("Style preferences saved on this device.");}} className="mt-6 h-12 w-full bg-[#292927] text-[9px] uppercase tracking-[.16em] text-white">Save preferences</button>
           </div>
         </div>}
+        {aboutOpen && <div className="fixed inset-0 z-[140] flex items-center justify-center bg-black/45 p-4" role="dialog" aria-modal="true" aria-labelledby="studio-about-title" onMouseDown={(e)=>{if(e.target===e.currentTarget)setAboutOpen(false);}}>
+          <div className="w-full max-w-lg bg-[#faf9f6] p-6 sm:p-8"><div className="flex items-center justify-between gap-4"><h2 id="studio-about-title" className="font-editorial text-2xl">About Fashion Studio</h2><button ref={aboutCloseRef} onClick={()=>setAboutOpen(false)} aria-label="Close about Fashion Studio" className="grid h-10 w-10 place-items-center text-2xl">×</button></div>
+            <p className="mt-5 text-sm leading-6 text-stone-600">The outfit builder composes registered model and garment images with product photography from the live LarkTribe catalogue. It uses pre-rendered visual assets; it is not live AI inference, body measurement, a 3D body scan or a fit guarantee.</p>
+            <p className="mt-3 text-sm leading-6 text-stone-600">Product names, prices, sizes, availability and bag actions come from LarkTribe. Your saved looks and style preferences stay in this browser unless you sign in and sync them to your account.</p>
+            <button onClick={()=>setAboutOpen(false)} className="mt-6 h-12 w-full bg-[#292927] text-[9px] uppercase tracking-[.16em] text-white">Continue styling</button>
+          </div>
+        </div>}
         {shopLookOpen && <div className="fixed inset-0 z-[120] flex items-center justify-center bg-black/45 p-3 sm:p-6" role="dialog" aria-modal="true" aria-label="Shop this look" onMouseDown={(e)=>{if(e.target===e.currentTarget)setShopLookOpen(false);}}>
           <div className="max-h-[90svh] w-full max-w-xl overflow-y-auto bg-[#faf9f6] p-5 sm:p-7">
             <div className="flex items-center justify-between"><h2 className="font-editorial text-2xl">Your look</h2><button onClick={()=>setShopLookOpen(false)} aria-label="Close" className="grid h-10 w-10 place-items-center text-2xl">×</button></div>
             <div className="mt-5 divide-y divide-black/10">{selected.map((product)=><div key={product.id} className="flex items-center gap-3 py-3"><img src={product.image_url||product.image||""} alt="" className="h-16 w-14 object-contain"/><span className="min-w-0 flex-1"><span className="block truncate text-[10px] uppercase tracking-[.08em]">{product.name}</span><span className="mt-1 block text-xs text-stone-500">KES {Number(product.price).toLocaleString("en-KE")}</span></span><Link href={`/product/${product.slug}`} onClick={()=>setShopLookOpen(false)} className="text-[9px] uppercase tracking-[.12em] underline">View</Link></div>)}</div>
             <div className="mt-4 flex items-center justify-between border-t border-black/10 pt-4 text-sm"><span>Total</span><strong>KES {outfitTotal.toLocaleString("en-KE")}</strong></div>
-            <p className="mt-3 text-[10px] leading-5 text-stone-500">A styling shortlist only. Product availability and final price are confirmed on each product page.</p>
-            <button onClick={()=>setShopLookOpen(false)} className="mt-5 h-12 w-full bg-[#292927] text-[9px] uppercase tracking-[.16em] text-white">Continue styling</button>
+            <p className="mt-3 text-[10px] leading-5 text-stone-500">This is a styling shortlist. No payment or order is created by this dialog; product details and checkout remain on LarkTribe.</p>
+            <div className="mt-5 grid grid-cols-2 gap-2"><button onClick={()=>{setShopLookOpen(false);void saveOutfit();}} disabled={busy} className="h-12 border border-[#292927] text-[9px] uppercase tracking-[.12em] disabled:opacity-40">Save this outfit</button><button onClick={()=>setShopLookOpen(false)} className="h-12 bg-[#292927] text-[9px] uppercase tracking-[.16em] text-white">Continue styling</button></div>
           </div>
         </div>}
         <section className="space-y-3 border-t border-black/10 py-8">
@@ -697,7 +718,7 @@ export default function FashionStudioPage() {
           </details>
         </section>
 <style jsx>{`@keyframes garment-drop { 0% { opacity:0; transform:translateY(-72px) rotate(-5deg) scale(1.12); filter:blur(5px); } 45% { opacity:0; transform:translateY(-16px) rotate(-2deg) scale(1.04); filter:blur(3px); } 72% { opacity:.8; transform:translateY(4px) rotate(1deg) scale(1.02); filter:blur(0); } 100% { opacity:1; transform:translateY(0) rotate(0) scale(1); filter:blur(0); } } .garment-drop { animation:garment-drop 480ms cubic-bezier(.16,1,.3,1) both; } @media(prefers-reduced-motion:reduce){.garment-drop{animation:none;}}`}</style>
-        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-black/10 py-6 text-[9px] uppercase tracking-[.15em] text-stone-500"><span>LarkTribe Studio</span><span>AI previews are visualisations, not fit guarantees.</span><Link href="/shop" className="text-black underline">Shop</Link></footer>
+        <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-black/10 py-6 text-[9px] uppercase tracking-[.15em] text-stone-500"><span>LarkTribe Studio</span><button onClick={()=>setAboutOpen(true)} className="text-black underline">About this studio</button><span>Visual preview · Not a fit guarantee</span><Link href="/shop" className="text-black underline">Shop</Link></footer>
       </div>
     </main>
   );
