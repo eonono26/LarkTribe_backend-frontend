@@ -25,14 +25,14 @@ export default function HomeHeroCarousel({ campaigns }: { campaigns: Campaign[] 
 
   return (
     <section id="home-hero" aria-label="Featured LarkTribe campaign images" className="relative isolate w-full overflow-hidden bg-[#eeeae4]">
-      <div className="relative aspect-[1.45/1] w-full overflow-hidden sm:aspect-[3.2/1] lg:aspect-[4.9/1]">
+      <div className="lt-home-hero-frame relative aspect-[16/10] w-full overflow-hidden sm:aspect-[16/6]">
         {slides.map((slide, index) => {
           const image = (
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={imageUrl(slide.image)}
               alt={slide.title || "LarkTribe collection"}
-              className="absolute inset-0 h-full w-full object-cover object-center"
+              className="lt-home-hero-image absolute inset-0 h-full w-full object-cover object-center"
               fetchPriority={index === 0 ? "high" : "auto"}
               loading={index === 0 ? "eager" : "lazy"}
               decoding="async"
