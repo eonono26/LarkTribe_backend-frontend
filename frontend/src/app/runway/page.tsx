@@ -58,7 +58,7 @@ function ModelAssetSlot({label,src,showLabel=true}:{label:string;src?:string;sho
   </span>;
 }
 
-export default function RunwayPage({ heroOnly = false, fallbackLookImages = [] }: { heroOnly?: boolean; fallbackLookImages?: string[] }) {
+export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean }) {
   const [products,setProducts] = useState<ProductListItem[]>([]);
   const [lookAspect,setLookAspect] = useState<number[]>([]);
   const [runwayReady,setRunwayReady] = useState(false);
@@ -180,9 +180,8 @@ export default function RunwayPage({ heroOnly = false, fallbackLookImages = [] }
   const activeLook = looks[wrap(active,runwayCount)] || [];
   const depthRailProducts = (useManagedRunway ? looks.flat() : products).filter((product,index,array)=>array.findIndex(item=>item.id===product.id)===index).slice(0,12);
   const runwayImage = (value:string | null | undefined) => value ? mediaUrl(value) : "";
-  const fallbackPhoto = (index:number) => fallbackLookImages.length ? fallbackLookImages[index % fallbackLookImages.length] : "";
-  const lookPhotos = Array.from({length:6},(_,i)=>runwayImage(managedLooks[i]?.image_url) || fallbackPhoto(i) || LOOKBOOK_MODEL_ASSETS[i]);
-  const tryLookPhotos = Array.from({length:6},(_,i)=>runwayImage(managedLooks[i]?.image_url) || fallbackPhoto(i) || TRY_LOOK_MODEL_ASSETS[i]);
+  const lookPhotos = Array.from({length:6},(_,i)=>runwayImage(managedLooks[i]?.image_url) || LOOKBOOK_MODEL_ASSETS[i]);
+  const tryLookPhotos = Array.from({length:6},(_,i)=>runwayImage(managedLooks[i]?.image_url) || TRY_LOOK_MODEL_ASSETS[i]);
   const lookNames = useManagedRunway ? managedLooks.map((look,i)=>look.title||("Look "+String(i+1).padStart(2,"0"))) : LOOK_NAMES;
   const activeLookImage = tryLookPhotos[wrap(active,Math.max(tryLookPhotos.length,1))] || "";
   const activeLookTitle = lookNames[wrap(active,Math.max(lookNames.length,1))] || "Runway look";

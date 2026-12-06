@@ -98,7 +98,7 @@ export default async function HomePage() {
         </section>
 
         {/* RUNWAY — immersive shoppable lookbook */}
-        <RunwayExperience heroOnly fallbackLookImages={[pillarImage("Women"), pillarImage("Men"), pillarImage("Kids")]} />
+        <RunwayExperience heroOnly />
 
         {ringProducts.length > 0 && (
           <section id="kids-ring" className="w-full overflow-hidden bg-[#eeece7]" aria-labelledby="kids-ring-title">
