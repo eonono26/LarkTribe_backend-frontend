@@ -95,6 +95,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   const outerHoldUntilRef = useRef(0);
   const outerDragRef = useRef<{x:number;y:number}|null>(null);
   const tryDragRef = useRef<{x:number;y:number;pointer:number}|null>(null);
+  const tryCursorRef = useRef<HTMLDivElement>(null);
   const tryWheelLockRef = useRef(0);
   const outerWheelRef = useRef({accumulator:0,direction:0,lastAt:0,lastStep:0});
   const stageRef = useRef<HTMLDivElement>(null);
@@ -438,7 +439,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
         
                 <div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><p className="text-[9px] uppercase tracking-[.22em] text-stone-500">Runway / 02</p><h2 className="mt-2 font-serif text-4xl sm:text-5xl">Try the Look.</h2><p className="mt-2 text-xs text-stone-500">{looks.length} curated looks. Tap a numbered piece to explore it.</p></div><div className="flex items-center gap-2"><button onClick={()=>move(-1)} className="h-10 w-10 border border-black/20">←</button><span className="px-2 text-xs tabular-nums">{String(active+1).padStart(2,"0")} / {String(looks.length||6).padStart(2,"0")}</span><button onClick={()=>move(1)} className="h-10 w-10 border border-black/20">→</button></div></div>
         <div className="grid min-h-[590px] border border-[#e8e5df] lg:grid-cols-[minmax(0,1fr)_390px]">
-          <div className="relative min-h-[480px] overflow-hidden bg-[#f0f2f2] sm:min-h-[590px]" onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>setRunwayHover(false)} role="region" aria-roledescription="carousel" aria-label="Shoppable runway. Swipe, drag, scroll or use arrow keys to change looks." tabIndex={0} style={{touchAction:"pan-y"}} onPointerDown={(e)=>{if(e.pointerType==="mouse"&&e.button!==0)return;tryDragRef.current={x:e.clientX,y:e.clientY,pointer:e.pointerId};e.currentTarget.setPointerCapture(e.pointerId);}} onPointerUp={(e)=>{const start=tryDragRef.current;if(!start||start.pointer!==e.pointerId)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;tryDragRef.current=null;if(Math.max(Math.abs(dx),Math.abs(dy))>40)move(Math.abs(dx)>Math.abs(dy)?(dx<0?1:-1):(dy<0?1:-1));}} onPointerCancel={()=>{tryDragRef.current=null;}} onWheel={(e)=>{const delta=e.deltaY+e.deltaX;if(Math.abs(delta)<8)return;e.preventDefault();const now=Date.now();if(now>=tryWheelLockRef.current){move(delta>0?1:-1);tryWheelLockRef.current=now+520;}}} onKeyDown={(e)=>{if(["ArrowRight","ArrowDown","PageDown"].includes(e.key)){e.preventDefault();move(1);}else if(["ArrowLeft","ArrowUp","PageUp"].includes(e.key)){e.preventDefault();move(-1);}}}>
+          <div className="try-look-stage relative min-h-[480px] overflow-hidden bg-[#f0f2f2] sm:min-h-[590px]" onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>setRunwayHover(false)} role="region" aria-roledescription="carousel" aria-label="Shoppable runway. Swipe, drag, scroll or use arrow keys to change looks." tabIndex={0} style={{touchAction:"none"}} onPointerEnter={(e)=>{if(e.pointerType==="mouse"&&tryCursorRef.current)tryCursorRef.current.style.opacity="1";}} onPointerLeave={()=>{if(tryCursorRef.current)tryCursorRef.current.style.opacity="0";}} onPointerMove={(e)=>{if(e.pointerType==="mouse"&&tryCursorRef.current){const bounds=e.currentTarget.getBoundingClientRect();tryCursorRef.current.style.transform=`translate3d(${(e.clientX-bounds.left).toFixed(1)}px,${(e.clientY-bounds.top).toFixed(1)}px,0)`;}}} onPointerDown={(e)=>{if(e.pointerType==="mouse"&&e.button!==0)return;tryDragRef.current={x:e.clientX,y:e.clientY,pointer:e.pointerId};if(e.pointerType==="mouse")tryCursorRef.current?.classList.add("is-dragging");e.currentTarget.setPointerCapture(e.pointerId);}} onPointerUp={(e)=>{const start=tryDragRef.current;if(!start||start.pointer!==e.pointerId)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;tryDragRef.current=null;tryCursorRef.current?.classList.remove("is-dragging");if(Math.max(Math.abs(dx),Math.abs(dy))>40)move(Math.abs(dx)>Math.abs(dy)?(dx<0?1:-1):(dy<0?1:-1));}} onPointerCancel={()=>{tryDragRef.current=null;tryCursorRef.current?.classList.remove("is-dragging");}} onWheel={(e)=>{const delta=e.deltaY+e.deltaX;if(Math.abs(delta)<8)return;e.preventDefault();const now=Date.now();if(now>=tryWheelLockRef.current){move(delta>0?1:-1);tryWheelLockRef.current=now+520;}}} onKeyDown={(e)=>{if(["ArrowRight","ArrowDown","PageDown"].includes(e.key)){e.preventDefault();move(1);}else if(["ArrowLeft","ArrowUp","PageUp"].includes(e.key)){e.preventDefault();move(-1);}}}>
             <div className="absolute inset-0 hidden md:block">
               {Array.from({length:12},(_,a)=>{
                 const step=Math.PI/6;
@@ -479,6 +480,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
               </div>
               <div className="flex items-center gap-3"><button onClick={()=>setLookPopup(true)} aria-label="Open full look" className="grid h-10 w-10 place-items-center border border-black/20 bg-white/90 text-sm">↗</button><span className="text-[9px] uppercase tracking-[.16em] text-stone-500">{String(active+1).padStart(2,"0")} / {String(runwayCount).padStart(2,"0")}</span></div>
             </div>
+            <div ref={tryCursorRef} aria-hidden="true" className="try-look-cursor">DRAG / VIEW</div>
           </div>
           <aside onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>setRunwayHover(false)} className="flex flex-col bg-white">
             <div className="flex items-center justify-between border-b border-[#e8e5df] px-6 py-5"><h3 className="font-serif text-xl">In this look</h3><span className="text-[9px] uppercase tracking-[.15em] text-stone-500">{activeLook.length} pieces</span></div>
@@ -583,6 +585,9 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
       </div>
     </div>}
     <style jsx>{`
+      .try-look-cursor { position:absolute; left:0; top:0; z-index:60; display:flex; width:84px; height:34px; margin:-17px 0 0 -42px; align-items:center; justify-content:center; border:2px solid #151413; border-radius:999px; color:#151413; font:7px Michroma,sans-serif; letter-spacing:.12em; pointer-events:none; opacity:0; transition:width .22s cubic-bezier(.2,.8,.2,1),height .22s cubic-bezier(.2,.8,.2,1),margin .22s cubic-bezier(.2,.8,.2,1),opacity .2s; }
+      .try-look-cursor.is-dragging { width:46px; height:46px; margin:-23px 0 0 -23px; }
+      @media (hover:hover) and (pointer:fine) { .try-look-stage,.try-look-stage button { cursor:none; } }
       .outerwear-flight { animation: outerwear-flight 1.2s cubic-bezier(.22,.9,.3,1) both; }
       @keyframes outerwear-flight {
         0% { opacity:0; transform:translate(28vw,-8vh) scale(.32); }
