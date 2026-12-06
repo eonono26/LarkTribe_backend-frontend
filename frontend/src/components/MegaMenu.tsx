@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ChevronRight, ChevronDown } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import type { Category } from "@/lib/types";
 
 /* ------------------------------------------------------------------ */
@@ -55,58 +55,6 @@ export function buildTree(
 /* ------------------------------------------------------------------ */
 /* Desktop panel                                                       */
 /* ------------------------------------------------------------------ */
-
-function Column({
-  nodes,
-  activeId,
-  onActive,
-  onNavigate,
-  heading,
-}: {
-  nodes: MenuNode[];
-  activeId?: number | null;
-  onActive?: (id: number) => void;
-  onNavigate: () => void;
-  heading?: { label: string; href: string };
-}) {
-  return (
-    <ul className="w-[190px] shrink-0 space-y-0.5">
-      {heading && (
-        <li>
-          <Link
-            href={heading.href}
-            onClick={onNavigate}
-            className="block py-1.5 text-[13px] font-semibold text-black underline underline-offset-4 decoration-stone-300 hover:decoration-black"
-          >
-            {heading.label}
-          </Link>
-        </li>
-      )}
-      {nodes.map((n) => {
-        const isActive = activeId === n.id;
-        return (
-          <li key={n.id} onMouseEnter={() => onActive?.(n.id)} onFocus={() => onActive?.(n.id)}>
-            <Link
-              href={n.href}
-              onClick={onNavigate}
-              className={`flex items-center justify-between gap-3 py-1.5 text-[15px] transition ${
-                isActive ? "text-black" : "text-stone-600 hover:text-black"
-              }`}
-            >
-              <span>{n.label}</span>
-              {n.children.length > 0 && (
-                <ChevronRight
-                  className={`w-3.5 h-3.5 transition ${isActive ? "opacity-100" : "opacity-30"}`}
-                  strokeWidth={1.5}
-                />
-              )}
-            </Link>
-          </li>
-        );
-      })}
-    </ul>
-  );
-}
 
 export function MegaPanel({
   label,
