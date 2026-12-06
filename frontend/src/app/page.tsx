@@ -105,22 +105,22 @@ export default async function HomePage() {
         <HomeHeroCarousel campaigns={heroCampaigns} />
 
         {/* 02 — PILLARS */}
-        <section className="spatial-category-section w-full bg-white pt-3 pb-10 md:pt-6 md:pb-16">
-          <div className={PAD}>
-            <div className="flex items-center justify-between mb-space-md">
-              <span className="t-label-sm uppercase tracking-[0.2em] text-stone-500">Shop by category</span>
+        <section className="spatial-category-section w-full bg-white pt-0 pb-12 md:pb-16">
+          <div className={`${PAD} mx-auto max-w-[1480px]`}>
+            <div className="mb-space-lg flex items-end justify-between gap-4">
+              <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">Shop by category</h2>
             </div>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-gutter-mobile md:gap-gutter">
               {pillars.map((t) => (
                 <Link key={t.label} href={t.href} className="group flex min-w-0 flex-col">
-                  <div className="relative aspect-[4/5] overflow-hidden bg-[#eeeae3]">
+                  <div className="relative aspect-[3/4] overflow-hidden bg-[#eeeae3]">
                     <picture className="absolute inset-0 block">
                       {t.image.startsWith("http") ? null : <source srcSet={webpMediaUrl(t.image)} type="image/webp" />}
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]" src={t.image} alt={t.label} loading="lazy" decoding="async" fetchPriority="low" />
                     </picture>
                   </div>
-                  <span className="mt-3 text-[11px] font-medium uppercase tracking-[0.16em] text-[#292722]">{t.label}</span>
+                  <span className="mt-3 block border-b border-[#e8e5df] pb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#292722] transition-colors duration-300 group-hover:border-[#292722] sm:text-xs">{t.label}</span>
                 </Link>
               ))}
             </div>
