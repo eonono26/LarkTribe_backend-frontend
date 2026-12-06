@@ -1734,3 +1734,84 @@ main.lt-home > div > .spatial-category-section {
     padding-top: 0 !important;
   }
 }
+
+/* Cross-route consistency.  These rules are deliberately last so route-local
+   utility classes cannot leave storefront pages with mixed widths, radii,
+   button heights or form treatments. */
+.lt-customer-shell main:not(.lt-home) {
+  width: 100%;
+  min-height: 60vh;
+  background: #fff;
+}
+
+.lt-customer-shell main:not(.lt-home):where(.page-shell, .container-shell) {
+  margin-inline: auto;
+}
+
+.lt-customer-shell :where(.surface-card, [class*="rounded-2xl"], [class*="rounded-xl"], [class*="rounded-lg"]) {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+.lt-customer-shell :where(.btn, .hb) {
+  border-radius: 0;
+}
+
+.lt-customer-shell :where(h1) {
+  font-family: "Bodoni Moda", "Playfair Display", Georgia, serif;
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+
+.lt-customer-shell :where(h2, h3) {
+  font-family: "Bodoni Moda", "Playfair Display", Georgia, serif;
+  font-weight: 400;
+  line-height: 1.15;
+  letter-spacing: -.025em;
+  text-wrap: balance;
+}
+
+.lt-customer-shell :where(.t-display, .t-headline, .t-title) {
+  font-family: "Bodoni Moda", "Playfair Display", Georgia, serif;
+  font-weight: 400;
+}
+
+.lt-customer-shell :where(input, select, textarea) {
+  border-radius: 0 !important;
+  min-height: 44px;
+  border-color: #d9d6d0;
+  background: #fff;
+  box-shadow: none;
+}
+
+.lt-customer-shell :where(input, select, textarea):focus,
+.lt-customer-shell :where(input, select, textarea):focus-visible {
+  outline: 1px solid #171717;
+  outline-offset: 1px;
+  border-color: #171717;
+}
+
+.lt-customer-shell :where(.border, .hair) {
+  border-color: #e7e4df;
+}
+
+.lt-customer-shell :where(.t-label, .t-label-sm, .t-label-lg) {
+  letter-spacing: .12em;
+}
+
+@media (max-width: 639px) {
+  .lt-customer-shell main:not(.lt-home) {
+    min-height: 50vh;
+  }
+
+  .lt-customer-shell :where(.btn, .hb) {
+    min-height: 44px;
+    padding-inline: 1.1rem;
+  }
+
+  .lt-customer-shell :where(.grid) {
+    row-gap: 1rem;
+  }
+}
