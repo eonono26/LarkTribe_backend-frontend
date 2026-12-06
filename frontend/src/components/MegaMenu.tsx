@@ -58,7 +58,6 @@ export function buildTree(
 
 export function MegaPanel({
   label,
-  href,
   data,
   onNavigate,
 }: {
