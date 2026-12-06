@@ -46,6 +46,10 @@ export default async function HomePage() {
         console.error("Failed to load homepage showcase videos:", error);
         return { results: [] as ShowcaseVideoItem[], count: 0 };
       }),
+      api.brands().catch((error) => {
+        console.error("Failed to load homepage brands:", error);
+        return { results: [] as Brand[], count: 0 };
+      }),
     ]);
     editorialCampaigns = (editorialData.results || []).filter((c) => c.placement === "category_banner" && c.style === "split" && Boolean(c.image)).slice(0, 1);
     heroCampaigns = (d.hero_campaigns || []).filter((campaign) => Boolean(campaign.active && campaign.image)).slice(0, 5);
