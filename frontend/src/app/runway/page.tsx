@@ -42,7 +42,7 @@ const TRY_LOOK_MODEL_ASSETS = Array.from({length:6},(_,index)=>`/images/runway/t
 const OUTERWEAR_MODEL_ASSETS = Array.from({length:4},(_,index)=>`/images/runway/outerwear/coat-${String(index+1).padStart(2,"0")}.webp`);
 const outerwearModelPhoto = (index:number) => OUTERWEAR_MODEL_ASSETS[wrap(index,OUTERWEAR_MODEL_ASSETS.length)];
 
-function ModelAssetSlot({label,src}:{label:string;src?:string}) {
+function ModelAssetSlot({label,src,showLabel=true}:{label:string;src?:string;showLabel?:boolean}) {
   const [failed,setFailed]=useState(false);
   return <span className="pointer-events-none absolute inset-0 grid place-items-end bg-[linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.48))]">
     {src && !failed ? <img src={src} alt={label} loading="lazy" decoding="async" onError={()=>setFailed(true)} className="absolute inset-0 h-full w-full object-contain"/> : <span className="relative mb-[3%] block h-[78%] w-[48%]">
@@ -53,7 +53,7 @@ function ModelAssetSlot({label,src}:{label:string;src?:string}) {
       <span className="absolute left-[30%] top-[52%] h-[44%] w-[17%] rounded-b-full bg-[#c9cdd0]"/>
       <span className="absolute right-[30%] top-[52%] h-[44%] w-[17%] rounded-b-full bg-[#c9cdd0]"/>
     </span>}
-    <span className="absolute bottom-2 left-0 right-0 text-center text-[7px] uppercase tracking-[.16em] text-[#777e84]">{label}</span>
+    {showLabel && <span className="absolute bottom-2 left-0 right-0 text-center text-[7px] uppercase tracking-[.16em] text-[#777e84]">{label}</span>}
   </span>;
 }
 
@@ -398,7 +398,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
               const opacity=sampleDepth(DEPTH_OPACITY,depth);
               return <button key={managedLooks[i]?.id||i} type="button" onClick={()=>{targetRef.current=i;wheelTargetRef.current=i;setActive(i);kickAnimationRef.current();}} aria-label={"View "+(lookNames[i]||"look")} data-runway-model={i} className="absolute left-0 top-0 block overflow-visible bg-transparent p-0" style={{width:width+"px",height:base+"px",transformOrigin:"top left",transform:"translate3d("+x.toFixed(2)+"px,"+y.toFixed(2)+"px,0) scale("+scale.toFixed(5)+")",filter:blur>.2?"blur("+blur.toFixed(2)+"px)":"none",opacity,zIndex:100-Math.round(depth*10),cursor:stageSize.mobile?"pointer":"none",willChange:"transform,filter,opacity"}}>
                 <span aria-hidden="true" className="absolute bottom-[-1.6%] left-[8%] right-[8%] h-[3.6%] rounded-full" style={{background:"radial-gradient(closest-side,rgba(70,85,105,.24),transparent)"}}/>
-                <img src={src} alt={lookNames[i]||"Runway look"} draggable={false} decoding="async" loading={i<3?"eager":"lazy"} onLoad={e=>{const image=e.currentTarget;const ratio=image.naturalHeight?image.naturalWidth/image.naturalHeight:.75;setLookAspect(old=>old[i]===ratio?old:Object.assign([...old],{[i]:ratio}));}} className="pointer-events-none h-full w-full object-contain"/>
+                <ModelAssetSlot label={lookNames[i]||"Runway look"} src={src} showLabel={false}/>
               </button>;
             })}
           </div>
