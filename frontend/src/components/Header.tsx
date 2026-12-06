@@ -73,20 +73,17 @@ export default function Header() {
 
   useEffect(() => {
     let cancelled = false;
-    api.home().then((home) => {
+    api.categoryTree().then((departments) => {
       if (cancelled) return;
-      const all = home.categories ?? [];
-      const make = (key: string, scope: string, department?: string): MenuData => {
-        const scoped = department
-          ? all.filter((item) => item.department?.slug?.toLowerCase() === department)
-          : all;
-        return { nodes: buildTree(scope, scoped), quick: [] };
+      const make = (scope: string, departmentSlug: string): MenuData => {
+        const department = departments.find((item) => item.slug?.toLowerCase() === departmentSlug);
+        return { nodes: buildTree(scope, department?.categories ?? []), quick: [] };
       };
       setMenuData({
-        baby: make("baby", "stage=baby", "baby"),
-        kids: make("kids", "stage=kids", "kids"),
-        women: make("women", "department=women", "women"),
-        men: make("men", "department=men", "men"),
+        baby: make("stage=baby", "baby"),
+        kids: make("stage=kids", "kids"),
+        women: make("department=women", "women"),
+        men: make("department=men", "men"),
       });
     }).catch(() => { /* keep the primary category links usable if menu data is unavailable */ });
     return () => { cancelled = true; };
