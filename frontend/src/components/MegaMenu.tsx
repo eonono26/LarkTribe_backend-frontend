@@ -34,45 +34,22 @@ export type MenuData = {
 export function buildTree(
   scope: string,
   categories: Category[],
-  allowed?: Set<number>
+  _allowed?: Set<number>
 ): MenuNode[] {
-  const active = categories.filter((c) => c.is_active !== false);
-  const hrefFor = (c: Category) => `/shop?${scope}&category=${encodeURIComponent(c.slug)}`;
-  const own = (c: Category) => (allowed ? allowed.has(c.id) : (c.product_count ?? 0) > 0);
-
-  const kids = new Map<number | null, Category[]>();
-  for (const c of active) {
-    const key = c.parent ?? null;
-    if (!kids.has(key)) kids.set(key, []);
-    kids.get(key)!.push(c);
-  }
+  const active = categories.filter((category) => category.is_active !== false);
+  const hrefFor = (category: Category) => `/shop?${scope}&category=${encodeURIComponent(category.slug)}`;
   const byOrder = (a: Category, b: Category) =>
     (a.order ?? 0) - (b.order ?? 0) || a.name.localeCompare(b.name);
-
-  const ids = new Set(active.map((c) => c.id));
-
-  const walk = (c: Category, depth: number): MenuNode | null => {
-    const children =
-      depth >= 2
-        ? []
-        : (kids.get(c.id) ?? [])
-            .sort(byOrder)
-            .map((k) => walk(k, depth + 1))
-            .filter((n): n is MenuNode => !!n);
-    // depth-3+ categories are folded into their parent's link (parent filter includes descendants)
-    if (!own(c) && children.length === 0 && !hasDeepProducts(c.id)) return null;
-    return { id: c.id, label: c.name, href: hrefFor(c), children };
-  };
-
-  const hasDeepProducts = (id: number): boolean =>
-    (kids.get(id) ?? []).some((k) => own(k) || hasDeepProducts(k.id));
-
-  // roots = no parent, or parent not in this scope's list
+  const ids = new Set(active.map((category) => category.id));
   const roots = active
-    .filter((c) => c.parent == null || !ids.has(c.parent))
+    .filter((category) => category.parent == null || !ids.has(category.parent))
     .sort(byOrder);
-
-  return roots.map((r) => walk(r, 0)).filter((n): n is MenuNode => !!n);
+  return roots.map((category) => ({
+    id: category.id,
+    label: category.name,
+    href: hrefFor(category),
+    children: [],
+  }));
 }
 
 /* ------------------------------------------------------------------ */
@@ -142,67 +119,20 @@ export function MegaPanel({
   data: MenuData;
   onNavigate: () => void;
 }) {
-  const [l1, setL1] = useState<number | null>(data.nodes[0]?.id ?? null);
-  const [l2, setL2] = useState<number | null>(null);
-
-  const first = data.nodes.find((n) => n.id === l1) ?? data.nodes[0];
-  const second = first?.children.find((n) => n.id === l2);
-
   return (
-    <div className="container-shell overflow-visible py-5">
-      <div className="flex items-start gap-8 lg:gap-12">
-        {/* Column 1 — main sections */}
-        <Column
-          nodes={data.nodes}
-          activeId={first?.id}
-          heading={{ label: `Shop all ${label}`, href }}
-          onActive={(id) => { setL1(id); setL2(null); }}
-          onNavigate={onNavigate}
-        />
-
-        {/* Column 2 — appears for the hovered section */}
-        {first && first.children.length > 0 && (
-          <Column
-            nodes={first.children}
-            activeId={second?.id}
-            heading={{ label: `All ${first.label}`, href: first.href }}
-            onActive={setL2}
-            onNavigate={onNavigate}
-          />
-        )}
-
-        {/* Column 3 — only when a level-2 item has its own children */}
-        {second && second.children.length > 0 && (
-          <Column
-            nodes={second.children}
-            heading={{ label: `All ${second.label}`, href: second.href }}
-            onNavigate={onNavigate}
-          />
-        )}
-
-        {/* Shop by age / gender — Kids & Babies only */}
-        {data.quick.length > 0 && (
-          <div className="ml-auto hidden xl:block pl-6 border-l border-stone-100 space-y-6 max-w-xs">
-            {data.quick.map((g) => (
-              <div key={g.title}>
-                <p className="text-[11px] tracking-[0.14em] uppercase text-stone-400 mb-3">{g.title}</p>
-                <div className="flex flex-wrap gap-2">
-                  {g.links.map((l) => (
-                    <Link
-                      key={l.href}
-                      href={l.href}
-                      onClick={onNavigate}
-                      className="px-3.5 py-1.5 rounded-full border border-stone-200 text-[13px] text-stone-700 hover:border-black hover:bg-black hover:text-white transition"
-                    >
-                      {l.label}
-                    </Link>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </div>
+    <div className="w-full bg-white px-6 py-6 md:px-10">
+      <nav aria-label={`${label} categories`} className="mx-auto grid max-w-[1480px] grid-cols-2 gap-x-8 gap-y-3 sm:grid-cols-3 lg:grid-cols-5">
+        {data.nodes.map((node) => (
+          <Link
+            key={node.id}
+            href={node.href}
+            onClick={onNavigate}
+            className="w-fit py-1 text-sm text-stone-700 transition-colors hover:text-black hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4"
+          >
+            {node.label}
+          </Link>
+        ))}
+      </nav>
     </div>
   );
 }
