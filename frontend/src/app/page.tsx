@@ -57,7 +57,8 @@ export default async function HomePage() {
     arrivals = d.new_arrivals || [];
     kidsProducts = kidsData.results || [];
     ringProducts = kidsRingData.results || [];
-    showcaseVideos = showcaseData.results || [];\n    brands = (brandData.results || []).filter((brand) => brand.is_active).slice(0, 12);
+    showcaseVideos = showcaseData.results || [];
+    brands = (brandData.results || []).filter((brand) => brand.is_active).slice(0, 12);
   } catch { /* each section hides itself when its catalogue source is empty */ }
   // Match department identity exactly. Substring matching is unsafe:
   // "men" is contained in "women", which caused the Men tile to reuse Women's image.
