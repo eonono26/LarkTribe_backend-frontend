@@ -138,7 +138,7 @@ export default function Header() {
             </button>
           </div>
 
-          <Link href="/" aria-label="LarkTribe home" className="flex items-center justify-center gap-space-xs max-sm:absolute max-sm:left-16 max-sm:translate-x-0 max-sm:mr-0 max-sm:max-w-[132px]">
+          <Link href="/" aria-label="LarkTribe home" className="flex items-center justify-center gap-space-xs max-sm:absolute max-sm:left-[4.5rem] max-sm:translate-x-0 max-sm:mr-0 max-sm:max-w-[132px]">
             {logoUrl ? <img src={logoUrl} alt="LarkTribe" className="max-h-12 max-w-[180px] max-sm:max-w-[132px] object-contain" /> : null}
           </Link>
 

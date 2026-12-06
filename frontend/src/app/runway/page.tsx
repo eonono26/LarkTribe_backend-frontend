@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { Plus } from "lucide-react";
 import { api, mediaUrl } from "@/lib/api";
 import { useCart } from "@/lib/cart-context";
 import type { ProductDetail, ProductListItem } from "@/lib/types";
@@ -57,7 +58,7 @@ function ModelAssetSlot({label,src,showLabel=true}:{label:string;src?:string;sho
   </span>;
 }
 
-export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean }) {
+export default function RunwayPage({ heroOnly = false, fallbackLookImages = [] }: { heroOnly?: boolean; fallbackLookImages?: string[] }) {
   const [products,setProducts] = useState<ProductListItem[]>([]);
   const [lookAspect,setLookAspect] = useState<number[]>([]);
   const [runwayReady,setRunwayReady] = useState(false);
@@ -179,8 +180,9 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   const activeLook = looks[wrap(active,runwayCount)] || [];
   const depthRailProducts = (useManagedRunway ? looks.flat() : products).filter((product,index,array)=>array.findIndex(item=>item.id===product.id)===index).slice(0,12);
   const runwayImage = (value:string | null | undefined) => value ? mediaUrl(value) : "";
-  const lookPhotos = Array.from({length:6},(_,i)=>runwayImage(managedLooks[i]?.image_url) || LOOKBOOK_MODEL_ASSETS[i]);
-  const tryLookPhotos = Array.from({length:6},(_,i)=>runwayImage(managedLooks[i]?.image_url) || TRY_LOOK_MODEL_ASSETS[i]);
+  const fallbackPhoto = (index:number) => fallbackLookImages.length ? fallbackLookImages[index % fallbackLookImages.length] : "";
+  const lookPhotos = Array.from({length:6},(_,i)=>runwayImage(managedLooks[i]?.image_url) || fallbackPhoto(i) || LOOKBOOK_MODEL_ASSETS[i]);
+  const tryLookPhotos = Array.from({length:6},(_,i)=>runwayImage(managedLooks[i]?.image_url) || fallbackPhoto(i) || TRY_LOOK_MODEL_ASSETS[i]);
   const lookNames = useManagedRunway ? managedLooks.map((look,i)=>look.title||("Look "+String(i+1).padStart(2,"0"))) : LOOK_NAMES;
   const activeLookImage = tryLookPhotos[wrap(active,Math.max(tryLookPhotos.length,1))] || "";
   const activeLookTitle = lookNames[wrap(active,Math.max(lookNames.length,1))] || "Runway look";
@@ -459,7 +461,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
                   <p className="truncate text-[10px] font-medium tracking-[.04em] text-[#202c35]">{product.name}</p>
                   <div className="flex items-center justify-between gap-2">
                     <p className="text-xs tracking-[.02em] text-[#576975]">{money(product.price)}</p>
-                    <button type="button" onClick={()=>openProduct(product)} aria-label={"Choose options and add "+product.name+" to bag"} className="inline-flex min-h-8 items-center gap-1.5 border border-[#34495a]/25 px-2.5 text-[8px] font-medium uppercase tracking-[.1em] text-[#24394a] transition-colors hover:bg-[#24394a] hover:text-white">Add to bag <span aria-hidden="true">+</span></button>
+                    <button type="button" onClick={()=>openProduct(product)} aria-label={"Choose options and add "+product.name+" to bag"} title="Add to bag" className="grid h-8 w-8 place-items-center border border-[#34495a]/25 text-[#24394a] transition-colors hover:bg-[#24394a] hover:text-white"><Plus size={15} strokeWidth={1.7}/></button>
                   </div>
                 </div>
               </article>;
@@ -520,8 +522,8 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
             <div className="flex-1 divide-y divide-[#eeeae4]">
               {activeLook.map((p,i)=><div id={"look-row-"+i} key={p.id} onMouseEnter={()=>setHotPiece(i)} className={`grid grid-cols-[82px_1fr_34px] items-center gap-3 px-5 py-4 transition-colors ${hotPiece===i?"bg-[#f5f5f3]":""}`}>
                 <button onClick={()=>openProduct(p)} className="grid h-[96px] place-items-center bg-[#f6f5f2] p-2"><img src={photo(p)} alt={p.name} className="max-h-full object-contain"/></button>
-                <div><p className="text-[8px] uppercase tracking-[.15em] text-stone-500">Piece 0{i+1}</p><p className="mt-1 text-[10px] uppercase tracking-[.08em]">{p.name}</p><p className="mt-2 text-xs">{money(p.price)}</p><button onClick={()=>openProduct(p)} className="mt-2 text-[8px] uppercase tracking-[.15em] underline">Choose size & add</button></div>
-                <button onClick={()=>openProduct(p)} aria-label={`Add ${p.name}`} className="grid h-8 w-8 place-items-center border border-black/20 text-lg">+</button>
+                <div><p className="text-[8px] uppercase tracking-[.15em] text-stone-500">Piece 0{i+1}</p><p className="mt-1 text-[10px] uppercase tracking-[.08em]">{p.name}</p><p className="mt-2 text-xs">{money(p.price)}</p></div>
+                <button onClick={()=>openProduct(p)} aria-label={`Choose size and add ${p.name} to bag`} className="grid h-8 w-8 place-items-center border border-black/20 text-lg"><Plus size={16} strokeWidth={1.6}/></button>
               </div>)}
             </div>
             <div className="border-t border-[#e8e5df] p-5"><div className="mb-4 flex items-center justify-between text-xs"><span>Complete the look</span><span>{money(activeLook.reduce((sum,p)=>sum+Number(p.price||0),0))}</span></div><button onClick={startBundle} className="w-full bg-[#171715] px-5 py-4 text-[9px] uppercase tracking-[.18em] text-white">Add full look to bag</button></div>
@@ -575,7 +577,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
             <button onClick={()=>changeOuter(outerIndex-1)} aria-label="Previous outerwear" className="grid h-10 w-10 place-items-center text-lg hover:bg-[#18222D]/5">←</button>
             <button onClick={()=>setPlaying(v=>!v)} aria-label={playing?"Pause outerwear autoplay":"Play outerwear autoplay"} aria-pressed={!playing} className="grid h-10 w-10 place-items-center text-xs hover:bg-[#18222D]/5">{playing?"Ⅱ":"▶"}</button>
             <button onClick={()=>changeOuter(outerIndex+1)} aria-label="Next outerwear" className="grid h-10 w-10 place-items-center text-lg hover:bg-[#18222D]/5">→</button>
-            <button disabled={!outerProduct} onClick={()=>outerProduct&&openProduct(outerProduct)} className="ml-2 h-10 bg-[#18222D] px-5 text-[9px] uppercase tracking-[.14em] text-white transition hover:bg-[#344250] disabled:opacity-40">Add to bag</button>
+            <button type="button" disabled={!outerProduct} onClick={()=>outerProduct&&openProduct(outerProduct)} aria-label={outerProduct ? "Choose options and add "+outerProduct.name+" to bag" : "No outerwear available"} title="Add to bag" className="ml-1 grid h-10 w-10 place-items-center bg-[#18222D] text-white transition hover:bg-[#344250] disabled:opacity-40"><Plus size={18} strokeWidth={1.7}/></button>
           </div>
         </div>
       </section>}

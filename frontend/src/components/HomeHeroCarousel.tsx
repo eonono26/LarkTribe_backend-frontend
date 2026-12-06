@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { ArrowLeft, ArrowRight } from "lucide-react";
 import type { Campaign } from "@/lib/types";
 import { mediaUrl } from "@/lib/api";
 
@@ -53,6 +54,16 @@ export default function HomeHeroCarousel({ campaigns }: { campaigns: Campaign[] 
             </div>
           );
         })}
+        {slides.length > 1 && (
+          <>
+            <button type="button" aria-label="Previous campaign image" onClick={() => setActive((current) => (current - 1 + slides.length) % slides.length)} className="absolute left-3 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-white/70 bg-white/85 text-primary shadow-sm transition hover:bg-white sm:left-6 sm:h-11 sm:w-11">
+              <ArrowLeft size={18} strokeWidth={1.7} />
+            </button>
+            <button type="button" aria-label="Next campaign image" onClick={() => setActive((current) => (current + 1) % slides.length)} className="absolute right-3 top-1/2 z-10 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-white/70 bg-white/85 text-primary shadow-sm transition hover:bg-white sm:right-6 sm:h-11 sm:w-11">
+              <ArrowRight size={18} strokeWidth={1.7} />
+            </button>
+          </>
+        )}
       </div>
     </section>
   );

@@ -62,6 +62,12 @@ export default async function HomePage() {
     });
     return { ...p, image: deptImage(department) || defaultCategoryImage(p.label) };
   });
+  const pillarImage = (label: string) => pillars.find((pillar) => pillar.label === label)?.image || defaultCategoryImage(label);
+  const studioCards = [
+    { label: "Try the look", href: "/runway#try-the-look", image: pillarImage("Women") },
+    { label: "Outerwear edit", href: "/runway#outerwear", image: pillarImage("Men") },
+    { label: "Build an outfit", href: "/fashion-studio", image: pillarImage("Kids") },
+  ];
 
   return (
     <main className="ds-classic lt-home w-full min-h-screen">
@@ -92,7 +98,7 @@ export default async function HomePage() {
         </section>
 
         {/* RUNWAY — immersive shoppable lookbook */}
-        <RunwayExperience heroOnly />
+        <RunwayExperience heroOnly fallbackLookImages={[pillarImage("Women"), pillarImage("Men"), pillarImage("Kids")]} />
 
         {ringProducts.length > 0 && (
           <section id="kids-ring" className="w-full overflow-hidden bg-[#eeece7]" aria-labelledby="kids-ring-title">
@@ -108,28 +114,21 @@ export default async function HomePage() {
         )}
 
         <section className="page-x mx-auto w-full max-w-[1480px] py-8 sm:py-10" aria-labelledby="home-studio-title">
-          <div className="mb-5 flex items-end justify-between gap-4">
-            <div>
-              <p className="mb-2 text-[9px] uppercase tracking-[.2em] text-stone-500">Discover</p>
-              <h2 id="home-studio-title" className="font-headline-lg text-headline-lg-mobile tracking-tight text-primary md:text-headline-lg">The style studio</h2>
-            </div>
-            <Link href="/fashion-studio" className="pb-1 text-[10px] uppercase tracking-[.14em] text-primary underline underline-offset-4">Open studio</Link>
+          <div className="mb-5">
+            <h2 id="home-studio-title" className="font-headline-lg text-headline-lg-mobile tracking-tight text-primary md:text-headline-lg">The style studio</h2>
           </div>
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-            {[
-              { label: "Try the look", detail: "Shop runway edits", href: "/runway#try-the-look" },
-              { label: "Outerwear edit", detail: "Explore the collection", href: "/runway#outerwear" },
-              { label: "Build an outfit", detail: "Style pieces your way", href: "/fashion-studio" },
-            ].map((item, index) => (
-              <Link key={item.label} href={item.href} className="group flex min-h-24 items-center justify-between gap-4 border border-stone-200 px-4 py-4 transition-colors hover:border-stone-900 sm:min-h-28 sm:px-5">
-                <span className="flex items-center gap-4">
-                  <span className="text-[9px] tracking-[.16em] text-stone-400">0{index + 1}</span>
+            {studioCards.map((item, index) => (
+              <Link key={item.label} href={item.href} aria-label={`${item.label}, open the style studio`} className="group relative block aspect-[3/4] overflow-hidden bg-[#e7e2da]">
+                <img src={item.image} alt="" aria-hidden="true" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]" />
+                <span className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/5 to-transparent" aria-hidden="true" />
+                <span className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4 text-white sm:p-5">
                   <span>
-                    <span className="block text-sm font-medium">{item.label}</span>
-                    <span className="mt-1 block text-xs text-stone-500">{item.detail}</span>
+                    <span className="mb-2 block text-[9px] uppercase tracking-[.2em] text-white/75">0{index + 1} / 03</span>
+                    <span className="block font-serif text-xl leading-tight sm:text-2xl">{item.label}</span>
                   </span>
+                  <span aria-hidden="true" className="mb-1 text-xl transition-transform group-hover:translate-x-1">↗</span>
                 </span>
-                <span aria-hidden="true" className="text-lg transition-transform group-hover:translate-x-1">→</span>
               </Link>
             ))}
           </div>
