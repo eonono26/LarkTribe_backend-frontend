@@ -391,7 +391,8 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   };
   const runwayUnit=stageSize.mobile?1:(Math.min(stageSize.width/1600,stageSize.height/900)||1);
   const lookLine=stageSize.mobile?30:38*runwayUnit;
-  return <main className={`${heroOnly ? "min-h-0" : "min-h-screen"} bg-white text-[#171715]`}>
+  const PageRoot = heroOnly ? "section" : "main";
+  return <PageRoot className={`isolate ${heroOnly ? "min-h-0" : "min-h-screen"} bg-[var(--site-page-background)] text-[#171715]`}>
     <div className="w-full">
       {!heroOnly && runwayCollections.length>0 && <section aria-label="Runway collections" className="mx-auto w-full max-w-[1600px] px-4 pb-5 pt-5 sm:px-6 lg:px-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -410,7 +411,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
         </div>}
         {activeCollection?.cover_image_url && <div className="mt-2 flex items-center gap-3 text-[10px] uppercase tracking-[.12em] text-stone-500"><img src={runwayImage(activeCollection.cover_image_url)} alt="" className="h-12 w-10 object-cover"/><span>{activeCollection.title}</span></div>}
       </section>}
-      {tab==="lookbook" && <section id={heroOnly ? "home-runway" : "lookbook"} className="grid min-h-0 w-full overflow-hidden bg-white" style={{height:heroOnly?"clamp(500px, calc(100svh - 150px), 680px)":"calc(100svh - 150px)",minHeight:500,gridTemplateColumns:stageSize.mobile?"minmax(0,1fr)":"minmax(0,1fr) min(23.25vw,41.333vh,372px)",gridTemplateRows:stageSize.mobile?"minmax(0,1fr) 190px":"minmax(0,1fr)"}}>
+      {tab==="lookbook" && <section id={heroOnly ? "home-runway" : "lookbook"} className="page-x mx-auto grid min-h-0 w-full max-w-[1480px] overflow-hidden" style={{height:heroOnly?"clamp(500px, calc(100svh - 150px), 680px)":"calc(100svh - 150px)",minHeight:500,gridTemplateColumns:stageSize.mobile?"minmax(0,1fr)":"minmax(0,1fr) min(23.25vw,41.333vh,372px)",gridTemplateRows:stageSize.mobile?"minmax(0,1fr) 190px":"minmax(0,1fr)"}}>
         <div className="stage relative min-h-0 min-w-0 overflow-hidden outline-none" style={{background:"linear-gradient(transparent 60%,rgba(255,255,255,.72) 100%),linear-gradient(90deg,#f1f5fa 0%,#e7eff6 38%,#eef4f9 62%,#f6f9fc 100%)",touchAction:"pan-y",userSelect:"none",cursor:"auto"}} onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>{setRunwayHover(false);cursorRef.current.visible=false;cursorRef.current.dragging=false;}} onPointerEnter={e=>{if(e.pointerType==="mouse"){cursorRef.current.visible=true;cursorStartRef.current();}}} onPointerLeave={()=>{cursorRef.current.visible=false;cursorRef.current.dragging=false;}} ref={stageRef} tabIndex={0} role="region" aria-label="Runway. Drag, scroll or use arrow keys to change looks." onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={()=>{dragRef.current=null;cursorRef.current.dragging=false;}} onKeyDown={(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();move(-1);}}}>
           <div className="absolute inset-0">
             {lookPhotos.slice(0,6).map((src,i)=>{
@@ -432,9 +433,9 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
               </button>;
             })}
           </div>
-          {activeCollection?.title && <h2 className="absolute z-10 max-w-[55%] truncate font-normal tracking-[.16em] text-[#16191f]" style={{left:stageSize.mobile?16:46*runwayUnit,top:stageSize.mobile?18:36*runwayUnit,fontSize:stageSize.mobile?17:22*runwayUnit,fontFamily:"Michroma,sans-serif"}}>{activeCollection.title}</h2>}
+          {activeCollection?.title && <h2 className="absolute z-10 max-w-[55%] truncate font-normal tracking-[.08em] text-[#16191f]" style={{left:stageSize.mobile?16:46*runwayUnit,top:stageSize.mobile?18:36*runwayUnit,fontSize:stageSize.mobile?17:22*runwayUnit,fontFamily:"var(--font-display), Georgia, serif"}}>{activeCollection.title}</h2>}
           <div className="absolute z-20" style={{left:stageSize.mobile?16:46*runwayUnit,bottom:stageSize.mobile?18:44*runwayUnit}}>
-            <div aria-live="polite" className="flex items-center gap-[.5em] tracking-[.14em]" style={{fontFamily:"Michroma,sans-serif",fontSize:stageSize.mobile?22:29*runwayUnit,lineHeight:lookLine+"px"}}><span>Look</span><span className="overflow-hidden" style={{height:lookLine}}><span className="block transition-none" style={{transform:"translate3d(0,"+(-wrap(position,6)*lookLine)+"px,0)"}}>{Array.from({length:7},(_,i)=><span key={i} className="block font-normal" style={{height:lookLine}}>{String((i%6)+1).padStart(2,"0")}</span>)}</span></span></div>
+            <div aria-live="polite" className="flex items-center gap-[.5em] tracking-[.04em]" style={{fontFamily:"var(--font-display), Georgia, serif",fontSize:stageSize.mobile?22:29*runwayUnit,lineHeight:lookLine+"px"}}><span>Look</span><span className="overflow-hidden" style={{height:lookLine}}><span className="block transition-none" style={{transform:"translate3d(0,"+(-wrap(position,6)*lookLine)+"px,0)"}}>{Array.from({length:7},(_,i)=><span key={i} className="block font-normal" style={{height:lookLine}}>{String((i%6)+1).padStart(2,"0")}</span>)}</span></span></div>
             <button type="button" onClick={()=>heroOnly?window.location.assign("/runway#try-the-look"):setTab("try")} className="border-b border-[#16191f] pb-1 uppercase tracking-[.14em]" style={{marginTop:13*runwayUnit,fontSize:9.5*runwayUnit}}>Shop the look</button>
           </div>
           {!stageSize.mobile && <div ref={ringRef} aria-hidden="true" className="pointer-events-none absolute left-0 top-0 z-40 rounded-full border-[2.5px] border-[#16191f] opacity-0" style={{width:46*runwayUnit,height:46*runwayUnit,borderWidth:2.5*runwayUnit,transition:"width .22s cubic-bezier(.2,.8,.2,1),height .22s cubic-bezier(.2,.8,.2,1),margin .22s cubic-bezier(.2,.8,.2,1),opacity .2s"}}/>}
@@ -455,7 +456,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
                   <img src={photo(product)} alt={product.name} draggable={false} loading="lazy" className="h-full w-full object-contain"/>
                 </button>
                 <div className="relative mt-2 grid grid-cols-[1fr_26px] items-end gap-2">
-                  <div className="min-w-0"><p className="truncate uppercase tracking-[.14em] text-[#16191f]" style={{fontFamily:"Michroma,sans-serif",fontSize:9.5*runwayUnit}}>{product.name}</p><p className="mt-1 tracking-[.03em] text-[#737b86]" style={{fontSize:12.5*runwayUnit}}>{money(product.price)}</p></div>
+                  <div className="min-w-0"><p className="truncate uppercase tracking-[.14em] text-[#16191f]" style={{fontFamily:"var(--font-body), sans-serif",fontSize:9.5*runwayUnit}}>{product.name}</p><p className="mt-1 tracking-[.03em] text-[#737b86]" style={{fontSize:12.5*runwayUnit}}>{money(product.price)}</p></div>
                   <button type="button" onClick={()=>openProduct(product)} aria-label={"Add "+product.name+" to bag"} className="relative transition-transform duration-200 hover:rotate-90" style={{width:26*runwayUnit,height:26*runwayUnit}}><span className="absolute left-1/2 top-1/2 -translate-x-1/2 bg-[#16191f]" style={{width:15*runwayUnit,height:1.5*runwayUnit}}/><span className="absolute left-1/2 top-1/2 -translate-x-1/2 rotate-90 bg-[#16191f]" style={{width:15*runwayUnit,height:1.5*runwayUnit}}/></button>
                 </div>
               </article>;
@@ -614,7 +615,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
       </div>
     </div>}
     <style jsx>{`
-      .try-look-cursor { position:absolute; left:0; top:0; z-index:60; display:flex; width:84px; height:34px; margin:-17px 0 0 -42px; align-items:center; justify-content:center; border:2px solid #151413; border-radius:999px; color:#151413; font:7px Michroma,sans-serif; letter-spacing:.12em; pointer-events:none; opacity:0; transition:width .22s cubic-bezier(.2,.8,.2,1),height .22s cubic-bezier(.2,.8,.2,1),margin .22s cubic-bezier(.2,.8,.2,1),opacity .2s; }
+      .try-look-cursor { position:absolute; left:0; top:0; z-index:60; display:flex; width:84px; height:34px; margin:-17px 0 0 -42px; align-items:center; justify-content:center; border:2px solid #151413; border-radius:999px; color:#151413; font:7px var(--font-body),sans-serif; letter-spacing:.12em; pointer-events:none; opacity:0; transition:width .22s cubic-bezier(.2,.8,.2,1),height .22s cubic-bezier(.2,.8,.2,1),margin .22s cubic-bezier(.2,.8,.2,1),opacity .2s; }
       .try-look-cursor.is-dragging { width:46px; height:46px; margin:-23px 0 0 -23px; }
       @media (hover:hover) and (pointer:fine) { .try-look-stage,.try-look-stage button { cursor:auto; } }
       .outerwear-flight { animation: outerwear-flight 1.2s cubic-bezier(.22,.9,.3,1) both; }
@@ -635,5 +636,5 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
       @keyframes outerwear-title-in { from { opacity:0; transform:translateY(105%); } to { opacity:1; transform:translateY(0); } }
       @media (prefers-reduced-motion: reduce) { .outerwear-flight,.outerwear-title-out,.outerwear-title-in,.outerwear-model-out,.outerwear-model-in { animation:none; } }
     `}</style>
-  </main>;
+  </PageRoot>;
 }

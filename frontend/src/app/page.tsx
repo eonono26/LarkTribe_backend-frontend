@@ -1,17 +1,9 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { api, mediaUrl, webpMediaUrl } from "@/lib/api";
-import { sentenceCase } from "@/lib/format";
-import { defaultCategoryImage, DEFAULT_PRODUCT_IMAGE } from "@/lib/default-images";
-import type { Campaign, Department, ProductListItem, ShowcaseVideoItem } from "@/lib/types";
-const RackCarousel = dynamic(() => import("@/components/rail/RackCarousel"));
+import { defaultCategoryImage } from "@/lib/default-images";
+import type { Campaign, Department, ProductListItem } from "@/lib/types";
 const RunwayExperience = dynamic(() => import("@/app/runway/page"));
-const HangingRail = dynamic(() => import("@/components/rail/HangingRail"));
-const ShopTheLook = dynamic(() => import("@/components/rail/ShopTheLook"));
-const ForYouPicks = dynamic(() => import("@/components/ForYouPicks"));
-const NearbyPicks = dynamic(() => import("@/components/NearbyPicks"));
-const VideoShowcase = dynamic(() => import("@/components/VideoShowcase"));
-const ShowroomStage = dynamic(() => import("@/components/ShowroomStage"));
 const HomeHeroCarousel = dynamic(() => import("@/components/HomeHeroCarousel"));
 import EditorialFeature from "@/components/EditorialFeature";
 import DraggableProductRow from "@/components/rail/DraggableProductRow";
@@ -31,57 +23,21 @@ const deptImage = (d?: Department) => {
   const m = d?.primary_image || d?.images?.[0];
   return abs(m?.file_url || m?.file);
 };
-const prodImage = (p?: ProductListItem, n = 0) => {
-  if (!p) return null;
-  if (n === 0) return abs(p.image_url || p.image || p.images?.[0]?.image);
-  return abs(p.images?.[n]?.image) || abs(p.image_url || p.image);
-};
 
 const PAD = "w-full page-x";
-const arrow = <span className="material-symbols-outlined text-[16px]">arrow_forward</span>;
 
 export default async function HomePage() {
-  let heroCampaigns: Campaign[] = [], editorialCampaigns: Campaign[] = [], departments: Department[] = [], arrivals: ProductListItem[] = [], showroom: ProductListItem[] = [], videos: ShowcaseVideoItem[] = [];
-  let womenProducts: ProductListItem[] = [], menProducts: ProductListItem[] = [], babyProducts: ProductListItem[] = [], kidsCatalogProducts: ProductListItem[] = [];
+  let heroCampaigns: Campaign[] = [], editorialCampaigns: Campaign[] = [], departments: Department[] = [], arrivals: ProductListItem[] = [];
   try {
-    const [d, editorialData, videoData, womenData, menData, babyData, kidsData] = await Promise.all([
+    const [d, editorialData] = await Promise.all([
       api.homeLite(),
       api.campaigns().catch(() => ({ results: [] as Campaign[], count: 0 })),
-      api.showcaseVideos().catch(() => ({ results: [] as ShowcaseVideoItem[] })),
-      api.products({ department: "women", page_size: "12" }).catch(() => ({ results: [] as ProductListItem[] })),
-      api.products({ department: "men", page_size: "12" }).catch(() => ({ results: [] as ProductListItem[] })),
-      api.products({ stage: "baby", page_size: "12" }).catch(() => ({ results: [] as ProductListItem[] })),
-      api.products({ stage: "kids", page_size: "12" }).catch(() => ({ results: [] as ProductListItem[] })),
     ]);
     editorialCampaigns = (editorialData.results || []).filter((c) => c.placement === "category_banner" && c.style === "split" && Boolean(c.image)).slice(0, 1);
-    videos = videoData.results || [];
     heroCampaigns = (d.hero_campaigns || []).filter((campaign) => Boolean(campaign.active && campaign.image)).slice(0, 5);
     departments = d.departments || [];
     arrivals = d.new_arrivals || [];
-    showroom = (d.showroom_products || []).filter((p) => Boolean(p.model_glb_url || p.model_3d_url || p.ar_assets?.some((asset) => asset.model_glb_url)));
-    womenProducts = womenData.results || [];
-    menProducts = menData.results || [];
-    babyProducts = babyData.results || [];
-    kidsCatalogProducts = kidsData.results || [];
   } catch { /* each section hides itself when its catalogue source is empty */ }
-
-  // Build discovery shelves from real department/stage catalogue queries.
-  // The 12-item home feed is reserved for genuinely recent arrivals only.
-  const allProducts = [...new Map(
-    [...arrivals, ...womenProducts, ...menProducts, ...babyProducts, ...kidsCatalogProducts]
-      .map((product) => [product.id, product] as const)
-  ).values()];
-  const latest = arrivals[0] ?? allProducts[0] ?? null;
-  const kidsPieces = [...babyProducts, ...kidsCatalogProducts, ...arrivals]
-    .filter((x, index, list) => list.findIndex((p) => p.id === x.id) === index)
-    .filter((x) => x.age_groups?.some((g) => g.stage === "baby" || g.stage === "kids"));
-  // The Rail is 3D-only. Do not show flat product photos or hanger mockups.
-  const hangingRailProducts = [...new Map(
-    [...showroom, ...allProducts]
-      .filter((p) => Boolean(p.model_glb_url || p.model_3d_url || p.ar_assets?.some((asset) => asset.model_glb_url)))
-      .map((product) => [product.id, product] as const)
-  ).values()];
-  const looks = [0, 1, 2].map((k) => ({ id: `look${k}`, title: ["The weekend", "Out & about", "Dressed up"][k], products: allProducts.slice(k * 3, k * 3 + 3) }));
   // Match department identity exactly. Substring matching is unsafe:
   // "men" is contained in "women", which caused the Men tile to reuse Women's image.
   const normalizeDepartmentKey = (value: string) =>
@@ -99,7 +55,7 @@ export default async function HomePage() {
   });
 
   return (
-    <main className="ds-classic lt-home w-full bg-white min-h-screen">
+    <main className="ds-classic lt-home w-full min-h-screen">
       <div className="flex flex-col w-full">
         {/* HERO — responsive admin-managed campaign banner carousel */}
         <HomeHeroCarousel campaigns={heroCampaigns} />
@@ -108,19 +64,18 @@ export default async function HomePage() {
         <section className="spatial-category-section w-full bg-white pt-0 pb-12 md:pb-16">
           <div className={`${PAD} mx-auto max-w-[1480px]`}>
             <div className="mb-space-lg flex items-end justify-between gap-4">
-              <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">Shop by category</h2>
+              <h2 className="lt-home-section-title font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">Shop by Category</h2>
             </div>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-gutter-mobile md:gap-gutter">
               {pillars.map((t) => (
-                <Link key={t.label} href={t.href} className="group flex min-w-0 flex-col">
-                  <div className="relative aspect-[3/4] overflow-hidden bg-[#eeeae3]">
+                <Link key={t.label} href={t.href} className="group relative flex min-w-0 flex-col">
+                  <div className="relative aspect-[4/5] overflow-hidden bg-[#eeeae3]">
                     <picture className="absolute inset-0 block">
                       {t.image.startsWith("http") ? null : <source srcSet={webpMediaUrl(t.image)} type="image/webp" />}
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]" src={t.image} alt={t.label} loading="lazy" decoding="async" fetchPriority="low" />
                     </picture>
+                    <span className="absolute inset-x-0 bottom-0 z-10 p-3 text-white drop-shadow-sm sm:p-4" style={{ textShadow: "0 1px 5px rgba(0,0,0,.8)" }}>{t.label}</span>
                   </div>
-                  <span className="mt-3 block border-b border-[#e8e5df] pb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#292722] transition-colors duration-300 group-hover:border-[#292722] sm:text-xs">{t.label}</span>
                 </Link>
               ))}
             </div>
@@ -130,23 +85,33 @@ export default async function HomePage() {
         {/* RUNWAY — immersive shoppable lookbook */}
         <RunwayExperience heroOnly />
 
-
-
-        {/* THE RAIL — interactive 3D product carousel */}
-        {hangingRailProducts.length > 0 && (
-          <section className="spatial-new-in w-full bg-[#faf9f6] py-10 md:py-14" id="the-rail">
-            <div className={`${PAD} mx-auto max-w-[1480px]`}>
-              <div className="mb-5 flex items-end justify-between gap-4">
-                <div>
-                  <p className="mb-2 text-[9px] uppercase tracking-[.2em] text-[#8a8378]">Selected pieces</p>
-                  <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg tracking-tight text-[#292722]">The Rail</h2>
-                </div>
-                <Link href="/shop" className="pb-1 text-[10px] uppercase tracking-[0.18em] text-primary hover:underline">Shop all</Link>
-              </div>
-              <HangingRail products={hangingRailProducts} />
+        <section className="page-x mx-auto w-full max-w-[1480px] py-8 sm:py-10" aria-labelledby="home-studio-title">
+          <div className="mb-5 flex items-end justify-between gap-4">
+            <div>
+              <p className="mb-2 text-[9px] uppercase tracking-[.2em] text-stone-500">Discover</p>
+              <h2 id="home-studio-title" className="font-headline-lg text-headline-lg-mobile tracking-tight text-primary md:text-headline-lg">The style studio</h2>
             </div>
-          </section>
-        )}
+            <Link href="/fashion-studio" className="pb-1 text-[10px] uppercase tracking-[.14em] text-primary underline underline-offset-4">Open studio</Link>
+          </div>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {[
+              { label: "Try the look", detail: "Shop runway edits", href: "/runway#try-the-look" },
+              { label: "Outerwear edit", detail: "Explore the collection", href: "/runway#outerwear" },
+              { label: "Build an outfit", detail: "Style pieces your way", href: "/fashion-studio" },
+            ].map((item, index) => (
+              <Link key={item.label} href={item.href} className="group flex min-h-24 items-center justify-between gap-4 border border-stone-200 px-4 py-4 transition-colors hover:border-stone-900 sm:min-h-28 sm:px-5">
+                <span className="flex items-center gap-4">
+                  <span className="text-[9px] tracking-[.16em] text-stone-400">0{index + 1}</span>
+                  <span>
+                    <span className="block text-sm font-medium">{item.label}</span>
+                    <span className="mt-1 block text-xs text-stone-500">{item.detail}</span>
+                  </span>
+                </span>
+                <span aria-hidden="true" className="text-lg transition-transform group-hover:translate-x-1">→</span>
+              </Link>
+            ))}
+          </div>
+        </section>
 
         {/* EDITORIAL — uses a live, admin-managed split campaign; no placeholder content */}
         {editorialCampaigns[0]?.image && (
@@ -159,58 +124,11 @@ export default async function HomePage() {
             <div className={`${PAD} mx-auto max-w-[1480px]`}>
               <div className="flex items-end justify-between gap-4 mb-space-lg">
                 <div>
-                  <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">New In</h2>
+                  <h2 className="lt-home-section-title font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">New In</h2>
                 </div>
                 <Link href="/shop?sort=-created_at" className="t-label-sm uppercase tracking-widest text-primary hover:underline">Shop all</Link>
               </div>
               <DraggableProductRow products={arrivals} priorityCount={2} label="New in products" />
-            </div>
-          </section>
-        )}
-
-
-        {/* VIDEO SHOWCASE — active admin-managed videos for customer discovery */}
-        {videos.some((item) => item.active && item.video_url) && (
-          <section className="w-full bg-white py-12 md:py-16" id="video-showcase">
-            <div className={PAD}>
-              <VideoShowcase videos={videos} />
-            </div>
-          </section>
-        )}
-
-        {/* FOR YOU — personalised recommendations */}
-        <ForYouPicks />
-
-        {/* KIDS RING — pieces spin on a ring */}
-        {kidsPieces.length > 0 && (
-          <section className="w-full bg-[#eeece7] py-space-xl" id="kids-ring">
-            <div className={`${PAD} mx-auto max-w-[1400px]`}>
-              <div className="mb-space-md">
-                <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">Kids</h2>
-              </div>
-              <RackCarousel products={kidsPieces} layout="ring" tabs={false} label="Kids ring" />
-            </div>
-          </section>
-        )}
-
-        {/* NEARBY — optional location-based discovery */}
-        <NearbyPicks />
-
-        {/* SHOWROOM — preserve the real-GLB immersive experience */}
-        {showroom.length > 0 && (
-          <section className="lt-home-showroom w-full py-12 md:py-16" id="showroom">
-            <div className={PAD}><ShowroomStage products={showroom} enterHref="/showroom" /></div>
-          </section>
-        )}
-
-        {/* TRY THE LOOK */}
-        {arrivals.length > 0 && (
-          <section className="w-full bg-surface-container-lowest py-space-xl" id="looks">
-            <div className={PAD}>
-              <div className="mb-space-lg">
-                <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">Shop the look</h2>
-              </div>
-              <ShopTheLook looks={looks} />
             </div>
           </section>
         )}

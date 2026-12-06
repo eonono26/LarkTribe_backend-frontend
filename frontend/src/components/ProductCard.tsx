@@ -250,7 +250,7 @@ export default function ProductCard({ product, className = "" }: ProductCardProp
               alt={name}
               fill
               style={tintStyle(rTint)}
-              className="object-cover transition-opacity duration-300"
+              className="object-contain transition-opacity duration-300"
               sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
               onError={handleImageError}
               unoptimized={finalImage.startsWith("data:")}
