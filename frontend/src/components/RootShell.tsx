@@ -10,6 +10,7 @@ import Header from "@/components/Header";
 import TopBarOffset from "@/components/TopBarOffset";
 import Footer from "@/components/Footer";
 import ComingSoonModal from "@/components/ComingSoonModal";
+import BackToTop from "@/components/BackToTop";
 
 const CartDrawer = dynamic(() => import("@/components/CartDrawer"), { ssr: false });
 const MarketingScripts = dynamic(() => import("@/components/MarketingScripts"), { ssr: false });
@@ -47,6 +48,7 @@ export default function RootShell({
           <div className={isStorefrontRoute ? "lt-customer-shell min-h-[60vh]" : "min-h-[60vh]"}>{children}</div>
           <ComingSoonModal />
           <Footer />
+          <BackToTop />
           <CartDrawer />
           {optionalToolsReady && (
             <>
