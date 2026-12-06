@@ -26,11 +26,7 @@ export type MenuData = {
   quick: QuickGroup[]; // "Shop by age" / "Shop for" chips (Kids + Babies)
 };
 
-/**
- * Turn the flat category list into a tree: Main category → Category → Type.
- * A node is kept only if it (or something under it) has products, so the menu
- * never shows dead links. `allowed` restricts to a stage (kids / baby).
- */
+/** Build the complete department hierarchy, including every child category. */
 export function buildTree(
   scope: string,
   categories: Category[],
@@ -40,24 +36,55 @@ export function buildTree(
   const hrefFor = (category: Category) => `/shop?${scope}&category=${encodeURIComponent(category.slug)}`;
   const byOrder = (a: Category, b: Category) =>
     (a.order ?? 0) - (b.order ?? 0) || a.name.localeCompare(b.name);
-  const ids = new Set(active.map((category) => category.id));
-  const roots = active
-    .filter((category) => category.parent == null || !ids.has(category.parent))
-    .sort(byOrder);
-  return roots.map((category) => ({
+  const byId = new Map(active.map((category) => [category.id, category]));
+  const childMap = new Map<number, Category[]>();
+
+  for (const category of active) {
+    if (category.parent != null && byId.has(category.parent)) {
+      const siblings = childMap.get(category.parent) ?? [];
+      siblings.push(category);
+      childMap.set(category.parent, siblings);
+    }
+  }
+
+  const makeNode = (category: Category): MenuNode => ({
     id: category.id,
     label: category.name,
     href: hrefFor(category),
-    children: [],
-  }));
+    children: (childMap.get(category.id) ?? []).sort(byOrder).map(makeNode),
+  });
+
+  return active
+    .filter((category) => category.parent == null || !byId.has(category.parent))
+    .sort(byOrder)
+    .map(makeNode);
 }
 
 /* ------------------------------------------------------------------ */
 /* Desktop panel                                                       */
 /* ------------------------------------------------------------------ */
 
+function DesktopNode({ node, depth, onNavigate }: { node: MenuNode; depth: number; onNavigate: () => void }) {
+  return (
+    <div className="w-full">
+      <Link
+        href={node.href}
+        onClick={onNavigate}
+        style={{ paddingLeft: 12 + depth * 18 }}
+        className={`block w-full py-1.5 text-sm transition-colors hover:text-black hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 ${depth === 0 ? "font-semibold text-stone-900" : "text-stone-600"}`}
+      >
+        {node.label}
+      </Link>
+      {node.children.map((child) => (
+        <DesktopNode key={child.id} node={child} depth={depth + 1} onNavigate={onNavigate} />
+      ))}
+    </div>
+  );
+}
+
 export function MegaPanel({
   label,
+  href,
   data,
   onNavigate,
 }: {
@@ -67,17 +94,13 @@ export function MegaPanel({
   onNavigate: () => void;
 }) {
   return (
-    <div className="w-full bg-white px-6 py-6 md:px-10">
-      <nav aria-label={`${label} categories`} className="mx-auto flex max-w-[1480px] flex-col items-start gap-y-2">
+    <div className="w-full bg-white px-6 py-5 md:px-10">
+      <nav aria-label={`${label} categories`} className="mx-auto flex max-h-[70vh] max-w-[1480px] flex-col items-start gap-y-1 overflow-y-auto">
+        <Link href={href} onClick={onNavigate} className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500 hover:text-black">
+          Shop all {label}
+        </Link>
         {data.nodes.map((node) => (
-          <Link
-            key={node.id}
-            href={node.href}
-            onClick={onNavigate}
-            className="w-full py-1.5 text-sm text-stone-700 transition-colors hover:text-black hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4"
-          >
-            {node.label}
-          </Link>
+          <DesktopNode key={node.id} node={node} depth={0} onNavigate={onNavigate} />
         ))}
       </nav>
     </div>
