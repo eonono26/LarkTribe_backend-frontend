@@ -453,7 +453,7 @@ export default function FashionStudioPage() {
             </div>
             <div className="flex min-h-0 flex-1 gap-3 overflow-x-auto overflow-y-hidden px-4 pb-5 sm:px-5 lg:grid lg:grid-cols-2 lg:overflow-x-hidden lg:overflow-y-auto lg:content-start">
               {collectionLoading ? Array.from({length:8},(_,i)=><div key={i} className="aspect-[3/4] animate-pulse bg-[#e8e5df]"/>) :
-                builderProducts.map((product)=><div key={product.id} className="w-[148px] shrink-0 lg:w-auto lg:min-w-0"><ProductTile key={product.id} product={product} selected={selected.some((item)=>item.id===product.id)} onSelect={()=>toggleProduct(product)} onWardrobe={()=>addWardrobe(product)} saved={wardrobe.some((entry)=>entry.product_id===Number(product.id))} onDragState={(active,point)=>dragState(product,active,point)} onDrop={(dropped)=>{toggleProduct(dropped);setBuilderMobileTab("Style preview");}}/></div>)}
+                builderProducts.map((product)=><div key={product.id} className="w-[148px] shrink-0 lg:w-auto lg:min-w-0"><ProductTile key={product.id} product={product} selected={selected.some((item)=>item.id===product.id)} onSelect={()=>toggleProduct(product)} onWardrobe={()=>addWardrobe(product)} saved={wardrobe.some((entry)=>entry.product_id===Number(product.id))} onDragState={(active,point)=>dragState(product,active,point)} onDrop={(dropped)=>{window.setTimeout(()=>{toggleProduct(dropped);setBuilderMobileTab("Style preview");},240);}}/></div>)}
               {!collectionLoading && !builderProducts.length && <p className="col-span-2 py-12 text-center text-xs text-stone-500">No matching pieces.</p>}
             </div>
             <nav aria-label="Outfit studio navigation" className="grid shrink-0 grid-cols-5 border-t border-black/10 bg-[#f5f4f0] px-2 py-3">
@@ -661,7 +661,7 @@ export default function FashionStudioPage() {
             </div>
           </details>
         </section>
-<style jsx>{`@keyframes garment-drop { 0% { opacity:0; transform:translateY(-72px) rotate(-5deg) scale(1.12); filter:blur(5px); } 45% { opacity:0; transform:translateY(-16px) rotate(-2deg) scale(1.04); filter:blur(3px); } 72% { opacity:.8; transform:translateY(4px) rotate(1deg) scale(1.02); filter:blur(0); } 100% { opacity:1; transform:translateY(0) rotate(0) scale(1); filter:blur(0); } } .garment-drop { animation:garment-drop 690ms cubic-bezier(.16,1,.3,1) both; } @media(prefers-reduced-motion:reduce){.garment-drop{animation:none;}}`}</style>
+<style jsx>{`@keyframes garment-drop { 0% { opacity:0; transform:translateY(-72px) rotate(-5deg) scale(1.12); filter:blur(5px); } 45% { opacity:0; transform:translateY(-16px) rotate(-2deg) scale(1.04); filter:blur(3px); } 72% { opacity:.8; transform:translateY(4px) rotate(1deg) scale(1.02); filter:blur(0); } 100% { opacity:1; transform:translateY(0) rotate(0) scale(1); filter:blur(0); } } .garment-drop { animation:garment-drop 480ms cubic-bezier(.16,1,.3,1) both; } @media(prefers-reduced-motion:reduce){.garment-drop{animation:none;}}`}</style>
         <footer className="flex flex-wrap items-center justify-between gap-3 border-t border-black/10 py-6 text-[9px] uppercase tracking-[.15em] text-stone-500"><span>LarkTribe Studio</span><span>AI previews are visualisations, not fit guarantees.</span><Link href="/shop" className="text-black underline">Shop</Link></footer>
       </div>
     </main>
