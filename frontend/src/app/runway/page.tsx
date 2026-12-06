@@ -37,6 +37,11 @@ const productSlot = (product:ProductListItem) => {
 
 type Tab = "lookbook" | "try" | "outerwear";
 
+const LOOKBOOK_MODEL_ASSETS = Array.from({length:6},(_,index)=>`/images/runway/lookbook/look-${String(index+1).padStart(2,"0")}.webp`);
+const TRY_LOOK_MODEL_ASSETS = Array.from({length:6},(_,index)=>`/images/runway/try-the-look/look-${String(index+1).padStart(2,"0")}.webp`);
+const OUTERWEAR_MODEL_ASSETS = Array.from({length:4},(_,index)=>`/images/runway/outerwear/coat-${String(index+1).padStart(2,"0")}.webp`);
+const outerwearModelPhoto = (index:number) => OUTERWEAR_MODEL_ASSETS[wrap(index,OUTERWEAR_MODEL_ASSETS.length)];
+
 function ModelAssetSlot({label,src}:{label:string;src?:string}) {
   const [failed,setFailed]=useState(false);
   return <span className="pointer-events-none absolute inset-0 grid place-items-end bg-[linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.48))]">
@@ -89,6 +94,8 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   const outerTransitionTimerRef = useRef<number|null>(null);
   const outerHoldUntilRef = useRef(0);
   const outerDragRef = useRef<{x:number;y:number}|null>(null);
+  const tryDragRef = useRef<{x:number;y:number;pointer:number}|null>(null);
+  const tryWheelLockRef = useRef(0);
   const outerWheelRef = useRef({accumulator:0,direction:0,lastAt:0,lastStep:0});
   const stageRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLElement>(null);
@@ -165,11 +172,12 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   const runwayCount = Math.max(looks.length,1);
   const activeLook = looks[wrap(active,runwayCount)] || [];
   const depthRailProducts = (useManagedRunway ? looks.flat() : products).filter((product,index,array)=>array.findIndex(item=>item.id===product.id)===index).slice(0,12);
-  const lookPhotos = useManagedRunway ? managedLooks.map((look)=>look.image_url) : Array.from({length:6},() => "");
+  const lookPhotos = Array.from({length:6},(_,i)=>managedLooks[i]?.image_url || LOOKBOOK_MODEL_ASSETS[i]);
+  const tryLookPhotos = Array.from({length:6},(_,i)=>managedLooks[i]?.image_url || TRY_LOOK_MODEL_ASSETS[i]);
   const lookNames = useManagedRunway ? managedLooks.map((look,i)=>look.title||("Look "+String(i+1).padStart(2,"0"))) : LOOK_NAMES;
-  const activeLookImage = lookPhotos[wrap(active,Math.max(lookPhotos.length,1))] || "";
+  const activeLookImage = tryLookPhotos[wrap(active,Math.max(tryLookPhotos.length,1))] || "";
   const activeLookTitle = lookNames[wrap(active,Math.max(lookNames.length,1))] || "Runway look";
-  const runwayAssetKey=lookPhotos.join("|")+"::"+depthRailProducts.map(product=>photo(product)).join("|");
+  const runwayAssetKey=lookPhotos.join("|")+"::"+tryLookPhotos.join("|")+"::"+depthRailProducts.map(product=>photo(product)).join("|");
 
   useEffect(()=>{
     let live=true;
@@ -242,10 +250,16 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   },[]);
 
   useEffect(()=>{
-    if(!playing || outerHover || tab!=="outerwear" || outerwear.length<2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    if(!playing || outerHover || tab!=="outerwear" || outerwear.length<2 || detail || collectionsOpen || aboutOpen || window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
     const timer=window.setInterval(()=>{if(!document.hidden && Date.now()>=outerHoldUntilRef.current)changeOuter(outerIndex+1,false);},3200);
     return ()=>window.clearInterval(timer);
-  },[playing,outerHover,tab,outerwear.length,changeOuter,outerIndex]);
+  },[playing,outerHover,tab,outerwear.length,changeOuter,outerIndex,detail,collectionsOpen,aboutOpen]);
+
+  useEffect(()=>{
+    if(!playing || runwayHover || tab!=="try" || runwayCount<2 || lookPopup || detail || collectionsOpen || aboutOpen || window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+    const timer=window.setInterval(()=>{if(!document.hidden)move(1);},5000);
+    return ()=>window.clearInterval(timer);
+  },[playing,runwayHover,tab,runwayCount,move,active,lookPopup,detail,collectionsOpen,aboutOpen]);
 
   useEffect(()=>{
     if(!lookPopup)return;
@@ -424,7 +438,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
         
                 <div className="mb-7 flex flex-wrap items-end justify-between gap-4"><div><p className="text-[9px] uppercase tracking-[.22em] text-stone-500">Runway / 02</p><h2 className="mt-2 font-serif text-4xl sm:text-5xl">Try the Look.</h2><p className="mt-2 text-xs text-stone-500">{looks.length} curated looks. Tap a numbered piece to explore it.</p></div><div className="flex items-center gap-2"><button onClick={()=>move(-1)} className="h-10 w-10 border border-black/20">←</button><span className="px-2 text-xs tabular-nums">{String(active+1).padStart(2,"0")} / {String(looks.length||6).padStart(2,"0")}</span><button onClick={()=>move(1)} className="h-10 w-10 border border-black/20">→</button></div></div>
         <div className="grid min-h-[590px] border border-[#e8e5df] lg:grid-cols-[minmax(0,1fr)_390px]">
-          <div className="relative min-h-[480px] overflow-hidden bg-[#f0f2f2] sm:min-h-[590px]" onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>setRunwayHover(false)} role="region" aria-roledescription="carousel" aria-label="Shoppable runway. Select a look or use the arrows." tabIndex={0} onKeyDown={(e)=>{if(e.key==="ArrowRight"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"){e.preventDefault();move(-1);}}}>
+          <div className="relative min-h-[480px] overflow-hidden bg-[#f0f2f2] sm:min-h-[590px]" onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>setRunwayHover(false)} role="region" aria-roledescription="carousel" aria-label="Shoppable runway. Swipe, drag, scroll or use arrow keys to change looks." tabIndex={0} style={{touchAction:"pan-y"}} onPointerDown={(e)=>{if(e.pointerType==="mouse"&&e.button!==0)return;tryDragRef.current={x:e.clientX,y:e.clientY,pointer:e.pointerId};e.currentTarget.setPointerCapture(e.pointerId);}} onPointerUp={(e)=>{const start=tryDragRef.current;if(!start||start.pointer!==e.pointerId)return;const dx=e.clientX-start.x,dy=e.clientY-start.y;tryDragRef.current=null;if(Math.max(Math.abs(dx),Math.abs(dy))>40)move(Math.abs(dx)>Math.abs(dy)?(dx<0?1:-1):(dy<0?1:-1));}} onPointerCancel={()=>{tryDragRef.current=null;}} onWheel={(e)=>{const delta=e.deltaY+e.deltaX;if(Math.abs(delta)<8)return;e.preventDefault();const now=Date.now();if(now>=tryWheelLockRef.current){move(delta>0?1:-1);tryWheelLockRef.current=now+520;}}} onKeyDown={(e)=>{if(["ArrowRight","ArrowDown","PageDown"].includes(e.key)){e.preventDefault();move(1);}else if(["ArrowLeft","ArrowUp","PageUp"].includes(e.key)){e.preventDefault();move(-1);}}}>
             <div className="absolute inset-0 hidden md:block">
               {Array.from({length:12},(_,a)=>{
                 const step=Math.PI/6;
@@ -442,7 +456,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
                 const style:React.CSSProperties={left:x+"%",bottom:(100-feet)+"%",height:(88*scale)+"%",width:"auto",aspectRatio:"9/16",maxWidth:"34%",transform:"translateX(-50%)",opacity,filter:blur>.05?"blur("+blur+"px)":"none",zIndex:Math.round(scale*1000),transition:"left .8s cubic-bezier(.16,1,.3,1),bottom .8s cubic-bezier(.16,1,.3,1),height .8s cubic-bezier(.16,1,.3,1),opacity .6s,filter .6s"};
                 const lookIndex=a%runwayCount;
                 return <button key={a} onClick={()=>{if(lookIndex===active)setLookPopup(true);else{targetRef.current=lookIndex;setActive(lookIndex);kickAnimationRef.current();}}} aria-label={"View "+lookNames[lookIndex]} className="absolute bottom-0 overflow-hidden bg-white shadow-[0_18px_45px_rgba(28,33,38,.14)]" style={style} data-model-asset-slot={"try-look-"+String(lookIndex+1).padStart(2,"0")}>
-                  <ModelAssetSlot label={lookNames[lookIndex] || "Runway look"} src={lookPhotos[lookIndex]}/>
+                  <ModelAssetSlot label={lookNames[lookIndex] || "Runway look"} src={tryLookPhotos[lookIndex]}/>
                 </button>;
               })}
             </div>
@@ -452,7 +466,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
                 const x=offset===-1?5:offset===0?30:72;
                 const scale=offset===0?1:.76;
                 return <button key={offset} onClick={()=>{if(index===active)setLookPopup(true);else{targetRef.current=index;setActive(index);kickAnimationRef.current();}}} aria-label={"View "+lookNames[index]} className="absolute bottom-10 overflow-hidden bg-white shadow-lg" style={{left:x+"%",height:(76*scale)+"%",width:"auto",aspectRatio:"9/16",transform:"translateX(-50%)",zIndex:offset===0?3:1,opacity:offset===0?1:.78}} data-model-asset-slot={"try-look-"+String(index+1).padStart(2,"0")}>
-                  {useManagedRunway ? (lookPhotos[index] ? <img src={lookPhotos[index]} alt={lookNames[index] || "Runway look"} loading="lazy" decoding="async" className="h-full w-full object-contain"/> : null) : <ModelAssetSlot label={lookNames[index] || "Runway look"} src={lookPhotos[index]}/>}
+                  <ModelAssetSlot label={lookNames[index] || "Runway look"} src={tryLookPhotos[index]}/>
                 </button>;
               })}
             </div>
@@ -460,7 +474,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
             <div className="absolute bottom-5 left-5 right-5 z-30 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <button onClick={()=>move(-1)} aria-label="Previous look" className="grid h-10 w-10 place-items-center border border-black/20 bg-white/90">←</button>
-                <button onClick={()=>setPlaying(v=>!v)} aria-label={playing?"Pause runway":"Play runway"} className="grid h-10 w-10 place-items-center border border-black/20 bg-white/90 text-xs">{playing?"Ⅱ":"▶"}</button>
+                <button onClick={()=>setPlaying(v=>!v)} aria-label={playing?"Pause runway":"Play runway"} aria-pressed={playing} className="grid h-10 w-10 place-items-center border border-black/20 bg-white/90 text-xs">{playing?"Ⅱ":"▶"}</button>
                 <button onClick={()=>move(1)} aria-label="Next look" className="grid h-10 w-10 place-items-center border border-black/20 bg-white/90">→</button>
               </div>
               <div className="flex items-center gap-3"><button onClick={()=>setLookPopup(true)} aria-label="Open full look" className="grid h-10 w-10 place-items-center border border-black/20 bg-white/90 text-sm">↗</button><span className="text-[9px] uppercase tracking-[.16em] text-stone-500">{String(active+1).padStart(2,"0")} / {String(runwayCount).padStart(2,"0")}</span></div>
@@ -481,12 +495,12 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
             <div className="border-t border-[#e8e5df] p-5"><div className="mb-4 flex items-center justify-between text-xs"><span>Complete the look</span><span>{money(activeLook.reduce((sum,p)=>sum+Number(p.price||0),0))}</span></div><button onClick={startBundle} className="w-full bg-[#171715] px-5 py-4 text-[9px] uppercase tracking-[.18em] text-white">Add full look to bag</button></div>
           </aside>
         </div>
-        <div className="mt-5 flex flex-wrap justify-center gap-2">{looks.map((_,i)=><button key={i} onClick={()=>{targetRef.current=i;setActive(i);kickAnimationRef.current();}} aria-label={`Look ${i+1}`} className={`h-[3px] transition-all ${i===active?"w-12 bg-black":"w-5 bg-stone-300"}`}/>)}</div>
+        <div className="mt-5 flex flex-wrap justify-center gap-2" aria-label="Runway progress">{looks.map((_,i)=><button key={i} onClick={()=>{targetRef.current=i;wheelTargetRef.current=i;setActive(i);kickAnimationRef.current();}} aria-current={i===active?"true":undefined} aria-label={`Go to look ${i+1}`} className={`relative h-[3px] overflow-hidden transition-all ${i===active?"w-12 bg-stone-200":"w-5 bg-stone-300"}`}><span key={i===active?"active-"+active:"idle-"+i} className="absolute inset-y-0 left-0 origin-left bg-black" style={{width:"100%",transform:i===active&&!playing?"scaleX(1)":undefined,animation:i===active&&playing?"try-progress 5s linear forwards":"none",animationPlayState:runwayHover?"paused":"running"}}/></button>)}</div>
       </section>}
 
       {!heroOnly && tab==="outerwear" && <section id="outerwear" className="relative grid min-h-[calc(100svh-160px)] overflow-hidden bg-[#DEE4E8] text-[#18222D] lg:grid-cols-[minmax(260px,.85fr)_minmax(420px,1.2fr)_minmax(210px,.65fr)]">
         <div className="relative z-10 flex flex-col justify-center px-6 py-12 sm:px-10 lg:py-0">
-          <div className="flex items-center justify-between"><p className="text-[9px] uppercase tracking-[.24em] text-[#56616A]">LarkTribe · Outerwear</p><button onClick={()=>setAboutOpen(true)} aria-label="About the outerwear studio" className="grid h-8 w-8 place-items-center rounded-full border border-[#18222D]/20 text-xs lg:hidden">i</button></div>
+          <div className="flex items-center justify-between gap-3"><p className="text-[9px] uppercase tracking-[.24em] text-[#56616A]">LarkTribe · Outerwear</p><div className="flex items-center gap-2"><button onClick={()=>setCollectionsOpen(true)} className="min-h-10 border-b border-[#18222D]/35 px-1 text-[9px] uppercase tracking-[.14em]">Collections</button><button onClick={()=>setAboutOpen(true)} aria-label="About the outerwear studio" className="grid h-9 w-9 place-items-center rounded-full border border-[#18222D]/20 text-xs">i</button></div></div>
           <div className="relative mt-5 min-h-[132px] overflow-hidden">
             {outerPreviousProduct && <div aria-hidden="true" className="outerwear-title-out absolute inset-x-0 top-0"><h2 className="font-sans text-4xl font-normal leading-[1.04] tracking-[-.04em] sm:text-5xl">{outerPreviousProduct.name}</h2><p className="mt-3 text-lg tracking-tight">{money(outerPreviousProduct.price)}</p></div>}
             <div key={outerProduct?.id||"outerwear"} className="outerwear-title-in"><h2 className="font-sans text-4xl font-normal leading-[1.04] tracking-[-.04em] sm:text-5xl">{outerProduct?.name||"The outerwear edit"}</h2>
@@ -498,7 +512,8 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
         <div className="relative flex min-h-[480px] items-center justify-center overflow-hidden px-4 py-8 sm:min-h-[620px] lg:min-h-[calc(100svh-160px)]" role="region" aria-label="Outerwear studio. Use arrow keys, swipe or scroll to change the jacket." tabIndex={0} onKeyDown={(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"||e.key==="PageDown"){e.preventDefault();changeOuter(outerIndex+1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"||e.key==="PageUp"){e.preventDefault();changeOuter(outerIndex-1);}}} ref={outerStageRef} style={{touchAction:"none"}} onPointerDown={(e)=>{outerDragRef.current={x:e.clientX,y:e.clientY};setOuterHover(true);}} onPointerUp={(e)=>{const d=outerDragRef.current;if(!d)return;const dx=e.clientX-d.x,dy=e.clientY-d.y;if(Math.max(Math.abs(dx),Math.abs(dy))>40)changeOuter(outerIndex+((Math.abs(dx)>Math.abs(dy)?dx<0:dy<0)?1:-1));outerDragRef.current=null;setOuterHover(false);}} onPointerCancel={()=>{outerDragRef.current=null;setOuterHover(false);}}>
           <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_82%,rgba(255,255,255,.72),transparent_54%)]"/>
           <div className="relative z-20 h-[68vh] max-h-[700px] w-full max-w-[680px]" data-model-asset-slot="outerwear-model">
-            <ModelAssetSlot label={outerProduct?.name||"Outerwear model"}/>
+            {outerPreviousProduct && <div aria-hidden="true" className="absolute inset-0 z-20 outerwear-model-out"><ModelAssetSlot label={outerPreviousProduct.name} src={outerwearModelPhoto(outerPreviousIndex ?? 0)}/></div>}
+            <div className="absolute inset-0 z-10 outerwear-model-in"><ModelAssetSlot label={outerProduct?.name||"Outerwear model"} src={outerwearModelPhoto(outerIndex)}/></div>
             <div data-base-plate-slot="outerwear-model-base" aria-hidden="true" className="absolute inset-0"/>
             {outerProduct && <img key={"flight-"+outerProduct.id} src={photo(outerProduct)} alt="" aria-hidden="true" draggable={false} className="outerwear-flight pointer-events-none absolute right-[2%] top-[16%] z-30 h-[42%] w-[42%] select-none object-contain"/>}
           </div>
@@ -548,7 +563,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
       <div className="grid max-h-[92svh] w-full max-w-6xl overflow-hidden bg-white lg:grid-cols-[minmax(0,1fr)_360px]">
         <div className="relative flex min-h-[420px] items-center justify-center overflow-hidden bg-[#f0f2f2] p-5 sm:min-h-[620px]">
           <div className="relative h-[76vh] max-h-[620px] w-full max-w-[420px]" data-model-asset-slot={"try-look-"+String(active+1).padStart(2,"0")}>
-            {useManagedRunway ? (activeLookImage ? <img src={activeLookImage} alt={lookNames[active] || activeLookTitle} className="h-full w-full object-contain"/> : null) : <ModelAssetSlot label={lookNames[active] || activeLookTitle} src={activeLookImage}/>}
+            <ModelAssetSlot label={lookNames[active] || activeLookTitle} src={activeLookImage}/>
           </div>
           {activeLook.map((p,i)=>{
             return <button key={p.id} onClick={()=>{setHotPiece(i);setLookPopup(false);openProduct(p);}} aria-label={"View "+p.name} className="absolute grid h-10 w-10 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-white bg-white/90 text-xs shadow-lg" style={pinStyle(Number(p.id),i)}>{i+1}</button>;
@@ -579,10 +594,15 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
         100% { opacity:0; transform:translate(-18vw,12vh) scale(1); }
       }
       .outerwear-title-out { animation: outerwear-title-out .25s cubic-bezier(.55,0,.8,.3) .1s both; }
+      .outerwear-model-out { animation: outerwear-model-fade-out .76s cubic-bezier(.45,0,.25,1) .42s both; }
+      .outerwear-model-in { animation: outerwear-model-fade-in .76s cubic-bezier(.45,0,.25,1) .42s both; }
+      @keyframes outerwear-model-fade-out { from { opacity:1; } to { opacity:0; } }
+      @keyframes outerwear-model-fade-in { from { opacity:0; } to { opacity:1; } }
+      @keyframes try-progress { from { transform:scaleX(0); } to { transform:scaleX(1); } }
       .outerwear-title-in { animation: outerwear-title-in .45s cubic-bezier(.22,.61,.36,1) .35s both; }
       @keyframes outerwear-title-out { from { opacity:1; transform:translateY(0); } to { opacity:0; transform:translateY(-105%); } }
       @keyframes outerwear-title-in { from { opacity:0; transform:translateY(105%); } to { opacity:1; transform:translateY(0); } }
-      @media (prefers-reduced-motion: reduce) { .outerwear-flight,.outerwear-title-out,.outerwear-title-in { animation:none; } }
+      @media (prefers-reduced-motion: reduce) { .outerwear-flight,.outerwear-title-out,.outerwear-title-in,.outerwear-model-out,.outerwear-model-in { animation:none; } }
     `}</style>
   </main>;
 }
