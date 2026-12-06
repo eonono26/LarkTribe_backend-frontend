@@ -2,10 +2,11 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { api, mediaUrl, webpMediaUrl } from "@/lib/api";
 import { defaultCategoryImage } from "@/lib/default-images";
-import type { Campaign, Department, ProductListItem } from "@/lib/types";
+import type { Campaign, Department, ProductListItem, ShowcaseVideoItem } from "@/lib/types";
 const RunwayExperience = dynamic(() => import("@/app/runway/page"));
 const HomeHeroCarousel = dynamic(() => import("@/components/HomeHeroCarousel"));
 const RackCarousel = dynamic(() => import("@/components/rail/RackCarousel"));
+import VideoShowcase from "@/components/VideoShowcase";
 import EditorialFeature from "@/components/EditorialFeature";
 import DraggableProductRow from "@/components/rail/DraggableProductRow";
 
@@ -28,14 +29,22 @@ const deptImage = (d?: Department) => {
 const PAD = "w-full page-x";
 
 export default async function HomePage() {
-  let heroCampaigns: Campaign[] = [], editorialCampaigns: Campaign[] = [], departments: Department[] = [], arrivals: ProductListItem[] = [], kidsProducts: ProductListItem[] = [], ringProducts: ProductListItem[] = [];
+  let heroCampaigns: Campaign[] = [], editorialCampaigns: Campaign[] = [], departments: Department[] = [], arrivals: ProductListItem[] = [], kidsProducts: ProductListItem[] = [], ringProducts: ProductListItem[] = [], showcaseVideos: ShowcaseVideoItem[] = [];
   try {
-    const [d, editorialData, kidsData] = await Promise.all([
+    const [d, editorialData, kidsData, kidsRingData, showcaseData] = await Promise.all([
       api.homeLite(),
       api.campaigns().catch(() => ({ results: [] as Campaign[], count: 0 })),
       api.products({ page_size: "8", stage: "kids", ordering: "-updated_at" }).catch((error) => {
         console.error("Failed to load homepage kids products:", error);
         return { results: [] as ProductListItem[], count: 0 };
+      }),
+      api.products({ page_size: "8", department: "kids", has_3d: "1", ordering: "-updated_at" }).catch((error) => {
+        console.error("Failed to load homepage kids 3D products:", error);
+        return { results: [] as ProductListItem[], count: 0 };
+      }),
+      api.showcaseVideos().catch((error) => {
+        console.error("Failed to load homepage showcase videos:", error);
+        return { results: [] as ShowcaseVideoItem[], count: 0 };
       }),
     ]);
     editorialCampaigns = (editorialData.results || []).filter((c) => c.placement === "category_banner" && c.style === "split" && Boolean(c.image)).slice(0, 1);
@@ -43,9 +52,8 @@ export default async function HomePage() {
     departments = d.departments || [];
     arrivals = d.new_arrivals || [];
     kidsProducts = kidsData.results || [];
-    ringProducts = (d.showroom_products || []).filter((product) =>
-      product.age_groups?.some((ageGroup) => ageGroup.stage === "kids" || ageGroup.stage === "teens"),
-    );
+    ringProducts = kidsRingData.results || [];
+    showcaseVideos = showcaseData.results || [];
   } catch { /* each section hides itself when its catalogue source is empty */ }
   // Match department identity exactly. Substring matching is unsafe:
   // "men" is contained in "women", which caused the Men tile to reuse Women's image.
@@ -93,19 +101,6 @@ export default async function HomePage() {
         {/* RUNWAY — immersive shoppable lookbook */}
         <RunwayExperience heroOnly />
 
-        {ringProducts.length > 0 && (
-          <section id="kids-ring" className="w-full overflow-hidden bg-[#eeece7]" aria-labelledby="kids-ring-title">
-            <div className={`${PAD} mx-auto max-w-[1480px] py-10 sm:py-12`}>
-              <div className="mb-3 text-center">
-                <p className="mb-2 text-[9px] uppercase tracking-[.2em] text-stone-500">A closer look</p>
-                <h2 id="kids-ring-title" className="lt-home-section-title font-headline-lg text-headline-lg-mobile text-primary md:text-headline-lg">Kids&apos; 3D Ring</h2>
-                <p className="mx-auto mt-2 max-w-md text-xs leading-5 text-stone-600">Explore each piece from every angle.</p>
-              </div>
-              <RackCarousel products={ringProducts} layout="ring" label="Kids' 3D product ring" tabs={false} />
-            </div>
-          </section>
-        )}
-
         {/* EDITORIAL — uses a live, admin-managed split campaign; no placeholder content */}
         {editorialCampaigns[0]?.image && (
           <EditorialFeature campaign={editorialCampaigns[0]} imageUrl={abs(editorialCampaigns[0].image) || ""} />
@@ -122,6 +117,28 @@ export default async function HomePage() {
                 <Link href="/shop?sort=-created_at" className="t-label-sm uppercase tracking-widest text-primary hover:underline">Shop all</Link>
               </div>
               <DraggableProductRow products={arrivals} priorityCount={2} label="New in products" />
+            </div>
+          </section>
+        )}
+
+        {ringProducts.length > 0 && (
+          <section id="kids-ring" className="w-full overflow-hidden bg-[#eeece7]" aria-labelledby="kids-ring-title">
+            <div className={`${PAD} mx-auto max-w-[1480px] py-10 sm:py-12`}>
+              <div className="mb-3 text-center">
+                <p className="mb-2 text-[9px] uppercase tracking-[.2em] text-stone-500">A closer look</p>
+                <h2 id="kids-ring-title" className="lt-home-section-title font-headline-lg text-headline-lg-mobile text-primary md:text-headline-lg">Kids&apos; 3D Ring</h2>
+                <p className="mx-auto mt-2 max-w-md text-xs leading-5 text-stone-600">Explore each piece from every angle.</p>
+              </div>
+              <RackCarousel products={ringProducts} layout="ring" label="Kids' 3D product ring" tabs={false} />
+            </div>
+          </section>
+        )}
+
+        {showcaseVideos.some((video) => video.active && video.video_url) && (
+          <section className="w-full bg-white py-12 md:py-16" aria-labelledby="video-showcase-title">
+            <div className={`${PAD} mx-auto max-w-[1480px]`}>
+              <h2 id="video-showcase-title" className="lt-home-section-title mb-space-lg font-headline-lg text-headline-lg-mobile text-primary md:text-headline-lg">Watch &amp; Shop</h2>
+              <VideoShowcase videos={showcaseVideos} />
             </div>
           </section>
         )}
