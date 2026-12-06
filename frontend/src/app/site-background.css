@@ -97,6 +97,11 @@ body main {
     flex: none;
   }
 
+  /* Four rows of two cards on phones. */
+  .lt-home #new-in .lt-draggable-product-item:nth-child(n + 9) {
+    display: none;
+  }
+
   .lt-home #kids-products .lt-draggable-product-row {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -195,21 +200,16 @@ h6,
   color: rgba(247, 243, 236, 0.78);
 }
 
-/* New In product photography: soften the frame and remove the stark white tile.
-   Product artwork remains untouched; only its surrounding media surface changes. */
-.spatial-new-in article > div:first-child {
-  background: #eeeae3 !important;
-  border-radius: 4px;
+/* Keep New In product imagery unframed and fully visible. */
+.spatial-new-in .lt-product-tile__media {
+  background: transparent !important;
+  border-radius: 0;
   overflow: hidden;
 }
 
-.spatial-new-in article > div:first-child > a,
-.spatial-new-in article > div:first-child > a img {
-  border-radius: 4px;
-}
-
-.spatial-new-in article > div:first-child > div {
-  border-radius: 2px;
+.spatial-new-in .lt-product-tile__media img {
+  background: transparent !important;
+  border-radius: 0;
 }
 
 /* Homepage rhythm: white is the primary gallery surface; warm stone marks
@@ -709,4 +709,26 @@ h6,
 .lt-footer-bottom a,
 .lt-footer-bottom button {
   color: #77716a !important;
+}
+
+@media (min-width: 640px) {
+  .lt-home #new-in .lt-draggable-product-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(.75rem, 1.5vw, 1.35rem);
+    overflow: visible;
+    padding: 0;
+  }
+
+  .lt-home #new-in .lt-draggable-product-item {
+    width: auto;
+    min-width: 0;
+    flex: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .lt-home #new-in .lt-draggable-product-row {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
 }
