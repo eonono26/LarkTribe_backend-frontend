@@ -154,8 +154,13 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
     return ()=>window.cancelAnimationFrame(frame);
   },[]);
 
+  const availableRunwayCategories = [
+    { value:"baby_boy", label:"Baby Boy" }, { value:"baby_girl", label:"Baby Girl" },
+    { value:"kids_boys", label:"Kids Boys" }, { value:"kids_girls", label:"Kids Girls" },
+    { value:"women", label:"Women" }, { value:"men", label:"Men" },
+  ].filter((category)=>runwayCollections.some((collection)=>collection.category===category.value));
   const categoryCollections = runwayCollections.filter((item)=>item.category===runwayCategory);
-  const activeCollection = categoryCollections.find((item)=>item.id===selectedCollectionId) || categoryCollections[0] || runwayCollections.find((item)=>item.looks?.some((look)=>Boolean(look.image_url))) || runwayCollections[0] || null;
+  const activeCollection = categoryCollections.find((item)=>item.id===selectedCollectionId) || categoryCollections[0] || runwayCollections[0] || null;
   const managedLooks = activeCollection?.looks || [];
   const useManagedRunway = runwayCollections.length > 0;
   const looks = useMemo(()=>{
@@ -173,8 +178,9 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   const runwayCount = Math.max(looks.length,1);
   const activeLook = looks[wrap(active,runwayCount)] || [];
   const depthRailProducts = (useManagedRunway ? looks.flat() : products).filter((product,index,array)=>array.findIndex(item=>item.id===product.id)===index).slice(0,12);
-  const lookPhotos = Array.from({length:6},(_,i)=>managedLooks[i]?.image_url || LOOKBOOK_MODEL_ASSETS[i]);
-  const tryLookPhotos = Array.from({length:6},(_,i)=>managedLooks[i]?.image_url || TRY_LOOK_MODEL_ASSETS[i]);
+  const runwayImage = (value:string | null | undefined) => value ? mediaUrl(value) : "";
+  const lookPhotos = Array.from({length:6},(_,i)=>runwayImage(managedLooks[i]?.image_url) || LOOKBOOK_MODEL_ASSETS[i]);
+  const tryLookPhotos = Array.from({length:6},(_,i)=>runwayImage(managedLooks[i]?.image_url) || TRY_LOOK_MODEL_ASSETS[i]);
   const lookNames = useManagedRunway ? managedLooks.map((look,i)=>look.title||("Look "+String(i+1).padStart(2,"0"))) : LOOK_NAMES;
   const activeLookImage = tryLookPhotos[wrap(active,Math.max(tryLookPhotos.length,1))] || "";
   const activeLookTitle = lookNames[wrap(active,Math.max(lookNames.length,1))] || "Runway look";
@@ -387,6 +393,23 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   const lookLine=stageSize.mobile?30:38*runwayUnit;
   return <main className={`${heroOnly ? "min-h-0" : "min-h-screen"} bg-white text-[#171715]`}>
     <div className="w-full">
+      {!heroOnly && runwayCollections.length>0 && <section aria-label="Runway collections" className="mx-auto w-full max-w-[1600px] px-4 pb-5 pt-5 sm:px-6 lg:px-10">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div><p className="text-[9px] uppercase tracking-[.22em] text-stone-500">LarkTribe / Runway</p><h1 className="mt-1 font-serif text-2xl sm:text-3xl">Explore the collections</h1></div>
+          <span className="text-[9px] uppercase tracking-[.16em] text-stone-500">{runwayCollections.length} published {runwayCollections.length===1?"collection":"collections"}</span>
+        </div>
+        <div className="mt-5 flex gap-2 overflow-x-auto pb-2" role="tablist" aria-label="Runway categories">
+          {availableRunwayCategories.map((category)=>{
+            const selected=category.value===runwayCategory;
+            const count=runwayCollections.filter((collection)=>collection.category===category.value).length;
+            return <button key={category.value} type="button" role="tab" aria-selected={selected} onClick={()=>{const first=runwayCollections.find((collection)=>collection.category===category.value);setRunwayCategory(category.value as typeof runwayCategory);setSelectedCollectionId(first?.id??null);setActive(0);setPosition(0);positionRef.current=0;targetRef.current=0;setLookPopup(false);}} className={`shrink-0 border px-4 py-2.5 text-[9px] uppercase tracking-[.14em] transition-colors ${selected?"border-[#171715] bg-[#171715] text-white":"border-[#e7e4de] bg-white text-[#55524c] hover:border-[#171715]"}`}>{category.label}<span className="ml-2 opacity-60">{count}</span></button>;
+          })}
+        </div>
+        {categoryCollections.length>1 && <div className="mt-2 flex gap-2 overflow-x-auto pb-2" aria-label="Collections in this category">
+          {categoryCollections.map((collection)=><button key={collection.id} type="button" onClick={()=>{setSelectedCollectionId(collection.id);setActive(0);setPosition(0);positionRef.current=0;targetRef.current=0;setLookPopup(false);}} aria-pressed={activeCollection?.id===collection.id} className={`shrink-0 px-3 py-2 text-[10px] transition-colors ${activeCollection?.id===collection.id?"bg-[#eeeae3] text-[#171715]":"text-stone-500 hover:text-[#171715]"}`}>{collection.title}</button>)}
+        </div>}
+        {activeCollection?.cover_image_url && <div className="mt-2 flex items-center gap-3 text-[10px] uppercase tracking-[.12em] text-stone-500"><img src={runwayImage(activeCollection.cover_image_url)} alt="" className="h-12 w-10 object-cover"/><span>{activeCollection.title}</span></div>}
+      </section>}
       {tab==="lookbook" && <section id={heroOnly ? "home-runway" : "lookbook"} className="grid min-h-0 w-full overflow-hidden bg-white" style={{height:heroOnly?"clamp(500px, calc(100svh - 150px), 680px)":"calc(100svh - 150px)",minHeight:500,gridTemplateColumns:stageSize.mobile?"minmax(0,1fr)":"minmax(0,1fr) min(23.25vw,41.333vh,372px)",gridTemplateRows:stageSize.mobile?"minmax(0,1fr) 190px":"minmax(0,1fr)"}}>
         <div className="stage relative min-h-0 min-w-0 overflow-hidden outline-none" style={{background:"linear-gradient(transparent 60%,rgba(255,255,255,.72) 100%),linear-gradient(90deg,#f1f5fa 0%,#e7eff6 38%,#eef4f9 62%,#f6f9fc 100%)",touchAction:"pan-y",userSelect:"none",cursor:"auto"}} onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>{setRunwayHover(false);cursorRef.current.visible=false;cursorRef.current.dragging=false;}} onPointerEnter={e=>{if(e.pointerType==="mouse"){cursorRef.current.visible=true;cursorStartRef.current();}}} onPointerLeave={()=>{cursorRef.current.visible=false;cursorRef.current.dragging=false;}} ref={stageRef} tabIndex={0} role="region" aria-label="Runway. Drag, scroll or use arrow keys to change looks." onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={()=>{dragRef.current=null;cursorRef.current.dragging=false;}} onKeyDown={(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();move(-1);}}}>
           <div className="absolute inset-0">
