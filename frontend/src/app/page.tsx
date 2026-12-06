@@ -98,7 +98,30 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* SHOP BY BRAND — live active brands, never a carousel */}\n        {brands.length > 0 && (\n          <section id="shop-by-brand" className="w-full bg-[#f7f6f3] py-10 md:py-14" aria-labelledby="shop-by-brand-title">\n            <div className={`${PAD} mx-auto max-w-[1480px]`}>\n              <div className="mb-6 flex items-end justify-between gap-4">\n                <h2 id="shop-by-brand-title" className="lt-home-section-title font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">Shop by Brand</h2>\n                <Link href="/brands" className="t-label-sm uppercase tracking-widest text-primary hover:underline">View all</Link>\n              </div>\n              <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3 md:gap-4">\n                {brands.map((brand) => (\n                  <Link key={brand.id} href={`/brand/${brand.id}`} aria-label={`Shop ${brand.name}`} className="group flex min-h-[88px] items-center justify-center bg-white px-3 py-5 transition-colors hover:bg-[#eeeae3] md:min-h-[112px]">\n                    {brand.logo_url ? (\n                      <img src={brand.logo_url} alt={brand.name} loading="lazy" decoding="async" className="max-h-10 max-w-full object-contain grayscale transition duration-300 group-hover:grayscale-0 md:max-h-12" />\n                    ) : (\n                      <span className="text-center font-semibold text-sm tracking-wide text-stone-700 transition-colors group-hover:text-black">{brand.name}</span>\n                    )}\n                  </Link>\n                ))}\n              </div>\n            </div>\n          </section>\n        )}\n\n        {/* RUNWAY — immersive shoppable lookbook */}
+        {/* SHOP BY BRAND — live active brands, never a carousel */}
+        {brands.length > 0 && (
+          <section id="shop-by-brand" className="w-full bg-[#f7f6f3] py-10 md:py-14" aria-labelledby="shop-by-brand-title">
+            <div className={`${PAD} mx-auto max-w-[1480px]`}>
+              <div className="mb-6 flex items-end justify-between gap-4">
+                <h2 id="shop-by-brand-title" className="lt-home-section-title font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">Shop by Brand</h2>
+                <Link href="/brands" className="t-label-sm uppercase tracking-widest text-primary hover:underline">View all</Link>
+              </div>
+              <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3 md:gap-4">
+                {brands.map((brand) => (
+                  <Link key={brand.id} href={`/brand/${brand.id}`} aria-label={`Shop ${brand.name}`} className="group flex min-h-[88px] items-center justify-center bg-white px-3 py-5 transition-colors hover:bg-[#eeeae3] md:min-h-[112px]">
+                    {brand.logo_url ? (
+                      <img src={brand.logo_url} alt={brand.name} loading="lazy" decoding="async" className="max-h-10 max-w-full object-contain grayscale transition duration-300 group-hover:grayscale-0 md:max-h-12" />
+                    ) : (
+                      <span className="text-center font-semibold text-sm tracking-wide text-stone-700 transition-colors group-hover:text-black">{brand.name}</span>
+                    )}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* RUNWAY — immersive shoppable lookbook */}
         <RunwayExperience heroOnly />
 
         {/* EDITORIAL — uses a live, admin-managed split campaign; no placeholder content */}
