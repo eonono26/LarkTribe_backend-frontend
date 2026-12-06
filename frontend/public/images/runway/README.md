@@ -14,4 +14,7 @@ Add the supplied LarkTribe photography to these paths. Keep the filenames exactl
 - `outerwear/coat-01.webp` through `outerwear/coat-04.webp`
 - One full-length model wearing each featured outerwear product. These are intended as model/wear images, not catalogue packshots.
 
+## Fashion Studio model photography
+- See `../fashion-studio/README.md` for the registered model base and garment variant assets used by the outfit builder.
+
 Missing images safely retain the neutral visual placeholder. Do not add product packshots as model photography. Product cards and prices continue to come from the live LarkTribe catalogue.
