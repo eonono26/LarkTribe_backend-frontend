@@ -13,6 +13,34 @@ type OutfitTryOnResult = { product_id: number; product_name: string; status: str
 type OutfitTryOnJob = { id: number; status: "pending" | "processing" | "done" | "failed"; product_ids: number[]; product_names: string[]; results?: OutfitTryOnResult[]; result_urls: string[]; error: string; credits_used: number; created_at: string };
 type Scene = { id: number; title: string; slug: string; description: string; product_id: number | null; product_slug?: string | null; marker_code: string; model_url: string; model_usdz_url: string; video_url: string; poster_url: string; cta_label: string };
 
+type OutfitSlot = "tops" | "bottoms" | "shoes" | "bags";
+function studioVariantAsset(product: ProductListItem, slot: OutfitSlot) {
+  const tone = [product.name, ...(product.colors || [])].join(" ").toLowerCase();
+  if (slot === "tops") {
+    if (/black|charcoal|ebony/.test(tone)) return "/images/fashion-studio/top-black.webp";
+    if (/burgundy|maroon|wine|rust/.test(tone)) return "/images/fashion-studio/top-burgundy.webp";
+  }
+  if (slot === "bottoms") {
+    if (/cream|ivory|beige|white/.test(tone)) return "/images/fashion-studio/bottom-cream.webp";
+    if (/black|charcoal|ebony/.test(tone)) return "/images/fashion-studio/bottom-black.webp";
+  }
+  if (slot === "shoes") {
+    if (/white|ivory|cream/.test(tone)) return "/images/fashion-studio/shoes-white.webp";
+    if (/black|charcoal|ebony/.test(tone)) return "/images/fashion-studio/shoes-black.webp";
+  }
+  if (slot === "bags") {
+    if (/cream|ivory|beige|white/.test(tone)) return "/images/fashion-studio/bag-cream.webp";
+    if (/burgundy|maroon|wine/.test(tone)) return "/images/fashion-studio/bag-burgundy.webp";
+  }
+  return "";
+}
+function studioVariantClip(slot: OutfitSlot) {
+  if (slot === "tops") return "polygon(18% 18%,82% 18%,91% 50%,72% 54%,66% 42%,34% 42%,28% 54%,9% 50%)";
+  if (slot === "bottoms") return "polygon(29% 42%,71% 42%,78% 82%,56% 82%,50% 61%,44% 82%,22% 82%)";
+  if (slot === "shoes") return "polygon(22% 88%,78% 88%,84% 98%,16% 98%)";
+  return "polygon(58% 38%,88% 38%,88% 70%,58% 70%)";
+}
+
 export default function FashionStudioPage() {
   const [loggedIn, setLoggedIn] = useState(false);
   const [query, setQuery] = useState("");
@@ -468,6 +496,7 @@ export default function FashionStudioPage() {
           <div className={`order-1 relative flex min-h-0 flex-col items-center justify-center overflow-hidden px-4 py-5 transition lg:order-2 ${builderMobileTab==="Your look"?"hidden lg:flex":""} ${dropActive?"bg-[#e4e2dc] ring-2 ring-inset ring-[#292927]":"bg-[#efeeea]"}`} data-outfit-dropzone onDragOver={(e)=>e.preventDefault()} onDrop={(e)=>{e.preventDefault();const id=e.dataTransfer.getData("text/plain");const product=collectionProducts.find((item)=>String(item.id)===id);if(product){toggleProduct(product);setBuilderMobileTab("Style preview");}}}>
             <div className="absolute left-5 right-5 top-5 z-30 flex items-center justify-between gap-2"><span className="text-[9px] uppercase tracking-[.18em] text-[#72726c]">{draggingPiece?"Release to style":"Your fitting"}</span><div className="flex gap-1"><button onClick={()=>{setSelected(initialOutfitRef.current);setTryOnPhotos({});}} aria-label="Reset outfit" className="grid h-9 w-9 place-items-center bg-white/80 text-sm">↺</button><button onClick={shuffleOutfit} aria-label="Shuffle outfit" className="grid h-9 w-9 place-items-center bg-white/80 text-sm">⤨</button><button onClick={()=>setBuilderZoom(value=>Math.max(1,value-.1))} aria-label="Zoom out" className="grid h-9 w-9 place-items-center bg-white/80">−</button><button onClick={()=>setBuilderZoom(value=>Math.min(1.8,value+.1))} aria-label="Zoom in" className="grid h-9 w-9 place-items-center bg-white/80">+</button><button onClick={downloadLook} aria-label="Download look" className="grid h-9 w-9 place-items-center bg-white/80">↓</button></div></div>
             <div className={`relative flex ${builderMobileTab==="Style preview"?"h-[62svh]":"h-[42svh]"} w-full max-w-[390px] items-end justify-center transition-transform duration-300 lg:h-[470px]`} style={{transform:`scale(${builderZoom})`}}>
+              <div className="relative h-full aspect-[2/3] w-auto max-w-full">
               <img src="/images/fashion-studio/model-base.webp" alt="Outfit preview model" draggable={false} onLoad={()=>setModelBaseLoaded(true)} onError={()=>setModelBaseLoaded(false)} className={`absolute inset-0 h-full w-full object-contain ${modelBaseLoaded?"opacity-100":"opacity-0"}`}/>
               <svg viewBox="0 0 260 620" className={`absolute inset-0 h-full w-full ${modelBaseLoaded?"hidden":""}`} aria-hidden="true">
                 <defs><linearGradient id="lt-mannequin" x1="0" x2="1"><stop offset="0" stopColor="#d5d2cb"/><stop offset=".5" stopColor="#faf9f6"/><stop offset="1" stopColor="#d5d2cb"/></linearGradient></defs>
@@ -482,14 +511,20 @@ export default function FashionStudioPage() {
                 const slot=/shoe|sneaker|boot|sandal|heel|loafer/.test(text)?"shoes":/bag|purse|handbag|backpack/.test(text)?"bags":/trouser|pant|jean|short|skirt|legging/.test(text)?"bottoms":"tops";
                 const position=slot==="tops"?{left:"30%",top:"18%",width:"40%",height:"28%"}:slot==="bottoms"?{left:"31%",top:"43%",width:"38%",height:"34%"}:slot==="shoes"?{left:"29%",top:"78%",width:"42%",height:"15%"}:{left:"61%",top:"42%",width:"24%",height:"27%"};
                 const garmentShape=slot==="tops"?"polygon(18% 0,82% 0,100% 100%,72% 100%,65% 55%,35% 55%,28% 100%,0 100%)":slot==="bottoms"?"polygon(12% 0,88% 0,100% 100%,56% 100%,50% 48%,44% 100%,0 100%)":slot==="shoes"?"polygon(0 32%,76% 32%,100% 100%,12% 100%)":"polygon(50% 0,100% 12%,92% 100%,8% 100%,0 12%)";
-                return <div key={product.id} className="garment-drop absolute z-10" style={position}>
-                  <div data-garment-asset-slot={slot} data-product-id={product.id} aria-label={product.name+" registered garment image slot"} className="h-full w-full overflow-hidden" style={{clipPath:garmentShape,background:"linear-gradient(145deg,rgba(255,255,255,.76),rgba(191,190,184,.58))",boxShadow:"inset 0 0 0 1px rgba(75,75,70,.18)"}}>
-                    {(product.image_url||product.image) && <img src={product.image_url||product.image||""} alt="" draggable={false} loading="lazy" decoding="async" className="h-full w-full object-contain mix-blend-multiply"/>}
+                const variantAsset=studioVariantAsset(product,slot);
+                const variantClip=studioVariantClip(slot);
+                return <div key={product.id} className="garment-drop pointer-events-none absolute inset-0 z-10">
+                  <div className="absolute" style={position}>
+                    <div data-garment-asset-slot={slot} data-product-id={product.id} aria-label={product.name+" registered garment image slot"} className="h-full w-full overflow-hidden" style={{clipPath:garmentShape,background:"linear-gradient(145deg,rgba(255,255,255,.76),rgba(191,190,184,.58))",boxShadow:"inset 0 0 0 1px rgba(75,75,70,.18)"}}>
+                      {(product.image_url||product.image) && <img src={product.image_url||product.image||""} alt="" draggable={false} loading="lazy" decoding="async" className="h-full w-full object-contain mix-blend-multiply"/>}
+                    </div>
+                    <button onClick={()=>toggleProduct(product)} aria-label={"Remove "+product.name} className="pointer-events-auto absolute -right-2 -top-2 grid h-7 w-7 place-items-center rounded-full bg-[#292927] text-xs text-white shadow">×</button>
                   </div>
-                  <button onClick={()=>toggleProduct(product)} aria-label={"Remove "+product.name} className="absolute -right-2 -top-2 grid h-7 w-7 place-items-center rounded-full bg-[#292927] text-xs text-white shadow">×</button>
+                  {variantAsset && <img src={variantAsset} alt="" draggable={false} onError={(event)=>{event.currentTarget.style.display="none";}} className="pointer-events-none absolute inset-0 h-full w-full object-contain" style={{clipPath:variantClip}}/>}
                 </div>;
               })}
               {draggingPiece && <div className="pointer-events-none absolute bottom-2 left-1/2 z-20 -translate-x-1/2 border border-black/15 bg-white/85 px-3 py-2 text-[9px] uppercase tracking-[.12em] shadow-sm">{dropActive?"Drop to add":"Move onto the model"}</div>}
+              </div>
             </div>
             <div aria-label="Current look garment rail" className="absolute right-2 top-1/2 z-30 hidden -translate-y-1/2 flex-col gap-2 sm:flex lg:right-5">
               {selected.map((product)=> <button key={product.id} onClick={()=>toggleProduct(product)} aria-label={"Remove "+product.name+" from current look"} className="group relative grid h-14 w-12 place-items-center border border-black/10 bg-white/85 p-1 shadow-sm transition hover:border-black">
