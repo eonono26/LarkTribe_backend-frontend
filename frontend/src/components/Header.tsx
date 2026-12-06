@@ -83,8 +83,8 @@ export default function Header() {
         return { nodes: buildTree(scope, scoped), quick: [] };
       };
       setMenuData({
-        baby: make("baby", "stage=baby"),
-        kids: make("kids", "stage=kids"),
+        baby: make("baby", "stage=baby", "baby"),
+        kids: make("kids", "stage=kids", "kids"),
         women: make("women", "department=women", "women"),
         men: make("men", "department=men", "men"),
       });
