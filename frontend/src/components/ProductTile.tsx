@@ -46,7 +46,7 @@ export default function ProductTile({ product, priority = false }: { product: Pr
 
   return (
     <article className="lt-product-tile flex flex-col group cv-auto" onPointerEnter={() => setPeek(true)} onFocus={() => setPeek(true)} onTouchStart={() => setPeek(true)}>
-      <div className="lt-product-tile__media relative w-full aspect-[3/4] bg-[#f4f2ee] overflow-hidden mb-3">
+      <div className="lt-product-tile__media relative w-full aspect-[3/4] bg-transparent overflow-hidden mb-3">
         <Link href={href} aria-label={sentenceCase(product.name)} className="absolute inset-0 block">
           {first && (
             // eslint-disable-next-line @next/next/no-img-element

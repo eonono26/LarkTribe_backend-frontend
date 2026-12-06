@@ -5,6 +5,7 @@ import { defaultCategoryImage } from "@/lib/default-images";
 import type { Campaign, Department, ProductListItem } from "@/lib/types";
 const RunwayExperience = dynamic(() => import("@/app/runway/page"));
 const HomeHeroCarousel = dynamic(() => import("@/components/HomeHeroCarousel"));
+const RackCarousel = dynamic(() => import("@/components/rail/RackCarousel"));
 import EditorialFeature from "@/components/EditorialFeature";
 import DraggableProductRow from "@/components/rail/DraggableProductRow";
 
@@ -27,16 +28,24 @@ const deptImage = (d?: Department) => {
 const PAD = "w-full page-x";
 
 export default async function HomePage() {
-  let heroCampaigns: Campaign[] = [], editorialCampaigns: Campaign[] = [], departments: Department[] = [], arrivals: ProductListItem[] = [];
+  let heroCampaigns: Campaign[] = [], editorialCampaigns: Campaign[] = [], departments: Department[] = [], arrivals: ProductListItem[] = [], kidsProducts: ProductListItem[] = [], ringProducts: ProductListItem[] = [];
   try {
-    const [d, editorialData] = await Promise.all([
+    const [d, editorialData, kidsData] = await Promise.all([
       api.homeLite(),
       api.campaigns().catch(() => ({ results: [] as Campaign[], count: 0 })),
+      api.products({ page_size: "8", stage: "kids", ordering: "-updated_at" }).catch((error) => {
+        console.error("Failed to load homepage kids products:", error);
+        return { results: [] as ProductListItem[], count: 0 };
+      }),
     ]);
     editorialCampaigns = (editorialData.results || []).filter((c) => c.placement === "category_banner" && c.style === "split" && Boolean(c.image)).slice(0, 1);
     heroCampaigns = (d.hero_campaigns || []).filter((campaign) => Boolean(campaign.active && campaign.image)).slice(0, 5);
     departments = d.departments || [];
     arrivals = d.new_arrivals || [];
+    kidsProducts = kidsData.results || [];
+    ringProducts = (d.showroom_products || []).filter((product) =>
+      product.age_groups?.some((ageGroup) => ageGroup.stage === "kids" || ageGroup.stage === "teens"),
+    );
   } catch { /* each section hides itself when its catalogue source is empty */ }
   // Match department identity exactly. Substring matching is unsafe:
   // "men" is contained in "women", which caused the Men tile to reuse Women's image.
@@ -84,6 +93,19 @@ export default async function HomePage() {
 
         {/* RUNWAY — immersive shoppable lookbook */}
         <RunwayExperience heroOnly />
+
+        {ringProducts.length > 0 && (
+          <section id="kids-ring" className="w-full overflow-hidden bg-[#eeece7]" aria-labelledby="kids-ring-title">
+            <div className={`${PAD} mx-auto max-w-[1480px] py-10 sm:py-12`}>
+              <div className="mb-3 text-center">
+                <p className="mb-2 text-[9px] uppercase tracking-[.2em] text-stone-500">A closer look</p>
+                <h2 id="kids-ring-title" className="lt-home-section-title font-headline-lg text-headline-lg-mobile text-primary md:text-headline-lg">Kids&apos; 3D Ring</h2>
+                <p className="mx-auto mt-2 max-w-md text-xs leading-5 text-stone-600">Explore each piece from every angle.</p>
+              </div>
+              <RackCarousel products={ringProducts} layout="ring" label="Kids' 3D product ring" tabs={false} />
+            </div>
+          </section>
+        )}
 
         <section className="page-x mx-auto w-full max-w-[1480px] py-8 sm:py-10" aria-labelledby="home-studio-title">
           <div className="mb-5 flex items-end justify-between gap-4">
@@ -133,6 +155,20 @@ export default async function HomePage() {
           </section>
         )}
 
+        {kidsProducts.length > 0 && (
+          <section id="kids-products" className="spatial-kids w-full bg-white py-12 md:py-16" aria-labelledby="kids-products-title">
+            <div className={`${PAD} mx-auto max-w-[1480px]`}>
+              <div className="mb-space-lg flex items-end justify-between gap-4">
+                <div>
+                  <p className="mb-2 text-[9px] uppercase tracking-[.2em] text-stone-500">Made for growing days</p>
+                  <h2 id="kids-products-title" className="lt-home-section-title font-headline-lg text-headline-lg-mobile text-primary md:text-headline-lg">Kids</h2>
+                </div>
+                <Link href="/shop?stage=kids" className="t-label-sm uppercase tracking-widest text-primary hover:underline">Shop Kids</Link>
+              </div>
+              <DraggableProductRow products={kidsProducts} priorityCount={2} label="Kids collection" />
+            </div>
+          </section>
+        )}
 
       </div>
     </main>

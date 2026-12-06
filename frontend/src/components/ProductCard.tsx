@@ -241,7 +241,7 @@ export default function ProductCard({ product, className = "" }: ProductCardProp
         onClick={() => api.track("click", { product: id })}
       >
         {/* Image */}
-        <div className="relative w-full aspect-square bg-white overflow-hidden">
+        <div className="relative w-full aspect-square bg-transparent overflow-hidden">
           <TintDefs color={rTint} />
           {!hasCurrentImageError ? (
             <Image

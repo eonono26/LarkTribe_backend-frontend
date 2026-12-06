@@ -1554,12 +1554,12 @@ main.lt-home :where(#kids-ring) {
 }
 
 .lt-customer-shell .lt-product-tile__media {
-  background: #f4f2ee;
+  background: transparent;
   isolation: isolate;
 }
 
 .lt-customer-shell .lt-product-tile__media > a:first-child img {
-  object-fit: cover;
+  object-fit: contain;
   transition: transform .7s cubic-bezier(.2,0,0,1), opacity .3s ease;
 }
 
@@ -1677,11 +1677,11 @@ main.lt-home :where(#kids-ring) {
 
 .lt-customer-shell .lt-product-grid .lt-product-card > a > div:first-child {
   aspect-ratio: 3 / 4;
-  background: #f4f2ee;
+  background: transparent;
 }
 
 .lt-customer-shell .lt-product-grid .lt-product-card > a > div:first-child > img {
-  object-fit: cover;
+  object-fit: contain;
 }
 
 .lt-customer-shell .lt-product-grid .lt-product-card > a > div:last-child {
