@@ -2,7 +2,7 @@ import Link from "next/link";
 import dynamic from "next/dynamic";
 import { api, mediaUrl, webpMediaUrl } from "@/lib/api";
 import { defaultCategoryImage } from "@/lib/default-images";
-import type { Campaign, Department, ProductListItem, ShowcaseVideoItem } from "@/lib/types";
+import type { Brand, Campaign, Department, ProductListItem, ShowcaseVideoItem } from "@/lib/types";
 const RunwayExperience = dynamic(() => import("@/app/runway/page"));
 const HomeHeroCarousel = dynamic(() => import("@/components/HomeHeroCarousel"));
 const RackCarousel = dynamic(() => import("@/components/rail/RackCarousel"));
@@ -29,9 +29,9 @@ const deptImage = (d?: Department) => {
 const PAD = "w-full page-x";
 
 export default async function HomePage() {
-  let heroCampaigns: Campaign[] = [], editorialCampaigns: Campaign[] = [], departments: Department[] = [], arrivals: ProductListItem[] = [], kidsProducts: ProductListItem[] = [], ringProducts: ProductListItem[] = [], showcaseVideos: ShowcaseVideoItem[] = [];
+  let heroCampaigns: Campaign[] = [], editorialCampaigns: Campaign[] = [], departments: Department[] = [], arrivals: ProductListItem[] = [], kidsProducts: ProductListItem[] = [], ringProducts: ProductListItem[] = [], showcaseVideos: ShowcaseVideoItem[] = [], brands: Brand[] = [];
   try {
-    const [d, editorialData, kidsData, kidsRingData, showcaseData] = await Promise.all([
+    const [d, editorialData, kidsData, kidsRingData, showcaseData, brandData] = await Promise.all([
       api.homeLite(),
       api.campaigns().catch(() => ({ results: [] as Campaign[], count: 0 })),
       api.products({ page_size: "8", stage: "kids", ordering: "-updated_at" }).catch((error) => {
@@ -53,7 +53,7 @@ export default async function HomePage() {
     arrivals = d.new_arrivals || [];
     kidsProducts = kidsData.results || [];
     ringProducts = kidsRingData.results || [];
-    showcaseVideos = showcaseData.results || [];
+    showcaseVideos = showcaseData.results || [];\n    brands = (brandData.results || []).filter((brand) => brand.is_active).slice(0, 12);
   } catch { /* each section hides itself when its catalogue source is empty */ }
   // Match department identity exactly. Substring matching is unsafe:
   // "men" is contained in "women", which caused the Men tile to reuse Women's image.
@@ -98,7 +98,7 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* RUNWAY — immersive shoppable lookbook */}
+        {/* SHOP BY BRAND — live active brands, never a carousel */}\n        {brands.length > 0 && (\n          <section id="shop-by-brand" className="w-full bg-[#f7f6f3] py-10 md:py-14" aria-labelledby="shop-by-brand-title">\n            <div className={`${PAD} mx-auto max-w-[1480px]`}>\n              <div className="mb-6 flex items-end justify-between gap-4">\n                <h2 id="shop-by-brand-title" className="lt-home-section-title font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">Shop by Brand</h2>\n                <Link href="/brands" className="t-label-sm uppercase tracking-widest text-primary hover:underline">View all</Link>\n              </div>\n              <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3 md:gap-4">\n                {brands.map((brand) => (\n                  <Link key={brand.id} href={`/brand/${brand.id}`} aria-label={`Shop ${brand.name}`} className="group flex min-h-[88px] items-center justify-center bg-white px-3 py-5 transition-colors hover:bg-[#eeeae3] md:min-h-[112px]">\n                    {brand.logo_url ? (\n                      <img src={brand.logo_url} alt={brand.name} loading="lazy" decoding="async" className="max-h-10 max-w-full object-contain grayscale transition duration-300 group-hover:grayscale-0 md:max-h-12" />\n                    ) : (\n                      <span className="text-center font-semibold text-sm tracking-wide text-stone-700 transition-colors group-hover:text-black">{brand.name}</span>\n                    )}\n                  </Link>\n                ))}\n              </div>\n            </div>\n          </section>\n        )}\n\n        {/* RUNWAY — immersive shoppable lookbook */}
         <RunwayExperience heroOnly />
 
         {/* EDITORIAL — uses a live, admin-managed split campaign; no placeholder content */}
