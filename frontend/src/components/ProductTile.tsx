@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { Plus } from "lucide-react";
+import { Eye, ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { useLocalization } from "@/lib/localization-context";
 import { API_BASE_URL } from "@/lib/config";
@@ -19,7 +19,7 @@ function full(path?: string | null): string | null {
 
 /**
  * Product card from the Stitch designs: 3:4 frame, second photo cross-fades
- * in on hover, a glass bar slides in with Quick view / 3D / wishlist
+ * in on hover, a glass bar slides in with Quick view / add-to-cart / wishlist
  * (always visible on touch), name + price on one line, subtitle below.
  */
 export default function ProductTile({ product, priority = false }: { product: ProductListItem; priority?: boolean }) {
@@ -74,18 +74,15 @@ export default function ProductTile({ product, priority = false }: { product: Pr
         </div>
 
         <div className={`absolute z-20 bottom-0 inset-x-0 p-3 pt-12 bg-gradient-to-t from-black/65 via-black/20 to-transparent flex items-center justify-between gap-2 ${bar}`}>
-          <button type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setQuick(true); }} className="font-label-sm text-label-sm uppercase tracking-[0.16em] text-white hover:underline underline-offset-4">Quick view</button>
-          <div className="flex items-center gap-2">
-            {product.has_3d && (
-              <Link href={`${href}#3d`} aria-label="View in 3D" title="View in 3D" className="h-9 w-9 rounded-full flex items-center justify-center text-white bg-white/15 backdrop-blur-sm hover:bg-white/30">
-                <span className="material-symbols-outlined text-[18px]">view_in_ar</span>
-              </Link>
-            )}
-            <button type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setQuick(true); }} aria-label={`Choose options and add ${sentenceCase(product.name)} to cart`} title="Add to cart"
-              className="h-9 w-9 rounded-full flex items-center justify-center bg-white text-black hover:bg-stone-100 transition-colors">
-              <Plus size={19} strokeWidth={1.8} />
-            </button>
-          </div>
+          <button type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setQuick(true); }} aria-label={`Quick view ${sentenceCase(product.name)}`} title="Quick view"
+            className="h-9 w-9 sm:h-auto sm:w-auto rounded-full sm:rounded-none flex items-center justify-center text-white bg-white/15 sm:bg-transparent backdrop-blur-sm sm:backdrop-blur-0 hover:bg-white/30 sm:hover:bg-transparent">
+            <Eye size={19} strokeWidth={1.8} className="sm:hidden" />
+            <span className="hidden sm:inline font-label-sm text-label-sm uppercase tracking-[0.16em] hover:underline underline-offset-4">Quick view</span>
+          </button>
+          <button type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setQuick(true); }} aria-label={`Choose options and add ${sentenceCase(product.name)} to cart`} title="Add to cart"
+            className="h-9 w-9 rounded-full flex items-center justify-center bg-white text-black hover:bg-stone-100 transition-colors">
+            <ShoppingBag size={18} strokeWidth={1.8} />
+          </button>
         </div>
       </div>
 
