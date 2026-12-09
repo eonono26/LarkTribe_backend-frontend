@@ -63,9 +63,9 @@ export default function ProductImageGallery({
 
   if (!images?.length) {
     return (
-      <div className="relative aspect-[4/5] w-full overflow-hidden bg-stone-100">
+      <div className="relative aspect-[4/5] w-full overflow-hidden bg-white">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={DEFAULT_PRODUCT_IMAGE} alt={productName} loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+        <img src={DEFAULT_PRODUCT_IMAGE} alt={productName} loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-contain p-8" />
       </div>
     );
   }
@@ -92,7 +92,7 @@ export default function ProductImageGallery({
       <div className="w-full">
         {/* Main image */}
         <div
-          className="group relative w-full bg-[#f5f5f3] overflow-hidden cursor-zoom-in"
+          className="group relative w-full bg-white overflow-hidden cursor-zoom-in"
           onClick={() => setOpen(true)}
           role="button"
           tabIndex={0}
@@ -113,7 +113,7 @@ export default function ProductImageGallery({
               fill
               priority
               sizes="(max-width: 1024px) 100vw, 70vw"
-              className="object-cover transition-transform duration-700 group-hover:scale-[1.015]"
+              className="object-contain p-4 sm:p-6 transition-transform duration-700 group-hover:scale-[1.015]"
             />
           </div>
 
@@ -221,7 +221,7 @@ export default function ProductImageGallery({
                 aria-label={`View image ${i + 1}`}
                 className={`
                   relative aspect-square overflow-hidden
-                  bg-stone-100
+                  bg-white
                   transition-opacity
                   ${
                     i === idx
@@ -236,7 +236,7 @@ export default function ProductImageGallery({
                   alt=""
                   fill
                   sizes="120px"
-                  className="object-cover"
+                  className="object-contain p-1"
                 />
               </button>
             ))}
@@ -263,7 +263,7 @@ export default function ProductImageGallery({
               w-10 h-10
               border border-stone-300
               flex items-center justify-center
-              hover:bg-stone-100
+              hover:bg-white
             "
           >
             <svg
@@ -312,7 +312,7 @@ export default function ProductImageGallery({
                 border border-stone-300
                 bg-white/90
                 flex items-center justify-center
-                hover:bg-stone-100
+                hover:bg-white
               "
               aria-label="Previous image"
             >
@@ -346,7 +346,7 @@ export default function ProductImageGallery({
                 border border-stone-300
                 bg-white/90
                 flex items-center justify-center
-                hover:bg-stone-100
+                hover:bg-white
               "
               aria-label="Next image"
             >
@@ -401,7 +401,7 @@ export default function ProductImageGallery({
                     alt=""
                     fill
                     sizes="56px"
-                    className="object-cover"
+                    className="object-contain p-1"
                   />
                 </button>
               ))}
