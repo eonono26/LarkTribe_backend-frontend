@@ -162,7 +162,7 @@ export default function EditorialProductCard({
       onMouseLeave={() => setIsHovering(false)}
     >
       <Link href={selectedColor ? `/product/${product.slug}?color=${encodeURIComponent(selectedColor)}` : `/product/${product.slug}`} className="block">
-        <div className="relative aspect-[4/5] bg-white overflow-hidden">
+        <div className="relative aspect-[4/5] bg-[#f6f5f2] overflow-hidden">
           <TintDefs color={rTint} />
           {activeImage ? (
             <Image
@@ -171,7 +171,7 @@ export default function EditorialProductCard({
               alt={product.name}
               fill
               style={tintStyle(rTint)}
-              className="object-cover transition-opacity duration-300"
+              className="object-contain p-3 transition-opacity duration-300"
               sizes="(max-width: 768px) 50vw, 33vw"
             />
           ) : (

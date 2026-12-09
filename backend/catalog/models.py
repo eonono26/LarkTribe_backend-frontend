@@ -1,4 +1,5 @@
 from django.db import models, transaction
+from django.core.files.base import ContentFile
 from django.db.models.signals import post_delete
 from django.dispatch import receiver
 from django.core.validators import FileExtensionValidator
@@ -917,6 +918,7 @@ class ProductImage(models.Model):
 
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="images")
     image = models.ImageField(upload_to="products/")
+    background_removed = models.BooleanField(default=False, editable=False, db_index=True)
     alt_text = models.CharField(max_length=200, blank=True)
     color = models.CharField(
         max_length=40,
@@ -987,6 +989,11 @@ class ProductImage(models.Model):
 
     def save(self, *args, **kwargs):
         self.color = (self.color or "").strip()
+        if self.image and not self.background_removed and not getattr(self.image, "_committed", True):
+            from .image_processing import remove_product_background
+            output_name, output_bytes = remove_product_background(self.image.file, self.image.name)
+            self.image.save(output_name, ContentFile(output_bytes), save=False)
+            self.background_removed = True
         update_fields = kwargs.get("update_fields")
 
         with transaction.atomic():

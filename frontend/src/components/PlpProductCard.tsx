@@ -10,7 +10,7 @@ export default function PlpProductCard({ product }: { product: ProductListItem }
   const img = product.image ? mediaUrl(product.image) : "";
   return (
     <Link href={`/product/${product.slug}`} className="group block">
-      <div className="aspect-[3/4] bg-transparent overflow-hidden mb-3 relative">
+      <div className="aspect-[3/4] bg-[#f6f5f2] overflow-hidden mb-3 relative">
         {img ? (
           <Image src={img} alt={product.name} fill className="object-contain p-2 transition-opacity duration-300 group-hover:opacity-90" sizes="(max-width: 768px) 50vw, 33vw" />
         ) : (

@@ -1554,7 +1554,7 @@ main.lt-home :where(#kids-ring) {
 }
 
 .lt-customer-shell .lt-product-tile__media {
-  background: transparent;
+  background: #f6f5f2;
   isolation: isolate;
 }
 
@@ -1826,3 +1826,217 @@ main.lt-home > div > .spatial-category-section {
     padding-inline: 1.1rem;
   }
 }
+
+
+
+/* -------------------------------------------------------------------------
+   LARKTRIBE 2027 — editorial commerce system
+   A quiet, image-first visual language shared by the storefront routes.
+   ------------------------------------------------------------------------- */
+:root {
+  --lt-paper: #fbfaf7;
+  --lt-paper-warm: #f3f0e9;
+  --lt-ink: #171715;
+  --lt-muted: #77756f;
+  --lt-line: rgba(30, 29, 26, .13);
+  --lt-clay: #b86e55;
+  --lt-olive: #777a60;
+  --lt-ease: cubic-bezier(.2,.75,.2,1);
+}
+html { scroll-behavior: smooth; }
+body { background: var(--lt-paper); color: var(--lt-ink); }
+:focus-visible {
+  outline: 2px solid var(--lt-clay) !important;
+  outline-offset: 3px !important;
+}
+.lt-site-header {
+  background: rgba(251,250,247,.94) !important;
+  border-color: var(--lt-line) !important;
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  transition: background .25s ease, border-color .25s ease;
+}
+.lt-site-header-inner { min-height: 76px; height: 76px !important; }
+.lt-site-header nav[aria-label="Categories"] { gap: clamp(1rem,2vw,2.15rem) !important; }
+.lt-site-header nav[aria-label="Categories"] a {
+  font-size: 10px !important;
+  font-weight: 500 !important;
+  letter-spacing: .13em !important;
+  text-underline-offset: 7px;
+}
+.lt-site-header nav[aria-label="Categories"] a:hover { text-decoration: underline; }
+.lt-site-header button, .lt-site-header a[aria-label="Account"] { transition: opacity .2s ease, transform .2s ease; }
+.lt-site-header button:hover, .lt-site-header a[aria-label="Account"]:hover { opacity: .68; }
+.lt-site-header a[aria-label="Account"] { width: 34px !important; height: 34px !important; background: #ece8df !important; color: var(--lt-ink) !important; }
+.lt-site-header a[aria-label="Account"] .material-symbols-outlined { color: var(--lt-ink) !important; }
+.lt-site-header > div.absolute { border-color: var(--lt-line) !important; box-shadow: 0 24px 55px rgba(25,24,21,.08) !important; }
+.lt-site-header + div[aria-hidden] { height: 76px !important; }
+.lt-home { background: var(--lt-paper); }
+.lt-home section { scroll-margin-top: 90px; }
+.lt-home .lt-home-section-title {
+  font-family: "Bodoni Moda","Playfair Display",Georgia,serif !important;
+  font-size: clamp(1.65rem,3vw,2.65rem) !important;
+  font-weight: 400 !important;
+  letter-spacing: -.045em !important;
+  line-height: 1.06 !important;
+}
+.lt-home .spatial-category-section { background: var(--lt-paper) !important; padding-block: clamp(2.4rem,5vw,5.25rem) !important; }
+.lt-home .spatial-category-section > div > div:first-child { margin-bottom: clamp(1.2rem,2.4vw,2.1rem) !important; }
+.lt-home .spatial-category-section a > div { background: var(--lt-paper-warm) !important; }
+.lt-home .spatial-category-section a img { transition: transform 1s var(--lt-ease), filter .6s ease !important; }
+.lt-home .spatial-category-section a:hover img { transform: scale(1.045) !important; }
+.lt-home .spatial-category-section a span {
+  font-family: "Bodoni Moda","Playfair Display",Georgia,serif;
+  font-size: clamp(1.1rem,2vw,1.8rem);
+  letter-spacing: -.02em;
+  padding: 1rem 1.1rem !important;
+}
+.lt-home .spatial-new-in, .lt-home .spatial-kids { background: var(--lt-paper) !important; padding-block: clamp(2.5rem,5vw,5rem) !important; }
+.lt-home #shop-by-brand { background: var(--lt-paper-warm) !important; }
+.lt-home #shop-by-brand a { background: rgba(255,255,255,.72) !important; min-height: 104px !important; transition: background .25s ease, transform .25s ease !important; }
+.lt-home #shop-by-brand a:hover { background: #fff !important; transform: translateY(-2px); }
+.lt-home .lt-draggable-product-row { gap: clamp(.65rem,1.2vw,1.15rem) !important; }
+.lt-home .lt-draggable-product-item { min-width: 0; }
+.lt-product-tile__media { background: #f2f0eb !important; }
+.lt-product-tile__media > a:first-child img { mix-blend-mode: multiply; }
+.lt-product-tile__meta { padding-inline: 1px; }
+.lt-product-tile__meta h3 { letter-spacing: .015em !important; }
+.lt-product-tile__meta > div > span { font-variant-numeric: tabular-nums; }
+.lt-product-tile__media [class*="bg-gradient-to-t"] { padding: 1rem !important; }
+.lt-footer { background: var(--lt-paper) !important; border-color: var(--lt-line) !important; }
+.lt-footer-main { padding-block: clamp(2.75rem,5vw,5rem) !important; }
+.lt-footer-bottom { border-color: var(--lt-line) !important; }
+.lt-customer-shell main:not(.lt-home) { background: var(--lt-paper) !important; }
+.lt-customer-shell main:not(.lt-home) :where(.bg-white) { background-color: var(--lt-paper); }
+.lt-customer-shell :where(.lt-shop-filter-bar) { background: rgba(251,250,247,.94) !important; }
+.lt-customer-shell :where(button,a,[role="button"]) { -webkit-tap-highlight-color: transparent; }
+.lt-customer-shell :where(.lt-shop-filter-bar button[aria-pressed="true"]) { background: var(--lt-ink) !important; color: white !important; }
+.lt-customer-shell :where(.spatial-product-grid,.lt-product-grid) { row-gap: clamp(1.2rem,2.5vw,2.5rem) !important; }
+.lt-customer-shell :where(.product-detail,.product-page) { background: var(--lt-paper); }
+.spatial-atelier { background: var(--lt-paper-warm) !important; color: var(--lt-ink) !important; }
+.spatial-atelier > header { background: var(--lt-paper) !important; color: var(--lt-ink) !important; border-color: var(--lt-line) !important; }
+@media (min-width: 1024px) {
+  .lt-home .spatial-category-section .grid { gap: clamp(1rem,1.6vw,1.65rem) !important; }
+  .lt-home .spatial-category-section a > div { aspect-ratio: 4/5.15; }
+}
+@media (max-width: 1023px) {
+  .lt-site-header-inner { height: 64px !important; min-height: 64px; }
+  .lt-site-header + div[aria-hidden] { height: 64px !important; }
+  .lt-site-header { --header-h: 64px; }
+}
+@media (max-width: 639px) {
+  :root { --margin-x: 1rem; }
+  .lt-home .spatial-category-section { padding-block: 2rem !important; }
+  .lt-home .spatial-category-section .grid { gap: .65rem !important; }
+  .lt-home .spatial-category-section a > div { aspect-ratio: 4/5.3; }
+  .lt-home .spatial-category-section a span { padding: .8rem !important; font-size: 1.15rem; }
+  .lt-home .spatial-new-in, .lt-home .spatial-kids { padding-block: 2.25rem !important; }
+  .lt-home #shop-by-brand .grid { gap: .5rem !important; }
+  .lt-home #shop-by-brand a { min-height: 76px !important; padding: .75rem .5rem !important; }
+  .lt-product-tile__media { margin-bottom: .55rem !important; }
+  .lt-product-tile__meta h3, .lt-product-tile__meta > div > span { font-size: .7rem !important; }
+  .lt-footer-main { gap: 2rem !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
+
+
+/* Reference-led 2027 campaign and merchandising refinement */
+.lt-campaign-hero { background: #e9e5dd; }
+.lt-campaign-hero .lt-home-hero-image { transform: scale(1.001); transition: transform 8s cubic-bezier(.2,.7,.2,1); }
+.lt-campaign-hero:hover .lt-home-hero-image { transform: scale(1.035); }
+.lt-campaign-hero .lt-hero-copy h1 { text-shadow: 0 2px 28px rgba(0,0,0,.13); }
+.lt-home .spatial-category-section { padding-top: clamp(2.5rem,5vw,5rem) !important; }
+.lt-home .spatial-category-section a > div { aspect-ratio: 4/5.2; }
+.lt-home .spatial-category-section a span { left: 0; right: 0; bottom: 0; background: linear-gradient(transparent,rgba(0,0,0,.32)); }
+.lt-home .spatial-new-in { padding-block: clamp(3rem,6vw,6rem) !important; }
+.lt-home #editorial { padding-block: clamp(2.5rem,5vw,5rem) !important; }
+.lt-home #editorial article { max-width: 88rem; }
+.lt-home #editorial article > div { padding-inline: clamp(1.25rem,5vw,5rem); }
+.lt-home #editorial h2 { font-size: clamp(2rem,4vw,4rem); letter-spacing: -.045em; }
+.lt-home #home-runway { margin-block: clamp(2rem,4vw,4rem); }
+.lt-home #kids-products { padding-block: clamp(3rem,6vw,6rem) !important; }
+.lt-home #kids-ring { background: var(--lt-paper-warm) !important; }
+@media (max-width: 639px) {
+  .lt-campaign-hero .lt-home-hero-image { object-position: center; }
+  .lt-campaign-hero .lt-hero-copy { padding-bottom: 4.5rem; }
+  .lt-campaign-hero .lt-hero-copy p { max-width: 28rem; }
+  .lt-home .spatial-category-section a > div { aspect-ratio: 4/5.4; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lt-campaign-hero .lt-home-hero-image { transition: none; }
+}
+
+
+/* LARKTRIBE 2027 — editorial commerce system */
+.lt-editorial-hero{background:#f5f2ec;padding:clamp(14px,2vw,30px) var(--margin-x) 0}
+.lt-editorial-hero-inner{max-width:1920px;margin:0 auto;display:grid;grid-template-columns:minmax(300px,.78fr) minmax(0,1.22fr);min-height:min(690px,calc(100svh - 120px));}
+.lt-editorial-hero-copy{position:relative;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(22px,4vw,68px) clamp(18px,4vw,70px) clamp(22px,3vw,48px) 0;min-width:0}
+.lt-editorial-kicker,.lt-editorial-index,.lt-editorial-visual-caption,.lt-editorial-count,.lt-section-overline,.lt-section-index{font:500 9px/1.4 Inter,sans-serif;letter-spacing:.19em;text-transform:uppercase}
+.lt-editorial-kicker{display:flex;align-items:center;gap:10px;color:#766f65}
+.lt-editorial-kicker span{width:22px;height:1px;background:#a56b55}
+.lt-editorial-hero-text{padding:38px 0 48px;animation:ltEditorialIn .7s cubic-bezier(.2,.7,.2,1) both}
+.lt-editorial-index{color:#8d8174;margin-bottom:22px}
+.lt-editorial-hero-text h1{font:400 clamp(3.1rem,6.3vw,7.3rem)/.91 "Bodoni Moda",Georgia,serif;letter-spacing:-.055em;max-width:8ch;color:#24221e;text-wrap:balance}
+.lt-editorial-description{font:400 12px/1.8 Inter,sans-serif;color:#6c675f;max-width:340px;margin-top:25px}
+.lt-editorial-cta{display:inline-flex;align-items:center;gap:30px;margin-top:30px;padding:0 0 10px;border-bottom:1px solid #292721;font:500 9px/1 Inter,sans-serif;letter-spacing:.17em;text-transform:uppercase;color:#24221e}
+.lt-editorial-cta span{font-size:17px;transition:transform .25s}
+.lt-editorial-cta:hover span{transform:translate(4px,-3px)}
+.lt-editorial-controls{display:flex;align-items:center;justify-content:space-between}
+.lt-editorial-count{display:flex;align-items:center;gap:12px;color:#777064}
+.lt-editorial-count i{width:42px;height:1px;background:#c8c0b4}
+.lt-editorial-arrows{display:flex;gap:8px}
+.lt-editorial-arrows button{width:42px;height:42px;border:1px solid #d4cec3;display:grid;place-items:center;color:#33312c;transition:all .2s}
+.lt-editorial-arrows button:hover{background:#25231f;color:#fff;border-color:#25231f}
+.lt-editorial-hero-visual{position:relative;min-height:440px;overflow:hidden;background:#e6e0d6}
+.lt-editorial-slide{position:absolute;inset:0;transition:opacity .9s ease}
+.lt-editorial-slide img{width:100%;height:100%;object-fit:cover;object-position:center;display:block}
+.lt-editorial-visual-caption{position:absolute;inset:auto 18px 17px;display:flex;justify-content:space-between;color:#fff;text-shadow:0 1px 5px #0008;font-size:8px}
+.lt-editorial-marquee{max-width:1920px;margin:0 auto;height:48px;display:flex;align-items:center;justify-content:space-around;gap:20px;overflow:hidden;white-space:nowrap;color:#81796e}
+.lt-editorial-marquee span{font:500 8px/1 Inter,sans-serif;letter-spacing:.22em}
+.lt-editorial-marquee i{font-style:normal;color:#b17d64;font-size:12px}
+.lt-section-heading{align-items:flex-end}
+.lt-section-overline{color:#a07863;margin-bottom:12px}
+.lt-section-index{color:#9b9489;padding-bottom:7px}
+.lt-collection-intro{padding-top:clamp(42px,6vw,90px)!important}
+.lt-collection-grid{gap:clamp(8px,1.2vw,18px)!important}
+.lt-collection-grid a>div{aspect-ratio:4/5.25!important;background:#eee9e1}
+.lt-collection-grid img{filter:saturate(.88);transition:transform 1s cubic-bezier(.2,.7,.2,1),filter .5s}
+.lt-collection-grid a:hover img{filter:saturate(1);transform:scale(1.045)}
+.lt-collection-label{display:flex;align-items:center;justify-content:space-between;padding:20px!important;background:linear-gradient(transparent,rgba(0,0,0,.34))}
+.lt-collection-label span{font:400 clamp(1.4rem,2.4vw,2.5rem)/1 "Bodoni Moda",Georgia,serif;letter-spacing:-.02em}
+.lt-collection-label b{font:400 20px/1 Inter,sans-serif;transition:transform .25s}
+.lt-collection-grid a:hover .lt-collection-label b{transform:translate(3px,-3px)}
+.lt-new-in-section{padding-top:clamp(48px,6vw,92px)!important;padding-bottom:clamp(48px,6vw,92px)!important}
+.lt-new-in-section .lt-section-overline{margin-bottom:9px}
+.lt-home-section-title{font:400 clamp(2rem,3.4vw,3.6rem)/1.04 "Bodoni Moda",Georgia,serif!important;letter-spacing:-.04em!important}
+#editorial{background:#eeece6!important}
+#editorial article{max-width:100%!important;grid-template-columns:1.05fr .95fr!important}
+#editorial article>div:last-child{padding:clamp(28px,6vw,90px)!important}
+#editorial article h2{font:400 clamp(2.4rem,4.5vw,5rem)/.98 "Bodoni Moda",Georgia,serif!important;letter-spacing:-.045em!important}
+.lt-draggable-product-row{gap:clamp(10px,1.5vw,22px)!important}
+.lt-draggable-product-item{flex-basis:clamp(220px,22vw,320px)!important}
+@keyframes ltEditorialIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:767px){
+ .lt-editorial-hero{padding:0}
+ .lt-editorial-hero-inner{display:flex;flex-direction:column-reverse;min-height:0}
+ .lt-editorial-hero-visual{min-height:0;aspect-ratio:4/5}
+ .lt-editorial-hero-copy{padding:24px 22px 20px;min-height:310px}
+ .lt-editorial-kicker{font-size:8px}
+ .lt-editorial-hero-text{padding:28px 0 34px}
+ .lt-editorial-hero-text h1{font-size:clamp(3.15rem,15vw,5.3rem);max-width:8ch}
+ .lt-editorial-description{font-size:11px;margin-top:17px}
+ .lt-editorial-cta{margin-top:20px}
+ .lt-editorial-arrows button{width:36px;height:36px}
+ .lt-editorial-marquee{height:38px;justify-content:flex-start;padding-inline:20px;gap:28px}
+ .lt-editorial-marquee span{font-size:7px}
+ .lt-collection-intro{padding-top:42px!important}
+ .lt-collection-label{padding:12px!important}
+ .lt-collection-label span{font-size:clamp(1.35rem,7vw,2rem)}
+ #editorial article{grid-template-columns:1fr!important}
+ #editorial article>div:last-child{padding:28px 8px 18px!important}
+ .lt-draggable-product-item{flex-basis:66vw!important}
+}
+@media(prefers-reduced-motion:reduce){.lt-editorial-hero-text{animation:none}}
