@@ -402,7 +402,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   const runwayUnit=stageSize.mobile?1:(Math.min(stageSize.width/1600,stageSize.height/900)||1);
   const lookLine=stageSize.mobile?30:38*runwayUnit;
   const PageRoot = heroOnly ? "section" : "main";
-  return <PageRoot className={`isolate ${heroOnly ? "min-h-0" : "min-h-screen"} bg-[var(--site-page-background)] text-[#171715]`}>
+  return <PageRoot className={`isolate ${heroOnly ? "min-h-0 bg-white" : "min-h-screen bg-[var(--site-page-background)]"} text-[#171715]`}>
     <div className="w-full">
       {!heroOnly && runwayCollections.length>0 && <section aria-label="Runway collections" className="mx-auto w-full max-w-[1600px] px-4 pb-5 pt-5 sm:px-6 lg:px-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -421,8 +421,8 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
         </div>}
         {activeCollection?.cover_image_url && <div className="mt-2 flex items-center gap-3 text-[10px] uppercase tracking-[.12em] text-stone-500"><img src={runwayImage(activeCollection.cover_image_url)} alt="" className="h-12 w-10 object-cover"/><span>{activeCollection.title}</span></div>}
       </section>}
-      {tab==="lookbook" && <section id={heroOnly ? "home-runway" : "lookbook"} className="page-x mx-auto grid min-h-0 w-full max-w-[1480px] overflow-hidden" style={{height:heroOnly?"clamp(500px, calc(100svh - 150px), 680px)":"calc(100svh - 150px)",minHeight:500,gridTemplateColumns:stageSize.mobile?"minmax(0,1fr)":"minmax(0,1fr) min(23.25vw,41.333vh,372px)",gridTemplateRows:stageSize.mobile?"minmax(0,1fr) 240px":"minmax(0,1fr)"}}>
-        <div className="stage relative min-h-0 min-w-0 overflow-hidden outline-none" style={{background:"radial-gradient(ellipse at 50% 38%,rgba(255,255,255,.8) 0%,rgba(226,236,244,.34) 48%,transparent 76%),linear-gradient(125deg,#d7e3ed 0%,#edf2f5 54%,#dce7ef 100%)",touchAction:"pan-y",userSelect:"none",cursor:"auto"}} onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>{setRunwayHover(false);cursorRef.current.visible=false;cursorRef.current.dragging=false;}} onPointerEnter={e=>{if(e.pointerType==="mouse"){cursorRef.current.visible=true;cursorStartRef.current();}}} onPointerLeave={()=>{cursorRef.current.visible=false;cursorRef.current.dragging=false;}} ref={stageRef} tabIndex={0} role="region" aria-label="Runway. Drag, scroll or use arrow keys to change looks." onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={()=>{dragRef.current=null;cursorRef.current.dragging=false;}} onKeyDown={(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();move(-1);}}}>
+      {tab==="lookbook" && <section id={heroOnly ? "home-runway" : "lookbook"} className="page-x mx-auto grid min-h-0 w-full max-w-[1480px] overflow-hidden bg-white" style={{height:heroOnly?"clamp(500px, calc(100svh - 150px), 680px)":"calc(100svh - 150px)",minHeight:500,gridTemplateColumns:stageSize.mobile?"minmax(0,1fr)":"minmax(0,1fr) min(23.25vw,41.333vh,372px)",gridTemplateRows:stageSize.mobile?"minmax(0,1fr) 240px":"minmax(0,1fr)"}}>
+        <div className="stage relative min-h-0 min-w-0 overflow-hidden outline-none" style={{background:"#ffffff",touchAction:"pan-y",userSelect:"none",cursor:"auto"}} onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>{setRunwayHover(false);cursorRef.current.visible=false;cursorRef.current.dragging=false;}} onPointerEnter={e=>{if(e.pointerType==="mouse"){cursorRef.current.visible=true;cursorStartRef.current();}}} onPointerLeave={()=>{cursorRef.current.visible=false;cursorRef.current.dragging=false;}} ref={stageRef} tabIndex={0} role="region" aria-label="Runway. Drag, scroll or use arrow keys to change looks." onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={onPointerUp} onPointerCancel={()=>{dragRef.current=null;cursorRef.current.dragging=false;}} onKeyDown={(e)=>{if(e.key==="ArrowRight"||e.key==="ArrowDown"){e.preventDefault();move(1);}else if(e.key==="ArrowLeft"||e.key==="ArrowUp"){e.preventDefault();move(-1);}}}>
           <div className="absolute inset-0">
             {lookPhotos.slice(0,6).map((src,i)=>{
               if(!src)return null;
@@ -450,9 +450,9 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
           </div>
           {!stageSize.mobile && <div ref={ringRef} aria-hidden="true" className="pointer-events-none absolute left-0 top-0 z-40 rounded-full border-[2.5px] border-[#16191f] opacity-0" style={{width:46*runwayUnit,height:46*runwayUnit,borderWidth:2.5*runwayUnit,transition:"width .22s cubic-bezier(.2,.8,.2,1),height .22s cubic-bezier(.2,.8,.2,1),margin .22s cubic-bezier(.2,.8,.2,1),opacity .2s"}}/>}
           {!lookPhotos.some(Boolean) && <div className="absolute inset-0 grid place-items-center text-[10px] uppercase tracking-[.16em] text-[#737b86]">Upload runway look photography in Admin</div>}
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-50 bg-[#f1f5fa] transition-opacity duration-500" style={{opacity:runwayReady?0:1}}/>
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-50 bg-white transition-opacity duration-500" style={{opacity:runwayReady?0:1}}/>
         </div>
-        <aside ref={railRef} onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>setRunwayHover(false)} className="relative min-h-0 overflow-hidden bg-[#e6edf2]" style={{gridColumn:stageSize.mobile?"1":"2",gridRow:stageSize.mobile?"2":"1"}}>
+        <aside ref={railRef} onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>setRunwayHover(false)} className="relative min-h-0 overflow-hidden border-l border-[#eeeae5] bg-white" style={{gridColumn:stageSize.mobile?"1":"2",gridRow:stageSize.mobile?"2":"1"}}>
           <div className="absolute inset-0 overflow-hidden">
             {depthRailProducts.map((product,i)=>{
               const cardSize=stageSize.mobile?Math.min(236,Math.max(188,stageSize.width*.56)):railHeight/3;
@@ -460,10 +460,10 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
               let offset=track?wrap(i*cardSize-position*2*cardSize,track):0;
               if(offset>track-cardSize)offset-=track;
               const saved=savedRail.includes(String(product.id));
-              return <article key={product.id} className={"absolute left-0 top-0 flex flex-col overflow-hidden "+(i%2?"bg-white":"bg-[#f1f5f8]")} style={{width:stageSize.mobile?cardSize+"px":"100%",height:stageSize.mobile?"240px":cardSize+"px",padding:stageSize.mobile?"14px":(18*runwayUnit)+"px "+(24*runwayUnit)+"px",transform:stageSize.mobile?"translate3d("+offset.toFixed(2)+"px,0,0)":"translate3d(0,"+offset.toFixed(2)+"px,0)",willChange:"transform"}}>
+              return <article key={product.id} className="absolute left-0 top-0 flex flex-col overflow-hidden border-b border-[#eeeae5] bg-white" style={{width:stageSize.mobile?cardSize+"px":"100%",height:stageSize.mobile?"240px":cardSize+"px",padding:stageSize.mobile?"14px":(18*runwayUnit)+"px "+(24*runwayUnit)+"px",transform:stageSize.mobile?"translate3d("+offset.toFixed(2)+"px,0,0)":"translate3d(0,"+offset.toFixed(2)+"px,0)",willChange:"transform"}}>
                 <button type="button" onClick={()=>setSavedRail(items=>items.includes(String(product.id))?items.filter(id=>id!==String(product.id)):[...items,String(product.id)])} aria-label={saved?"Unsave "+product.name:"Save "+product.name} aria-pressed={saved} className="absolute z-10 grid place-items-center" style={{left:stageSize.mobile?10:22*runwayUnit,top:stageSize.mobile?10:22*runwayUnit,width:stageSize.mobile?18:18*runwayUnit,height:stageSize.mobile?18:18*runwayUnit,color:saved?"#b98179":"#16191f"}}><svg viewBox="0 0 24 24" className="h-full w-full" aria-hidden="true"><path d="M12 20S3.5 15 3.5 9A4.6 4.6 0 0 1 12 6.6 4.6 4.6 0 0 1 20.5 9C20.5 15 12 20 12 20Z" fill={saved?"#d8a7a0":"none"} stroke="currentColor" strokeWidth="1.4"/></svg></button>
-                <button type="button" onClick={()=>openProduct(product)} aria-label={"View "+product.name} className="lt-runway-product-image min-h-0 flex-1 pt-5">
-                  <img src={photo(product)} alt={product.name} draggable={false} loading="lazy" className="h-full w-full object-contain"/>
+                <button type="button" onClick={()=>openProduct(product)} aria-label={"View "+product.name} className="lt-runway-product-image min-h-0 flex-1 bg-white px-2 pt-5">
+                  <img src={photo(product)} alt={product.name} draggable={false} loading="lazy" className="h-full w-full object-contain p-2 transition-transform duration-500 hover:scale-[1.035]"/>
                 </button>
                 <div className="relative mt-2 flex min-w-0 flex-col gap-1.5">
                   <p className="truncate text-[10px] font-medium tracking-[.04em] text-[#202c35]">{product.name}</p>
