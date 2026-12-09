@@ -187,7 +187,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   },[managedLooks,products,useManagedRunway]);
   const runwayCount = Math.max(looks.length,1);
   const activeLook = looks[wrap(active,runwayCount)] || [];
-  const depthRailProducts = (useManagedRunway ? looks.flat() : products).filter((product,index,array)=>array.findIndex(item=>item.id===product.id)===index).slice(0,12);
+  const depthRailProducts = (useManagedRunway ? looks.flat() : products).filter((product,index,array)=>array.findIndex(item=>item.id===product.id)===index).slice(0,2);
   const runwayImage = (value:string | null | undefined) => value ? mediaUrl(value) : "";
   const lookPhotos = Array.from({length:6},(_,i)=>runwayImage(managedLooks[i]?.image_url) || LOOKBOOK_MODEL_ASSETS[i]);
   const tryLookPhotos = Array.from({length:6},(_,i)=>runwayImage(managedLooks[i]?.image_url) || TRY_LOOK_MODEL_ASSETS[i]);
@@ -455,23 +455,25 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
         <aside ref={railRef} onMouseEnter={()=>setRunwayHover(true)} onMouseLeave={()=>setRunwayHover(false)} className="relative min-h-0 overflow-hidden border-l border-[#eeeae5] bg-white" style={{gridColumn:stageSize.mobile?"1":"2",gridRow:stageSize.mobile?"2":"1"}}>
           <div className="absolute inset-0 overflow-hidden">
             {depthRailProducts.map((product,i)=>{
-              const cardSize=stageSize.mobile?Math.min(236,Math.max(188,stageSize.width*.56)):railHeight/3;
+              const cardSize=stageSize.mobile?Math.min(236,Math.max(188,stageSize.width*.56)):railHeight/2;
               const track=cardSize*Math.max(depthRailProducts.length,1);
               let offset=track?wrap(i*cardSize-position*2*cardSize,track):0;
               if(offset>track-cardSize)offset-=track;
               const saved=savedRail.includes(String(product.id));
-              return <article key={product.id} className="absolute left-0 top-0 flex flex-col overflow-hidden border-b border-[#eeeae5] bg-white" style={{width:stageSize.mobile?cardSize+"px":"100%",height:stageSize.mobile?"240px":cardSize+"px",padding:stageSize.mobile?"14px":(18*runwayUnit)+"px "+(24*runwayUnit)+"px",transform:stageSize.mobile?"translate3d("+offset.toFixed(2)+"px,0,0)":"translate3d(0,"+offset.toFixed(2)+"px,0)",willChange:"transform"}}>
-                <button type="button" onClick={()=>setSavedRail(items=>items.includes(String(product.id))?items.filter(id=>id!==String(product.id)):[...items,String(product.id)])} aria-label={saved?"Unsave "+product.name:"Save "+product.name} aria-pressed={saved} className="absolute z-10 grid place-items-center" style={{left:stageSize.mobile?10:22*runwayUnit,top:stageSize.mobile?10:22*runwayUnit,width:stageSize.mobile?18:18*runwayUnit,height:stageSize.mobile?18:18*runwayUnit,color:saved?"#b98179":"#16191f"}}><svg viewBox="0 0 24 24" className="h-full w-full" aria-hidden="true"><path d="M12 20S3.5 15 3.5 9A4.6 4.6 0 0 1 12 6.6 4.6 4.6 0 0 1 20.5 9C20.5 15 12 20 12 20Z" fill={saved?"#d8a7a0":"none"} stroke="currentColor" strokeWidth="1.4"/></svg></button>
-                <button type="button" onClick={()=>openProduct(product)} aria-label={"View "+product.name} className="lt-runway-product-image min-h-0 flex-1 bg-white px-2 pt-5">
-                  <img src={photo(product)} alt={product.name} draggable={false} loading="lazy" className="h-full w-full object-contain p-2 transition-transform duration-500 hover:scale-[1.035]"/>
-                </button>
-                <div className="relative mt-2 flex min-w-0 flex-col gap-1.5">
-                  <p className="truncate text-[10px] font-medium tracking-[.04em] text-[#202c35]">{product.name}</p>
-                  <div className="flex items-center justify-between gap-2">
-                    <p className="text-xs tracking-[.02em] text-[#576975]">{money(product.price)}</p>
-                    <button type="button" onClick={()=>openProduct(product)} aria-label={"Choose options and add "+product.name+" to bag"} title="Add to bag" className="grid h-8 w-8 place-items-center border border-[#34495a]/25 text-[#24394a] transition-colors hover:bg-[#24394a] hover:text-white"><Plus size={15} strokeWidth={1.7}/></button>
+              return <article key={product.id} className="absolute left-0 top-0 flex flex-col overflow-hidden border-b border-[#eeeae5] bg-white" style={{width:stageSize.mobile?cardSize+"px":"100%",height:stageSize.mobile?"240px":cardSize+"px",padding:stageSize.mobile?"12px":"12px",transform:stageSize.mobile?"translate3d("+offset.toFixed(2)+"px,0,0)":"translate3d(0,"+offset.toFixed(2)+"px,0)",willChange:"transform"}}>
+                <div className="relative min-h-0 flex-1">
+                  <button type="button" onClick={()=>setSavedRail(items=>items.includes(String(product.id))?items.filter(id=>id!==String(product.id)):[...items,String(product.id)])} aria-label={saved?"Unsave "+product.name:"Save "+product.name} aria-pressed={saved} className="absolute right-2 top-2 z-10 grid h-8 w-8 place-items-center rounded-full bg-white/90 p-2 shadow-sm" style={{color:saved?"#b98179":"#16191f"}}><svg viewBox="0 0 24 24" className="h-full w-full" aria-hidden="true"><path d="M12 20S3.5 15 3.5 9A4.6 4.6 0 0 1 12 6.6 4.6 4.6 0 0 1 20.5 9C20.5 15 12 20 12 20Z" fill={saved?"#d8a7a0":"none"} stroke="currentColor" strokeWidth="1.4"/></svg></button>
+                  <button type="button" onClick={()=>openProduct(product)} aria-label={"View "+product.name} className="lt-runway-product-image h-full w-full min-h-0 bg-white px-2 py-1">
+                    <img src={photo(product)} alt={product.name} draggable={false} loading="lazy" className="h-full w-full object-contain p-1 transition-transform duration-500 hover:scale-[1.035]"/>
+                  </button>
+                </div>
+                <div className="mt-2 flex min-w-0 items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="truncate text-[10px] font-medium tracking-[.04em] text-[#202c35]">{product.name}</p>
+                    <p className="mt-1 text-xs tracking-[.02em] text-[#576975]">{money(product.price)}</p>
                   </div>
                 </div>
+                <button type="button" onClick={()=>openProduct(product)} aria-label={"Add "+product.name+" to cart"} className="mt-2 min-h-9 w-full shrink-0 bg-[#171715] px-3 py-2 text-[9px] uppercase tracking-[.14em] text-white transition-colors hover:bg-[#343430]">Add to cart</button>
               </article>;
             })}
             {!depthRailProducts.length && <div className="grid h-full place-items-center text-[9px] uppercase tracking-[.16em] text-[#737b86]">{loading?"":"No linked products"}</div>}
