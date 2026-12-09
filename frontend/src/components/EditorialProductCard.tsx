@@ -162,7 +162,7 @@ export default function EditorialProductCard({
       onMouseLeave={() => setIsHovering(false)}
     >
       <Link href={selectedColor ? `/product/${product.slug}?color=${encodeURIComponent(selectedColor)}` : `/product/${product.slug}`} className="block">
-        <div className="relative aspect-[4/5] bg-[#f6f5f2] overflow-hidden">
+        <div className="relative aspect-[4/5] bg-white overflow-hidden">
           <TintDefs color={rTint} />
           {activeImage ? (
             <Image
