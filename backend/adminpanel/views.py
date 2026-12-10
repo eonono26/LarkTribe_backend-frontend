@@ -31,6 +31,7 @@ from catalog.models import (
 )
 from orders.models import Order, OrderItem
 from vendors.models import Vendor
+from fashion_studio.models import RunwayCollection
 
 from .pagination import AdminPagination
 from .permissions import IsPlatformAdmin
@@ -575,6 +576,7 @@ class AdminLookupsView(views.APIView):
             ],
             "brands": list(Brand.objects.order_by("name").values("id", "name")),
             "age_groups": list(AgeGroup.objects.order_by("stage", "order").values("id", "name", "stage")),
+            "runway_collections": list(RunwayCollection.objects.order_by("category", "sort_order", "title").values("id", "title", "category", "is_published")),
             "product_statuses": [{"value": v, "label": l} for v, l in Product.Status.choices],
             "genders": [{"value": v, "label": l} for v, l in Product.Gender.choices],
             "order_statuses": [{"value": v, "label": l} for v, l in Order.Status.choices],
