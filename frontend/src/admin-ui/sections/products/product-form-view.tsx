@@ -70,6 +70,11 @@ export function ProductFormView({ productId }: { productId?: number }) {
   const [variants, setVariants] = useState<ProductVariant[]>([]);
   const [rejectOpen, setRejectOpen] = useState(false);
   const [reason, setReason] = useState('');
+  const [newRunwayOpen, setNewRunwayOpen] = useState(false);
+  const [newRunwayTitle, setNewRunwayTitle] = useState('');
+  const [newRunwayCategory, setNewRunwayCategory] = useState('women');
+  const [creatingRunway, setCreatingRunway] = useState(false);
+  const [createdRunway, setCreatedRunway] = useState<{ id: number; title: string; category: string; is_published: boolean } | null>(null);
 
   useEffect(() => {
     if (product.data) {
@@ -78,6 +83,21 @@ export function ProductFormView({ productId }: { productId?: number }) {
       setVariants(product.data.variants);
     }
   }, [product.data]);
+
+  const createRunwayCollection = async () => {
+    const title = newRunwayTitle.trim();
+    if (!title) { toast.error('Enter a collection name.'); return; }
+    setCreatingRunway(true);
+    try {
+      const created = await adminApi.runwayCollections.create({ title, category: newRunwayCategory, is_published: false });
+      setCreatedRunway({ id: created.id, title: created.title, category: created.category, is_published: created.is_published });
+      set('runway_collection', created.id);
+      setNewRunwayTitle('');
+      setNewRunwayOpen(false);
+      toast.success('Runway collection created and assigned to this product.');
+    } catch (e) { toast.error(errorMessage(e)); }
+    finally { setCreatingRunway(false); }
+  };
 
   const set = <K extends keyof Form>(k: K, v: Form[K]) => {
     setForm((f) => ({ ...f, [k]: v }));
@@ -258,11 +278,31 @@ export function ProductFormView({ productId }: { productId?: number }) {
                   <MenuItem value="">No brand</MenuItem>
                   {(lk?.brands ?? []).map((b) => <MenuItem key={b.id} value={b.id}>{b.name}</MenuItem>)}
                 </TextField>
-                <TextField select fullWidth label="Runway collection" value={form.runway_collection} onChange={(e) => set('runway_collection', e.target.value === '' ? '' : Number(e.target.value))}
-                  helperText="Assign this product to a published or draft Runway collection. Its transparent product photo will be included in the continuous Runway sequence.">
+                <TextField select fullWidth label="Runway collection (optional)" value={form.runway_collection} onChange={(e) => set('runway_collection', e.target.value === '' ? '' : Number(e.target.value))}
+                  helperText="Optional. Assign this product to a Runway collection, or leave it out of Runway.">
                   <MenuItem value="">Not in Runway</MenuItem>
-                  {(lk?.runway_collections ?? []).map((collection) => <MenuItem key={collection.id} value={collection.id}>{collection.title} · {collection.category.replace(/_/g, ' ')}{collection.is_published ? '' : ' (Draft)'}</MenuItem>)}
+                  {(createdRunway ? [...(lk?.runway_collections ?? []).filter((c) => c.id !== createdRunway.id), createdRunway] : (lk?.runway_collections ?? [])).map((collection) => <MenuItem key={collection.id} value={collection.id}>{collection.title} · {collection.category.replace(/_/g, ' ')}{collection.is_published ? '' : ' (Draft)'}</MenuItem>)}
                 </TextField>
+                <Button size="small" variant="outlined" startIcon={<Iconify icon="mingcute:add-line" />} onClick={() => setNewRunwayOpen((open) => !open)}>
+                  {newRunwayOpen ? 'Cancel new collection' : 'Create new Runway collection'}
+                </Button>
+                {newRunwayOpen && (
+                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.5, p: 2, border: 1, borderColor: 'divider', borderRadius: 1 }}>
+                    <Typography variant="subtitle2">New Runway collection</Typography>
+                    <TextField fullWidth required label="Collection name" value={newRunwayTitle} onChange={(e) => setNewRunwayTitle(e.target.value)} placeholder="e.g. Summer Essentials" />
+                    <TextField select fullWidth label="Collection category" value={newRunwayCategory} onChange={(e) => setNewRunwayCategory(e.target.value)}>
+                      <MenuItem value="baby_boy">Baby Boy</MenuItem>
+                      <MenuItem value="baby_girl">Baby Girl</MenuItem>
+                      <MenuItem value="kids_boys">Kids Boys</MenuItem>
+                      <MenuItem value="kids_girls">Kids Girls</MenuItem>
+                      <MenuItem value="women">Women</MenuItem>
+                      <MenuItem value="men">Men</MenuItem>
+                    </TextField>
+                    <Button variant="contained" onClick={createRunwayCollection} disabled={creatingRunway || !newRunwayTitle.trim()}>
+                      {creatingRunway ? 'Creating…' : 'Create and assign'}
+                    </Button>
+                  </Box>
+                )}
                 <TextField fullWidth type="number" label="Runway display order" value={form.runway_order} onChange={(e) => set('runway_order', e.target.value)}
                   slotProps={{ htmlInput: { min: 0, step: 1 } }} helperText="Lower numbers appear first in the collection." />
                 <TextField select label="Gender" value={form.gender} onChange={(e) => set('gender', e.target.value)}>
