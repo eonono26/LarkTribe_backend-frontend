@@ -51,6 +51,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
   const [showTryOn, setShowTryOn] = useState(false);
   const [tryOnEnabled, setTryOnEnabled] = useState(false);
   const [mediaMode, setMediaMode] = useState<"photos" | "3d">("photos");
+  const [threeDEnabled, setThreeDEnabled] = useState(false);
 
   useEffect(() => {
     features.tryOnConfig().then((config) => setTryOnEnabled(config.enabled)).catch(() => setTryOnEnabled(false));
@@ -84,8 +85,12 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
     let cancelled = false;
     async function load() {
       try {
-        const p = await api.product(slug);
+        const [p, displaySettings] = await Promise.all([
+          api.product(slug),
+          api.homepageSettings().catch(() => ({ homepage_hero_enabled: true, homepage_3d_enabled: false })),
+        ]);
         if (cancelled) return;
+        setThreeDEnabled(displaySettings.homepage_3d_enabled);
         api.track("product_view", { product: p.id });
         setProduct(p);
         setMediaMode("photos");
@@ -130,8 +135,8 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
     asset.status === "succeeded" &&
     asset.color.trim().toLowerCase() === (color || "").trim().toLowerCase()
   );
-  const arGlbUrl = colourAsset?.model_glb_url || ((product.ar_assets || []).length === 0 ? product.model_glb_url : "");
-  const arUsdzUrl = colourAsset?.model_usdz_url || ((product.ar_assets || []).length === 0 ? product.model_usdz_url : "");
+  const arGlbUrl = threeDEnabled ? (colourAsset?.model_glb_url || ((product.ar_assets || []).length === 0 ? product.model_glb_url : "")) : "";
+  const arUsdzUrl = threeDEnabled ? (colourAsset?.model_usdz_url || ((product.ar_assets || []).length === 0 ? product.model_usdz_url : "")) : "";
   const arPosterUrl = colourAsset?.poster_url || product.model_3d_poster_url || images[0]?.image || null;
   const arGenerating = product.ar_generation_status === "queued" || product.ar_generation_status === "processing";
 
