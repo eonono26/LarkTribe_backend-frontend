@@ -38,18 +38,18 @@ import type { AdminProduct, ProductImage, ProductVariant } from '@/lib/admin-typ
 type Form = {
   name: string; sku: string; description: string; featuresText: string; materials: string; care_instructions: string;
   price: string; compare_at_price: string; stock: string; status: string; is_featured: boolean;
-  vendor: number | ''; category: number | ''; brand: number | ''; gender: string; age_groups: number[];
+  vendor: number | ''; category: number | ''; brand: number | ''; runway_collection: number | ''; runway_order: string; gender: string; age_groups: number[];
 };
 
 const EMPTY: Form = {
   name: '', sku: '', description: '', featuresText: '', materials: '', care_instructions: '', price: '', compare_at_price: '',
-  stock: '0', status: 'active', is_featured: false, vendor: '', category: '', brand: '', gender: 'unisex', age_groups: [],
+  stock: '0', status: 'active', is_featured: false, vendor: '', category: '', brand: '', runway_collection: '', runway_order: '0', gender: 'unisex', age_groups: [],
 };
 
 const fromProduct = (p: AdminProduct): Form => ({
   name: p.name, sku: p.sku, description: p.description, featuresText: (p.features ?? []).join('\n'), materials: p.materials,
   care_instructions: p.care_instructions, price: p.price, compare_at_price: p.compare_at_price ?? '', stock: String(p.stock),
-  status: p.status, is_featured: p.is_featured, vendor: p.vendor, category: p.category, brand: p.brand ?? '', gender: p.gender, age_groups: p.age_groups,
+  status: p.status, is_featured: p.is_featured, vendor: p.vendor, category: p.category, brand: p.brand ?? '', runway_collection: p.runway_collection ?? '', runway_order: String(p.runway_order ?? 0), gender: p.gender, age_groups: p.age_groups,
 });
 
 export function ProductFormView({ productId }: { productId?: number }) {
@@ -107,7 +107,7 @@ export function ProductFormView({ productId }: { productId?: number }) {
     features: form.featuresText.split('\n').map((s) => s.trim()).filter(Boolean),
     price: form.price, compare_at_price: form.compare_at_price || null, stock: Number(form.stock),
     status: form.status, is_featured: form.is_featured, vendor: form.vendor, category: form.category,
-    brand: form.brand === '' ? null : form.brand, gender: form.gender, age_groups: form.age_groups,
+    brand: form.brand === '' ? null : form.brand, runway_collection: form.runway_collection === '' ? null : form.runway_collection, runway_order: Math.max(0, Number.parseInt(form.runway_order, 10) || 0), gender: form.gender, age_groups: form.age_groups,
   });
 
   const save = async () => {
@@ -258,6 +258,13 @@ export function ProductFormView({ productId }: { productId?: number }) {
                   <MenuItem value="">No brand</MenuItem>
                   {(lk?.brands ?? []).map((b) => <MenuItem key={b.id} value={b.id}>{b.name}</MenuItem>)}
                 </TextField>
+                <TextField select fullWidth label="Runway collection" value={form.runway_collection} onChange={(e) => set('runway_collection', e.target.value === '' ? '' : Number(e.target.value))}
+                  helperText="Assign this product to a published or draft Runway collection. Its transparent product photo will be included in the continuous Runway sequence.">
+                  <MenuItem value="">Not in Runway</MenuItem>
+                  {(lk?.runway_collections ?? []).map((collection) => <MenuItem key={collection.id} value={collection.id}>{collection.title} · {collection.category.replace(/_/g, ' ')}{collection.is_published ? '' : ' (Draft)'}</MenuItem>)}
+                </TextField>
+                <TextField fullWidth type="number" label="Runway display order" value={form.runway_order} onChange={(e) => set('runway_order', e.target.value)}
+                  slotProps={{ htmlInput: { min: 0, step: 1 } }} helperText="Lower numbers appear first in the collection." />
                 <TextField select label="Gender" value={form.gender} onChange={(e) => set('gender', e.target.value)}>
                   {(lk?.genders ?? [{ value: 'unisex', label: 'Unisex' }]).map((g) => <MenuItem key={g.value} value={g.value}>{g.label}</MenuItem>)}
                 </TextField>
