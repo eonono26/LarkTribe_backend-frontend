@@ -104,8 +104,8 @@ export default async function HomePage() {
             </div>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-gutter-mobile md:gap-gutter">
               {pillars.map((item) => (
-                <Link key={item.label} href={item.href} className="group relative flex min-w-0 flex-col">
-                  <div className="relative aspect-[4/5] overflow-hidden bg-[#eeeae3]">
+                <Link key={item.label} href={item.href} className="group relative block min-w-0 aspect-[4/5] overflow-hidden">
+                  <div className="absolute inset-0 h-full w-full overflow-hidden bg-[#eeeae3]">
                     <picture className="absolute inset-0 block">
                       {item.image.startsWith("http") ? null : <source srcSet={webpMediaUrl(item.image)} type="image/webp" />}
                       <img src={item.image} alt={item.label} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.035]" />
