@@ -1,5 +1,4 @@
 import Link from "next/link";
-import dynamic from "next/dynamic";
 import { api, mediaUrl, webpMediaUrl } from "@/lib/api";
 import { defaultCategoryImage } from "@/lib/default-images";
 import type { Brand, Campaign, Department, ProductListItem, ShowcaseVideoItem } from "@/lib/types";
@@ -9,10 +8,10 @@ import VideoShowcase from "@/components/VideoShowcase";
 import EditorialFeature from "@/components/EditorialFeature";
 import DraggableProductRow from "@/components/rail/DraggableProductRow";
 import RackCarousel from "@/components/rail/RackCarousel";
+import { BannerGroup } from "@/components/Banner";
 
 export const revalidate = 0;
 
-const RunwayExperience = dynamic(() => import("@/app/runway/page"));
 
 const PILLARS = [
   { label: "Babies", match: ["baby", "babies"], href: "/shop?stage=baby" },
@@ -38,6 +37,7 @@ export default async function HomePage() {
   let brands: Brand[] = [];
   let stories: ShowcaseVideoItem[] = [];
   let runwayCover = "";
+  let heroCampaigns: Campaign[] = [];
 
   try {
     homepageSettings = await api.homepageSettings().catch(() => homepageSettings);
@@ -59,6 +59,7 @@ export default async function HomePage() {
       api.runwayCollections().catch(() => [] as RunwayCollection[]),
     ]);
 
+    heroCampaigns = homeData.hero_campaigns || [];
     departments = homeData.departments || [];
     arrivals = homeData.new_arrivals || [];
     editorialCampaign = (campaignData.results || []).find(
@@ -93,8 +94,8 @@ export default async function HomePage() {
   return (
     <main className="ds-classic lt-home w-full min-h-screen">
       <div className="flex flex-col w-full">
-        {/* 01 — RUNWAY HERO. The existing site header is intentionally untouched. */}
-        {homepageSettings.homepage_hero_enabled && <RunwayExperience heroOnly />}
+        {/* 01 — ADMIN-MANAGED HOMEPAGE HERO BANNERS. Runway remains a separate page. */}
+        {homepageSettings.homepage_hero_enabled && <BannerGroup campaigns={heroCampaigns} placement="homepage_banner" styles={["hero"]} />}
 
         {/* 02 — SHOP BY CATEGORY */}
         <section className="spatial-category-section w-full bg-white py-10 md:py-14">
