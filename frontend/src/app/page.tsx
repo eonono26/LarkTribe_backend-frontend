@@ -10,7 +10,7 @@ import EditorialFeature from "@/components/EditorialFeature";
 import DraggableProductRow from "@/components/rail/DraggableProductRow";
 import RackCarousel from "@/components/rail/RackCarousel";
 
-export const revalidate = 60;
+export const revalidate = 0;
 
 const RunwayExperience = dynamic(() => import("@/app/runway/page"));
 
@@ -29,7 +29,7 @@ const deptImage = (d?: Department) => {
 const PAD = "w-full page-x";
 
 export default async function HomePage() {
-  let homepageSettings = { homepage_hero_enabled: true, homepage_3d_enabled: true };
+  let homepageSettings = { homepage_hero_enabled: true, homepage_3d_enabled: false };
   let editorialCampaign: Campaign | null = null;
   let departments: Department[] = [];
   let arrivals: ProductListItem[] = [];
