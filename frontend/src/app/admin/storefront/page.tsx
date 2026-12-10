@@ -10,7 +10,7 @@ type Settings = { homepage_hero_enabled: boolean; homepage_3d_enabled: boolean; 
 
 export default function StorefrontPage() {
   const toast = useToast();
-  const [settings, setSettings] = useState<Settings>({ homepage_hero_enabled: true, homepage_3d_enabled: true });
+  const [settings, setSettings] = useState<Settings>({ homepage_hero_enabled: true, homepage_3d_enabled: false });
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState<'hero' | '3d' | null>(null);
   const [error, setError] = useState('');
@@ -61,10 +61,10 @@ export default function StorefrontPage() {
                 <Box>
                   <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
                     <Box>
-                      <Typography variant="h6">3D product experience</Typography>
-                      <Typography variant="body2" color="text.secondary">Show or hide the Kids&apos; 3D Ring section. Only products with published 3D assets are eligible to appear. Product 3D assets remain available on their product pages.</Typography>
+                      <Typography variant="h6">3D product experiences</Typography>
+                      <Typography variant="body2" color="text.secondary">Control all customer-facing 3D and AR product views, including the homepage Kids&apos; Ring and 3D views on product pages. Turn this off to show standard product photography only. Uploaded 3D assets are retained and are not deleted.</Typography>
                     </Box>
-                    <FormControlLabel sx={{ ml: 1, mr: 0 }} label={settings.homepage_3d_enabled ? 'Visible' : 'Hidden'} control={<Switch checked={settings.homepage_3d_enabled} disabled={saving !== null} onChange={(e) => void toggle('homepage_3d_enabled', e.target.checked)} />} />
+                    <FormControlLabel sx={{ ml: 1, mr: 0 }} label={settings.homepage_3d_enabled ? 'Enabled' : 'Disabled'} control={<Switch checked={settings.homepage_3d_enabled} disabled={saving !== null} onChange={(e) => void toggle('homepage_3d_enabled', e.target.checked)} />} />
                   </Stack>
                 </Box>
                 {saving && <Typography variant="caption" color="text.secondary">Saving {saving === 'hero' ? 'hero' : '3D'} visibility…</Typography>}
