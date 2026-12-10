@@ -187,12 +187,12 @@ class AdminProductSerializer(serializers.ModelSerializer):
         return 0
 
     def update(self, instance, validated_data):
-        product = super().update(instance, validated_data)
-        if product.runway_collection_id:
+        runway_collection = validated_data.get("runway_collection", instance.runway_collection)
+        if runway_collection:
             # Older catalogue photos pre-date automatic cutout processing.
-            # Prepare them when a product is first assigned to a runway collection.
+            # Prepare them before saving the collection assignment.
             from catalog.image_processing import remove_product_background
-            for image in product.images.filter(background_removed=False):
+            for image in instance.images.filter(background_removed=False):
                 try:
                     image.image.open("rb")
                     try:
@@ -206,7 +206,7 @@ class AdminProductSerializer(serializers.ModelSerializer):
                     raise serializers.ValidationError({
                         "runway_collection": f"Could not remove the background from {image.image.name}: {exc}"
                     })
-        return product
+        return super().update(instance, validated_data)
 
     def validate_price(self, value):
         if value <= 0:
