@@ -112,7 +112,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
 
   useEffect(()=>{
     let live=true;
-    api.runwayCollections().then((items)=>{if(live){const available=items||[];setRunwayCollections(available);const params=new URLSearchParams(window.location.search);const requestedCategory=params.get("category");const validCategory=requestedCategory==="baby_boy"||requestedCategory==="baby_girl"||requestedCategory==="kids_boys"||requestedCategory==="kids_girls"||requestedCategory==="women"||requestedCategory==="men";const requestedCollection=params.get("collection");const matchedCollection=available.find((item)=>item.slug===requestedCollection);const firstWithLooks=available.find((item)=>item.looks?.some((look)=>Boolean(look.image_url)))||available[0];const initialCollection=matchedCollection||(validCategory?available.find((item)=>item.category===requestedCategory&&item.looks?.some((look)=>Boolean(look.image_url))):null)||firstWithLooks;if(initialCollection){setRunwayCategory(initialCollection.category);setSelectedCollectionId(initialCollection.id);}else if(validCategory){setRunwayCategory(requestedCategory);}}}).catch(()=>{});
+    api.runwayCollections().then((items)=>{if(live){const available=items||[];setRunwayCollections(available);const params=new URLSearchParams(window.location.search);const requestedCategory=params.get("category");const validCategory=requestedCategory==="baby_boy"||requestedCategory==="baby_girl"||requestedCategory==="kids_boys"||requestedCategory==="kids_girls"||requestedCategory==="women"||requestedCategory==="men";const requestedCollection=params.get("collection");const matchedCollection=available.find((item)=>item.slug===requestedCollection);const hasRunwayContent=(item:RunwayCollection)=>Boolean(item.looks?.some((look)=>Boolean(look.image_url))||item.products?.length);const firstWithLooks=available.find(hasRunwayContent)||available[0];const initialCollection=matchedCollection||(validCategory?available.find((item)=>item.category===requestedCategory&&hasRunwayContent(item)):null)||firstWithLooks;if(initialCollection){setRunwayCategory(initialCollection.category);setSelectedCollectionId(initialCollection.id);}else if(validCategory){setRunwayCategory(requestedCategory);}}}).catch(()=>{});
     api.products({page_size:"48",ordering:"-created_at"}).then((productData)=>{
       if(live) setProducts((productData.results||[]).filter(p=>photo(p)));
     }).catch(()=>{if(live)setNotice("The collection could not load. Please try again.");})
@@ -171,7 +171,20 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   ].filter((category)=>runwayCollections.some((collection)=>collection.category===category.value));
   const categoryCollections = runwayCollections.filter((item)=>item.category===runwayCategory);
   const activeCollection = categoryCollections.find((item)=>item.id===selectedCollectionId) || categoryCollections[0] || runwayCollections[0] || null;
-  const managedLooks = activeCollection?.looks || [];
+  const manualManagedLooks = activeCollection?.looks || [];
+  const linkedProductIds = new Set(manualManagedLooks.flatMap((look) => look.products.map((product) => product.id)));
+  const productManagedLooks = (activeCollection?.products || [])
+    .filter((product) => !linkedProductIds.has(product.id) && Boolean(photo(product)))
+    .map((product, index) => ({
+      id: -product.id,
+      title: product.name,
+      image_url: photo(product),
+      alt_text: product.name,
+      sort_order: 100000 + index,
+      products: [product],
+      pin_positions: [],
+    }));
+  const managedLooks = [...manualManagedLooks, ...productManagedLooks];
   const useManagedRunway = runwayCollections.length > 0;
   const looks = useMemo(()=>{
     if(useManagedRunway) return managedLooks.map((look)=>look.products||[]);
@@ -189,8 +202,8 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   const activeLook = looks[wrap(active,runwayCount)] || [];
   const depthRailProducts = (useManagedRunway ? looks.flat() : products).filter((product,index,array)=>array.findIndex(item=>item.id===product.id)===index).slice(0,2);
   const runwayImage = (value:string | null | undefined) => value ? mediaUrl(value) : "";
-  const lookPhotos = Array.from({length:6},(_,i)=>runwayImage(managedLooks[i]?.image_url) || LOOKBOOK_MODEL_ASSETS[i]);
-  const tryLookPhotos = Array.from({length:6},(_,i)=>runwayImage(managedLooks[i]?.image_url) || TRY_LOOK_MODEL_ASSETS[i]);
+  const lookPhotos = Array.from({length:6},(_,i)=>runwayImage(managedLooks[wrap(active+i,Math.max(managedLooks.length,1))]?.image_url) || LOOKBOOK_MODEL_ASSETS[i]);
+  const tryLookPhotos = Array.from({length:6},(_,i)=>runwayImage(managedLooks[wrap(active+i,Math.max(managedLooks.length,1))]?.image_url) || TRY_LOOK_MODEL_ASSETS[i]);
   const lookNames = useManagedRunway ? managedLooks.map((look,i)=>look.title||("Look "+String(i+1).padStart(2,"0"))) : LOOK_NAMES;
   const activeLookImage = tryLookPhotos[wrap(active,Math.max(tryLookPhotos.length,1))] || "";
   const activeLookTitle = lookNames[wrap(active,Math.max(lookNames.length,1))] || "Runway look";
