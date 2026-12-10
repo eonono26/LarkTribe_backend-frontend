@@ -90,6 +90,9 @@ export const adminApi = {
     updateSettings: (data: { homepage_hero_enabled?: boolean; homepage_3d_enabled?: boolean }) => call<{ homepage_hero_enabled: boolean; homepage_3d_enabled: boolean; updated_at: string }>("/promotions/admin/homepage-settings/", json("PATCH", data)),
   },
   lookups: () => call<T.Lookups>(`${AP}/lookups/`),
+  runwayCollections: {
+    create: (data: { title: string; category: string; is_published?: boolean }) => call<{ id: number; title: string; category: string; is_published: boolean }>('/fashion-studio/admin/runway/collections/', json('POST', data)),
+  },
 
   products: {
     ...crud<T.AdminProduct>(`${AP}/products`),
