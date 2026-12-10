@@ -119,6 +119,29 @@ export default async function HomePage() {
           </div>
         </section>
 
+        {/* RUNWAY — immediately follows Shop by Category. Links into the existing shoppable runway and Fashion Studio flows. */}
+        <section id="try-the-look" className="w-full bg-[#f5f3ef]">
+          <div className={`${PAD} mx-auto grid max-w-[1480px] grid-cols-1 items-center gap-0 md:grid-cols-2`}>
+            <div className="relative aspect-[5/4] overflow-hidden bg-[#e8e5de] md:aspect-[5/4]">
+              {runwayCover ? (
+                <img src={runwayCover} alt="LarkTribe runway collection" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
+              ) : (
+                <div className="absolute inset-0 bg-[linear-gradient(135deg,#e8e5de,#f8f7f4)]" />
+              )}
+            </div>
+            <div className="flex flex-col items-start px-0 py-9 md:px-12 lg:px-16">
+              <p className="mb-3 text-[10px] uppercase tracking-[.22em] text-stone-500">Style it your way</p>
+              <h2 className="mb-4 font-serif text-3xl font-normal leading-tight tracking-tight text-[#171714] sm:text-4xl lg:text-5xl">Try the Look</h2>
+              <p className="mb-7 max-w-md text-sm leading-7 text-stone-600">Explore the latest collections and discover every piece.</p>
+              <div className="flex flex-wrap gap-5">
+                <Link href="/runway#try-the-look" className="inline-flex min-h-11 items-center border-b border-black pb-1 text-[10px] font-medium uppercase tracking-[.18em] text-black hover:opacity-60">Explore the looks</Link>
+                <Link href="/fashion-studio" className="inline-flex min-h-11 items-center border-b border-black pb-1 text-[10px] font-medium uppercase tracking-[.18em] text-black hover:opacity-60">Open Fashion Studio</Link>
+              </div>
+            </div>
+          </div>
+        </section>
+
+
         {/* 03 — LARKTRIBE STORIES. Only published, linked admin stories appear. */}
         {stories.length > 0 && (
           <section className="w-full bg-white py-5 md:py-7">
@@ -131,7 +154,7 @@ export default async function HomePage() {
           <section className="spatial-new-in w-full bg-white py-10 md:py-14" id="new-in">
             <div className={`${PAD} mx-auto max-w-[1480px]`}>
               <div className="mb-space-lg flex items-end justify-between gap-4">
-                <h2 className="lt-home-section-title font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">The Rail</h2>
+                <h2 className="lt-home-section-title font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">New In</h2>
                 <Link href="/shop?sort=-created_at" className="t-label-sm uppercase tracking-widest text-primary hover:underline">View all</Link>
               </div>
               <DraggableProductRow products={arrivals} priorityCount={2} label="The Rail — new arrivals and selected products" />
@@ -159,28 +182,6 @@ export default async function HomePage() {
             </div>
           </section>
         )}
-
-        {/* 07 — TRY THE LOOK. Links into the existing shoppable runway and Fashion Studio flows. */}
-        <section id="try-the-look" className="w-full bg-[#f5f3ef]">
-          <div className={`${PAD} mx-auto grid max-w-[1480px] grid-cols-1 items-center gap-0 md:grid-cols-2`}>
-            <div className="relative aspect-[5/4] overflow-hidden bg-[#e8e5de] md:aspect-[5/4]">
-              {runwayCover ? (
-                <img src={runwayCover} alt="LarkTribe runway collection" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
-              ) : (
-                <div className="absolute inset-0 bg-[linear-gradient(135deg,#e8e5de,#f8f7f4)]" />
-              )}
-            </div>
-            <div className="flex flex-col items-start px-0 py-9 md:px-12 lg:px-16">
-              <p className="mb-3 text-[10px] uppercase tracking-[.22em] text-stone-500">Style it your way</p>
-              <h2 className="mb-4 font-serif text-3xl font-normal leading-tight tracking-tight text-[#171714] sm:text-4xl lg:text-5xl">Try the Look</h2>
-              <p className="mb-7 max-w-md text-sm leading-7 text-stone-600">Explore complete outfits, discover each piece and create a look that feels like you.</p>
-              <div className="flex flex-wrap gap-5">
-                <Link href="/runway#try-the-look" className="inline-flex min-h-11 items-center border-b border-black pb-1 text-[10px] font-medium uppercase tracking-[.18em] text-black hover:opacity-60">Explore the looks</Link>
-                <Link href="/fashion-studio" className="inline-flex min-h-11 items-center border-b border-black pb-1 text-[10px] font-medium uppercase tracking-[.18em] text-black hover:opacity-60">Open Fashion Studio</Link>
-              </div>
-            </div>
-          </div>
-        </section>
 
         {/* 08 — BRANDS. Active admin-managed brands only; never a carousel. */}
         {brands.length > 0 && (
