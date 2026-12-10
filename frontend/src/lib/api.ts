@@ -59,7 +59,7 @@ export const api = {
   // AUTHENTICATION
   // ==============================================================
 
-  homepageSettings: () => request<{ homepage_hero_enabled: boolean; homepage_3d_enabled: boolean }>("/promotions/homepage-settings/"),
+  homepageSettings: () => request<{ homepage_hero_enabled: boolean; homepage_3d_enabled: boolean }>("/promotions/homepage-settings/", { cache: "no-store" }),
   homeLite: () => request<{ hero_campaigns: Campaign[]; departments: Department[]; new_arrivals: ProductListItem[]; showroom_products?: ProductListItem[] }>('/catalog/home/?lite=1'),
   home: () => request<{ hero_campaigns: Campaign[]; departments: Department[]; age_groups: AgeGroup[]; new_arrivals: ProductListItem[]; showroom_products?: ProductListItem[]; categories: Category[] }>('/catalog/home/'),
   runwayCollections: (category?: string, collection?: string) => { const q = new URLSearchParams(); if (category) q.set("category", category); if (collection) q.set("collection", collection); const suffix = q.toString(); return request<RunwayCollection[]>("/fashion-studio/runway/collections/" + (suffix ? "?" + suffix : "")); },
