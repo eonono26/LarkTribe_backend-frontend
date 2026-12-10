@@ -914,28 +914,30 @@ button, a, input, select, textarea { min-width:0; }
 }
 
 
-/* Product shelves: retain the horizontal desktop shelf, but show two complete
-   product cards per row on phones across New In and recommendation sections. */
+/* Product shelves stay on one horizontal track. Five cards fit across desktop;
+   smaller screens keep a swipeable single row instead of wrapping into a grid. */
 .lt-draggable-product-row {
   display:flex;
+  flex-wrap:nowrap;
   gap:1rem;
   overflow-x:auto;
   overscroll-behavior-x:contain;
   scrollbar-width:none;
   -webkit-overflow-scrolling:touch;
+  scroll-snap-type:x proximity;
 }
 .lt-draggable-product-row::-webkit-scrollbar { display:none; }
-.lt-draggable-product-item { flex:0 0 clamp(220px, 24vw, 320px); min-width:0; }
-
-/* Phone layout: exactly two product cards per row. */
+.lt-draggable-product-item {
+  flex:0 0 calc((100% - 4rem) / 5);
+  min-width:0;
+  scroll-snap-align:start;
+}
+@media (max-width:1023px) {
+  .lt-draggable-product-item { flex-basis:calc((100% - 2rem) / 3); }
+}
 @media (max-width:639px) {
-  .lt-draggable-product-row {
-    display:grid;
-    grid-template-columns:repeat(2,minmax(0,1fr));
-    gap:1.25rem .75rem;
-    overflow:visible;
-  }
-  .lt-draggable-product-item { min-width:0; width:100%; }
+  .lt-draggable-product-row { gap:.75rem; }
+  .lt-draggable-product-item { flex-basis:72vw; }
 }
 
 /* The Rail uses a clean, uninterrupted model presentation without the
