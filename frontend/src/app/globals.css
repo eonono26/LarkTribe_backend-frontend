@@ -1857,3 +1857,31 @@ main.lt-home .spatial-category-section .grid > a img {
   object-fit:cover !important;
   object-position:center center;
 }
+
+
+/* Homepage New In: always one horizontal row; overflow scrolls instead of wrapping. */
+main.lt-home .lt-draggable-product-row {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: flex-start;
+  gap: clamp(.65rem, 1.4vw, 1.25rem);
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: .25rem;
+}
+main.lt-home .lt-draggable-product-row::-webkit-scrollbar { display: none; }
+main.lt-home .lt-draggable-product-item {
+  flex: 0 0 calc((100% - 3 * clamp(.65rem, 1.4vw, 1.25rem)) / 4);
+  width: calc((100% - 3 * clamp(.65rem, 1.4vw, 1.25rem)) / 4);
+  min-width: 0;
+}
+@media (max-width: 767px) {
+  main.lt-home .lt-draggable-product-item {
+    flex-basis: 46%;
+    width: 46%;
+  }
+}
