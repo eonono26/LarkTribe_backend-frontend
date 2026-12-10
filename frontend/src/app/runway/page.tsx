@@ -205,7 +205,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   const lookPhotos = Array.from({length:6},(_,i)=>runwayImage(managedLooks[wrap(active+i,Math.max(managedLooks.length,1))]?.image_url) || LOOKBOOK_MODEL_ASSETS[i]);
   const tryLookPhotos = Array.from({length:6},(_,i)=>runwayImage(managedLooks[wrap(active+i,Math.max(managedLooks.length,1))]?.image_url) || TRY_LOOK_MODEL_ASSETS[i]);
   const lookNames = useManagedRunway ? managedLooks.map((look,i)=>look.title||("Look "+String(i+1).padStart(2,"0"))) : LOOK_NAMES;
-  const activeLookImage = tryLookPhotos[wrap(active,Math.max(tryLookPhotos.length,1))] || "";
+  const activeLookImage = tryLookPhotos[0] || "";
   const activeLookTitle = lookNames[wrap(active,Math.max(lookNames.length,1))] || "Runway look";
   const runwayAssetKey=lookPhotos.join("|")+"::"+tryLookPhotos.join("|")+"::"+depthRailProducts.map(product=>photo(product)).join("|");
 
