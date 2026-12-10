@@ -1,5 +1,6 @@
 from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
+from django.core.files.base import ContentFile
 from django.db.models import Count
 from rest_framework import serializers
 
@@ -184,6 +185,28 @@ class AdminProductSerializer(serializers.ModelSerializer):
         if obj.compare_at_price and obj.compare_at_price > obj.price:
             return int(round((obj.compare_at_price - obj.price) * 100 / obj.compare_at_price))
         return 0
+
+    def update(self, instance, validated_data):
+        product = super().update(instance, validated_data)
+        if product.runway_collection_id:
+            # Older catalogue photos pre-date automatic cutout processing.
+            # Prepare them when a product is first assigned to a runway collection.
+            from catalog.image_processing import remove_product_background
+            for image in product.images.filter(background_removed=False):
+                try:
+                    image.image.open("rb")
+                    try:
+                        output_name, output_bytes = remove_product_background(image.image, image.image.name)
+                    finally:
+                        image.image.close()
+                    image.image.save(output_name, ContentFile(output_bytes), save=False)
+                    image.background_removed = True
+                    image.save(update_fields=["image", "background_removed"])
+                except Exception as exc:
+                    raise serializers.ValidationError({
+                        "runway_collection": f"Could not remove the background from {image.image.name}: {exc}"
+                    })
+        return product
 
     def validate_price(self, value):
         if value <= 0:
