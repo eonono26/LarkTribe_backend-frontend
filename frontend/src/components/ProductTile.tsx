@@ -1,14 +1,13 @@
 "use client";
 
 import { useCallback, useMemo, useState } from "react";
-import { Eye, ShoppingBag } from "lucide-react";
+import { ShoppingBag } from "lucide-react";
 import Link from "next/link";
 import { useLocalization } from "@/lib/localization-context";
 import { API_BASE_URL } from "@/lib/config";
 import { sentenceCase } from "@/lib/format";
 import { DEFAULT_PRODUCT_IMAGE } from "@/lib/default-images";
 import type { ProductListItem } from "@/lib/types";
-import WishlistButton from "@/components/WishlistButton";
 import QuickViewModal from "@/components/QuickViewModal";
 
 function full(path?: string | null): string | null {
@@ -67,21 +66,10 @@ export default function ProductTile({ product, priority = false }: { product: Pr
           </div>
         )}
 
-        <div className={`absolute top-3 right-3 ${bar}`}>
-          <span className="w-9 h-9 rounded-full bg-white/95 shadow-sm backdrop-blur flex items-center justify-center">
-            <WishlistButton productId={product.id} size={16} />
-          </span>
-        </div>
-
-        <div className={`absolute z-20 bottom-0 inset-x-0 p-3 pt-12 bg-gradient-to-t from-black/65 via-black/20 to-transparent flex items-center justify-between gap-2 ${bar}`}>
-          <button type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setQuick(true); }} aria-label={`Quick view ${sentenceCase(product.name)}`} title="Quick view"
-            className="h-9 w-9 sm:h-auto sm:w-auto rounded-full sm:rounded-none flex items-center justify-center text-white bg-white/15 sm:bg-transparent backdrop-blur-sm sm:backdrop-blur-0 hover:bg-white/30 sm:hover:bg-transparent">
-            <Eye size={19} strokeWidth={1.8} className="sm:hidden" />
-            <span className="hidden sm:inline font-label-sm text-label-sm uppercase tracking-[0.16em] hover:underline underline-offset-4">Quick view</span>
-          </button>
-          <button type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setQuick(true); }} aria-label={`Choose options and add ${sentenceCase(product.name)} to cart`} title="Add to cart"
-            className="h-9 w-9 rounded-full flex items-center justify-center bg-white text-black hover:bg-stone-100 transition-colors">
-            <ShoppingBag size={18} strokeWidth={1.8} />
+        <div className={`absolute z-20 bottom-3 right-3 ${bar}`}>
+          <button type="button" onClick={(e) => { e.preventDefault(); e.stopPropagation(); setQuick(true); }} aria-label={`Quick add ${sentenceCase(product.name)}`} title="Quick add"
+            className="h-10 w-10 rounded-full flex items-center justify-center bg-white text-black shadow-sm hover:bg-stone-100 transition-colors">
+            <ShoppingBag size={17} strokeWidth={1.8} />
           </button>
         </div>
       </div>
