@@ -7,6 +7,7 @@ export type RunwayCollection = {
   description: string; cover_image_url: string; sort_order: number;
   looks: { id: number; title: string; image_url: string; alt_text: string; sort_order: number;
     products: ProductListItem[]; pin_positions: { product_id: number; x: number; y: number }[] }[];
+  products: ProductListItem[];
 };
 
 export type PaymentSnapshot = {
