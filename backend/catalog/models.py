@@ -700,6 +700,16 @@ class Product(models.Model):
         related_name="products",
     )
 
+    runway_collection = models.ForeignKey(
+        "fashion_studio.RunwayCollection",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="catalogue_products",
+        help_text="Optional published runway collection this product should appear in.",
+    )
+    runway_order = models.PositiveIntegerField(default=0, help_text="Display order inside its runway collection.")
+
     # --------------------------------------------------------
     # AGE
     # --------------------------------------------------------
