@@ -15,7 +15,7 @@ export interface ProductImage { id: number; url: string | null; alt_text: string
 export interface ProductVariant { id: number; size: string; color: string; stock: number; sku_suffix: string }
 export interface AdminProduct {
   id: number; vendor: number; vendor_name: string; category: number; category_name: string; department_name: string;
-  brand: number | null; brand_name: string | null; age_groups: number[]; gender: 'girls' | 'boys' | 'unisex';
+  brand: number | null; brand_name: string | null; runway_collection: number | null; runway_order: number; age_groups: number[]; gender: 'girls' | 'boys' | 'unisex';
   name: string; slug: string; description: string; features: string[]; materials: string; care_instructions: string;
   price: string; compare_at_price: string | null; discount_percent: number; stock: number; sku: string;
   status: 'draft' | 'pending' | 'active' | 'rejected'; is_featured: boolean; rating_avg: string; rating_count: number;
@@ -65,6 +65,7 @@ export interface Lookups {
   categories: { id: number; name: string; label: string; department: number; parent: number | null }[];
   brands: { id: number; name: string }[];
   age_groups: { id: number; name: string; stage: string }[];
+  runway_collections: { id: number; title: string; category: string; is_published: boolean }[];
   product_statuses: { value: string; label: string }[];
   genders: { value: string; label: string }[];
   order_statuses: { value: string; label: string }[];
