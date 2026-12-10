@@ -202,12 +202,21 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
   const activeLook = looks[wrap(active,runwayCount)] || [];
   const depthRailProducts = (useManagedRunway ? looks.flat() : products).filter((product,index,array)=>array.findIndex(item=>item.id===product.id)===index).slice(0,2);
   const runwayImage = (value:string | null | undefined) => value ? mediaUrl(value) : "";
-  const lookPhotos = Array.from({length:6},(_,i)=>runwayImage(managedLooks[wrap(active+i,Math.max(managedLooks.length,1))]?.image_url) || LOOKBOOK_MODEL_ASSETS[i]);
-  const tryLookPhotos = Array.from({length:6},(_,i)=>runwayImage(managedLooks[wrap(active+i,Math.max(managedLooks.length,1))]?.image_url) || TRY_LOOK_MODEL_ASSETS[i]);
+  const positionIndex = Math.floor(position);
+  const frontSlot = wrap(positionIndex, 6);
+  const lookPhotos = Array.from({length:6},(_,i)=>{
+    if (!useManagedRunway || !managedLooks.length) return LOOKBOOK_MODEL_ASSETS[i];
+    const distance = wrap(i - frontSlot, 6);
+    const item = managedLooks[wrap(positionIndex + distance, managedLooks.length)];
+    return runwayImage(item?.image_url) || LOOKBOOK_MODEL_ASSETS[i];
+  });
+  const tryLookPhotos = useManagedRunway && managedLooks.length
+    ? managedLooks.map((look) => runwayImage(look.image_url) || "")
+    : TRY_LOOK_MODEL_ASSETS;
   const lookNames = useManagedRunway ? managedLooks.map((look,i)=>look.title||("Look "+String(i+1).padStart(2,"0"))) : LOOK_NAMES;
-  const activeLookImage = tryLookPhotos[0] || "";
+  const activeLookImage = tryLookPhotos[wrap(active,Math.max(tryLookPhotos.length,1))] || "";
   const activeLookTitle = lookNames[wrap(active,Math.max(lookNames.length,1))] || "Runway look";
-  const runwayAssetKey=lookPhotos.join("|")+"::"+tryLookPhotos.join("|")+"::"+depthRailProducts.map(product=>photo(product)).join("|");
+  const runwayAssetKey=lookPhotos.join("|")+"::"+tryLookPhotos.slice(active,active+6).join("|")+"::"+depthRailProducts.map(product=>photo(product)).join("|");
 
   useEffect(()=>{
     let live=true;
@@ -439,6 +448,9 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
           <div className="absolute inset-0">
             {lookPhotos.slice(0,6).map((src,i)=>{
               if(!src)return null;
+              const slotFront = wrap(Math.floor(position), 6);
+              const distance = wrap(i - slotFront, 6);
+              const lookIndex = useManagedRunway && managedLooks.length ? wrap(Math.floor(position) + distance, managedLooks.length) : i;
               const depthRaw=wrap(i-position,6);
               const depth=depthRaw>5?depthRaw-6:depthRaw;
               const scale=sampleDepth(DEPTH_HEIGHT,depth);
@@ -450,9 +462,9 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
               const y=sampleDepth(DEPTH_FEET,depth)*stageSize.height-height;
               const blur=sampleDepth(DEPTH_BLUR,depth)/Math.max(scale,.0001);
               const opacity=sampleDepth(DEPTH_OPACITY,depth);
-              return <button key={managedLooks[i]?.id||i} type="button" onClick={()=>{targetRef.current=i;wheelTargetRef.current=i;setActive(i);kickAnimationRef.current();}} aria-label={"View "+(lookNames[i]||"look")} data-runway-model={i} className="absolute left-0 top-0 block overflow-visible bg-transparent p-0" style={{width:width+"px",height:base+"px",transformOrigin:"top left",transform:"translate3d("+x.toFixed(2)+"px,"+y.toFixed(2)+"px,0) scale("+scale.toFixed(5)+")",filter:blur>.2?"blur("+blur.toFixed(2)+"px)":"none",opacity,zIndex:100-Math.round(depth*10),cursor:"pointer",willChange:"transform,filter,opacity"}}>
+              return <button key={managedLooks[lookIndex]?.id||lookIndex} type="button" onClick={()=>{const nextPosition=Math.round(position)+distance;targetRef.current=nextPosition;wheelTargetRef.current=nextPosition;setActive(wrap(nextPosition,runwayCount));kickAnimationRef.current();}} aria-label={"View "+(lookNames[lookIndex]||"look")} data-runway-model={lookIndex} className="absolute left-0 top-0 block overflow-visible bg-transparent p-0" style={{width:width+"px",height:base+"px",transformOrigin:"top left",transform:"translate3d("+x.toFixed(2)+"px,"+y.toFixed(2)+"px,0) scale("+scale.toFixed(5)+")",filter:blur>.2?"blur("+blur.toFixed(2)+"px)":"none",opacity,zIndex:100-Math.round(depth*10),cursor:"pointer",willChange:"transform,filter,opacity"}}>
                 <span aria-hidden="true" className="absolute bottom-[-1.6%] left-[8%] right-[8%] h-[3.6%] rounded-full" style={{background:"radial-gradient(closest-side,rgba(70,85,105,.24),transparent)"}}/>
-                <ModelAssetSlot label={lookNames[i]||"Runway look"} src={src} showLabel={false}/>
+                <ModelAssetSlot label={lookNames[lookIndex]||"Runway look"} src={src} showLabel={false}/>
               </button>;
             })}
           </div>
