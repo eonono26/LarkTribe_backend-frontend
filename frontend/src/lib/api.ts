@@ -32,7 +32,7 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
     // Public catalog GETs rendered on the server are cached for 60s so pages
     // that set `revalidate` really are served from cache. Anything with a
     // token, a body, or in the browser always goes to the network.
-    ...(options.cache || options.next
+    ...(options.cache
       ? {}
       : typeof window === "undefined" && !token && (!options.method || options.method === "GET")
         ? { next: { revalidate: 60 } }
