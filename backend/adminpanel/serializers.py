@@ -165,7 +165,7 @@ class AdminProductSerializer(serializers.ModelSerializer):
         model = Product
         fields = [
             "id", "vendor", "vendor_name", "category", "category_name", "department_name",
-            "brand", "brand_name", "age_groups", "gender", "name", "slug", "description",
+            "brand", "brand_name", "runway_collection", "runway_order", "age_groups", "gender", "name", "slug", "description",
             "features", "materials", "care_instructions", "price", "compare_at_price",
             "discount_percent", "stock", "sku", "status", "is_featured", "rating_avg",
             "rating_count", "created_at", "updated_at", "primary_image", "images", "variants",
