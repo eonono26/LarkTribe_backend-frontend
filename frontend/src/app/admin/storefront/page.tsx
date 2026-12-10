@@ -32,7 +32,7 @@ export default function StorefrontPage() {
     try {
       const updated = await adminApi.storefront.updateSettings({ [key]: value });
       setSettings(updated);
-      toast.success(value ? 'Homepage section enabled.' : 'Homepage section disabled.');
+      toast.success(kind === 'hero' ? (value ? 'Homepage hero banners enabled.' : 'Homepage hero banners hidden.') : (value ? '3D experiences enabled.' : '3D experiences disabled.'));
     } catch (e) {
       setSettings(previous);
       setError(errorMessage(e, 'Could not save homepage settings.'));
@@ -51,8 +51,8 @@ export default function StorefrontPage() {
                 <Box>
                   <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
                     <Box>
-                      <Typography variant="h6">Homepage hero</Typography>
-                      <Typography variant="body2" color="text.secondary">Show or hide the immersive Runway hero at the top of the customer homepage. Runway collections and looks remain managed under Runway collections.</Typography>
+                      <Typography variant="h6">Homepage hero banners</Typography>
+                      <Typography variant="body2" color="text.secondary">Show or hide only the hero banner area at the top of the homepage. This does not hide, disable, or change the Runway page, its collections, or its looks.</Typography>
                     </Box>
                     <FormControlLabel sx={{ ml: 1, mr: 0 }} label={settings.homepage_hero_enabled ? 'Visible' : 'Hidden'} control={<Switch checked={settings.homepage_hero_enabled} disabled={saving !== null} onChange={(e) => void toggle('homepage_hero_enabled', e.target.checked)} />} />
                   </Stack>
