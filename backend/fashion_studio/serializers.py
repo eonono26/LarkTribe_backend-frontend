@@ -208,12 +208,13 @@ class RunwayLookPublicSerializer(serializers.ModelSerializer):
 class RunwayCollectionPublicSerializer(serializers.ModelSerializer):
     cover_image_url = serializers.SerializerMethodField()
     looks = RunwayLookPublicSerializer(many=True, read_only=True)
+    products = serializers.SerializerMethodField()
 
     class Meta:
         from .models import RunwayCollection
         model = RunwayCollection
         fields = ("id", "category", "title", "slug", "subtitle", "description",
-                  "cover_image_url", "sort_order", "looks")
+                  "cover_image_url", "sort_order", "looks", "products")
 
     def get_cover_image_url(self, obj):
         request = self.context.get("request")
@@ -221,3 +222,16 @@ class RunwayCollectionPublicSerializer(serializers.ModelSerializer):
             return ""
         url = obj.cover_image.url
         return request.build_absolute_uri(url) if request else url
+
+    def get_products(self, obj):
+        from catalog.models import Product
+        from catalog.serializers import ProductListSerializer
+        products = Product.objects.filter(
+            runway_collection=obj,
+            status=Product.Status.ACTIVE,
+        ).select_related(
+            "vendor", "category", "category__department", "brand"
+        ).prefetch_related(
+            "images", "variants", "age_groups", "ar_assets"
+        ).order_by("runway_order", "created_at", "id")
+        return ProductListSerializer(products, many=True, context=self.context).data
