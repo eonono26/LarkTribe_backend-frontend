@@ -3,7 +3,7 @@ from rest_framework.routers import DefaultRouter
 from .views import (
     CouponViewSet, CampaignViewSet, ShowcaseVideoViewSet, ValidateCouponView,
     AvailableCouponsView, MyCouponsView, ClaimCouponView, FeaturedCouponView, TopBarView,
-    NewsletterSubscribeView,
+    NewsletterSubscribeView, PublicHomepageSettingsView, AdminHomepageSettingsView,
 )
 
 router = DefaultRouter()
@@ -12,6 +12,8 @@ router.register("campaigns", CampaignViewSet, basename="campaign")
 router.register("showcase-videos", ShowcaseVideoViewSet, basename="showcase-video")
 
 urlpatterns = [
+    path("homepage-settings/", PublicHomepageSettingsView.as_view(), name="public-homepage-settings"),
+    path("admin/homepage-settings/", AdminHomepageSettingsView.as_view(), name="admin-homepage-settings"),
     path("newsletter/", NewsletterSubscribeView.as_view(), name="newsletter-subscribe"),
     path("validate-coupon/", ValidateCouponView.as_view(), name="validate-coupon"),
     path("top-bar/", TopBarView.as_view(), name="top-bar"),

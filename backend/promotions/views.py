@@ -2,7 +2,8 @@ from django.utils import timezone
 from rest_framework import viewsets, permissions, views, status
 from rest_framework.response import Response
 from orders.models import Coupon
-from .models import Campaign, ShowcaseVideo, CouponClaim, NewsletterSubscriber
+from .models import Campaign, ShowcaseVideo, CouponClaim, NewsletterSubscriber, StorefrontDisplaySettings
+from adminpanel.permissions import IsPlatformAdmin
 from .serializers import (
     CouponSerializer, CampaignSerializer, ShowcaseVideoSerializer, CouponValidateSerializer,
     CouponWalletSerializer, CouponClaimSerializer,
@@ -182,4 +183,46 @@ class TopBarView(views.APIView):
         return Response({
             "strip": strip,
             "coupon": {"code": coupon.code, "percent_off": coupon.percent_off, "amount_off": coupon.amount_off} if coupon else None,
+        })
+
+
+class PublicHomepageSettingsView(views.APIView):
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request):
+        settings_obj, _ = StorefrontDisplaySettings.objects.get_or_create(pk=1)
+        return Response({
+            "homepage_hero_enabled": settings_obj.homepage_hero_enabled,
+            "homepage_3d_enabled": settings_obj.homepage_3d_enabled,
+        })
+
+
+class AdminHomepageSettingsView(views.APIView):
+    permission_classes = [IsPlatformAdmin]
+
+    def get(self, request):
+        settings_obj, _ = StorefrontDisplaySettings.objects.get_or_create(pk=1)
+        return Response({
+            "homepage_hero_enabled": settings_obj.homepage_hero_enabled,
+            "homepage_3d_enabled": settings_obj.homepage_3d_enabled,
+            "updated_at": settings_obj.updated_at,
+        })
+
+    def patch(self, request):
+        settings_obj, _ = StorefrontDisplaySettings.objects.get_or_create(pk=1)
+        allowed = ("homepage_hero_enabled", "homepage_3d_enabled")
+        changed = []
+        for field in allowed:
+            if field in request.data:
+                value = request.data[field]
+                if not isinstance(value, bool):
+                    return Response({field: "A true or false value is required."}, status=status.HTTP_400_BAD_REQUEST)
+                setattr(settings_obj, field, value)
+                changed.append(field)
+        if changed:
+            settings_obj.save(update_fields=changed + ["updated_at"])
+        return Response({
+            "homepage_hero_enabled": settings_obj.homepage_hero_enabled,
+            "homepage_3d_enabled": settings_obj.homepage_3d_enabled,
+            "updated_at": settings_obj.updated_at,
         })

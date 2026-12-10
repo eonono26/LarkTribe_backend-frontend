@@ -28,3 +28,16 @@ from .models import NewsletterSubscriber  # noqa: E402
 class NewsletterSubscriberAdmin(admin.ModelAdmin):
     list_display = ("email", "source", "is_active", "created_at")
     search_fields = ("email",)
+
+
+from .models import StorefrontDisplaySettings  # noqa: E402
+
+@admin.register(StorefrontDisplaySettings)
+class StorefrontDisplaySettingsAdmin(admin.ModelAdmin):
+    list_display = ("homepage_hero_enabled", "homepage_3d_enabled", "updated_at")
+
+    def has_add_permission(self, request):
+        return not StorefrontDisplaySettings.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False

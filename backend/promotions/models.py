@@ -108,3 +108,17 @@ class NewsletterSubscriber(models.Model):
 
     def __str__(self):
         return self.email
+
+
+class StorefrontDisplaySettings(models.Model):
+    """Singleton switches for optional homepage experiences."""
+    homepage_hero_enabled = models.BooleanField(default=True)
+    homepage_3d_enabled = models.BooleanField(default=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        verbose_name = "storefront display settings"
+        verbose_name_plural = "storefront display settings"
+
+    def __str__(self):
+        return "Homepage display settings"

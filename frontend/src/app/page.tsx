@@ -29,6 +29,7 @@ const deptImage = (d?: Department) => {
 const PAD = "w-full page-x";
 
 export default async function HomePage() {
+  let homepageSettings = { homepage_hero_enabled: true, homepage_3d_enabled: true };
   let editorialCampaign: Campaign | null = null;
   let departments: Department[] = [];
   let arrivals: ProductListItem[] = [];
@@ -39,13 +40,14 @@ export default async function HomePage() {
   let runwayCover = "";
 
   try {
+    homepageSettings = await api.homepageSettings().catch(() => homepageSettings);
     const [homeData, campaignData, ringData, videoData, brandData, runwayData] = await Promise.all([
       api.homeLite(),
       api.campaigns().catch(() => ({ results: [] as Campaign[], count: 0 })),
-      api.products({ page_size: "8", department: "kids", has_3d: "1", ordering: "-updated_at" }).catch((error) => {
+      homepageSettings.homepage_3d_enabled ? api.products({ page_size: "8", department: "kids", has_3d: "1", ordering: "-updated_at" }).catch((error) => {
         console.error("Failed to load homepage Kids' Ring products:", error);
         return { results: [] as ProductListItem[], count: 0 };
-      }),
+      }) : Promise.resolve({ results: [] as ProductListItem[], count: 0 }),
       api.showcaseVideos().catch((error) => {
         console.error("Failed to load homepage stories and showcase videos:", error);
         return { results: [] as ShowcaseVideoItem[], count: 0 };
@@ -92,7 +94,7 @@ export default async function HomePage() {
     <main className="ds-classic lt-home w-full min-h-screen">
       <div className="flex flex-col w-full">
         {/* 01 — RUNWAY HERO. The existing site header is intentionally untouched. */}
-        <RunwayExperience heroOnly />
+        {homepageSettings.homepage_hero_enabled && <RunwayExperience heroOnly />}
 
         {/* 02 — SHOP BY CATEGORY */}
         <section className="spatial-category-section w-full bg-white py-10 md:py-14">
@@ -142,7 +144,7 @@ export default async function HomePage() {
         )}
 
         {/* 06 — KIDS' RING */}
-        {ringProducts.length > 0 && (
+        {homepageSettings.homepage_3d_enabled && ringProducts.length > 0 && (
           <section id="kids-ring" className="w-full overflow-hidden bg-[#f7f6f3]" aria-labelledby="kids-ring-title">
             <div className={`${PAD} mx-auto max-w-[1480px] py-10 sm:py-14`}>
               <div className="mb-5 flex items-end justify-between gap-4">
