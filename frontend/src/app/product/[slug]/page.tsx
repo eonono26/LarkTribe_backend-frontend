@@ -61,7 +61,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
   // Poll the public status endpoint, which also imports completed Meshy assets
   // into permanent R2 storage, then refresh the canonical product payload.
   useEffect(() => {
-    if (!product || !["queued", "processing"].includes(product.ar_generation_status || "")) return;
+    if (!threeDEnabled || !product || !["queued", "processing"].includes(product.ar_generation_status || "")) return;
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout>;
     const poll = async () => {
@@ -79,7 +79,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
     };
     timer = setTimeout(poll, 5000);
     return () => { cancelled = true; clearTimeout(timer); };
-  }, [slug, product?.ar_generation_status]);
+  }, [slug, product?.ar_generation_status, threeDEnabled]);
 
   useEffect(() => {
     let cancelled = false;
@@ -368,7 +368,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
               </section>
             )}
 
-            {!arGlbUrl && arGenerating && (
+            {threeDEnabled && !arGlbUrl && arGenerating && (
               <p className="mt-2 text-center text-xs text-stone-500" role="status">
                 3D model is being prepared for this colour. Product photos remain available.
               </p>
