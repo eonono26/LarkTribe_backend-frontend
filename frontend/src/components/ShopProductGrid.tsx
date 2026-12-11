@@ -45,7 +45,7 @@ export default function ShopProductGrid({ initialProducts, totalCount, productPa
         ))}
       </div>
       {view !== "grid" ? (
-        <RackCarousel products={products} layout={view} label="Browse as a rail" hasMore={hasMore} onNearEnd={loadMore} tabs={view === "rail"} />
+        <RackCarousel products={products} layout={view} label="Browse the clothing rack" hasMore={hasMore} onNearEnd={loadMore} tabs={view === "rail"} />
       ) : (
       <div className="lt-product-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5 gap-x-3 md:gap-x-5 gap-y-9 md:gap-y-12">
         {products.map(p => (
