@@ -1887,7 +1887,7 @@ main.lt-home .lt-draggable-product-item {
   }
 }
 
-/* Kids' Ring: remove the overhead rail line while preserving the circular rotation. */
+/* Kids' Ring: larger garments, with the circular motion and product details retained. */
 .rack-ring .rack-bar,
 .rack-ring .rack-stage::before,
 .rack-ring .rack-stage::after {
@@ -1895,30 +1895,43 @@ main.lt-home .lt-draggable-product-item {
   content:none !important;
 }
 .rack-ring .rack-stage {
-  height:clamp(560px, 62vw, 700px);
+  height:clamp(700px, 70vw, 820px);
   background:transparent !important;
   border:0 !important;
   box-shadow:none !important;
 }
 .rack-ring .rack-item {
   top:8px;
-  width:clamp(260px, 38vw, 480px);
-  margin-left:calc(clamp(260px, 38vw, 480px) / -2);
+  width:clamp(360px, 46vw, 620px);
+  margin-left:calc(clamp(360px, 46vw, 620px) / -2);
 }
 .rack-ring .rack-card {
-  height:clamp(540px, 58vw, 640px) !important;
+  height:clamp(680px, 66vw, 760px) !important;
+  overflow:visible;
 }
 .rack-ring .rack-ring-product-image {
+  display:block;
   width:100%;
-  height:clamp(430px, 48vw, 520px);
+  height:clamp(540px, 56vw, 680px) !important;
+  object-fit:contain;
+  transform:scale(1.18);
+  transform-origin:center center;
+}
+.rack-ring .rack-ring-product-meta {
+  position:relative;
+  z-index:2;
+  margin-top:.4rem;
 }
 @media (max-width:640px) {
-  .rack-ring .rack-stage { height:530px; }
+  .rack-ring .rack-stage { height:610px; }
   .rack-ring .rack-item {
-    width:clamp(250px, 78vw, 340px);
-    margin-left:calc(clamp(250px, 78vw, 340px) / -2);
+    width:clamp(300px, 88vw, 440px);
+    margin-left:calc(clamp(300px, 88vw, 440px) / -2);
   }
-  .rack-ring .rack-card { height:500px !important; }
-  .rack-ring .rack-ring-product-image { height:420px; }
+  .rack-ring .rack-card { height:580px !important; }
+  .rack-ring .rack-ring-product-image {
+    height:clamp(470px, 112vw, 520px) !important;
+    transform:scale(1.12);
+  }
 }
 
