@@ -6,7 +6,6 @@ import Link from "next/link";
 import { ShoppingBag } from "lucide-react";
 import { loadStore, productImage, type StoreWing } from "@/components/showroom/data";
 import QuickViewModal from "@/components/QuickViewModal";
-import TryOnButton from "@/components/TryOnButton";
 import { useCart } from "@/lib/cart-context";
 import { useLocalization } from "@/lib/localization-context";
 import { apiErrorMessage } from "@/lib/api";
