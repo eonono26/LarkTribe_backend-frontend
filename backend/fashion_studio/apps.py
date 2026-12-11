@@ -6,5 +6,3 @@ class FashionStudioConfig(AppConfig):
     name = "fashion_studio"
     verbose_name = "LarkTribe Fashion Studio"
 
-    def ready(self):
-        from . import signals  # noqa: F401
