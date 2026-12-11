@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { Alert, Box, Card, CardContent, CircularProgress, Divider, FormControlLabel, Stack, Switch, Typography } from '@mui/material';
+import { Alert, Box, Card, CardContent, CircularProgress, FormControlLabel, Stack, Switch, Typography } from '@mui/material';
 import { adminApi, errorMessage } from '@/lib/admin-api';
 import { Page } from '@/admin-ui/components/page-header';
 import { useToast } from '@/admin-ui/components/feedback';
@@ -27,7 +27,7 @@ export default function StorefrontPage() {
   async function toggle(key: "homepage_hero_enabled", value: boolean) {
     setSaving("hero");
     try {
-      const next = await api.updateHomepageSettings({ [key]: value });
+      const next = await adminApi.storefront.updateSettings({ [key]: value });
       setSettings(next);
       toast.success(value ? "Homepage hero banners enabled." : "Homepage hero banners hidden.");
     } catch {
@@ -53,17 +53,7 @@ export default function StorefrontPage() {
                     <FormControlLabel sx={{ ml: 1, mr: 0 }} label={settings.homepage_hero_enabled ? 'Visible' : 'Hidden'} control={<Switch checked={settings.homepage_hero_enabled} disabled={saving !== null} onChange={(e) => void toggle('homepage_hero_enabled', e.target.checked)} />} />
                   </Stack>
                 </Box>
-                <Divider />
-                <Box>
-                  <Stack direction="row" alignItems="center" justifyContent="space-between" gap={2}>
-                    <Box>
-                      <Typography variant="h6">3D product experiences</Typography>
-                      <Typography variant="body2" color="text.secondary">Control all customer-facing 3D and AR product views, including the homepage Kids&apos; Ring and 3D views on product pages. Turn this off to show standard product photography only. Uploaded 3D assets are retained and are not deleted.</Typography>
-                    </Box>
-                    <FormControlLabel sx={{ ml: 1, mr: 0 }} label={settings.homepage_3d_enabled ? 'Enabled' : 'Disabled'} control={<Switch checked={settings.homepage_3d_enabled} disabled={saving !== null} onChange={(e) => void toggle('homepage_3d_enabled', e.target.checked)} />} />
-                  </Stack>
-                </Box>
-                {saving && <Typography variant="caption" color="text.secondary">Saving {saving === 'hero' ? 'hero' : '3D'} visibility…</Typography>}
+                {saving && <Typography variant="caption" color="text.secondary">Saving 'hero' visibility…</Typography>}
                 {settings.updated_at && <Typography variant="caption" color="text.secondary">Last updated: {new Date(settings.updated_at).toLocaleString()}</Typography>}
               </Stack>
             </CardContent>
