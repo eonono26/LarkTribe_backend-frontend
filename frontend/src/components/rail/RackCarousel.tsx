@@ -166,7 +166,6 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
   }, [autoplay, autoplayMs, n, goTo]);
 
   const onDown = (e: React.PointerEvent) => {
-    if (e.pointerType !== "mouse" && layoutRef.current !== "ring") return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
     e.preventDefault();
     const startX = e.clientX, startPos = pos.current, t0 = performance.now();
