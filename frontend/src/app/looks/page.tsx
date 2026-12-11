@@ -142,11 +142,6 @@ export default function TheLookPage() {
             <button onClick={addOutfit} disabled={busy || look.length === 0} className="w-full py-4 bg-black text-white text-[11px] uppercase tracking-widest flex items-center justify-center gap-2 hover:bg-stone-800 transition disabled:opacity-50">
               <ShoppingBag size={14} /> {busy ? "Adding…" : "Add outfit to bag"}
             </button>
-            {look[0] && (
-              <div className="mt-2">
-                <TryOnButton variant="solid" label="See this look on me" product={{ id: look[0].id, name: look[0].name, slug: look[0].slug, colors: look[0].colors }} companions={look.slice(1)} />
-              </div>
-            )}
             {note && <p className="mt-3 text-xs text-stone-600">{note}</p>}
           </div>
         </aside>
