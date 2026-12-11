@@ -71,18 +71,8 @@ def home_data(request):
     ).select_related(
         'vendor', 'category', 'category__department', 'brand'
     ).prefetch_related(
-        'images', 'variants', 'age_groups__media_files', 'ar_assets'
+        'images', 'variants', 'age_groups__media_files'
     ).order_by('-updated_at')[:12]
-
-    # Products that already have a generated 3D model (GLB). Empty until the
-    # 3D workflow has produced one; the storefront hides the showroom then.
-    showroom = Product.objects.filter(
-        status=Product.Status.ACTIVE,
-    ).exclude(model_glb_url='').select_related(
-        'vendor', 'category', 'category__department', 'brand'
-    ).prefetch_related(
-        'images', 'variants', 'age_groups__media_files', 'ar_assets'
-    ).order_by('-updated_at')[:8]
 
     # Build quick category trees for mega-menu pre-fetch
     categories = Category.objects.filter(is_active=True).select_related(
@@ -379,7 +369,6 @@ class AgeGroupViewSet(PublicCacheMixin, viewsets.ReadOnlyModelViewSet):
                 "images",
                 "variants",
                 "age_groups__media_files",
-                "ar_assets",
             )
         )
 
@@ -657,7 +646,6 @@ class CategoryViewSet(
                 "images",
                 "variants",
                 "age_groups__media_files",
-                "ar_assets",
             )
         )
 
@@ -1036,7 +1024,6 @@ class ProductViewSet(
                 "images",
                 "variants",
                 "age_groups__media_files",
-                "ar_assets",
             )
         )
 
@@ -1048,9 +1035,6 @@ class ProductViewSet(
         # ----------------------------------------------------
         # GENDER
         # ----------------------------------------------------
-
-        if self.request.query_params.get("has_3d") in ("1", "true", "True"):
-            queryset = queryset.exclude(model_glb_url="")
 
         gender = self.request.query_params.get(
             "gender"
