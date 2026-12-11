@@ -567,11 +567,13 @@ h1, h2, h3, h4, h5, h6, .font-display {
 .rack-hanger { position:absolute; top:0; left:50%; margin-left:-30px; color:#2b2b2b; z-index:2; }
 .rack-sway { animation: rack-sway 5.5s ease-in-out infinite; }
 @keyframes rack-sway { 0%,100% { transform:rotate(-.9deg); } 50% { transform:rotate(.9deg); } }
-.rack-ring .rack-item { top:50px; width:clamp(160px,22vw,280px); margin-left:calc(clamp(160px,22vw,280px) / -2); }
-.rack-ring .rack-hanger { display:none; }
-.rack-ring .rack-card { padding-top:0; }
-.rack-ring .rack-card img { border-radius:50% 50% 14px 14px / 30% 30% 14px 14px; }
-.rack-ring .rack-card img.rack-ring-garment { object-fit:contain; background:transparent; box-shadow:none; border-radius:0; }
+.rack-ring .rack-stage { height:clamp(460px,54vw,620px); perspective:none; background:transparent; }
+.rack-ring .rack-item { top:8px; width:clamp(220px,32vw,400px); margin-left:calc(clamp(220px,32vw,400px) / -2); }
+.rack-ring .rack-card { display:flex; flex-direction:column; align-items:center; gap:.45rem; padding:0; height:100%; }
+.rack-ring .rack-ring-product-image { display:block; width:100%; height:clamp(350px,40vw,470px); object-fit:contain; padding:0; background:transparent; box-shadow:none; border-radius:0; pointer-events:none; }
+.rack-ring-product-meta { display:flex; width:100%; flex-direction:column; align-items:center; gap:.2rem; padding:0 .5rem; text-align:center; }
+.rack-ring-product-name { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--color-ink); font-size:.82rem; letter-spacing:.04em; text-transform:uppercase; }
+.rack-ring-product-price { color:var(--color-stone); font-size:.82rem; }
 .rack-ring-actions { display:flex; flex-direction:column; align-items:center; gap:.4rem; margin-top:.5rem; }
 .rack-ring-colours { display:flex; align-items:center; justify-content:center; gap:.65rem; padding:.25rem 0 .45rem; }
 .rack-ring-view-switch { display:flex; align-items:center; gap:.25rem; padding:3px; border:1px solid rgba(0,0,0,.14); }
@@ -579,7 +581,6 @@ h1, h2, h3, h4, h5, h6, .font-display {
 .rack-ring-view-switch button.on { background:var(--color-ink); color:#fff; }
 .rack-ring-view-switch button:disabled { opacity:.3; cursor:not-allowed; }
 .rack-ring-garment { touch-action:pan-y; cursor:ew-resize; }
-.rack-floor { position:absolute; left:10%; right:10%; bottom:18px; height:26px; background:radial-gradient(ellipse at center, rgba(0,0,0,.16), transparent 70%); pointer-events:none; }
 .rack-meta { display:flex; align-items:center; justify-content:center; gap:1.25rem; padding:1.25rem 0 0; }
 .rack-arrow { width:42px; height:42px; border:1px solid rgba(0,0,0,.2); border-radius:50%; display:grid; place-items:center; transition:background .2s,color .2s; }
 .rack-arrow:hover { background:var(--color-ink); color:#fff; }
@@ -758,7 +759,7 @@ h1, h2, h3, h4, h5, h6, .font-display {
 .cv-auto { content-visibility:auto; contain-intrinsic-size:auto 440px; }
 
 @media (prefers-reduced-motion: reduce) { .rack-sway, .takeoff-img, .story-photo { animation:none !important; } .blurwords span { opacity:1; filter:none; transform:none; } }
-.rack-ring .rack-stage { height:clamp(320px,46vw,480px); }
+ .rack-ring .rack-stage { height:clamp(460px,54vw,620px); }
 @keyframes hero-fill { from { transform:scaleX(0); } to { transform:scaleX(1); } }
 
 
