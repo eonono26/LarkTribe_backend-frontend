@@ -2,13 +2,13 @@ import Link from "next/link";
 import { api, mediaUrl, webpMediaUrl } from "@/lib/api";
 import { defaultCategoryImage } from "@/lib/default-images";
 import type { Brand, Campaign, Department, ProductListItem, ShowcaseVideoItem } from "@/lib/types";
-import type { RunwayCollection } from "@/lib/api";
 import StoryCircles from "@/components/StoryCircles";
 import VideoShowcase from "@/components/VideoShowcase";
 import EditorialFeature from "@/components/EditorialFeature";
 import DraggableProductRow from "@/components/rail/DraggableProductRow";
 import RackCarousel from "@/components/rail/RackCarousel";
 import { BannerGroup } from "@/components/Banner";
+import RunwayPage from "@/app/runway/page";
 
 export const revalidate = 0;
 
@@ -36,12 +36,11 @@ export default async function HomePage() {
   let showcaseVideos: ShowcaseVideoItem[] = [];
   let brands: Brand[] = [];
   let stories: ShowcaseVideoItem[] = [];
-  let runwayCover = "";
   let heroCampaigns: Campaign[] = [];
 
   try {
     homepageSettings = await api.homepageSettings().catch(() => homepageSettings);
-    const [homeData, campaignData, ringData, videoData, brandData, runwayData] = await Promise.all([
+    const [homeData, campaignData, ringData, videoData, brandData] = await Promise.all([
       api.homeLite(),
       api.campaigns().catch(() => ({ results: [] as Campaign[], count: 0 })),
       api.products({ page_size: "12", department: "kids", ordering: "-updated_at" }).catch((error) => {
@@ -56,7 +55,6 @@ export default async function HomePage() {
         console.error("Failed to load homepage brands:", error);
         return { results: [] as Brand[], count: 0 };
       }),
-      api.runwayCollections().catch(() => [] as RunwayCollection[]),
     ]);
 
     heroCampaigns = homeData.hero_campaigns || [];
@@ -72,7 +70,6 @@ export default async function HomePage() {
       Boolean(video.resolved_link || video.link_url || video.product_slug || video.department_slug),
     );
     brands = (brandData.results || []).filter((brand) => brand.is_active).slice(0, 12);
-    runwayCover = abs(runwayData.find((collection) => collection.cover_image_url)?.cover_image_url) || "";
   } catch {
     // Each admin-managed section stays hidden when its source is unavailable.
   }
@@ -119,27 +116,8 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* RUNWAY — directly after Shop by Category; opens the main shoppable runway experience. */}
-        <section id="runway" className="w-full bg-[#f5f3ef]">
-          <div className={`${PAD} mx-auto grid max-w-[1480px] grid-cols-1 items-center gap-0 md:grid-cols-2`}>
-            <div className="relative aspect-[5/4] overflow-hidden bg-[#e8e5de] md:aspect-[5/4]">
-              {runwayCover ? (
-                <img src={runwayCover} alt="LarkTribe runway collection" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover" />
-              ) : (
-                <div className="absolute inset-0 bg-[linear-gradient(135deg,#e8e5de,#f8f7f4)]" />
-              )}
-            </div>
-            <div className="flex flex-col items-start px-0 py-9 md:px-12 lg:px-16">
-              <p className="mb-3 text-[10px] uppercase tracking-[.22em] text-stone-500">The latest collections</p>
-              <h2 className="mb-4 font-serif text-3xl font-normal leading-tight tracking-tight text-[#171714] sm:text-4xl lg:text-5xl">Runway</h2>
-              <p className="mb-7 max-w-md text-sm leading-7 text-stone-600">Explore the latest looks and shop the pieces in each collection.</p>
-              <div className="flex flex-wrap gap-5">
-                <Link href="/runway" className="inline-flex min-h-11 items-center border-b border-black pb-1 text-[10px] font-medium uppercase tracking-[.18em] text-black hover:opacity-60">Explore runway</Link>
-              </div>
-            </div>
-          </div>
-        </section>
-
+        {/* RUNWAY — live, interactive runway experience directly on the homepage. */}
+        <RunwayPage heroOnly />
 
         {/* 03 — LARKTRIBE STORIES. Only published, linked admin stories appear. */}
         {stories.length > 0 && (
