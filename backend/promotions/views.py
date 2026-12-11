@@ -221,6 +221,5 @@ class AdminHomepageSettingsView(views.APIView):
             settings_obj.save(update_fields=changed + ["updated_at"])
         return Response({
             "homepage_hero_enabled": settings_obj.homepage_hero_enabled,
-            "homepage_3d_enabled": settings_obj.homepage_3d_enabled,
             "updated_at": settings_obj.updated_at,
         })
