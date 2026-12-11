@@ -1,6 +1,5 @@
 import { api } from "@/lib/api";
 import ProductCard from "@/components/ProductCard";
-import Home3DDecoration from "@/components/Home3DDecoration";
 import type { AgeGroup } from "@/lib/types";
 
 const GENDER_LABEL: Record<string, string> = {
@@ -35,7 +34,6 @@ export default async function AgeGroupPage({
   return (
     <main className="spatial-atelier page-shell py-10 lg:py-14">
       <header className="relative isolate mb-8 flex min-h-[180px] flex-col justify-center overflow-hidden py-8 sm:min-h-[220px]">
-        <Home3DDecoration />
         <h1 className="relative z-10 max-w-[65%] font-editorial text-4xl sm:text-5xl font-normal tracking-tight uppercase">
           {ageGroup?.name ?? slug.replace(/-/g, " ")}
         </h1>
