@@ -5,7 +5,7 @@ from django.db.models import Count
 from .models import (
     Department, Category, Brand, BrandMedia, Product, ProductImage,
     ProductVariant, Review, Wishlist, DepartmentMedia, CategoryMedia,
-    AgeGroup, AgeGroupMedia, SizeGuide, Product3DAsset
+    AgeGroup, AgeGroupMedia, SizeGuide
 )
 
 
@@ -138,15 +138,6 @@ class ProductVariantInline(admin.TabularInline):
     fields = ['size', 'color', 'stock', 'sku_suffix']
 
 
-class Product3DAssetInline(admin.TabularInline):
-    model = Product3DAsset
-    extra = 0
-    can_delete = False
-    fields = ("color", "status", "progress", "provider_task_id", "model_glb_url", "model_usdz_url", "poster_url", "error_message")
-    readonly_fields = fields
-    ordering = ("color", "-updated_at")
-
-
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
     list_display = [
@@ -157,10 +148,10 @@ class ProductAdmin(admin.ModelAdmin):
     search_fields = ['name', 'sku', 'vendor__store_name']
     list_editable = ['price', 'stock', 'status', 'is_featured']
     prepopulated_fields = {'slug': ('name',)}
-    readonly_fields = ['created_at', 'updated_at', 'rating_avg', 'rating_count', 'photo_gallery_summary', 'three_d_asset_summary']
-    inlines = [ProductImageInline, ProductVariantInline, Product3DAssetInline]
+    readonly_fields = ['created_at', 'updated_at', 'rating_avg', 'rating_count', 'photo_gallery_summary']
+    inlines = [ProductImageInline, ProductVariantInline]
     filter_horizontal = ['age_groups']
-    actions = ["approve_products", "reject_products", "generate_3d_ar_assets"]
+    actions = ["approve_products", "reject_products"]
     fieldsets = (
         ('Basic Information', {
             'fields': ('vendor', 'category', 'brand', 'name', 'slug', 'description', 'features'),
@@ -197,16 +188,6 @@ class ProductAdmin(admin.ModelAdmin):
                 "text blank to have them filled in."
             ),
         }),
-        ('3D & AR assets', {
-            'fields': ('model_glb_url', 'model_usdz_url', 'three_d_asset_summary'),
-            'description': (
-                'Paste the public, HTTPS asset URLs generated for this exact product. '
-                'GLB powers the interactive web and Android viewer; USDZ enables iOS AR Quick Look. '
-                'The GLB must be a self-contained binary glTF file and may be up to 300 MB. '
-                'Large models can take longer to load, especially on mobile connections; optimise textures where possible. '
-                'Leave a field blank until its asset is verified.'
-            ),
-        }),
         ('Status & Ratings', {
             'fields': ('status', 'is_featured', 'rating_avg', 'rating_count')
         }),
@@ -215,21 +196,6 @@ class ProductAdmin(admin.ModelAdmin):
             'classes': ('collapse',)
         }),
     )
-
-    def three_d_asset_summary(self, obj):
-        if not obj or not obj.pk:
-            return "Save the product before adding its 3D assets."
-        if not obj.model_glb_url:
-            return format_html(
-                '<span style="color:#b45309;font-weight:600">No GLB model published — storefront remains photo-only.</span>'
-            )
-        links = [format_html('<a href="{}" target="_blank" rel="noopener noreferrer">Open GLB asset</a>', obj.model_glb_url)]
-        if obj.model_usdz_url:
-            links.append(format_html('<a href="{}" target="_blank" rel="noopener noreferrer">Open USDZ asset</a>', obj.model_usdz_url))
-        else:
-            links.append(format_html('<span style="color:#b45309">No USDZ — iOS AR Quick Look unavailable.</span>'))
-        return format_html_join(' &nbsp; | &nbsp; ', '{}', ((link,) for link in links))
-    three_d_asset_summary.short_description = "Published model assets"
 
     def photo_gallery_summary(self, obj):
         """At-a-glance check of every colour's gallery, with warnings."""
@@ -287,35 +253,6 @@ class ProductAdmin(admin.ModelAdmin):
             format_html_join('', '{}', ((r,) for r in rows)),
         )
     photo_gallery_summary.short_description = "Gallery overview"
-
-    @admin.action(description="Generate 3D / AR models for selected products (uses Meshy credits)")
-    def generate_3d_ar_assets(self, request, queryset):
-        from .ar_services import ARConfigurationError, ARProviderError, create_meshy_asset
-
-        started = 0
-        skipped = 0
-        errors = []
-        for product in queryset:
-            colors = list(
-                product.variants.exclude(color="")
-                .values_list("color", flat=True).distinct().order_by("color")
-            )
-            # If no colour variants exist, generate the single general model.
-            for color in colors or [""]:
-                try:
-                    asset, created = create_meshy_asset(product, color=color, user=request.user)
-                    started += int(created)
-                    skipped += int(not created)
-                except (ARConfigurationError, ARProviderError) as exc:
-                    errors.append(f"{product.name} [{color or 'default'}]: {exc}")
-        if started:
-            self.message_user(request, f"Started {started} 3D/AR generation task(s). The product page will update when assets are published.")
-        if skipped:
-            self.message_user(request, f"Skipped {skipped} task(s) because a model is already processing or published.")
-        for error in errors[:8]:
-            self.message_user(request, error, level="error")
-        if len(errors) > 8:
-            self.message_user(request, f"{len(errors) - 8} additional product(s) could not be started.", level="error")
 
     def image_preview(self, obj):
         """Show preview of first product image"""
