@@ -10,9 +10,6 @@ import WishlistButton from "@/components/WishlistButton";
 import ReviewForm from "@/components/ReviewForm";
 import RecommendedRow from "@/components/RecommendedRow";
 import ProductImageGallery from "@/components/ProductImageGallery";
-import ModelViewer, { VIEWER_HINT } from "@/components/ModelViewer";
-import TryOnModal from "@/components/TryOnModal";
-import { features } from "@/lib/features-api";
 import { sentenceCase } from "@/lib/format";
 import SizeGuideModal from "@/components/SizeGuideModal";
 import SizeAdvisor from "@/components/SizeAdvisor";
@@ -48,52 +45,16 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
   const [loading, setLoading] = useState(true);
   const [missing, setMissing] = useState(false);
   const [showSizeGuide, setShowSizeGuide] = useState(false);
-  const [showTryOn, setShowTryOn] = useState(false);
-  const [tryOnEnabled, setTryOnEnabled] = useState(false);
-  const [mediaMode, setMediaMode] = useState<"photos" | "3d">("photos");
-  const [threeDEnabled, setThreeDEnabled] = useState(false);
-
-  useEffect(() => {
-    features.tryOnConfig().then((config) => setTryOnEnabled(config.enabled)).catch(() => setTryOnEnabled(false));
-  }, []);
-
-  // A product page can remain open while its vendor's 3D generation finishes.
-  // Poll the public status endpoint, which also imports completed Meshy assets
-  // into permanent R2 storage, then refresh the canonical product payload.
-  useEffect(() => {
-    if (!threeDEnabled || !product || !["queued", "processing"].includes(product.ar_generation_status || "")) return;
-    let cancelled = false;
-    let timer: ReturnType<typeof setTimeout>;
-    const poll = async () => {
-      try {
-        await api.product3DStatus(slug);
-        const refreshed = await api.product(slug);
-        if (cancelled) return;
-        setProduct(refreshed);
-        if (["queued", "processing"].includes(refreshed.ar_generation_status || "")) {
-          timer = setTimeout(poll, 15000);
-        }
-      } catch {
-        if (!cancelled) timer = setTimeout(poll, 20000);
-      }
-    };
-    timer = setTimeout(poll, 5000);
-    return () => { cancelled = true; clearTimeout(timer); };
-  }, [slug, product?.ar_generation_status, threeDEnabled]);
+  const [showSizeGuide, setShowSizeGuide] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     async function load() {
       try {
-        const [p, displaySettings] = await Promise.all([
-          api.product(slug),
-          api.homepageSettings().catch(() => ({ homepage_hero_enabled: true, homepage_3d_enabled: false })),
-        ]);
+        const p = await api.product(slug);
         if (cancelled) return;
-        setThreeDEnabled(displaySettings.homepage_3d_enabled);
         api.track("product_view", { product: p.id });
         setProduct(p);
-        setMediaMode("photos");
         const pv = p.variants || [];
         const startColor = initialColor(pv, searchParams.get("color"));
         setColor(startColor);
@@ -131,22 +92,8 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
   const stockLeft = matched ? matched.stock : product.stock;
   const inStock = stockLeft > 0;
   const numericPrice = parseFloat(product.price) || 0;
-  const colourAsset = (product.ar_assets || []).find((asset) =>
-    asset.status === "succeeded" &&
-    asset.color.trim().toLowerCase() === (color || "").trim().toLowerCase()
-  );
-  const arGlbUrl = threeDEnabled ? (colourAsset?.model_glb_url || ((product.ar_assets || []).length === 0 ? product.model_glb_url : "")) : "";
-  const arUsdzUrl = threeDEnabled ? (colourAsset?.model_usdz_url || ((product.ar_assets || []).length === 0 ? product.model_usdz_url : "")) : "";
-  const arPosterUrl = colourAsset?.poster_url || product.model_3d_poster_url || images[0]?.image || null;
-  const arGenerating = product.ar_generation_status === "queued" || product.ar_generation_status === "processing";
 
   function selectColor(c: string) {
-    const arAssets = product?.ar_assets || [];
-    const nextAsset = arAssets.find((asset) =>
-      asset.status === "succeeded" && asset.color.trim().toLowerCase() === c.trim().toLowerCase()
-    );
-    const nextGlb = nextAsset?.model_glb_url || (arAssets.length === 0 ? product?.model_glb_url : "");
-    if (!nextGlb) setMediaMode("photos");
     setColor(c);
     setSize(cur => pickSize(variants, c, cur));
     setQty(1);
@@ -322,57 +269,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
           {/* ================= GALLERY — RIGHT on desktop, capped size ================= */}
          
           <div className="order-1 lg:col-span-7 lg:order-1 flex flex-col gap-4">
-            {arGlbUrl && (
-              <div className="flex items-center justify-between border-b hair" role="group" aria-label="Product media">
-                <button
-                  type="button"
-                  aria-pressed={mediaMode === "photos"}
-                  onClick={() => setMediaMode("photos")}
-                  className={`px-1 py-3 t-label transition-colors border-b-2 ${mediaMode === "photos" ? "border-black text-black" : "border-transparent text-[var(--color-stone)] hover:text-black"}`}
-                >
-                  Photos
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={mediaMode === "3d"}
-                  onClick={() => setMediaMode("3d")}
-                  className={`px-1 py-3 t-label transition-colors border-b-2 ${mediaMode === "3d" ? "border-black text-black" : "border-transparent text-[var(--color-stone)] hover:text-black"}`}
-                >
-                  3D · AR
-                </button>
-              </div>
-            )}
-
-            {mediaMode === "photos" || !arGlbUrl ? (
-              <ProductImageGallery
-                images={images}
-                productName={product.name}
-                discountPercent={product.discount_percent}
-                productId={product.id}
-                tint={tint}
-              />
-            ) : (
-              <section id="3d" aria-label="3D and augmented reality view" className="scroll-mt-28">
-                <div className="relative aspect-[4/5] w-full overflow-hidden bg-[var(--color-gallery)]">
-                  <ModelViewer
-                    glbUrl={arGlbUrl}
-                    usdzUrl={arUsdzUrl}
-                    poster={arPosterUrl}
-                    alt={sentenceCase(product.name)}
-                    className="absolute inset-0"
-                    showHint={false}
-                    arLabel="View in your space"
-                  />
-                </div>
-                <p className="t-label-sm text-center text-[var(--color-stone)] mt-3">{VIEWER_HINT}</p>
-              </section>
-            )}
-
-            {threeDEnabled && !arGlbUrl && arGenerating && (
-              <p className="mt-2 text-center text-xs text-stone-500" role="status">
-                3D model is being prepared for this colour. Product photos remain available.
-              </p>
-            )}
+            <ProductImageGallery images={images} productName={product.name} discountPercent={product.discount_percent} productId={product.id} tint={tint} />
           </div>
 
         </div>
