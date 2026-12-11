@@ -15,9 +15,8 @@ export default function ShopProductGrid({ initialProducts, totalCount, productPa
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
   const isKidsCatalogue = ["baby", "kids", "teens"].includes(productParams.stage || "") || ["baby", "kids"].includes(productParams.department || "");
-  const railCount = initialProducts.filter((p) => Boolean(p.model_glb_url || p.model_3d_url || p.ar_assets?.some((asset) => asset.model_glb_url))).length;
-  const availableViews = isKidsCatalogue ? ["ring", "grid"] as const : railCount > 0 ? ["rail", "grid"] as const : ["grid"] as const;
-  const [view, setView] = useState<"grid" | "rail" | "ring">(() => isKidsCatalogue ? "ring" : railCount >= 3 ? "rail" : "grid");
+  const availableViews = isKidsCatalogue ? ["ring", "grid"] as const : ["rail", "grid"] as const;
+  const [view, setView] = useState<"grid" | "rail" | "ring">(() => isKidsCatalogue ? "ring" : initialProducts.length >= 3 ? "rail" : "grid");
   const hasMore = products.length < totalCount;
 
   async function loadMore() {
