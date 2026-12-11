@@ -2193,3 +2193,16 @@ main.lt-home .lt-draggable-product-item {
     width:calc((100% - 12px) / 2) !important;
   }
 }
+
+
+/* Kids' Ring: reveal product details only while the pointer is over that card.
+   Keep the labels off the image's normal state and off touch/mobile layouts. */
+.rack-ring .rack-ring-product-meta {
+  opacity:0 !important;
+  pointer-events:none;
+}
+@media (hover:hover) and (pointer:fine) {
+  .rack-ring .rack-card:hover .rack-ring-product-meta {
+    opacity:1 !important;
+  }
+}
