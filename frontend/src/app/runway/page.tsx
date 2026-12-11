@@ -10,7 +10,7 @@ import type { RunwayCollection } from "@/lib/api";
 
 
 const DEPTH_X = [1.2,.744,.496,.346,.235,.15,.085];
-const DEPTH_FEET = [1.14,.89,.777,.704,.651,.616,.59];
+const DEPTH_FEET = [.97,.86,.78,.72,.67,.63,.60];
 const DEPTH_HEIGHT = [1.18,.832,.574,.436,.334,.258,.19];
 const DEPTH_BLUR = [0,0,1.5,4,8,12,17];
 const DEPTH_OPACITY = [1,1,1,1,.86,.5,0];
@@ -459,7 +459,7 @@ export default function RunwayPage({ heroOnly = false }: { heroOnly?: boolean })
               const ratio=lookAspect[i]||.75;
               const width=base*ratio;
               const x=sampleDepth(DEPTH_X,depth)*stageSize.width-width/2;
-              const y=sampleDepth(DEPTH_FEET,depth)*stageSize.height-height;
+              const y=sampleDepth(DEPTH_FEET,depth)*stageSize.height-base*scale;
               const blur=sampleDepth(DEPTH_BLUR,depth)/Math.max(scale,.0001);
               const opacity=sampleDepth(DEPTH_OPACITY,depth);
               return <button key={managedLooks[lookIndex]?.id||lookIndex} type="button" onClick={()=>{const nextPosition=Math.round(position)+distance;targetRef.current=nextPosition;wheelTargetRef.current=nextPosition;setActive(wrap(nextPosition,runwayCount));kickAnimationRef.current();}} aria-label={"View "+(lookNames[lookIndex]||"look")} data-runway-model={lookIndex} className="absolute left-0 top-0 block overflow-visible bg-transparent p-0" style={{width:width+"px",height:base+"px",transformOrigin:"top left",transform:"translate3d("+x.toFixed(2)+"px,"+y.toFixed(2)+"px,0) scale("+scale.toFixed(5)+")",filter:blur>.2?"blur("+blur.toFixed(2)+"px)":"none",opacity,zIndex:100-Math.round(depth*10),cursor:"pointer",willChange:"transform,filter,opacity"}}>
