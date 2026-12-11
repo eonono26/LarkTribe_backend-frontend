@@ -34,14 +34,23 @@ function place(d: number, layout: Layout, n: number, w: number) {
     return { x: (d - 0.5) * w * 0.5, y: 0, s: 1, o: visible ? 1 : 0, z: 100 - Math.round(Math.abs(d - 0.5) * 10), r: 0, vis: visible };
   }
   if (layout === "ring") {
-    // Keep only the selected garment and its immediate neighbours visible.
-    // This prevents a long catalogue from piling every garment into the same space.
+    // Keep the complete circular sequence cycling, with two garments visible
+    // on either side of the selected piece. Index distance wraps at both ends.
     let dd = ((d % n) + n) % n;
     if (dd > n / 2) dd -= n;
-    if (Math.abs(dd) > 1) return { x: 0, y: 0, s: 1, o: 0, z: 0, r: 0, vis: false };
+    if (Math.abs(dd) > 2) return { x: 0, y: 0, s: 1, o: 0, z: 0, r: 0, vis: false };
     const mobile = w < 640;
-    const x = dd * w * (mobile ? 0.48 : 0.34);
-    return { x, y: Math.abs(dd) * (mobile ? 8 : 14), s: 1, o: dd === 0 ? 1 : 0.82, z: 10 - Math.abs(dd), r: dd * (mobile ? -3 : -5), vis: true };
+    const x = dd * w * (mobile ? 0.31 : 0.205);
+    const depth = Math.abs(dd);
+    return {
+      x,
+      y: depth * (mobile ? 10 : 16),
+      s: 1 - depth * 0.035,
+      o: dd === 0 ? 1 : 0.86 - depth * 0.035,
+      z: 20 - depth,
+      r: dd * (mobile ? -4 : -6),
+      vis: true,
+    };
   }
   const ad = Math.abs(d), sg = Math.sign(d);
   // A shallow editorial arc: centre pieces sit forward and side pieces recede gently.
