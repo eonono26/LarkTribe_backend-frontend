@@ -193,7 +193,6 @@ class PublicHomepageSettingsView(views.APIView):
         settings_obj, _ = StorefrontDisplaySettings.objects.get_or_create(pk=1)
         return Response({
             "homepage_hero_enabled": settings_obj.homepage_hero_enabled,
-            "homepage_3d_enabled": settings_obj.homepage_3d_enabled,
         })
 
 
@@ -210,7 +209,7 @@ class AdminHomepageSettingsView(views.APIView):
 
     def patch(self, request):
         settings_obj, _ = StorefrontDisplaySettings.objects.get_or_create(pk=1)
-        allowed = ("homepage_hero_enabled", "homepage_3d_enabled")
+        allowed = ("homepage_hero_enabled",)
         changed = []
         for field in allowed:
             if field in request.data:
