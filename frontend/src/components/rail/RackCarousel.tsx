@@ -34,21 +34,24 @@ function place(d: number, layout: Layout, n: number, w: number) {
     return { x: (d - 0.5) * w * 0.5, y: 0, s: 1, o: visible ? 1 : 0, z: 100 - Math.round(Math.abs(d - 0.5) * 10), r: 0, vis: visible };
   }
   if (layout === "ring") {
-    // Keep the complete circular sequence cycling, with two garments visible
-    // on either side of the selected piece. Index distance wraps at both ends.
+    // Every garment occupies a point on the same elliptical ring. Advancing
+    // the active index moves the whole collection around the orbit.
+    if (n < 2) return { x: 0, y: 0, s: 1, o: 1, z: 20, r: 0, vis: true };
     let dd = ((d % n) + n) % n;
     if (dd > n / 2) dd -= n;
-    if (Math.abs(dd) > 2) return { x: 0, y: 0, s: 1, o: 0, z: 0, r: 0, vis: false };
     const mobile = w < 640;
-    const x = dd * w * (mobile ? 0.31 : 0.205);
-    const depth = Math.abs(dd);
+    const angle = (dd / n) * Math.PI * 2;
+    const depth = Math.cos(angle);
+    const x = Math.sin(angle) * w * (mobile ? 0.34 : 0.36);
+    const y = -depth * (mobile ? 34 : 48);
+    const scale = 0.78 + ((depth + 1) / 2) * 0.22;
     return {
       x,
-      y: depth * (mobile ? 10 : 16),
-      s: 1 - depth * 0.035,
-      o: dd === 0 ? 1 : 0.86 - depth * 0.035,
-      z: 20 - depth,
-      r: dd * (mobile ? -4 : -6),
+      y,
+      s: scale,
+      o: 0.72 + ((depth + 1) / 2) * 0.28,
+      z: 10 + Math.round((depth + 1) * 10),
+      r: Math.sin(angle) * (mobile ? -18 : -24),
       vis: true,
     };
   }
