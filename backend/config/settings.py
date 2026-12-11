@@ -57,6 +57,7 @@ INSTALLED_APPS = [
     "delivery",
     "adminpanel",
     "integrations",
+    "tryon",
     "fashion_studio",
 ]
 
