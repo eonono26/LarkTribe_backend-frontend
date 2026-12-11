@@ -215,11 +215,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
                 </div>
                 <WishlistButton productId={product.id} size={20} />
               </div>
-                  className="w-full h-12 border border-black text-[11px] uppercase tracking-[.16em] font-medium hover:bg-stone-50 transition"
-                >
-                  Try it on
-                </button>
-              )}
+
               <AddToCartButton
                 productId={product.id}
                 inStock={inStock}
