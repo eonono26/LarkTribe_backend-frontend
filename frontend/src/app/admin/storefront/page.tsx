@@ -6,13 +6,13 @@ import { adminApi, errorMessage } from '@/lib/admin-api';
 import { Page } from '@/admin-ui/components/page-header';
 import { useToast } from '@/admin-ui/components/feedback';
 
-type Settings = { homepage_hero_enabled: boolean; homepage_3d_enabled: boolean; updated_at?: string };
+type Settings = { homepage_hero_enabled: boolean; updated_at?: string };
 
 export default function StorefrontPage() {
   const toast = useToast();
-  const [settings, setSettings] = useState<Settings>({ homepage_hero_enabled: true, homepage_3d_enabled: false });
+  const [settings, setSettings] = useState<Settings>({ homepage_hero_enabled: true });
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState<'hero' | '3d' | null>(null);
+  const [saving, setSaving] = useState<'hero' | null>(null);
   const [error, setError] = useState('');
 
   const load = useCallback(async () => {
@@ -24,18 +24,14 @@ export default function StorefrontPage() {
 
   useEffect(() => { void load(); }, [load]);
 
-  async function toggle(key: 'homepage_hero_enabled' | 'homepage_3d_enabled', value: boolean) {
-    const kind = key === 'homepage_hero_enabled' ? 'hero' : '3d';
-    const previous = settings;
-    setSettings((current) => ({ ...current, [key]: value }));
-    setSaving(kind); setError('');
+  async function toggle(key: "homepage_hero_enabled", value: boolean) {
+    setSaving("hero");
     try {
-      const updated = await adminApi.storefront.updateSettings({ [key]: value });
-      setSettings(updated);
-      toast.success(kind === 'hero' ? (value ? 'Homepage hero banners enabled.' : 'Homepage hero banners hidden.') : (value ? '3D experiences enabled.' : '3D experiences disabled.'));
-    } catch (e) {
-      setSettings(previous);
-      setError(errorMessage(e, 'Could not save homepage settings.'));
+      const next = await api.updateHomepageSettings({ [key]: value });
+      setSettings(next);
+      toast.success(value ? "Homepage hero banners enabled." : "Homepage hero banners hidden.");
+    } catch {
+      toast.error("Could not update homepage settings.");
     } finally { setSaving(null); }
   }
 
