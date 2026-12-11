@@ -120,7 +120,7 @@ export default function Header() {
 
   return (
     <>
-      <header style={{ top: "var(--bar-offset, 0px)" }} className="lt-site-header fixed left-0 right-0 w-full z-50 bg-surface-container-lowest/95 border-b border-surface-container-high" onMouseLeave={() => setActiveCategory(null)}>
+      <header className="lt-site-header sticky top-0 left-0 right-0 w-full z-50 bg-surface-container-lowest/95 border-b border-surface-container-high" onMouseLeave={() => setActiveCategory(null)}>
         <div className="lt-site-header-inner relative h-20 w-full page-x flex items-center justify-between">
           <div className="flex items-center space-x-gutter flex-1">
             <nav className="hidden lg:flex items-center gap-space-lg" aria-label="Categories">
@@ -224,8 +224,6 @@ export default function Header() {
           </div>
         )}
       </header>
-      <div aria-hidden className="h-20" />
-
       {menuOpen && (
         <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true">
           <button aria-label="Close menu" className="absolute inset-0 bg-primary/40" onClick={() => setMenuOpen(false)} />
