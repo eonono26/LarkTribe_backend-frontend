@@ -38,7 +38,7 @@ function place(d: number, layout: Layout, n: number, w: number) {
     if (dd > n / 2) dd -= n;
     const a = (dd / n) * Math.PI * 2;
     const depth = (Math.cos(a) + 1) / 2;
-    return { x: Math.sin(a) * w * 0.34, y: (1 - depth) * -18, s: 0.68 + 0.42 * depth, o: 0.62 + 0.38 * depth, z: Math.round(depth * 100), r: -Math.sin(a) * 12, vis: true };
+    return { x: Math.sin(a) * w * 0.34, y: (1 - depth) * 12, s: 0.68 + 0.32 * depth, o: 0.62 + 0.38 * depth, z: Math.round(depth * 100), r: -Math.sin(a) * 10, vis: true };
   }
   const ad = Math.abs(d), sg = Math.sign(d);
   // A shallow editorial arc: centre pieces sit forward and side pieces recede gently.
