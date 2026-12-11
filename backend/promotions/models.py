@@ -113,7 +113,6 @@ class NewsletterSubscriber(models.Model):
 class StorefrontDisplaySettings(models.Model):
     """Singleton switches for optional homepage experiences."""
     homepage_hero_enabled = models.BooleanField(default=True)
-    homepage_3d_enabled = models.BooleanField(default=False)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:
