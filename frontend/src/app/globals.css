@@ -1886,3 +1886,39 @@ main.lt-home .lt-draggable-product-item {
     width: 46%;
   }
 }
+
+/* Kids' Ring: remove the overhead rail line while preserving the circular rotation. */
+.rack-ring .rack-bar,
+.rack-ring .rack-stage::before,
+.rack-ring .rack-stage::after {
+  display:none !important;
+  content:none !important;
+}
+.rack-ring .rack-stage {
+  height:clamp(560px, 62vw, 700px);
+  background:transparent !important;
+  border:0 !important;
+  box-shadow:none !important;
+}
+.rack-ring .rack-item {
+  top:8px;
+  width:clamp(260px, 38vw, 480px);
+  margin-left:calc(clamp(260px, 38vw, 480px) / -2);
+}
+.rack-ring .rack-card {
+  height:clamp(540px, 58vw, 640px) !important;
+}
+.rack-ring .rack-ring-product-image {
+  width:100%;
+  height:clamp(430px, 48vw, 520px);
+}
+@media (max-width:640px) {
+  .rack-ring .rack-stage { height:530px; }
+  .rack-ring .rack-item {
+    width:clamp(250px, 78vw, 340px);
+    margin-left:calc(clamp(250px, 78vw, 340px) / -2);
+  }
+  .rack-ring .rack-card { height:500px !important; }
+  .rack-ring .rack-ring-product-image { height:420px; }
+}
+
