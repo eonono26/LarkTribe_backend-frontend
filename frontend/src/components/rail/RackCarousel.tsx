@@ -34,11 +34,17 @@ function place(d: number, layout: Layout, n: number, w: number) {
     return { x: (d - 0.5) * w * 0.5, y: 0, s: 1, o: visible ? 1 : 0, z: 100 - Math.round(Math.abs(d - 0.5) * 10), r: 0, vis: visible };
   }
   if (layout === "ring") {
-    let dd = ((d % n) + n) % n;
-    if (dd > n / 2) dd -= n;
-    const a = (dd / n) * Math.PI * 2;
-    const depth = (Math.cos(a) + 1) / 2;
-    return { x: Math.sin(a) * w * 0.34, y: (1 - depth) * -18, s: 0.5 + 0.5 * depth, o: 0.3 + 0.7 * depth, z: Math.round(depth * 100), r: -Math.sin(a) * 12, vis: true };
+    const distance = Math.abs(d);
+    const visible = distance <= 1.35;
+    return {
+      x: d * w * 0.31,
+      y: 0,
+      s: distance < 0.5 ? 1 : 0.9,
+      o: visible ? 1 : 0,
+      z: 100 - Math.round(distance * 10),
+      r: 0,
+      vis: visible,
+    };
   }
   const ad = Math.abs(d), sg = Math.sign(d);
   // A shallow editorial arc: centre pieces sit forward and side pieces recede gently.
@@ -270,12 +276,18 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
                   type="button"
                   tabIndex={-1}
                   className={`rack-card ${i === active ? "is-active rack-sway" : ""}`}
-                  style={layout === "ring" ? { height: "clamp(220px, 30vw, 360px)", paddingTop: "26px" } : { height: "clamp(300px, 38vw, 480px)", paddingTop: "26px" }}
+                  style={layout === "ring" ? { height: "clamp(410px, 46vw, 560px)", paddingTop: "0" } : { height: "clamp(300px, 38vw, 480px)", paddingTop: "26px" }}
                   onClick={() => onItem(i)}
                   aria-label={`${sentenceCase(p.name)}${i === active ? " — view product" : ""}`}
                 >
-                  <span className="rack-hanger" aria-hidden="true"><svg viewBox="0 0 60 38" width="60" height="38"><path d="M30 5 C30 1 37 1 37 6 C37 10 30 12 30 16 L4 34 Q30 28 56 34 L30 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
-                  {image && <img src={image} alt={sentenceCase(p.name)} draggable={false} loading={Math.abs(i-active)<=2?"eager":"lazy"} className="absolute inset-0 h-full w-full object-contain px-3 pb-5 pt-10" />}
+                  {layout === "rail" && <span className="rack-hanger" aria-hidden="true"><svg viewBox="0 0 60 38" width="60" height="38"><path d="M30 5 C30 1 37 1 37 6 C37 10 30 12 30 16 L4 34 Q30 28 56 34 L30 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></span>}
+                  {image && <img src={image} alt={sentenceCase(p.name)} draggable={false} loading={Math.abs(i-active)<=2?"eager":"lazy"} className={layout === "ring" ? "rack-ring-product-image" : "absolute inset-0 h-full w-full object-contain px-3 pb-5 pt-10"} />}
+                  {layout === "ring" && (
+                    <span className="rack-ring-product-meta">
+                      <span className="rack-ring-product-name">{sentenceCase(p.name)}</span>
+                      <span className="rack-ring-product-price">{formatPrice(Number(p.price))}</span>
+                    </span>
+                  )}
                   {layout === "rail" && (
                     <span className="rack-hover-meta" aria-hidden="true">
                       <span className="rack-hover-name">{sentenceCase(p.name)}</span>
@@ -287,22 +299,8 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
             );
           })}
         </ul>
-        {layout === "ring" && n > 0 && <div className="rack-floor" aria-hidden />}
       </div>
 
-      {layout === "ring" && current && (
-        <div className="rack-meta">
-          <div className="rack-caption" aria-live="polite">
-            <span className="rack-count">{String(active + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</span>
-            <span className="rack-name">{sentenceCase(current.name)}</span>
-            <span className="rack-price">{formatPrice(Number(current.price))}</span>
-            <div className="rack-ring-actions">
-              <span className="rack-ring-rotation-note">Choose a piece to see its photos, colours and sizes</span>
-              <button type="button" className="rack-take" onClick={() => setOpen(current)}>View piece</button>
-            </div>
-          </div>
-        </div>
-      )}
       {layout === "rail" && !touched && n > 1 && <p className="rack-hint">←　Drag to explore　→</p>}
       {layout === "ring" && !touched && n > 1 && <p className="rack-hint">Swipe around the collection · select a piece to shop</p>}
       {n === 0 && <p className="rack-hint">Nothing on this rail yet.</p>}
