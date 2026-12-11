@@ -90,7 +90,6 @@ def home_data(request):
             'hero_campaigns': CampaignSerializer(campaigns, many=True, context={'request': request}).data,
             'departments': DepartmentSerializer(departments, many=True, context={'request': request}).data,
             'new_arrivals': ProductListSerializer(products, many=True, context={'request': request}).data,
-            'showroom_products': ProductListSerializer(showroom, many=True, context={'request': request}).data,
         })
 
     return Response({
