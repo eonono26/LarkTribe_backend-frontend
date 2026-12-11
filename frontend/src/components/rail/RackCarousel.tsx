@@ -34,17 +34,11 @@ function place(d: number, layout: Layout, n: number, w: number) {
     return { x: (d - 0.5) * w * 0.5, y: 0, s: 1, o: visible ? 1 : 0, z: 100 - Math.round(Math.abs(d - 0.5) * 10), r: 0, vis: visible };
   }
   if (layout === "ring") {
-    const distance = Math.abs(d);
-    const visible = distance <= 1.35;
-    return {
-      x: d * w * 0.31,
-      y: 0,
-      s: distance < 0.5 ? 1 : 0.9,
-      o: visible ? 1 : 0,
-      z: 100 - Math.round(distance * 10),
-      r: 0,
-      vis: visible,
-    };
+    let dd = ((d % n) + n) % n;
+    if (dd > n / 2) dd -= n;
+    const a = (dd / n) * Math.PI * 2;
+    const depth = (Math.cos(a) + 1) / 2;
+    return { x: Math.sin(a) * w * 0.34, y: (1 - depth) * -18, s: 0.5 + 0.5 * depth, o: 0.3 + 0.7 * depth, z: Math.round(depth * 100), r: -Math.sin(a) * 12, vis: true };
   }
   const ad = Math.abs(d), sg = Math.sign(d);
   // A shallow editorial arc: centre pieces sit forward and side pieces recede gently.
