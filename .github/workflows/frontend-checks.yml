@@ -49,8 +49,6 @@ jobs:
           src/admin-ui/layouts/nav-config.tsx
           src/lib/auth.ts
           src/lib/features-api.ts
-          src/components/Product3DPreview.tsx
-          src/components/ModelViewer.tsx
           src/app/product/[slug]/page.tsx
           src/app/fashion-studio/page.tsx
       - name: Build frontend
