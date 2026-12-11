@@ -1,4 +1,4 @@
-import type { BodyProfile, Cart, Category, Department, Paginated, ProductDetail, Product3DAsset, ProductListItem, Wishlist, Notification, SupportTicket, ChatReply, CustomerSegment, AdminReports, AIDashboard, Campaign, Coupon, AdminVendor, Brand, ShowcaseVideoItem, Address, PaymentMethod, WalletCoupon, CouponClaim, AgeGroup, DeliveryTracking, DeliveryAdmin, DriverMe, DriverAdmin, User, AuthResponse, RegisterData, PhoneOTPRequest, PhoneOTPVerify, SocialAuthData } from "./types";
+import type { BodyProfile, Cart, Category, Department, Paginated, ProductDetail, ProductListItem, Wishlist, Notification, SupportTicket, ChatReply, CustomerSegment, AdminReports, AIDashboard, Campaign, Coupon, AdminVendor, Brand, ShowcaseVideoItem, Address, PaymentMethod, WalletCoupon, CouponClaim, AgeGroup, DeliveryTracking, DeliveryAdmin, DriverMe, DriverAdmin, User, AuthResponse, RegisterData, PhoneOTPRequest, PhoneOTPVerify, SocialAuthData } from "./types";
 import { getToken } from "./auth";
 import axios from "axios";
 
@@ -220,7 +220,6 @@ export const api = {
     return request<Paginated<ProductListItem>>(`/catalog/products/baby/${qs ? `?${qs}` : ""}`);
   },
   product: (slug: string) => request<ProductDetail>(`/catalog/products/${slug}/`),
-  product3DStatus: (slug: string) => request<{ ar_generation_status: string; assets: Product3DAsset[] }>(`/catalog/products/${slug}/3d-status/`),
 
   // Brands
   brands: (params: Record<string, string> = {}) => {
