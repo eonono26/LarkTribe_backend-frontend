@@ -145,7 +145,7 @@ export function BannerGroup({
    */
   if (matches.length === 1) {
     return (
-      <div className="w-full px-0 pt-2">
+      <div className="w-full px-0 pt-3">
         <HeroBanner
           campaign={matches[0]}
           isActive={true}
@@ -201,7 +201,7 @@ export function BannerGroup({
   }, [goToNext, slideInterval, isPaused]);
 
   return (
-    <div className="w-full px-0 pt-2">
+    <div className="w-full px-0 pt-3">
       <div
         className="relative group w-full"
         onMouseEnter={() => setIsPaused(true)}
