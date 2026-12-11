@@ -312,8 +312,6 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
       {showSizeGuide && product.size_guide && (
         <SizeGuideModal guide={product.size_guide} onClose={() => setShowSizeGuide(false)} />
       )}
-        />
-      )}
     </main>
   );
 }
