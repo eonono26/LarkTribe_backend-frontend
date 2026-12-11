@@ -1935,3 +1935,140 @@ main.lt-home .lt-draggable-product-item {
   }
 }
 
+
+/* Kids' Ring — keep the complete garment and product card inside the stage at every width.
+   The image gets its own flexible area; product details never sit on top of or below
+   a clipped image. */
+.rack-ring {
+  width:100%;
+  min-width:0;
+}
+.rack-ring .rack-stage {
+  position:relative;
+  height:clamp(590px, 66vw, 740px) !important;
+  min-height:0;
+  overflow:visible !important;
+  isolation:isolate;
+  touch-action:pan-y;
+}
+.rack-ring .rack-list {
+  position:absolute;
+  inset:0;
+  height:100%;
+  overflow:visible;
+}
+.rack-ring .rack-item {
+  top:0 !important;
+  width:clamp(280px, 42vw, 540px) !important;
+  height:100%;
+  margin-left:calc(clamp(280px, 42vw, 540px) / -2) !important;
+  padding:0;
+}
+.rack-ring .rack-card {
+  display:flex;
+  width:100%;
+  height:100% !important;
+  min-height:0;
+  flex-direction:column;
+  align-items:stretch;
+  justify-content:flex-start;
+  gap:0;
+  overflow:visible !important;
+  padding:0 !important;
+  background:transparent;
+  border:0;
+  box-shadow:none;
+}
+.rack-ring .rack-ring-product-image {
+  position:relative !important;
+  inset:auto !important;
+  display:block;
+  flex:1 1 auto;
+  width:100% !important;
+  height:calc(100% - 76px) !important;
+  min-height:0;
+  max-height:none;
+  object-fit:contain !important;
+  object-position:center center;
+  padding:0 !important;
+  margin:0;
+  transform:none !important;
+}
+.rack-ring .rack-ring-product-meta {
+  display:flex;
+  position:relative;
+  flex:0 0 76px;
+  width:100%;
+  min-width:0;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  margin:0 !important;
+  padding:8px 12px 10px;
+  overflow:hidden;
+  background:rgba(255,255,255,.96);
+  color:#171717;
+  text-align:center;
+}
+.rack-ring .rack-ring-product-name {
+  display:-webkit-box;
+  width:100%;
+  overflow:hidden;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  font-size:clamp(10px, .9vw, 12px);
+  line-height:1.25;
+  font-weight:400;
+  letter-spacing:.035em;
+  text-transform:uppercase;
+}
+.rack-ring .rack-ring-product-price {
+  display:block;
+  font-size:clamp(11px, .95vw, 13px);
+  line-height:1.2;
+  font-weight:600;
+  white-space:nowrap;
+}
+.rack-ring .rack-hint {
+  margin:10px auto 0;
+  padding-inline:12px;
+  text-align:center;
+}
+@media (max-width:767px) {
+  .rack-ring .rack-stage {
+    height:clamp(500px, 145vw, 620px) !important;
+  }
+  .rack-ring .rack-item {
+    width:clamp(270px, 86vw, 390px) !important;
+    margin-left:calc(clamp(270px, 86vw, 390px) / -2) !important;
+  }
+  .rack-ring .rack-card {
+    height:100% !important;
+  }
+  .rack-ring .rack-ring-product-image {
+    height:calc(100% - 72px) !important;
+    object-fit:contain !important;
+    transform:none !important;
+  }
+  .rack-ring .rack-ring-product-meta {
+    flex-basis:72px;
+    padding:7px 10px 9px;
+    gap:4px;
+  }
+  .rack-ring .rack-ring-product-name {
+    font-size:10px;
+  }
+  .rack-ring .rack-ring-product-price {
+    font-size:12px;
+  }
+}
+@media (max-width:380px) {
+  .rack-ring .rack-stage {
+    height:500px !important;
+  }
+  .rack-ring .rack-item {
+    width:86vw !important;
+    margin-left:-43vw !important;
+  }
+}
