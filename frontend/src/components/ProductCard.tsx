@@ -10,7 +10,6 @@ import { useLocalization } from "@/lib/localization-context";
 import { api, apiErrorMessage } from "@/lib/api";
 import QuickViewModal from "@/components/QuickViewModal";
 import ColorSwatch from "@/components/ColorSwatch";
-import Product3DPreview from "@/components/Product3DPreview";
 import { API_BASE_URL } from "@/lib/config";
 import type { ProductListItem } from "@/lib/types";
 
@@ -262,12 +261,7 @@ export default function ProductCard({ product, className = "" }: ProductCardProp
             </div>
           )}
 
-          <Product3DPreview
-            glbUrl={product.model_glb_url || product.model_3d_url}
-            usdzUrl={product.model_usdz_url || product.model_3d_ios_url}
-            poster={finalImage}
-            alt={name}
-          />
+
 
           {/* Dots — only when hovering has more than one photo to cycle through */}
           {isHovering && galleryImages.length > 1 && (
@@ -295,7 +289,7 @@ export default function ProductCard({ product, className = "" }: ProductCardProp
 
           <button
             onClick={handleWishlist}
-            className={`absolute top-2.5 ${product.model_glb_url || product.model_3d_url ? "right-12" : "right-2.5"} text-espresso transition-opacity ${
+            className={`absolute top-2.5 right-2.5 text-espresso transition-opacity ${
               isHovering || isMobile ? "opacity-100" : "opacity-0"
             }`}
             aria-label="Add to wishlist"
