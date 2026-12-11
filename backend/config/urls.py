@@ -19,7 +19,6 @@ urlpatterns = [
     path("api/delivery/", include("delivery.urls")),
     path("api/admin-panel/", include("adminpanel.urls")),
     path("api/integrations/", include("integrations.urls")),
-    path("api/tryon/", include("tryon.urls")),
     path("api/fashion-studio/", include("fashion_studio.urls")),
     re_path(r"^media/(?P<path>.*)$", serve, {"document_root": settings.MEDIA_ROOT}),
 ]
