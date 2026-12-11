@@ -2072,3 +2072,124 @@ main.lt-home .lt-draggable-product-item {
     margin-left:-43vw !important;
   }
 }
+
+
+/* Kids' Ring product labels sit over the garment image. Every item uses the same
+   image frame; labels reveal on hover/selection and stay visible on touch screens. */
+.rack-ring .rack-stage {
+  height:clamp(560px, 62vw, 700px) !important;
+}
+.rack-ring .rack-item {
+  width:clamp(280px, 42vw, 520px) !important;
+  margin-left:calc(clamp(280px, 42vw, 520px) / -2) !important;
+}
+.rack-ring .rack-card {
+  position:relative;
+  display:block !important;
+  width:100%;
+  height:100% !important;
+  padding:0 !important;
+  overflow:hidden !important;
+  background:transparent;
+}
+.rack-ring .rack-ring-product-image {
+  position:absolute !important;
+  inset:0 !important;
+  display:block;
+  width:100% !important;
+  height:100% !important;
+  object-fit:contain !important;
+  object-position:center center;
+  padding:0 !important;
+  margin:0;
+  transform:none !important;
+}
+.rack-ring .rack-ring-product-meta {
+  position:absolute !important;
+  inset:auto 0 0 0;
+  z-index:3;
+  display:flex;
+  width:100%;
+  min-width:0;
+  min-height:76px;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:5px;
+  margin:0 !important;
+  padding:12px 14px;
+  overflow:hidden;
+  background:linear-gradient(to top, rgba(0,0,0,.72), rgba(0,0,0,.42) 72%, transparent);
+  color:#fff;
+  text-align:center;
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .2s ease;
+}
+.rack-ring .rack-card:hover .rack-ring-product-meta,
+.rack-ring .rack-card:focus-visible .rack-ring-product-meta,
+.rack-ring .rack-card.is-active .rack-ring-product-meta {
+  opacity:1;
+}
+.rack-ring .rack-ring-product-name {
+  display:-webkit-box;
+  width:100%;
+  overflow:hidden;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  font-size:clamp(11px, .95vw, 13px);
+  line-height:1.25;
+  font-weight:500;
+  letter-spacing:.045em;
+  text-transform:uppercase;
+}
+.rack-ring .rack-ring-product-price {
+  font-size:clamp(12px, 1vw, 14px);
+  line-height:1.2;
+  font-weight:600;
+  white-space:nowrap;
+}
+@media (max-width:767px) {
+  .rack-ring .rack-stage {
+    height:clamp(470px, 130vw, 590px) !important;
+  }
+  .rack-ring .rack-item {
+    width:86vw !important;
+    margin-left:-43vw !important;
+  }
+  .rack-ring .rack-card {
+    height:100% !important;
+  }
+  .rack-ring .rack-ring-product-meta {
+    min-height:68px;
+    padding:10px 12px;
+    gap:4px;
+    opacity:1;
+  }
+  .rack-ring .rack-ring-product-name { font-size:11px; }
+  .rack-ring .rack-ring-product-price { font-size:12px; }
+}
+
+/* New In: native touch swipe plus mouse drag, with a stable two-up mobile shelf. */
+main.lt-home .lt-draggable-product-row {
+  touch-action:pan-x pan-y;
+  cursor:grab;
+  user-select:none;
+  -webkit-user-select:none;
+  scroll-snap-type:x proximity;
+  scroll-padding-inline:1px;
+}
+main.lt-home .lt-draggable-product-row:active { cursor:grabbing; }
+main.lt-home .lt-draggable-product-item {
+  scroll-snap-align:start;
+}
+@media (max-width:767px) {
+  main.lt-home .lt-draggable-product-row {
+    gap:12px;
+    padding-bottom:8px;
+  }
+  main.lt-home .lt-draggable-product-item {
+    flex:0 0 calc((100% - 12px) / 2) !important;
+    width:calc((100% - 12px) / 2) !important;
+  }
+}
