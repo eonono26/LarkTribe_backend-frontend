@@ -45,7 +45,6 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
   const [loading, setLoading] = useState(true);
   const [missing, setMissing] = useState(false);
   const [showSizeGuide, setShowSizeGuide] = useState(false);
-  const [showSizeGuide, setShowSizeGuide] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
