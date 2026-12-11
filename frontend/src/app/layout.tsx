@@ -5,7 +5,7 @@ import RootShell from "@/components/RootShell";
 
 const siteUrl = "https://larktribe.com";
 const siteTitle = "LarkTribe | Premium Fashion for Baby, Kids, Women & Men";
-const siteDescription = "Discover premium fashion for babies, kids, women and men at LarkTribe. Explore new arrivals, curated collections and immersive 3D shopping in Kenya.";
+const siteDescription = "Discover premium fashion for babies, kids, women and men at LarkTribe. Explore new arrivals and curated collections in Kenya.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -59,8 +59,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             },
           }) }}
         />
-        <link rel="preconnect" href="https://ajax.googleapis.com" crossOrigin="anonymous" />
-        <link rel="modulepreload" href="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js" crossOrigin="anonymous" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link
@@ -69,7 +67,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         />
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,300,0..1,0&icon_names=arrow_forward,close,favorite,menu,person,photo_camera,rotate_left,rotate_right,search,shopping_bag,view_in_ar,zoom_in&display=block"
+          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,300,0..1,0&icon_names=arrow_forward,close,favorite,menu,person,search,shopping_bag&display=block"
         />
       </head>
       <body className="antialiased bg-white text-black ">
