@@ -128,8 +128,6 @@ class PublicConfigView(views.APIView):
                 "cod": bool(PaymentSettings.current().cod_enabled),
             },
             "features": {
-                "tryon": bool(settings.FASHN_API_KEY),
-                "viewer_360": True,
                 "geolocation": True,
             },
         })
