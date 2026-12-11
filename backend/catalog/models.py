@@ -837,26 +837,6 @@ class Product(models.Model):
         auto_now=True,
     )
 
-    # --------------------------------------------------------
-    # 3D / AR ASSETS
-    # Populated by the 3D generation workflow (GLB for web/Android,
-    # USDZ for iOS AR Quick Look). Left blank until a model exists —
-    # the storefront never shows a 3D viewer for blank values.
-    # --------------------------------------------------------
-    model_glb_url = models.URLField(
-        max_length=1000,
-        blank=True,
-        default="",
-        help_text="Public URL of the generated GLB model.",
-    )
-
-    model_usdz_url = models.URLField(
-        max_length=1000,
-        blank=True,
-        default="",
-        help_text="Public URL of the generated USDZ model (iOS AR).",
-    )
-
     class Meta:
         ordering = ["-created_at"]
 
@@ -1139,53 +1119,3 @@ class Wishlist(models.Model):
         return f"{self.user} - {self.product.name}"
 
 
-
-# ============================================================
-# PRODUCT 3D / AR GENERATION ASSETS
-# One published model per product colour. The legacy Product GLB/USDZ
-# fields remain as a default-colour fallback for older storefront clients.
-# ============================================================
-
-class Product3DAsset(models.Model):
-    class Status(models.TextChoices):
-        QUEUED = "queued", "Queued"
-        PROCESSING = "processing", "Processing"
-        SUCCEEDED = "succeeded", "Succeeded"
-        FAILED = "failed", "Failed"
-
-    product = models.ForeignKey(
-        Product, on_delete=models.CASCADE, related_name="ar_assets"
-    )
-    color = models.CharField(max_length=40, blank=True, default="")
-    provider = models.CharField(max_length=30, default="meshy")
-    provider_task_id = models.CharField(max_length=120, blank=True, default="")
-    status = models.CharField(
-        max_length=20, choices=Status.choices, default=Status.QUEUED, db_index=True
-    )
-    progress = models.PositiveSmallIntegerField(default=0)
-    model_glb_url = models.URLField(max_length=1000, blank=True, default="")
-    model_usdz_url = models.URLField(max_length=1000, blank=True, default="")
-    poster_url = models.URLField(max_length=1000, blank=True, default="")
-    error_message = models.TextField(blank=True, default="")
-    created_by = models.ForeignKey(
-        "accounts.User", null=True, blank=True, on_delete=models.SET_NULL,
-        related_name="requested_product_3d_assets"
-    )
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-
-    class Meta:
-        ordering = ["color", "-updated_at"]
-        constraints = [
-            models.UniqueConstraint(
-                fields=["product", "color"], name="unique_product_3d_asset_color"
-            ),
-            models.UniqueConstraint(
-                fields=["provider_task_id"],
-                condition=~models.Q(provider_task_id=""),
-                name="unique_product_3d_provider_task",
-            ),
-        ]
-
-    def __str__(self):
-        return f"{self.product.name} — {self.color or 'default'} ({self.status})"
