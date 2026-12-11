@@ -270,10 +270,11 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
                   type="button"
                   tabIndex={-1}
                   className={`rack-card ${i === active ? "is-active rack-sway" : ""}`}
-                  style={layout === "ring" ? { height: "clamp(220px, 30vw, 360px)", paddingTop: 0 } : { height: "clamp(300px, 38vw, 480px)", paddingTop: 0 }}
+                  style={layout === "ring" ? { height: "clamp(220px, 30vw, 360px)", paddingTop: "26px" } : { height: "clamp(300px, 38vw, 480px)", paddingTop: "26px" }}
                   onClick={() => onItem(i)}
                   aria-label={`${sentenceCase(p.name)}${i === active ? " — view product" : ""}`}
                 >
+                  <span className="rack-hanger" aria-hidden="true"><svg viewBox="0 0 60 38" width="60" height="38"><path d="M30 5 C30 1 37 1 37 6 C37 10 30 12 30 16 L4 34 Q30 28 56 34 L30 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></span>
                   {image && <img src={image} alt={sentenceCase(p.name)} draggable={false} loading={Math.abs(i-active)<=2?"eager":"lazy"} className="absolute inset-0 h-full w-full object-contain px-3 pb-5 pt-10" />}
                   {layout === "rail" && (
                     <span className="rack-hover-meta" aria-hidden="true">
