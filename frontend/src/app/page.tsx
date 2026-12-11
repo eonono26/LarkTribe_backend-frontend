@@ -28,7 +28,7 @@ const deptImage = (d?: Department) => {
 const PAD = "w-full page-x";
 
 export default async function HomePage() {
-  let homepageSettings = { homepage_hero_enabled: true, homepage_3d_enabled: false };
+  let homepageSettings = { homepage_hero_enabled: true };
   let editorialCampaign: Campaign | null = null;
   let departments: Department[] = [];
   let arrivals: ProductListItem[] = [];
@@ -44,10 +44,10 @@ export default async function HomePage() {
     const [homeData, campaignData, ringData, videoData, brandData, runwayData] = await Promise.all([
       api.homeLite(),
       api.campaigns().catch(() => ({ results: [] as Campaign[], count: 0 })),
-      homepageSettings.homepage_3d_enabled ? api.products({ page_size: "8", department: "kids", has_3d: "1", ordering: "-updated_at" }).catch((error) => {
-        console.error("Failed to load homepage Kids' Ring products:", error);
+      api.products({ page_size: "12", department: "kids", ordering: "-updated_at" }).catch((error) => {
+        console.error("Failed to load homepage Kids Ring products:", error);
         return { results: [] as ProductListItem[], count: 0 };
-      }) : Promise.resolve({ results: [] as ProductListItem[], count: 0 }),
+      }),
       api.showcaseVideos().catch((error) => {
         console.error("Failed to load homepage stories and showcase videos:", error);
         return { results: [] as ShowcaseVideoItem[], count: 0 };
@@ -135,7 +135,6 @@ export default async function HomePage() {
               <p className="mb-7 max-w-md text-sm leading-7 text-stone-600">Explore the latest collections and discover every piece.</p>
               <div className="flex flex-wrap gap-5">
                 <Link href="/runway#try-the-look" className="inline-flex min-h-11 items-center border-b border-black pb-1 text-[10px] font-medium uppercase tracking-[.18em] text-black hover:opacity-60">Explore the looks</Link>
-                <Link href="/fashion-studio" className="inline-flex min-h-11 items-center border-b border-black pb-1 text-[10px] font-medium uppercase tracking-[.18em] text-black hover:opacity-60">Open Fashion Studio</Link>
               </div>
             </div>
           </div>
@@ -168,17 +167,17 @@ export default async function HomePage() {
         )}
 
         {/* 06 — KIDS' RING */}
-        {homepageSettings.homepage_3d_enabled && ringProducts.length > 0 && (
+        {ringProducts.length > 0 && (
           <section id="kids-ring" className="w-full overflow-hidden bg-[#f7f6f3]" aria-labelledby="kids-ring-title">
             <div className={`${PAD} mx-auto max-w-[1480px] py-10 sm:py-14`}>
               <div className="mb-5 flex items-end justify-between gap-4">
                 <div>
-                  <p className="mb-2 text-[9px] uppercase tracking-[.2em] text-stone-500">Discover every angle</p>
+                  <p className="mb-2 text-[9px] uppercase tracking-[.2em] text-stone-500">Browse the collection</p>
                   <h2 id="kids-ring-title" className="lt-home-section-title font-headline-lg text-headline-lg-mobile text-primary md:text-headline-lg">Kids&apos; Ring</h2>
                 </div>
                 <Link href="/shop?stage=kids" className="t-label-sm uppercase tracking-widest text-primary hover:underline">Shop Kids</Link>
               </div>
-              <RackCarousel products={ringProducts} layout="ring" label="Kids' 3D product ring" tabs={false} />
+              <RackCarousel products={ringProducts} layout="ring" label="Kids clothing ring" tabs={false} />
             </div>
           </section>
         )}
