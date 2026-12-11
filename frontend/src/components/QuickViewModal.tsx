@@ -10,7 +10,6 @@ import { api, apiErrorMessage, mediaUrl } from "@/lib/api";
 import { useCart } from "@/lib/cart-context";
 import { useLocalization } from "@/lib/localization-context";
 import ColorSwatch from "@/components/ColorSwatch";
-import Product3DPreview from "@/components/Product3DPreview";
 import { colorsOf, colorStock, findVariant, galleryForColor, initialColor, pickSize, sizesForColor, tintFor } from "@/lib/variants";
 import type { ProductDetail, ProductListItem } from "@/lib/types";
 
@@ -167,12 +166,7 @@ export default function QuickViewModal({ slug, onClose, initialColor: initialCol
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={mediaUrl(fallbackProduct.image_url || fallbackProduct.image || "")} alt={fallbackProduct.name} className="h-full w-full object-contain" />
               )}
-              <Product3DPreview
-                glbUrl={fallbackProduct.model_glb_url || fallbackProduct.model_3d_url}
-                usdzUrl={fallbackProduct.model_usdz_url || fallbackProduct.model_3d_ios_url}
-                poster={fallbackProduct.image_url || fallbackProduct.image || null}
-                alt={fallbackProduct.name}
-              />
+
             </div>
             <div className="flex min-w-0 flex-col justify-center gap-4 pr-8 sm:pr-0">
               <h2 className="text-base sm:text-lg uppercase text-espresso">{fallbackProduct.name}</h2>
@@ -201,12 +195,7 @@ export default function QuickViewModal({ slug, onClose, initialColor: initialCol
                       sizes="(max-width: 640px) 100vw, 44vw"
                       priority
                     />
-                    <Product3DPreview
-                      glbUrl={product.model_glb_url || product.model_3d_url}
-                      usdzUrl={product.model_usdz_url || product.model_3d_ios_url}
-                      poster={mediaUrl(images[Math.min(view, images.length - 1)].image)}
-                      alt={product.name}
-                    />
+
                   </div>
                   {images.length > 1 && (
                     <div className="flex gap-2 overflow-x-auto" role="group" aria-label="Photo views">
