@@ -1,31 +1,30 @@
-import Link from "next/link";
-import { loadStore } from "@/components/showroom/data";
-import ShowroomExperience from "@/components/showroom/ShowroomExperience";
+"use client";
 
-export const dynamic = "force-dynamic";
-export const metadata = {
-  title: "Interactive fashion showroom — LarkTribe",
-  description: "Walk through the LarkTribe collection, browse the clothing rails and inspect pieces in 3D.",
-};
+import { useEffect, useState } from "react";
+import { api } from "@/lib/api";
+import type { ProductListItem } from "@/lib/types";
+import RackCarousel from "@/components/rail/RackCarousel";
 
-export default async function ShowroomPage() {
-  const wings = await loadStore().catch(() => []);
-
+export default function ShowroomPage() {
+  const [products, setProducts] = useState<ProductListItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    let active = true;
+    api.products({ page_size: "48", ordering: "-created_at" })
+      .then((data) => { if (active) setProducts(data.results || []); })
+      .catch(() => { if (active) setProducts([]); })
+      .finally(() => { if (active) setLoading(false); });
+    return () => { active = false; };
+  }, []);
   return (
-    <main className="spatial-atelier w-full bg-[#e9dfd2] text-[#49303d]">
-      <header className="container-shell flex min-h-[68px] items-center justify-between gap-4 border-b border-[#d9cbbc] bg-[#f3ece3] py-3 text-[#49303d]">
-        <div>
-          <p className="text-[9px] uppercase tracking-[0.25em] text-[#8b746f]">LarkTribe · The showroom</p>
-          <h1 className="font-editorial text-xl tracking-tight sm:text-2xl">The collection, in frame.</h1>
+    <main className="min-h-[calc(100vh-var(--header-h,72px))] bg-white text-black">
+      <section className="container-shell pb-12 pt-8 sm:pt-12">
+        <div className="mb-5 flex items-end justify-between gap-4">
+          <div><p className="text-[10px] uppercase tracking-[.22em] text-stone-500">LarkTribe · The collection</p><h1 className="mt-2 font-editorial text-3xl sm:text-5xl">Browse the rack.</h1></div>
+          <a href="/shop" className="shrink-0 text-[10px] uppercase tracking-widest underline underline-offset-4">Shop all</a>
         </div>
-        <Link href="/shop" className="shrink-0 border border-[#49303d]/35 px-4 py-2.5 text-[10px] uppercase tracking-widest transition hover:bg-[#49303d] hover:text-[#f3ece3]">
-          Shop all
-        </Link>
-      </header>
-      <ShowroomExperience wings={wings} />
-      <p className="container-shell bg-[#e9dfd2] py-3 text-center text-[10px] uppercase tracking-widest text-[#8b746f]">
-        Babies · Kids · Women · Men
-      </p>
+        {loading ? <p className="py-20 text-center text-sm text-stone-500">Loading collection…</p> : products.length ? <RackCarousel products={products} layout="rail" label="LarkTribe clothing rack" tabs autoplay /> : <p className="py-20 text-center text-sm text-stone-500">No products are available yet.</p>}
+      </section>
     </main>
   );
 }
