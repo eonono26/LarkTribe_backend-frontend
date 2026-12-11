@@ -86,8 +86,8 @@ const asList = <R,>(r: T.Page<R> | R[]): R[] => (Array.isArray(r) ? r : r.result
 export const adminApi = {
   overview: (days = 30) => call<T.Overview>(`${AP}/overview/?days=${days}`),
   storefront: {
-    getSettings: () => call<{ homepage_hero_enabled: boolean; homepage_3d_enabled: boolean; updated_at: string }>("/promotions/admin/homepage-settings/"),
-    updateSettings: (data: { homepage_hero_enabled?: boolean; homepage_3d_enabled?: boolean }) => call<{ homepage_hero_enabled: boolean; homepage_3d_enabled: boolean; updated_at: string }>("/promotions/admin/homepage-settings/", json("PATCH", data)),
+    getSettings: () => call<{ homepage_hero_enabled: boolean; updated_at: string }>("/promotions/admin/homepage-settings/"),
+    updateSettings: (data: { homepage_hero_enabled?: boolean }) => call<{ homepage_hero_enabled: boolean; updated_at: string }>("/promotions/admin/homepage-settings/", json("PATCH", data)),
   },
   lookups: () => call<T.Lookups>(`${AP}/lookups/`),
   runwayCollections: {
