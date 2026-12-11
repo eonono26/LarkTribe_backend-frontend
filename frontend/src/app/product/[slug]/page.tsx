@@ -297,11 +297,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
           <p className="text-lg font-medium">{new Intl.NumberFormat().format(numericPrice)}</p>
         </div>
         <div className="flex items-center gap-2">
-              className="h-11 px-3 border border-black text-[10px] uppercase tracking-wider"
-            >
-              Try on
-            </button>
-          )}
+
           <AddToCartButton
             productId={product.id}
             inStock={inStock}
