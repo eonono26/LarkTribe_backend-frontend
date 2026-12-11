@@ -1,7 +1,6 @@
 import ProductCard from "@/components/ProductCard";
 import { HeroBanner } from "@/components/Banner";
 import SaleTiers from "@/components/SaleTiers";
-import Home3DDecoration from "@/components/Home3DDecoration";
 import { api } from "@/lib/api";
 import type { Campaign, ProductListItem } from "@/lib/types";
 
@@ -28,7 +27,6 @@ export default async function DealsPage({
     <main className="spatial-atelier pb-10">
       {/* Editorial sale hero — red takeover band, matches the homepage promo strip */}
       <div className="relative overflow-hidden bg-[#f7f6f3] text-black">
-        <Home3DDecoration />
         <div className="container-shell py-8 sm:py-12">
           <span className="inline-flex items-center gap-1.5 rounded-none bg-black text-white border border-black px-3 py-1 text-[10px] sm:text-xs font-bold uppercase tracking-[0.15em] mb-3">
             Baby · Kids · Women · Men
