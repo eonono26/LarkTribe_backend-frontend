@@ -119,8 +119,8 @@ export default async function HomePage() {
           </div>
         </section>
 
-        {/* RUNWAY — immediately follows Shop by Category. Links into the existing shoppable runway and Fashion Studio flows. */}
-        <section id="try-the-look" className="w-full bg-[#f5f3ef]">
+        {/* RUNWAY — directly after Shop by Category; opens the main shoppable runway experience. */}
+        <section id="runway" className="w-full bg-[#f5f3ef]">
           <div className={`${PAD} mx-auto grid max-w-[1480px] grid-cols-1 items-center gap-0 md:grid-cols-2`}>
             <div className="relative aspect-[5/4] overflow-hidden bg-[#e8e5de] md:aspect-[5/4]">
               {runwayCover ? (
@@ -130,11 +130,11 @@ export default async function HomePage() {
               )}
             </div>
             <div className="flex flex-col items-start px-0 py-9 md:px-12 lg:px-16">
-              <p className="mb-3 text-[10px] uppercase tracking-[.22em] text-stone-500">Style it your way</p>
-              <h2 className="mb-4 font-serif text-3xl font-normal leading-tight tracking-tight text-[#171714] sm:text-4xl lg:text-5xl">Try the Look</h2>
-              <p className="mb-7 max-w-md text-sm leading-7 text-stone-600">Explore the latest collections and discover every piece.</p>
+              <p className="mb-3 text-[10px] uppercase tracking-[.22em] text-stone-500">The latest collections</p>
+              <h2 className="mb-4 font-serif text-3xl font-normal leading-tight tracking-tight text-[#171714] sm:text-4xl lg:text-5xl">Runway</h2>
+              <p className="mb-7 max-w-md text-sm leading-7 text-stone-600">Explore the latest looks and shop the pieces in each collection.</p>
               <div className="flex flex-wrap gap-5">
-                <Link href="/runway#try-the-look" className="inline-flex min-h-11 items-center border-b border-black pb-1 text-[10px] font-medium uppercase tracking-[.18em] text-black hover:opacity-60">Explore the looks</Link>
+                <Link href="/runway" className="inline-flex min-h-11 items-center border-b border-black pb-1 text-[10px] font-medium uppercase tracking-[.18em] text-black hover:opacity-60">Explore runway</Link>
               </div>
             </div>
           </div>
