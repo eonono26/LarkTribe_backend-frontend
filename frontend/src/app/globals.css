@@ -567,8 +567,20 @@ h1, h2, h3, h4, h5, h6, .font-display {
 .rack-hanger { position:absolute; top:0; left:50%; margin-left:-30px; color:#2b2b2b; z-index:2; }
 .rack-sway { animation: rack-sway 5.5s ease-in-out infinite; }
 @keyframes rack-sway { 0%,100% { transform:rotate(-.9deg); } 50% { transform:rotate(.9deg); } }
-.rack-ring .rack-stage { height:clamp(460px,54vw,620px); perspective:none; background:transparent; }
-.rack-ring .rack-item { top:8px; width:clamp(220px,32vw,400px); margin-left:calc(clamp(220px,32vw,400px) / -2); }
+.rack-ring .rack-stage { height:clamp(460px,54vw,620px); perspective:1400px; background:transparent; }
+.rack-ring .rack-stage::before {
+  content:"";
+  position:absolute;
+  left:8%;
+  right:8%;
+  top:145px;
+  height:150px;
+  border:1px solid rgba(120,110,95,.32);
+  border-radius:50%;
+  transform:rotateX(8deg);
+  pointer-events:none;
+}
+.rack-ring .rack-item { top:8px; width:clamp(150px,22vw,280px); margin-left:calc(clamp(150px,22vw,280px) / -2); transform-origin:50% 52%; backface-visibility:hidden; }
 .rack-ring .rack-card { display:flex; flex-direction:column; align-items:center; gap:.45rem; padding:0; height:100%; }
 .rack-ring .rack-ring-product-image { display:block; width:100%; height:clamp(350px,40vw,470px); object-fit:contain; padding:0; background:transparent; box-shadow:none; border-radius:0; pointer-events:none; }
 .rack-ring-product-meta { display:flex; width:100%; flex-direction:column; align-items:center; gap:.2rem; padding:0 .5rem; text-align:center; }
