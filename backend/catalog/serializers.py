@@ -648,10 +648,6 @@ class ProductListSerializer(serializers.ModelSerializer):
         read_only=True
     )
 
-    has_3d = serializers.SerializerMethodField()
-    ar_assets = serializers.SerializerMethodField()
-    ar_generation_status = serializers.SerializerMethodField()
-    model_3d_poster_url = serializers.SerializerMethodField()
 
     class Meta:
         model = Product
@@ -698,44 +694,8 @@ class ProductListSerializer(serializers.ModelSerializer):
 
             "age_groups",
 
-            "model_glb_url",
-            "model_usdz_url",
-            "has_3d",
-            "ar_assets",
-            "ar_generation_status",
-            "model_3d_poster_url",
             "updated_at",
         ]
-
-    def get_has_3d(self, obj):
-        return bool(obj.model_glb_url or obj.ar_assets.filter(status="succeeded").exists())
-
-    def get_ar_assets(self, obj):
-        return [
-            {
-                "color": asset.color,
-                "status": asset.status,
-                "progress": asset.progress,
-                "model_glb_url": asset.model_glb_url,
-                "model_usdz_url": asset.model_usdz_url,
-                "poster_url": asset.poster_url,
-            }
-            for asset in obj.ar_assets.all()
-        ]
-
-    def get_ar_generation_status(self, obj):
-        states = list(obj.ar_assets.values_list("status", flat=True))
-        if any(state in ("queued", "processing") for state in states):
-            return "processing"
-        if "succeeded" in states:
-            return "succeeded"
-        if "failed" in states:
-            return "failed"
-        return "not_started"
-
-    def get_model_3d_poster_url(self, obj):
-        asset = obj.ar_assets.filter(status="succeeded").exclude(poster_url="").first()
-        return asset.poster_url if asset else ""
 
     def get_image(self, obj):
         first = obj.images.first()
@@ -880,10 +840,6 @@ class ProductDetailSerializer(serializers.ModelSerializer):
         read_only=True
     )
 
-    has_3d = serializers.SerializerMethodField()
-    ar_assets = serializers.SerializerMethodField()
-    ar_generation_status = serializers.SerializerMethodField()
-    model_3d_poster_url = serializers.SerializerMethodField()
 
     class Meta:
         model = Product
@@ -938,44 +894,8 @@ class ProductDetailSerializer(serializers.ModelSerializer):
 
             "age_groups",
 
-            "model_glb_url",
-            "model_usdz_url",
-            "has_3d",
-            "ar_assets",
-            "ar_generation_status",
-            "model_3d_poster_url",
             "updated_at",
         ]
-
-    def get_has_3d(self, obj):
-        return bool(obj.model_glb_url or obj.ar_assets.filter(status="succeeded").exists())
-
-    def get_ar_assets(self, obj):
-        return [
-            {
-                "color": asset.color,
-                "status": asset.status,
-                "progress": asset.progress,
-                "model_glb_url": asset.model_glb_url,
-                "model_usdz_url": asset.model_usdz_url,
-                "poster_url": asset.poster_url,
-            }
-            for asset in obj.ar_assets.all()
-        ]
-
-    def get_ar_generation_status(self, obj):
-        states = list(obj.ar_assets.values_list("status", flat=True))
-        if any(state in ("queued", "processing") for state in states):
-            return "processing"
-        if "succeeded" in states:
-            return "succeeded"
-        if "failed" in states:
-            return "failed"
-        return "not_started"
-
-    def get_model_3d_poster_url(self, obj):
-        asset = obj.ar_assets.filter(status="succeeded").exclude(poster_url="").first()
-        return asset.poster_url if asset else ""
 
     def get_available_sizes(self, obj):
         sizes = (
