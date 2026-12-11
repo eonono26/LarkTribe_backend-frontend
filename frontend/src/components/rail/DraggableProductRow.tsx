@@ -19,7 +19,7 @@ export default function DraggableProductRow({ products, label, priorityCount = 0
   const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
     if (event.pointerType !== "mouse" || event.button !== 0) return;
     // Product links and controls must receive their normal click events.
-    if ((event.target as HTMLElement).closest("a, button, input, select, textarea, [role='button']")) return;
+    if ((event.target as HTMLElement).closest("button, input, select, textarea, [role='button']")) return;
     event.currentTarget.setPointerCapture(event.pointerId);
     drag.current = { active: true, startX: event.clientX, startScroll: row.current?.scrollLeft ?? 0, moved: false };
   };
