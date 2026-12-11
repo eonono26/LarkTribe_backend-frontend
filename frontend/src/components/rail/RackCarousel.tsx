@@ -5,7 +5,7 @@ import dynamic from "next/dynamic";
 import { useLocalization } from "@/lib/localization-context";
 import { sentenceCase } from "@/lib/format";
 import type { ProductListItem } from "@/lib/types";
-import ModelViewer from "@/components/ModelViewer";
+import { leadImage } from "./media";
 
 // The take-off panel (sizes, flip, add to bag) only loads when someone opens a piece.
 const TakeOffPanel = dynamic(() => import("./TakeOffPanel"), { ssr: false });
@@ -67,8 +67,8 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
   }, [products]);
   const list = useMemo(() => {
     const filtered = cat === "All" ? products : products.filter((p) => p.category_name === cat);
-    // Both The Rail and Kids Ring are 3D-only: never fall back to flat hanger or packshot images.
-    return filtered.filter((p) => Boolean(p.model_glb_url || p.model_3d_url || p.ar_assets?.some((asset) => asset.model_glb_url)));
+    // Every published catalogue product with a photograph can be browsed on the rack.
+    return filtered.filter((p) => Boolean(leadImage(p)));
   }, [products, cat, layout]);
   const n = list.length;
 
@@ -264,49 +264,24 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
         )}
         <ul className="rack-list">
           {list.map((p, i) => {
-            // Render a real 3D viewer for every Rail garment with a published GLB.
-            // model-viewer lazy loading fetches assets as their cards approach the viewport.
-            const glbUrl = p.model_glb_url || p.model_3d_url || p.ar_assets?.find((asset) => asset.model_glb_url)?.model_glb_url || null;
-            const show3DModel = !!glbUrl;
-            const mount3DModel = show3DModel && (layout === "ring" || Math.abs(i - active) <= 2);
-            const usdzUrl = p.model_usdz_url || p.model_3d_ios_url || p.ar_assets?.find((asset) => asset.model_usdz_url)?.model_usdz_url || null;
+            const image = leadImage(p);
             return (
               <li key={p.id} ref={(el) => { els.current[i] = el; }} className="rack-item" aria-hidden={i !== active}>
                 <button
                   type="button"
                   tabIndex={-1}
-                  className={`rack-card ${layout === "rail" && glbUrl ? "rack-rail-model-card" : ""} ${i === active ? "is-active rack-sway" : ""}`}
-                  style={layout === "rail" && glbUrl ? { height: "clamp(300px, 38vw, 480px)", paddingTop: 0 } : layout === "ring" ? { height: "clamp(220px, 30vw, 360px)", paddingTop: 0 } : undefined}
+                  className={`rack-card ${i === active ? "is-active rack-sway" : ""}`}
+                  style={layout === "ring" ? { height: "clamp(220px, 30vw, 360px)", paddingTop: 0 } : { height: "clamp(300px, 38vw, 480px)", paddingTop: 0 }}
                   onClick={() => onItem(i)}
                   aria-label={`${sentenceCase(p.name)}${i === active ? " — view product" : ""}`}
                 >
-                  {mount3DModel && (
-                    <span className="rack-3d-only-set" aria-label={`${p.name} interactive 3D model`} style={{ position: "absolute", inset: 0, display: "block" }}>
-                      <span className="rack-3d-model" style={layout === "ring" ? { position: "absolute", inset: 0, display: "block" } : undefined} onClick={(event) => event.stopPropagation()} onPointerDown={(event) => event.stopPropagation()}>
-                        <ModelViewer
-                          glbUrl={glbUrl!}
-                          usdzUrl={usdzUrl}
-                          alt={p.name}
-                          className="absolute inset-0"
-                          showHint={false}
-                          autoRotate
-                          rotationPerSecond="18deg"
-                          hideArButton
-                          transparent
-                          shadowIntensity={0}
-                          loading={i === active ? "eager" : "lazy"}
-                          maxTextureSize={2048}
-                        />
-                      </span>
-                    </span>
-                  )}
-                  {layout === "rail" && glbUrl && (
+                  {image && <img src={image} alt={sentenceCase(p.name)} draggable={false} loading={Math.abs(i-active)<=2?"eager":"lazy"} className="absolute inset-0 h-full w-full object-contain px-3 pb-5 pt-10" />}
+                  {layout === "rail" && (
                     <span className="rack-hover-meta" aria-hidden="true">
                       <span className="rack-hover-name">{sentenceCase(p.name)}</span>
                       <span className="rack-hover-price">{formatPrice(Number(p.price))}</span>
                     </span>
                   )}
-                  {layout === "ring" && <span className="absolute right-2 top-9 z-10 bg-white/95 px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.16em] text-espresso shadow-sm">3D</span>}
                 </button>
               </li>
             );
@@ -322,14 +297,14 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
             <span className="rack-name">{sentenceCase(current.name)}</span>
             <span className="rack-price">{formatPrice(Number(current.price))}</span>
             <div className="rack-ring-actions">
-              <span className="rack-ring-rotation-note">Rotate the 3D model to explore every angle</span>
+              <span className="rack-ring-rotation-note">Choose a piece to see its photos, colours and sizes</span>
               <button type="button" className="rack-take" onClick={() => setOpen(current)}>View piece</button>
             </div>
           </div>
         </div>
       )}
       {layout === "rail" && !touched && n > 1 && <p className="rack-hint">←　Drag to explore　→</p>}
-      {layout === "ring" && !touched && n > 1 && <p className="rack-hint">Swipe to move around the ring · drag a 3D piece to rotate · select to shop</p>}
+      {layout === "ring" && !touched && n > 1 && <p className="rack-hint">Swipe around the collection · select a piece to shop</p>}
       {n === 0 && <p className="rack-hint">Nothing on this rail yet.</p>}
 
       {open && <TakeOffPanel product={open} onClose={() => setOpen(null)} />}
