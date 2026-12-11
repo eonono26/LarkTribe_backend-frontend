@@ -53,7 +53,7 @@ export default function StorefrontPage() {
                     <FormControlLabel sx={{ ml: 1, mr: 0 }} label={settings.homepage_hero_enabled ? 'Visible' : 'Hidden'} control={<Switch checked={settings.homepage_hero_enabled} disabled={saving !== null} onChange={(e) => void toggle('homepage_hero_enabled', e.target.checked)} />} />
                   </Stack>
                 </Box>
-                {saving && <Typography variant="caption" color="text.secondary">Saving 'hero' visibility…</Typography>}
+                {saving && <Typography variant="caption" color="text.secondary">Saving homepage setting…</Typography>}
                 {settings.updated_at && <Typography variant="caption" color="text.secondary">Last updated: {new Date(settings.updated_at).toLocaleString()}</Typography>}
               </Stack>
             </CardContent>
