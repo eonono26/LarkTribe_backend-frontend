@@ -4,7 +4,7 @@ Fashion Studio is an additive app. It does not replace the catalogue, product GL
 
 ## Deploy
 
-1. Deploy the backend and frontend feature branch after CI passes.
+1. Merge the Fashion Studio changes on `master` after CI passes.
 2. Run the normal Django migration step:
 
    `python manage.py migrate`
@@ -13,10 +13,7 @@ Fashion Studio is an additive app. It does not replace the catalogue, product GL
 
    - `FASHN_API_KEY`: the server-side FASHN Developer API key with available API credits
    - `FASHN_AGENT_ENABLED=true`
-   - `FASHN_WEBHOOK_SECRET`: a long random secret used to authenticate completion callbacks
-   - `FASHN_WEBHOOK_URL=https://api.larktribe.com/api/fashion-studio/outfit-tryon/webhook/`
-
-   The feature is enabled only when all three secrets/flags are present. The API enforces explicit customer photo consent, accepts one person photo plus up to five garment photos, and limits each account to three outfit generations per day. FASHN Agent Images is currently marked experimental by FASHN and is billed per generated operation. The stable single-item try-on is not changed.
+   The feature is enabled only when the API key and flag are present. The API enforces explicit customer photo consent, accepts one person photo plus two to five active catalogue garments, and stores completed preview images in the configured LarkTribe media storage. FASHN Agent Images is experimental and billed per generated operation. The stable single-item try-on is not changed.
 
 4. Results are downloaded from FASHN's temporary CDN and saved under the persistent LarkTribe media directory. The webhook allows results to finish saving even when the customer leaves the page; the authenticated job-history endpoint lets them retrieve previous results.
 
@@ -45,6 +42,10 @@ Manually curated video campaigns remain supported through **Fashion Studio → A
 - `POST /api/fashion-studio/stylist/`
 - `POST /api/fashion-studio/outfit-tryon/`, `GET /api/fashion-studio/outfit-tryon/jobs/`, and `GET /api/fashion-studio/outfit-tryon/<id>/`
 - `POST /api/fashion-studio/outfit-tryon/webhook/` (secret-token authenticated FASHN callback)
+
+## Customer experience
+
+The Fashion Studio is a 2D-first customer experience: outfit composition, saved wardrobe, stylist recommendations, a weekly planner, community looks, image-based discovery and AI-assisted photo previews. It does not require GLB/USDZ assets or 3D body scanning. Planner entries, saved wardrobes, outfits and community looks are account-backed; guests can browse and compose before signing in.
 
 ## Important limitations
 
