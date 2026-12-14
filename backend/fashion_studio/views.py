@@ -7,6 +7,8 @@ import requests
 from django.utils import timezone
 from django.db import models
 from django.shortcuts import get_object_or_404
+from django.core.files.base import ContentFile
+from django.core.files.storage import default_storage
 from rest_framework import permissions, views, viewsets, parsers, status
 from rest_framework.response import Response
 from catalog.models import Product
@@ -410,7 +412,23 @@ class OutfitTryOnJobDetailView(views.APIView):
                         if prediction.get("status") == "completed":
                             urls.extend(prediction.get("results") or [])
                     job.provider_prediction_items = predictions
-                    job.result_urls = urls
+                    # FASHN result links are temporary CDN URLs. Copy successful
+                    # outputs into LarkTribe's configured media storage so saved
+                    # previews survive provider link expiry.
+                    stored_urls = []
+                    for image_index, image_url in enumerate(urls, start=1):
+                        try:
+                            image_response = requests.get(image_url, timeout=30)
+                            image_response.raise_for_status()
+                            image_name = "fashion-studio/tryon/" + str(job.id) + "-" + str(image_index) + ".png"
+                            stored_name = default_storage.save(image_name, ContentFile(image_response.content))
+                            stored_url = default_storage.url(stored_name)
+                            if request and not stored_url.startswith("http"):
+                                stored_url = request.build_absolute_uri(stored_url)
+                            stored_urls.append(stored_url)
+                        except requests.RequestException:
+                            stored_urls.append(image_url)
+                    job.result_urls = stored_urls
                     job.credits_used = int(data.get("credits_used") or 0)
                     job.status = OutfitTryOnJob.Status.DONE if urls else OutfitTryOnJob.Status.FAILED
                     if not urls:
