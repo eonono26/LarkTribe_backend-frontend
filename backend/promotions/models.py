@@ -10,6 +10,7 @@ class Campaign(models.Model):
     class Placement(models.TextChoices):
         HOMEPAGE_BANNER = "homepage_banner", "Homepage banner"
         CATEGORY_BANNER = "category_banner", "Category banner"
+        INTERACTIVE_BANNER = "interactive_banner", "Interactive homepage banner"
         EMAIL = "email", "Email blast"
         PUSH = "push", "Push notification"
 
