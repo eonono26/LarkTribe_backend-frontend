@@ -37,6 +37,7 @@ export default async function HomePage() {
   let brands: Brand[] = [];
   let stories: ShowcaseVideoItem[] = [];
   let heroCampaigns: Campaign[] = [];
+  let interactiveCampaigns: Campaign[] = [];
 
   try {
     homepageSettings = await api.homepageSettings().catch(() => homepageSettings);
@@ -58,6 +59,7 @@ export default async function HomePage() {
     ]);
 
     heroCampaigns = homeData.hero_campaigns || [];
+    interactiveCampaigns = (campaignData.results || []).filter((campaign) => campaign.placement === "interactive_banner" && campaign.is_live && Boolean(campaign.image));
     departments = homeData.departments || [];
     arrivals = homeData.new_arrivals || [];
     editorialCampaign = (campaignData.results || []).find(
@@ -93,6 +95,27 @@ export default async function HomePage() {
       <div className="flex flex-col w-full">
         {/* 01 — ADMIN-MANAGED HOMEPAGE HERO BANNERS. Runway remains a separate page. */}
         {homepageSettings.homepage_hero_enabled && <BannerGroup campaigns={heroCampaigns} placement="homepage_banner" styles={["hero"]} />}
+
+        {/* ADMIN-MANAGED INTERACTIVE PROMOTIONAL CARDS — Zara editorial imagery with direct ASOS-style shopping links. */}
+        {interactiveCampaigns.length > 0 && (
+          <section className="w-full bg-white py-5 md:py-8" aria-label="Featured shopping campaigns">
+            <div className={`${PAD} mx-auto max-w-[1480px]`}>
+              <div className="lt-interactive-campaign-grid">
+                {interactiveCampaigns.map((campaign) => (
+                  <Link key={campaign.id} href={campaign.link_url || "/shop"} className="lt-interactive-campaign group">
+                    <img src={abs(campaign.image) || ""} alt={campaign.title} loading="lazy" decoding="async" />
+                    <span className="lt-interactive-campaign-shade" />
+                    <span className="lt-interactive-campaign-copy">
+                      <span className="lt-interactive-campaign-title">{campaign.title}</span>
+                      {campaign.description && <span className="lt-interactive-campaign-description">{campaign.description}</span>}
+                      <span className="lt-interactive-campaign-cta">{campaign.cta_label || "Shop now"} <span aria-hidden="true">→</span></span>
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* 02 — SHOP BY CATEGORY */}
         <section className="spatial-category-section w-full bg-white py-10 md:py-14">
