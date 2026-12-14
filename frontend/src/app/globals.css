@@ -2305,3 +2305,74 @@ main.lt-home #new-in .lt-product-tile__meta > span {
     height:100% !important;
   }
 }
+
+
+/* LarkTribe campaign cards — editorial 848:1088 artwork with direct shopping links. */
+.lt-interactive-campaign-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 1.2vw, 18px);
+}
+.lt-interactive-campaign {
+  position: relative;
+  display: block;
+  min-width: 0;
+  aspect-ratio: 848 / 1088;
+  overflow: hidden;
+  background: #eeeae3;
+  color: #fff;
+  isolation: isolate;
+}
+.lt-interactive-campaign img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 700ms cubic-bezier(.16,1,.3,1);
+}
+.lt-interactive-campaign:hover img { transform: scale(1.035); }
+.lt-interactive-campaign-shade {
+  position: absolute;
+  inset: 35% 0 0;
+  z-index: 1;
+  background: linear-gradient(180deg, transparent, rgba(0,0,0,.62));
+}
+.lt-interactive-campaign-copy {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .45rem;
+  padding: clamp(10px, 2vw, 24px);
+}
+.lt-interactive-campaign-title {
+  font-family: var(--font-display);
+  font-size: clamp(1rem, 2.2vw, 2rem);
+  line-height: 1.05;
+}
+.lt-interactive-campaign-description {
+  max-width: 34rem;
+  font-size: clamp(.65rem, .9vw, .85rem);
+  line-height: 1.35;
+}
+.lt-interactive-campaign-cta {
+  display: inline-flex;
+  gap: .65rem;
+  align-items: center;
+  margin-top: .25rem;
+  padding-bottom: .25rem;
+  border-bottom: 1px solid currentColor;
+  font-size: .65rem;
+  font-weight: 600;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+}
+@media (min-width: 768px) {
+  .lt-interactive-campaign-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1200px) {
+  .lt-interactive-campaign-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
