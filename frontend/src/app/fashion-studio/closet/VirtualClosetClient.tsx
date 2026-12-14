@@ -64,7 +64,6 @@ export default function VirtualClosetClient() {
   const [busy, setBusy] = useState(true);
   const [message, setMessage] = useState("");
   const [names, setNames] = useState<Record<Shelf, string>>({ Tops: "", Bottoms: "", Shoes: "", Accessories: "" });
-  const [activeShelf, setActiveShelf] = useState<Shelf>("Tops");
   const [savedLooks, setSavedLooks] = useState<{id:string;name:string;pieces:Piece[]}[]>([]);
   const fileInput = useRef<HTMLInputElement>(null);
   const [uploadShelf, setUploadShelf] = useState<Shelf>("Tops");
@@ -172,7 +171,7 @@ export default function VirtualClosetClient() {
             return <section key={shelf} className="overflow-hidden border border-stone-200 bg-white">
               <div className="flex items-center justify-between border-b border-stone-100 px-4 py-4 md:px-5">
                 <div><span className="mr-3 text-[9px] text-stone-300">0{index+1}</span><h3 className="inline font-serif text-2xl">{shelf}</h3><span className="ml-3 text-[9px] text-stone-400">{items.length + personal.length} PIECES</span></div>
-                <button onClick={() => { setUploadShelf(shelf); setActiveShelf(shelf); fileInput.current?.click(); }} className="text-[9px] tracking-[.15em] underline underline-offset-4">+ ADD YOURS</button>
+                <button onClick={() => { setUploadShelf(shelf); fileInput.current?.click(); }} className="text-[9px] tracking-[.15em] underline underline-offset-4">+ ADD YOURS</button>
               </div>
               <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto overscroll-x-contain px-4 py-4 [scrollbar-width:thin] md:px-5">
                 {personal.map((item) => <article key={item.id} className="w-[132px] shrink-0 snap-start md:w-[158px]">
