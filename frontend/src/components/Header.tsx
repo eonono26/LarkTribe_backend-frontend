@@ -26,6 +26,7 @@ const NAV_LINKS = [
   { href: "/shop?department=men", label: "Men", key: "men" },
   { href: "/shop", label: "New In" },
   { href: "/showroom", label: "Studio" },
+  { href: "/fashion-studio", label: "Fashion Studio" },
 ] as const;
 
 export default function Header() {
