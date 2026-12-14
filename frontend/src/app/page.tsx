@@ -7,6 +7,7 @@ import VideoShowcase from "@/components/VideoShowcase";
 import EditorialFeature from "@/components/EditorialFeature";
 import DraggableProductRow from "@/components/rail/DraggableProductRow";
 import RackCarousel from "@/components/rail/RackCarousel";
+import ShopTheLook from "@/components/rail/ShopTheLook";
 import { BannerGroup } from "@/components/Banner";
 import RunwayPage from "@/app/runway/page";
 
@@ -75,6 +76,12 @@ export default async function HomePage() {
   } catch {
     // Each admin-managed section stays hidden when its source is unavailable.
   }
+
+  const shopExperienceLooks = [
+    { id: "weekend-edit", title: "The weekend", products: arrivals.slice(0, 3) },
+    { id: "everyday-edit", title: "Everyday edit", products: arrivals.slice(3, 6) },
+    { id: "statement-edit", title: "Statement pieces", products: arrivals.slice(6, 9) },
+  ].filter((look) => look.products.length >= 3);
 
   const normalizeDepartmentKey = (value: string) =>
     value.toLowerCase().trim().replace(/&/g, "and").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -167,7 +174,22 @@ export default async function HomePage() {
           <EditorialFeature campaign={editorialCampaign} imageUrl={abs(editorialCampaign.image) || ""} />
         )}
 
-        {/* 06 — KIDS' RING */}
+        {/* 06 — SHOP YOUR EXPERIENCE / INTERACTIVE TRY-THE-LOOK */}
+        {shopExperienceLooks.length > 0 && (
+          <section className="w-full bg-white py-10 md:py-14" aria-labelledby="shop-experience-title">
+            <div className={`${PAD} mx-auto max-w-[1480px]`}>
+              <div className="mb-5 flex items-end justify-between gap-4">
+                <div>
+                  <p className="mb-2 text-[9px] uppercase tracking-[.2em] text-stone-500">Style it. Shop it.</p>
+                  <h2 id="shop-experience-title" className="lt-home-section-title font-headline-lg text-headline-lg-mobile md:text-headline-lg text-primary tracking-tight">Shop Your Experience</h2>
+                </div>
+              </div>
+              <ShopTheLook looks={shopExperienceLooks} />
+            </div>
+          </section>
+        )}
+
+        {/* 07 — KIDS' RING */}
         {ringProducts.length > 0 && (
           <section id="kids-ring" className="w-full overflow-hidden bg-[#f7f6f3]" aria-labelledby="kids-ring-title">
             <div className={`${PAD} mx-auto max-w-[1480px] py-10 sm:py-14`}>
