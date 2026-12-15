@@ -63,7 +63,7 @@ export const api = {
   // ==============================================================
 
   homepageSettings: () => request<{ homepage_hero_enabled: boolean }>("/promotions/homepage-settings/", { cache: "no-store" }),
-  homeLite: () => request<{ hero_campaigns: Campaign[]; departments: Department[]; new_arrivals: ProductListItem[] }>('/catalog/home/?lite=1'),
+  homeLite: () => request<{ hero_campaigns: Campaign[]; departments: Department[]; new_arrivals: ProductListItem[] }>('/catalog/home/?lite=1', { cache: "no-store" }),
   home: () => request<{ hero_campaigns: Campaign[]; departments: Department[]; age_groups: AgeGroup[]; new_arrivals: ProductListItem[]; categories: Category[] }>('/catalog/home/'),
   runwayCollections: (category?: string, collection?: string) => { const q = new URLSearchParams(); if (category) q.set("category", category); if (collection) q.set("collection", collection); const suffix = q.toString(); return request<RunwayCollection[]>("/fashion-studio/runway/collections/" + (suffix ? "?" + suffix : "")); },
   
@@ -211,7 +211,7 @@ export const api = {
 
   products: (params: Record<string, string> = {}) => {
     const qs = new URLSearchParams(params).toString();
-    return request<Paginated<ProductListItem>>(`/catalog/products/${qs ? `?${qs}` : ""}`);
+    return request<Paginated<ProductListItem>>(`/catalog/products/${qs ? `?${qs}` : ""}`, { cache: "no-store" });
   },
   // Convenience endpoint for the Kids -> Baby -> Boys/Girls -> Age -> Category
   // flow: /catalog/products/baby/?gender=girls&age=6-12-months&category=dresses
@@ -219,7 +219,7 @@ export const api = {
     const qs = new URLSearchParams(params).toString();
     return request<Paginated<ProductListItem>>(`/catalog/products/baby/${qs ? `?${qs}` : ""}`);
   },
-  product: (slug: string) => request<ProductDetail>(`/catalog/products/${slug}/`),
+  product: (slug: string) => request<ProductDetail>(`/catalog/products/${slug}/`, { cache: "no-store" }),
 
   // Brands
   brands: (params: Record<string, string> = {}) => {
@@ -314,7 +314,7 @@ export const api = {
       strip: { id: number; title: string; description: string; link_url: string; cta_label: string } | null;
       coupon: { code: string; percent_off: number | null; amount_off: string | number | null } | null;
     }>("/promotions/top-bar/"),
-  campaigns: () => request<Paginated<Campaign>>("/promotions/campaigns/?live=true"),
+  campaigns: () => request<Paginated<Campaign>>("/promotions/campaigns/?live=true", { cache: "no-store" }),
   showcaseVideos: () => request<Paginated<ShowcaseVideoItem>>("/promotions/showcase-videos/"),
 
   // Coupon wallet ("My Coupons")
