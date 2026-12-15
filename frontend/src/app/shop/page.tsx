@@ -206,7 +206,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
         <nav aria-label="Breadcrumb" className="mb-6 text-[10px] uppercase tracking-[.14em] text-[#747878]">
           <Link href="/" className="hover:text-black">Home</Link><span className="px-2">/</span><Link href="/shop" className="hover:text-black">Shop</Link><span className="px-2">/</span><span className="text-[#1C1B1B]">{heading}</span>
         </nav>
-        <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(240px,40%)] sm:items-center sm:gap-8">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(320px,40%)] lg:items-center lg:gap-8">
           <div>
             <div className="flex flex-wrap items-baseline gap-3">
               <h1 className="font-serif text-4xl leading-tight sm:text-5xl">{heading}</h1>
@@ -214,7 +214,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
             </div>
             <p className="mt-3 max-w-2xl text-sm leading-6 text-[#747878]">{categoryDescription}</p>
           </div>
-          <div className="hidden aspect-[16/9] overflow-hidden bg-[#F5F3F0] sm:block">
+          <div className="hidden aspect-[16/9] overflow-hidden bg-[#F5F3F0] lg:block">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={categoryBanner} alt="Collection editorial campaign" className="h-full w-full object-cover" />
           </div>
