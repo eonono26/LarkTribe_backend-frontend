@@ -5,7 +5,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { auth, isLoggedIn, type AuthUser } from "@/lib/auth";
 import AccountNav from "@/components/AccountNav";
-import MeasurementsCard from "@/components/MeasurementsCard";
 import Image from "next/image";
 import { api } from "@/lib/api";
 
@@ -146,25 +145,25 @@ export default function AccountProfilePage() {
   }
 
   return (
-    <main className="spatial-atelier min-h-screen bg-white text-[var(--color-ink)]">
-      <div className="account-page">
-      <p className="t-label-sm text-[var(--color-stone)] mb-6">Private client</p>
+    <main className="stitch-page min-h-screen bg-white text-[#1C1B1B]">
+      <div className="mx-auto max-w-[1440px] px-4 py-9 sm:px-8 md:px-12 lg:py-14">
+      <p className="mb-6 text-[10px] uppercase tracking-[.2em] text-[#747878]">Customer Account</p>
       <div className="flex items-center gap-5 mb-8">
         <div className="relative w-16 h-16 rounded-full bg-[var(--color-ink)] text-white overflow-hidden flex items-center justify-center t-title !text-[1.5rem] uppercase shrink-0">
           {user?.profile_picture_url ? <img key={user.profile_picture_url} src={user.profile_picture_url} alt="Profile picture" className="absolute inset-0 h-full w-full object-cover" /> : <span>{(user?.first_name?.[0] || user?.username?.[0] || "?")}{user?.last_name?.[0] || ""}</span>}
         </div>
         <div className="min-w-0">
-          <h1 className="t-headline truncate">{user ? `${user.first_name || user.username} ${user.last_name || ""}`.trim() : "My account"}</h1>
+          <h1 className="truncate font-serif text-3xl sm:text-4xl">{user ? `${user.first_name || user.username} ${user.last_name || ""}`.trim() : "My account"}</h1>
           <p className="t-label text-[var(--color-stone)] mt-1">{user ? `@${user.username}` : "\u00A0"}</p>
         </div>
       </div>
-      <div className="grid grid-cols-2 gap-3 mb-10">
-        <Link href="/account/orders" className="border hair p-5 hover:border-[var(--color-ink)] transition-colors">
-          <p className="t-headline">{counts.orders ?? "—"}</p>
+      <div className="mb-10 grid grid-cols-2 gap-3">
+        <Link href="/account/orders" className="border border-[#DCD9D5] p-5 transition-colors hover:border-black">
+          <p className="font-serif text-3xl">{counts.orders ?? "—"}</p>
           <p className="t-label-sm text-[var(--color-stone)] mt-1">Orders</p>
         </Link>
         <Link href="/account/wishlist" className="border hair p-5 hover:border-[var(--color-ink)] transition-colors">
-          <p className="t-headline">{counts.saved ?? "—"}</p>
+          <p className="font-serif text-3xl">{counts.saved ?? "—"}</p>
           <p className="t-label-sm text-[var(--color-stone)] mt-1">Saved</p>
         </Link>
       </div>
@@ -174,9 +173,9 @@ export default function AccountProfilePage() {
       {loading ? (
         <p className="text-stone-400">Loading…</p>
       ) : (
-        <form onSubmit={handleSubmit} className="space-y-5 bg-white border hair p-4 sm:p-8">
+        <form onSubmit={handleSubmit} className="space-y-5 border border-[#DCD9D5] bg-white p-4 sm:p-8">
           {/* Profile Picture Section */}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-4 p-5 bg-stone-50 border border-stone-200 rounded-xl">
+          <div className="flex flex-col gap-4 border border-[#DCD9D5] bg-[#FAF9F7] p-5 sm:flex-row sm:items-center">
             <div className="relative w-20 h-20 rounded-full overflow-hidden bg-stone-200 flex-shrink-0">
               {profilePicturePreview ? (
                 <Image
@@ -197,7 +196,7 @@ export default function AccountProfilePage() {
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="text-xs uppercase tracking-wider bg-white px-4 py-1.5 rounded-full border border-stone-300 hover:border-espresso transition"
+                  className="border border-[#DCD9D5] bg-white px-4 py-2 text-[10px] uppercase tracking-[.14em] transition hover:border-black"
                 >
                   Upload
                 </button>
@@ -206,14 +205,14 @@ export default function AccountProfilePage() {
                     <button
                       type="button"
                       onClick={handleRemoveProfilePicture}
-                      className="text-xs uppercase tracking-wider text-stone-500 px-4 py-1.5 rounded-full border border-stone-300 hover:border-espresso transition"
+                      className="border border-[#DCD9D5] px-4 py-2 text-[10px] uppercase tracking-[.14em] text-[#747878] transition hover:border-black"
                     >
                       Cancel
                     </button>
                     <button
                       type="button"
                       onClick={handleDeleteProfilePicture}
-                      className="text-xs uppercase tracking-wider text-terracotta px-4 py-1.5 rounded-full border border-terracotta/40 hover:bg-terracotta/5 transition"
+                      className="border border-[#BA1A1A]/40 px-4 py-2 text-[10px] uppercase tracking-[.14em] text-[#BA1A1A] transition hover:bg-[#BA1A1A]/5"
                     >
                       Remove
                     </button>
@@ -238,13 +237,13 @@ export default function AccountProfilePage() {
               placeholder="First name"
               value={form.first_name}
               onChange={(e) => setForm({ ...form, first_name: e.target.value })}
-              className="w-full min-w-0 bg-stone-50 border border-stone-200 rounded-lg px-4 py-3 outline-none focus:bg-white focus:ring-1 focus:ring-espresso text-sm transition"
+              className="w-full min-w-0 border border-[#DCD9D5] bg-white px-4 py-3 text-sm outline-none transition focus:border-black"
             />
             <input
               placeholder="Last name"
               value={form.last_name}
               onChange={(e) => setForm({ ...form, last_name: e.target.value })}
-              className="w-full bg-stone-100 rounded-none px-4 py-3 outline-none focus:bg-stone-50 focus:ring-1 focus:ring-espresso text-sm"
+              className="w-full border border-[#DCD9D5] bg-white px-4 py-3 text-sm outline-none focus:border-black"
             />
           </div>
           <input
@@ -268,7 +267,7 @@ export default function AccountProfilePage() {
               <select
                 value={form.preferred_currency}
                 onChange={(e) => setForm({ ...form, preferred_currency: e.target.value })}
-                className="w-full min-w-0 bg-stone-50 border border-stone-200 rounded-lg px-4 py-3 outline-none focus:ring-1 focus:ring-espresso text-sm"
+                className="w-full min-w-0 border border-[#DCD9D5] bg-white px-4 py-3 text-sm outline-none focus:border-black"
               >
                 <option value="KES">KES - Kenyan Shilling</option>
                 {/* <option value="USD">USD - US Dollar</option>
@@ -295,7 +294,7 @@ export default function AccountProfilePage() {
           <div className="flex flex-col-reverse items-stretch gap-4 pt-3 sm:flex-row sm:items-center">
             <button
               disabled={saving}
-              className="px-8 py-3.5 bg-espresso text-stone-50 hover:bg-stone-900 disabled:opacity-40 text-xs uppercase tracking-widest font-semibold transition sm:w-auto"
+              className="bg-black px-8 py-3.5 text-[10px] font-medium uppercase tracking-[.16em] text-white transition hover:bg-[#444748] disabled:opacity-40 sm:w-auto"
             >
               {saving ? "Saving…" : "Save Changes"}
             </button>
