@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { mediaUrl } from "@/lib/api";
-import { DEFAULT_PRODUCT_GALLERY, DEFAULT_PRODUCT_IMAGE } from "@/lib/default-images";
+import { DEFAULT_PRODUCT_GALLERY, defaultProductImage } from "@/lib/default-images";
 import { TintDefs, tintStyle } from "@/components/ColorTint";
 
 interface Props {
@@ -28,7 +28,11 @@ export default function ProductImageGallery({
   const [idx, setIdx] = useState(0);
   const [open, setOpen] = useState(false);
   const [failedImages, setFailedImages] = useState<string[]>([]);
-  const galleryImages: Array<{ id: number; image: string; alt_text: string; order: number }> = images?.length ? images : [...DEFAULT_PRODUCT_GALLERY];
+  const galleryImages: Array<{ id: number; image: string; alt_text: string; order: number }> = images?.length
+    ? images
+    : productName.toLowerCase().includes("coat")
+      ? [...DEFAULT_PRODUCT_GALLERY]
+      : [{ id: 0, image: defaultProductImage(productName), alt_text: productName, order: 0 }];
 
   const imageKey = galleryImages.map((i) => i.id).join(",");
 
@@ -100,7 +104,7 @@ export default function ProductImageGallery({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               key={galleryImages[idx].id}
-              src={failedImages.includes(mediaUrl(galleryImages[idx].image)) ? DEFAULT_PRODUCT_IMAGE : mediaUrl(galleryImages[idx].image)}
+              src={failedImages.includes(mediaUrl(galleryImages[idx].image)) ? defaultProductImage(productName) : mediaUrl(galleryImages[idx].image)}
               onError={() => setFailedImages((current) => current.includes(mediaUrl(galleryImages[idx].image)) ? current : [...current, mediaUrl(galleryImages[idx].image)])}
               style={tintStyle(tint)}
               alt={galleryImages[idx].alt_text || productName}
@@ -387,7 +391,7 @@ export default function ProductImageGallery({
                 >
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={failedImages.includes(mediaUrl(image.image)) ? DEFAULT_PRODUCT_IMAGE : mediaUrl(image.image)}
+                    src={failedImages.includes(mediaUrl(image.image)) ? defaultProductImage(productName) : mediaUrl(image.image)}
                     onError={() => setFailedImages((current) => current.includes(mediaUrl(image.image)) ? current : [...current, mediaUrl(image.image)])}
                     style={tintStyle(tint)}
                     alt=""
