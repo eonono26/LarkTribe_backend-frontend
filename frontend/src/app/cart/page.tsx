@@ -10,6 +10,7 @@ import { useLocalization } from "@/lib/localization-context";
 import { sentenceCase } from "@/lib/format";
 import VariantBadge from "@/components/VariantBadge";
 import RecommendedRow from "@/components/RecommendedRow";
+import { DEFAULT_PRODUCT_IMAGE } from "@/lib/default-images";
 
 export default function CartPage() {
   const { cart, isLoading, updateItem, removeItem } = useCart();
@@ -41,13 +42,13 @@ export default function CartPage() {
     } finally { setBusyId(null); }
   }
 
-  if (isLoading) return <main className="spatial-atelier py-32 text-center t-label text-[var(--color-stone)]">Loading…</main>;
+  if (isLoading) return <main className="stitch-page min-h-[60vh] py-32 text-center text-[10px] uppercase tracking-[.16em] text-[#747878]">Loading your bag…</main>;
 
   if (!cart || cart.items.length === 0) {
     return (
-      <main className="spatial-atelier min-h-[60vh] flex flex-col items-center justify-center text-center page-x py-24">
+      <main className="stitch-page min-h-[60vh] flex flex-col items-center justify-center bg-white px-4 py-24 text-center">
         <ShoppingBag size={28} strokeWidth={1.25} className="mb-6 text-[var(--color-stone)]" />
-        <h1 className="t-headline">Your bag is empty</h1>
+        <h1 className="font-serif text-3xl">Your bag is empty</h1>
         <Link href="/shop" className="hb hb-primary mt-8">Continue shopping</Link>
         <div className="w-full mt-20"><RecommendedRow title="Recommended for you" kind="recommended" /></div>
       </main>
@@ -57,22 +58,22 @@ export default function CartPage() {
   const itemCount = cart.items.reduce((s, i) => s + i.quantity, 0);
 
   return (
-    <main className="spatial-atelier bg-white min-h-screen">
-      <div className="page-shell py-10 lg:py-16">
+    <main className="stitch-page min-h-screen bg-white text-[#1C1B1B]">
+      <div className="mx-auto max-w-[1440px] px-4 py-9 sm:px-8 lg:py-14 md:px-12">
         <div className="flex items-end justify-between border-b hair pb-5 mb-8">
           <h1 className="t-headline">Shopping bag <span className="t-body text-[var(--color-stone)] ml-2">({itemCount} {itemCount === 1 ? "piece" : "pieces"})</span></h1>
         </div>
 
         {error && <p role="alert" className="mb-6 t-body text-[var(--color-ink)] border border-[var(--color-ink)] px-4 py-3">{error}</p>}
 
-        <div className="grid lg:grid-cols-[1fr_400px] gap-12 lg:gap-20 items-start">
+        <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-16">
           <ul>
             {cart.items.map((item) => {
               const busy = busyId === item.id;
               const img = item.image || item.product.image_url || item.product.image;
               return (
-                <li key={item.id} className="py-6 flex gap-5 border-b hair">
-                  <Link href={`/product/${item.product.slug}`} className="relative shrink-0 w-28 md:w-32 aspect-[3/4] bg-[var(--color-gallery)] overflow-hidden">
+                <li key={item.id} className="flex gap-4 border-b border-[#DCD9D5] py-6 sm:gap-6">
+                  <Link href={`/product/${item.product.slug}`} className="relative aspect-[3/4] w-28 shrink-0 overflow-hidden bg-[#F5F3F0] sm:w-36">
                     {img && (
                       // eslint-disable-next-line @next/next/no-img-element
                       <img src={mediaUrl(img)} alt={sentenceCase(item.product.name)} className="absolute inset-0 w-full h-full object-cover" />
@@ -81,7 +82,7 @@ export default function CartPage() {
                   <div className="flex-1 min-w-0 flex flex-col justify-between">
                     <div className="flex justify-between gap-3">
                       <div className="min-w-0">
-                        <Link href={`/product/${item.product.slug}`} className="t-sub !text-[1.2rem] !leading-snug hover:underline underline-offset-4 line-clamp-2">
+                        <Link href={`/product/${item.product.slug}`} className="text-[14px] font-medium leading-snug text-[#1C1B1B] hover:underline underline-offset-4 line-clamp-2">
                           {sentenceCase(item.product.name)}
                         </Link>
                         {item.variant && <VariantBadge color={item.variant.color} size={item.variant.size} className="t-small text-[var(--color-stone)] mt-1" />}
@@ -91,15 +92,15 @@ export default function CartPage() {
                       </button>
                     </div>
                     <div className="flex items-end justify-between mt-4 gap-3">
-                      <div className="flex items-center border hair h-10">
-                        <button aria-label="Decrease" disabled={busy} onClick={() => changeQty(item.id, item.quantity - 1)} className="w-10 h-full hover:bg-[var(--color-gallery)]">—</button>
-                        <span className="w-8 text-center t-body">{item.quantity}</span>
+                      <div className="flex h-10 items-center border border-[#DCD9D5]">
+                        <button aria-label="Decrease" disabled={busy} onClick={() => changeQty(item.id, item.quantity - 1)} className="h-full w-10 hover:bg-[#F5F3F0]">—</button>
+                        <span className="w-8 text-center text-sm tabular-nums">{item.quantity}</span>
                         <button aria-label="Increase" disabled={busy} onClick={() => changeQty(item.id, item.quantity + 1)} className="w-10 h-full hover:bg-[var(--color-gallery)]">+</button>
                       </div>
-                      <span className="t-label-lg">{formatPrice(item.subtotal)}</span>
+                      <span className="text-[13px] font-medium tabular-nums">{formatPrice(item.subtotal)}</span>
                     </div>
                     <button disabled={busy} onClick={() => moveToWishlist(item.id, item.product.id)}
-                      className="t-label-sm text-[var(--color-stone)] hover:text-[var(--color-ink)] inline-flex items-center gap-2 mt-4 self-start">
+                      className="mt-4 inline-flex items-center gap-2 self-start text-[10px] uppercase tracking-[.14em] text-[#747878] hover:text-black">
                       <Heart size={13} strokeWidth={1.25} /> Move to wishlist
                     </button>
                   </div>
@@ -108,18 +109,18 @@ export default function CartPage() {
             })}
           </ul>
 
-          <aside className="bg-[var(--color-gallery)] p-6 lg:sticky lg:top-28">
-            <h2 className="t-label-sm text-[var(--color-stone)] mb-5">Order summary</h2>
-            <div className="space-y-3 t-body">
+          <aside className="border border-[#DCD9D5] bg-white p-5 sm:p-6 lg:sticky lg:top-28">
+            <h2 className="mb-5 text-[10px] uppercase tracking-[.18em] text-[#747878]">Order Summary</h2>
+            <div className="space-y-3 text-sm">
               <div className="flex justify-between"><span>Subtotal</span><span>{formatPrice(cart.total)}</span></div>
-              <div className="flex justify-between text-[var(--color-stone)]"><span>Delivery</span><span>Calculated at checkout</span></div>
+              <div className="flex justify-between text-[#747878]"><span>Delivery</span><span>Calculated at checkout</span></div>
             </div>
-            <div className="flex justify-between items-baseline pt-5 mt-5 border-t hair">
-              <span className="t-label-lg">Total</span>
-              <span className="t-title !text-[1.75rem]">{formatPrice(cart.total)}</span>
+            <div className="mt-5 flex items-baseline justify-between border-t border-[#DCD9D5] pt-5">
+              <span className="text-[10px] uppercase tracking-[.16em]">Total</span>
+              <span className="font-serif text-2xl tabular-nums">{formatPrice(cart.total)}</span>
             </div>
-            <Link href="/checkout" className="hb hb-primary w-full mt-6"><Lock size={13} strokeWidth={1.5} /> Proceed to checkout</Link>
-            <Link href="/shop" className="block text-center t-link text-[var(--color-stone)] mt-5">Continue shopping</Link>
+            <Link href="/checkout" className="mt-6 flex min-h-12 w-full items-center justify-center gap-2 bg-black px-5 text-[10px] font-medium uppercase tracking-[.16em] text-white transition hover:bg-[#444748]"><Lock size={13} strokeWidth={1.5} /> Proceed to Checkout</Link>
+            <Link href="/shop" className="mt-5 block text-center text-[10px] uppercase tracking-[.14em] text-[#747878] hover:text-black">Continue shopping</Link>
           </aside>
         </div>
       </div>
