@@ -109,11 +109,10 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
       if (layoutRef.current === "rail") {
         const mobile = width.current < 640;
         const itemWidth = mobile ? Math.min(220, Math.max(170, width.current * 0.52)) : Math.min(300, Math.max(180, width.current * 0.22));
-        const maxX = Math.max(0, width.current / 2 - itemWidth / 2 - 8);
+        const maxX = Math.max(0, width.current / 2 - itemWidth / 2 - 10);
         q = { ...q, x: Math.max(-maxX, Math.min(maxX, q.x)) };
-        const railProgress = Math.max(-1, Math.min(1, q.x / Math.max(1, maxX)));
-        const railY = 10 + 48 * (1 - railProgress * railProgress);
-        el.style.top = `${Math.round(railY - 5)}px`;
+        // Fixed suspension: every rope loop stays attached to the straight rail.
+        el.style.top = "0px";
       }
       el.style.transform = `translate3d(${q.x}px,${q.y}px,0) scale(${q.s}) rotateY(${q.r}deg)`;
       el.style.opacity = String(Math.max(0, q.o));
@@ -281,9 +280,9 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
                   <stop offset="1" stopColor="#39352f" />
                 </linearGradient>
               </defs>
-              <path d="M18 10 Q600 106 1182 10" fill="none" stroke="#e8e3da" strokeWidth="9" strokeLinecap="round" opacity=".8" />
-              <path d="M18 8 Q600 104 1182 8" fill="none" stroke="url(#rail-metal)" strokeWidth="5" strokeLinecap="round" />
-              <path d="M18 6 Q600 102 1182 6" fill="none" stroke="#fff" strokeWidth="1" strokeLinecap="round" opacity=".72" />
+              <path d="M18 16 H1182" fill="none" stroke="#e8e3da" strokeWidth="10" strokeLinecap="round" opacity=".8" />
+              <path d="M18 14 H1182" fill="none" stroke="url(#rail-metal)" strokeWidth="6" strokeLinecap="round" />
+              <path d="M18 12 H1182" fill="none" stroke="#fff" strokeWidth="1.2" strokeLinecap="round" opacity=".8" />
             </svg>
           </div>
         )}
@@ -304,7 +303,13 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
                   onClick={() => onItem(i)}
                   aria-label={`${sentenceCase(p.name)}${i === active ? " — view product" : ""}`}
                 >
-                  {layout === "rail" && <span className="rack-hanger" aria-hidden="true"><svg viewBox="0 0 60 38" width="60" height="38"><path d="M30 5 C30 1 37 1 37 6 C37 10 30 12 30 16 L4 34 Q30 28 56 34 L30 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg></span>}
+                  {layout === "rail" && <span className="rack-hanger" aria-hidden="true"><svg viewBox="0 0 60 66" width="60" height="66">
+                    <defs><linearGradient id="hanger-rope" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#80603d"/><stop offset=".5" stopColor="#d8bd91"/><stop offset="1" stopColor="#765735"/></linearGradient></defs>
+                    <path d="M24 0 C18 6 20 14 27 16 Q30 18 33 16 C40 12 39 5 33 1" fill="none" stroke="url(#hanger-rope)" strokeWidth="2.6" strokeLinecap="round"/>
+                    <path d="M24 11 Q30 18 36 11 M30 16 L30 34" fill="none" stroke="#9a744a" strokeWidth="2.3" strokeLinecap="round"/>
+                    <path d="M27 17 Q30 21 33 17" fill="none" stroke="#e1c99f" strokeWidth="1.1" strokeLinecap="round"/>
+                    <path d="M30 34 L4 60 Q30 53 56 60 L30 34" fill="none" stroke="#8d8a83" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"/>
+                  </svg></span>}
                   {image && <img src={image} alt={sentenceCase(p.name)} draggable={false} loading={Math.abs(i-active)<=2?"eager":"lazy"} className={layout === "ring" ? "rack-ring-product-image" : "absolute inset-0 h-full w-full object-contain px-3 pb-5 pt-10"} />}
                   {layout === "ring" && (
                     <span className="rack-ring-product-meta">
