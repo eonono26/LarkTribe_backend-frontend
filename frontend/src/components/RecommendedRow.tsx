@@ -79,7 +79,7 @@ export default function RecommendedRow({
     return (
       <section className="py-8 lg:py-12">
         <h2 className="font-editorial text-2xl lg:text-3xl tracking-tight mb-2">{title}</h2>
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-4 gap-y-10">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-x-3 lg:gap-x-5 gap-y-8">
           {[...Array(5)].map((_, i) => (
             <div key={i} className="animate-pulse">
               <div className="bg-stone-100 aspect-square" />
