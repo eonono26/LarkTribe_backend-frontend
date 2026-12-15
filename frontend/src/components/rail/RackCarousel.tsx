@@ -32,8 +32,19 @@ function place(d: number, layout: Layout, n: number, w: number) {
   // On phones, The Rail presents two full garments side by side instead of
   // compressing the desktop five-across composition into a narrow viewport.
   if (layout === "rail" && w < 640) {
-    const visible = d > -0.5 && d < 1.5;
-    return { x: (d - 0.5) * w * 0.5, y: 0, s: 1, o: visible ? 1 : 0, z: 100 - Math.round(Math.abs(d - 0.5) * 10), r: 0, vis: visible };
+    // Keep the selected garment centred and facing forward; neighbouring
+    // garments sit side-on along the same rail, ready to turn as they advance.
+    const visible = Math.abs(d) < 1.55;
+    const depth = Math.abs(d);
+    return {
+      x: d * w * 0.32,
+      y: depth * 7,
+      s: Math.max(0.78, 1 - depth * 0.14),
+      o: visible ? Math.max(0, 1 - depth * 0.34) : 0,
+      z: 100 - Math.round(depth * 10),
+      r: Math.max(-68, Math.min(68, d * 58)),
+      vis: visible,
+    };
   }
   if (layout === "ring") {
     // Every garment occupies a point on the same elliptical ring. Advancing
@@ -65,7 +76,10 @@ function place(d: number, layout: Layout, n: number, w: number) {
   const y = Math.pow(curve, 1.55) * (w < 640 ? 9 : 13);
   const s = Math.max(0.62, 1 - Math.min(ad, 4) * 0.095);
   const o = ad > 2 ? 0 : 1 - ad * 0.16;
-  return { x, y, s, o, z: 100 - Math.round(ad * 10), r: -sg * Math.min(ad, 2) * 7, vis: ad <= 2 };
+  // Side garments are presented edge-on. As the shopper moves them to
+  // the active position, the rotation eases to zero and the garment faces front.
+  const railTurn = Math.max(-68, Math.min(68, d * 58));
+  return { x, y, s, o, z: 100 - Math.round(ad * 10), r: railTurn, vis: ad <= 2 };
 }
 
 export default function RackCarousel({ products, layout = "rail", label = "Rail", tabs = true, hasMore, onNearEnd, autoplay = true, autoplayMs = 6500 }: Props) {
@@ -312,12 +326,9 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
                   {layout === "rail" && <span className="rack-rope" aria-hidden="true"><svg viewBox="0 0 48 96" width="48" height="96">
                     <path d="M24 2 C10 2 8 14 13 25 C16 32 21 36 24 36 C27 36 32 32 35 25 C40 14 38 2 24 2" fill="none" stroke="#806344" strokeWidth="4.2" strokeLinecap="round"/>
                     <path d="M24 2 C10 2 8 14 13 25 C16 32 21 36 24 36 C27 36 32 32 35 25 C40 14 38 2 24 2" fill="none" stroke="#d8c09b" strokeWidth="2.1" strokeLinecap="round"/>
-                    <path d="M19 34 C18 49 12 67 8 84 M29 34 C30 49 36 67 40 84" fill="none" stroke="#806344" strokeWidth="3.8" strokeLinecap="round"/>
-                    <path d="M19 34 C18 49 12 67 8 84 M29 34 C30 49 36 67 40 84" fill="none" stroke="#e2cda9" strokeWidth="1.8" strokeLinecap="round"/>
-                    <path d="M18 43 L20 45 M16 51 L18 53 M14 59 L16 61 M30 43 L28 45 M32 51 L30 53 M34 59 L32 61" fill="none" stroke="#f4e6cf" strokeWidth="1" strokeLinecap="round" opacity=".9"/>
-                    <rect x="5" y="81" width="6" height="9" rx="1.8" fill="#9d8054" stroke="#6f5638" strokeWidth=".8"/>
-                    <rect x="37" y="81" width="6" height="9" rx="1.8" fill="#9d8054" stroke="#6f5638" strokeWidth=".8"/>
-                    <path d="M6.5 84 H9.5 M38.5 84 H41.5" stroke="#f2dfbd" strokeWidth=".8"/>
+                    <path d="M19 34 C17 49 13 70 12 92 M29 34 C31 49 35 70 36 92" fill="none" stroke="#806344" strokeWidth="3.8" strokeLinecap="round"/>
+                    <path d="M19 34 C17 49 13 70 12 92 M29 34 C31 49 35 70 36 92" fill="none" stroke="#e2cda9" strokeWidth="1.8" strokeLinecap="round"/>
+                    <path d="M18 43 L20 45 M16 53 L18 55 M14 64 L16 66 M30 43 L28 45 M32 53 L30 55 M34 64 L32 66" fill="none" stroke="#f4e6cf" strokeWidth="1" strokeLinecap="round" opacity=".9"/>
                   </svg></span>}
                   {image && <img src={image} alt={sentenceCase(p.name)} draggable={false} loading={Math.abs(i-active)<=2?"eager":"lazy"} className={layout === "ring" ? "rack-ring-product-image" : "absolute inset-0 h-full w-full object-contain px-3 pb-5 pt-10"} />}
                   {layout === "ring" && (
