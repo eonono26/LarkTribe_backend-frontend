@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import { Heart } from "lucide-react";
 import StitchProductCard from "@/components/StitchProductCard";
-import AccountNav from "@/components/AccountNav";
 import { api } from "@/lib/api";
 import { isLoggedIn } from "@/lib/auth";
 import type { Wishlist } from "@/lib/types";
@@ -45,22 +45,22 @@ export default function WishlistPage() {
           </div>
           <Link href="/shop" className="border-b border-black pb-1 text-[10px] uppercase tracking-[.16em]">Continue Shopping</Link>
         </header>
-        <AccountNav />
         {error && <p role="alert" className="mb-6 text-sm text-[#BA1A1A]">{error}</p>}
         {loading ? (
           <p className="py-16 text-center text-[10px] uppercase tracking-[.16em] text-[#747878]">Loading saved pieces…</p>
         ) : items.length === 0 ? (
           <div className="mx-auto max-w-lg py-20 text-center">
+            <Heart size={28} strokeWidth={1.3} className="mx-auto mb-6 text-[#747878]" />
             <h2 className="font-serif text-2xl">Your wishlist is currently empty</h2>
-            <p className="mt-3 text-sm text-[#747878]">Save the pieces you love and they will appear here.</p>
-            <Link href="/shop" className="mt-7 inline-flex min-h-11 items-center justify-center bg-black px-7 text-[10px] uppercase tracking-[.16em] text-white">Explore the Collection</Link>
+            <p className="mt-3 text-sm text-[#747878]">Save your favourite silhouettes as you browse to revisit them anytime.</p>
+            <Link href="/shop" className="mt-7 inline-flex min-h-11 items-center justify-center border border-black px-7 text-[10px] uppercase tracking-[.16em] text-black hover:bg-black hover:text-white">Continue Shopping</Link>
           </div>
         ) : (
           <>
             <p className="mb-5 mt-8 text-[10px] uppercase tracking-[.16em] text-[#747878]">{items.length} Saved {items.length === 1 ? "Piece" : "Pieces"}</p>
-            <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4">
+            <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">
               {items.map((item) => (
-                <StitchProductCard key={item.id} product={item.product} onRemove={() => removeItem(item.id)} />
+                <StitchProductCard key={item.id} product={item.product} onRemove={() => removeItem(item.id)} showQuickView={false} />
               ))}
             </div>
           </>
