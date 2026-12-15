@@ -30,12 +30,16 @@ async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
       ...options.headers,
     },
-    // Public catalog GETs rendered on the server are cached for 60s so pages
-    // that set `revalidate` really are served from cache. Anything with a
-    // token, a body, or in the browser always goes to the network.
+    // Catalog and AI GETs are never cached: admin image uploads must appear
+    // immediately, including in category grids, search and recommendations.
+    // Other anonymous server-side GETs may use the short 60s data cache.
     ...(options.cache
       ? {}
-      : typeof window === "undefined" && !token && (!options.method || options.method === "GET")
+      : typeof window === "undefined" &&
+          !token &&
+          (!options.method || options.method === "GET") &&
+          !path.startsWith("/catalog/") &&
+          !path.startsWith("/ai/")
         ? { next: { revalidate: 60 } }
         : { cache: "no-store" as RequestCache }),
   });
