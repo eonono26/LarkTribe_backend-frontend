@@ -2504,6 +2504,50 @@ main.lt-home #new-in .lt-product-tile__meta > span {
   outline:1px solid rgba(91,75,55,.45);
   outline-offset:3px;
 }
+.rack-rail .rack-item { transform-origin:50% 18px; }
+.rack-rail-controls {
+  max-width:560px;
+  padding:0 12px;
+  gap:8px;
+}
+.rack-rail-arrow {
+  width:42px;
+  height:42px;
+  border:1px solid #d8d2c8;
+  border-radius:50%;
+  color:#625a4e;
+  box-shadow:0 2px 8px rgba(42,35,25,.04);
+  transition:background .2s ease,color .2s ease,border-color .2s ease,transform .2s ease;
+}
+.rack-rail-arrow:hover {
+  background:#24221f;
+  color:#fff;
+  border-color:#24221f;
+  transform:translateY(-1px);
+}
+.rack-rail-bag-target {
+  min-height:42px;
+  gap:.65rem;
+  border:1px dashed #d2cabe;
+  border-radius:999px;
+  background:#fbfaf8;
+  color:#756d61;
+  transition:background .2s ease,border-color .2s ease,color .2s ease;
+}
+.rack-rail-bag-target:hover,
+.rack-rail-bag-target:focus-visible {
+  border-color:#9a8464;
+  background:#f4f0e9;
+}
+.rack-rail-bag-label {
+  font-size:.62rem;
+  letter-spacing:.13em;
+  text-transform:uppercase;
+}
+@media (max-width:640px) {
+  .rack-rail-controls { padding:0 10px; }
+  .rack-rail-bag-label { font-size:.56rem; letter-spacing:.09em; }
+}
 @media (max-width:640px) {
   .rack-rail .rack-stage { height:390px; }
   .rack-rail .rack-card img { padding-top:88px !important; }
