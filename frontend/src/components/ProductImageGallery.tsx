@@ -286,14 +286,13 @@ export default function ProductImageGallery({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="relative w-full h-full">
-              <Image
-                src={mediaUrl(images[idx].image)}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={failedImages.includes(mediaUrl(images[idx].image)) ? DEFAULT_PRODUCT_IMAGE : mediaUrl(images[idx].image)}
+                onError={() => setFailedImages((current) => current.includes(mediaUrl(images[idx].image)) ? current : [...current, mediaUrl(images[idx].image)])}
                 style={tintStyle(tint)}
                 alt={images[idx].alt_text || productName}
-                fill
-                priority
-                sizes="100vw"
-                className="object-contain"
+                className="absolute inset-0 h-full w-full object-contain"
               />
             </div>
           </div>
