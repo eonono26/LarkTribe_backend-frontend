@@ -28,7 +28,7 @@ export default function StitchProductCard({ product, placeholder, onRemove }: { 
   const [error, setError] = useState("");
 
   const sourceImage = productImage(product);
-  const fallbackImage = placeholder || defaultCategoryImage(product.category_name || product.name) || FALLBACK;
+  const fallbackImage = placeholder || defaultCategoryImage((product.category_name || "") + " " + product.name) || FALLBACK;
   const image = !sourceImage || failedImageUrl === sourceImage ? fallbackImage : sourceImage;
   const needsOptions = Boolean(product.needs_size || product.colors?.length);
 
