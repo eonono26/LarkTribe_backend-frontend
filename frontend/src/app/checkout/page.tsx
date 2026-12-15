@@ -91,14 +91,14 @@ export default function CheckoutPage() {
   }, []);
 
   if (cartLoading) {
-    return <main className="spatial-atelier bg-white min-h-[60vh] flex items-center justify-center"><p className="text-sm text-[var(--color-stone)]">Loading your bag…</p></main>;
+    return <main className="stitch-page flex min-h-[60vh] items-center justify-center bg-white"><p className="text-sm text-[var(--color-stone)]">Loading your bag…</p></main>;
   }
 
   if (!cart || cart.items.length === 0) {
     return (
-      <main className="bg-white min-h-[60vh] flex items-center justify-center">
+      <main className="stitch-page flex min-h-[60vh] items-center justify-center bg-white">
         <div className="text-center">
-          <h1 className="font-editorial text-2xl mb-2">Your bag is empty</h1>
+          <h1 className="mb-2 font-serif text-3xl">Your bag is empty</h1>
           <Link href="/shop" className="text-[11px] uppercase tracking-widest underline">Continue Shopping</Link>
         </div>
       </main>
@@ -210,8 +210,8 @@ export default function CheckoutPage() {
   const inputClass = "w-full bg-white border border-[#DCD9D5] px-4 py-3 text-sm outline-none focus:border-black transition placeholder:text-[#747878]";
 
   return (
-    <main className="spatial-atelier bg-white text-black font-sans min-h-screen">
-      <div className="container-shell py-10 lg:py-16">
+    <main className="stitch-page min-h-screen bg-white text-[#1C1B1B]">
+      <div className="mx-auto max-w-[1280px] px-4 py-9 sm:px-8 lg:py-14 md:px-12">
         <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Left — form */}
           <div className="lg:col-span-7">
