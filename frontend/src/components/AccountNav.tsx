@@ -5,7 +5,6 @@ import { usePathname, useSearchParams } from "next/navigation";
 import {
   Bell,
   ChevronRight,
-  Heart,
   MapPin,
   Package,
   UserRound,
