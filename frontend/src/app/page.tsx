@@ -2,7 +2,7 @@ import Link from "next/link";
 import { api, mediaUrl } from "@/lib/api";
 import type { Campaign, Department, ProductListItem } from "@/lib/types";
 import StitchProductCard from "@/components/StitchProductCard";
-import { defaultCategoryImage } from "@/lib/default-images";
+import StitchNewsletter from "@/components/StitchNewsletter";
 
 export const revalidate = 0;
 
@@ -176,10 +176,7 @@ export default async function HomePage() {
           <p className="text-[10px] uppercase tracking-[.22em] text-[#747878]">Private Access</p>
           <h2 className="mt-3 font-serif text-3xl sm:text-4xl">Join the LarkTribe Journal</h2>
           <p className="mx-auto mt-4 max-w-lg text-sm leading-6 text-[#747878]">Receive invitations to seasonal runway previews, private archive releases, and editorial lookbooks.</p>
-          <form action="/api/newsletter" method="post" className="mx-auto mt-7 flex max-w-md border-b border-black">
-            <input type="email" name="email" required placeholder="Email address" aria-label="Email address" className="min-w-0 flex-1 bg-transparent px-1 py-3 text-sm outline-none placeholder:text-[#747878]" />
-            <button type="submit" className="px-2 text-[10px] uppercase tracking-[.18em]">Subscribe</button>
-          </form>
+          <StitchNewsletter />
         </div>
       </section>
     </main>
