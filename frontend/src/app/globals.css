@@ -2630,3 +2630,19 @@ main.lt-home #new-in .lt-product-tile__meta > span {
 }
 .rack-rail .rack-card .rack-front-view { opacity:1; }
 .rack-rail .rack-card .rack-side-view { opacity:0; }
+
+/* Velvetica Boutique Rail is a flat, image-based interaction — not a 3D viewer.
+   Keep the curved rod and rope suspension, but remove perspective/depth transforms. */
+.rack-rail .rack-stage {
+  perspective:none !important;
+  perspective-origin:center top !important;
+}
+.rack-rail .rack-item,
+.rack-rail .rack-card,
+.rack-rail .rack-card img {
+  transform-style:flat !important;
+  backface-visibility:visible !important;
+}
+.rack-rail .rack-rope {
+  transform:none !important;
+}
