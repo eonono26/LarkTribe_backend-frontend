@@ -303,12 +303,12 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
                   onClick={() => onItem(i)}
                   aria-label={`${sentenceCase(p.name)}${i === active ? " — view product" : ""}`}
                 >
-                  {layout === "rail" && <span className="rack-hanger" aria-hidden="true"><svg viewBox="0 0 60 66" width="60" height="66">
-                    <defs><linearGradient id="hanger-rope" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#80603d"/><stop offset=".5" stopColor="#d8bd91"/><stop offset="1" stopColor="#765735"/></linearGradient></defs>
-                    <path d="M24 0 C18 6 20 14 27 16 Q30 18 33 16 C40 12 39 5 33 1" fill="none" stroke="url(#hanger-rope)" strokeWidth="2.6" strokeLinecap="round"/>
-                    <path d="M24 11 Q30 18 36 11 M30 16 L30 34" fill="none" stroke="#9a744a" strokeWidth="2.3" strokeLinecap="round"/>
-                    <path d="M27 17 Q30 21 33 17" fill="none" stroke="#e1c99f" strokeWidth="1.1" strokeLinecap="round"/>
-                    <path d="M30 34 L4 60 Q30 53 56 60 L30 34" fill="none" stroke="#8d8a83" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round"/>
+                  {layout === "rail" && <span className="rack-rope" aria-hidden="true"><svg viewBox="0 0 48 88" width="48" height="88">
+                    <defs><linearGradient id="garment-rope" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#795632"/><stop offset=".48" stopColor="#d8bd91"/><stop offset="1" stopColor="#795632"/></linearGradient></defs>
+                    <path d="M24 2 C12 2 12 16 24 19 C36 16 36 2 24 2" fill="none" stroke="url(#garment-rope)" strokeWidth="3" strokeLinecap="round"/>
+                    <path d="M24 19 C23 35 16 49 9 66 M24 19 C25 35 32 49 39 66" fill="none" stroke="url(#garment-rope)" strokeWidth="2.6" strokeLinecap="round"/>
+                    <path d="M8 65 Q24 73 40 65" fill="none" stroke="#d8bd91" strokeWidth="1.5" strokeLinecap="round"/>
+                    <path d="M21 18 Q24 22 27 18" fill="none" stroke="#f0dfc1" strokeWidth="1.2" strokeLinecap="round"/>
                   </svg></span>}
                   {image && <img src={image} alt={sentenceCase(p.name)} draggable={false} loading={Math.abs(i-active)<=2?"eager":"lazy"} className={layout === "ring" ? "rack-ring-product-image" : "absolute inset-0 h-full w-full object-contain px-3 pb-5 pt-10"} />}
                   {layout === "ring" && (
