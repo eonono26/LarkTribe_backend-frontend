@@ -111,8 +111,12 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
         const itemWidth = mobile ? Math.min(220, Math.max(170, width.current * 0.52)) : Math.min(300, Math.max(180, width.current * 0.22));
         const maxX = Math.max(0, width.current / 2 - itemWidth / 2 - 10);
         q = { ...q, x: Math.max(-maxX, Math.min(maxX, q.x)) };
-        // Fixed suspension: every rope loop stays attached to the straight rail.
-        el.style.top = "0px";
+        // Follow the SVG rail's curved profile so each rope loop meets the
+        // metal rod at the correct horizontal position as the carousel moves.
+        const railX = 600 + (q.x / Math.max(1, width.current)) * 1200;
+        const railT = Math.max(0, Math.min(1, (railX - 18) / 1164));
+        const railY = 14 + 52 * railT * (1 - railT);
+        el.style.top = `${railY.toFixed(2)}px`;
       }
       el.style.transform = `translate3d(${q.x}px,${q.y}px,0) scale(${q.s}) rotateY(${q.r}deg)`;
       el.style.opacity = String(Math.max(0, q.o));
@@ -303,12 +307,12 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
                   onClick={() => onItem(i)}
                   aria-label={`${sentenceCase(p.name)}${i === active ? " — view product" : ""}`}
                 >
-                  {layout === "rail" && <span className="rack-rope" aria-hidden="true"><svg viewBox="0 0 48 88" width="48" height="88">
+                  {layout === "rail" && <span className="rack-rope" aria-hidden="true"><svg viewBox="0 0 48 96" width="48" height="96">
                     <defs><linearGradient id="garment-rope" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#795632"/><stop offset=".48" stopColor="#d8bd91"/><stop offset="1" stopColor="#795632"/></linearGradient></defs>
-                    <path d="M24 2 C12 2 12 16 24 19 C36 16 36 2 24 2" fill="none" stroke="url(#garment-rope)" strokeWidth="3" strokeLinecap="round"/>
-                    <path d="M24 19 C23 35 16 49 9 66 M24 19 C25 35 32 49 39 66" fill="none" stroke="url(#garment-rope)" strokeWidth="2.6" strokeLinecap="round"/>
-                    <path d="M8 65 Q24 73 40 65" fill="none" stroke="#d8bd91" strokeWidth="1.5" strokeLinecap="round"/>
-                    <path d="M21 18 Q24 22 27 18" fill="none" stroke="#f0dfc1" strokeWidth="1.2" strokeLinecap="round"/>
+                    <path d="M24 2 C12 2 12 16 24 20 C36 16 36 2 24 2" fill="none" stroke="url(#garment-rope)" strokeWidth="3" strokeLinecap="round"/>
+                    <path d="M24 20 C23 39 15 60 8 80 M24 20 C25 39 33 60 40 80" fill="none" stroke="url(#garment-rope)" strokeWidth="2.6" strokeLinecap="round"/>
+                    <path d="M7 79 Q24 87 41 79" fill="none" stroke="#d8bd91" strokeWidth="1.6" strokeLinecap="round"/>
+                    <path d="M21 19 Q24 23 27 19" fill="none" stroke="#f0dfc1" strokeWidth="1.2" strokeLinecap="round"/>
                   </svg></span>}
                   {image && <img src={image} alt={sentenceCase(p.name)} draggable={false} loading={Math.abs(i-active)<=2?"eager":"lazy"} className={layout === "ring" ? "rack-ring-product-image" : "absolute inset-0 h-full w-full object-contain px-3 pb-5 pt-10"} />}
                   {layout === "ring" && (
