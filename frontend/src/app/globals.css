@@ -2412,3 +2412,49 @@ main.lt-home #new-in .lt-product-tile__meta > span {
   .stitch-auth-page::before { display: block; position: absolute; inset: 0 auto 0 0; width: 50%; background: linear-gradient(0deg, rgba(0,0,0,.26), rgba(0,0,0,.04)), url("https://lh3.googleusercontent.com/aida/ALJJyrBt5ve8fwaeKpXJ29fDYbFCmFrAPd2u1o_byo4nfVAhmnkeeObZTZmta3gqsgR-yur053jBLkToseMXU0nevIT4IIlYzbdA-CpUyQf0C9Yg3qfaE8r4b6u7Ziu90xuFOMRis1cpJM7lAT04Mya9iq8b1TDb7I91M6_tWTjF1QEu7KU7oNYAxGDaRtVFXyY59js5m4StywntXDUGNhAWwxEZR0TC7bIQaPJR9fyWvxSOHLC-rKFEjYk4sqvfESrlXV_SAJAS") center/cover no-repeat; }
 }
 @media (max-width: 1023px) { .stitch-auth-page { justify-content: center; padding: 3rem 1.25rem; } }
+
+
+/* Homepage editorial product carousels: horizontal overflow with two-row
+   arrangements for New Arrivals and Trending. */
+.stitch-page .stitch-horizontal-rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(230px, 1fr);
+  gap: 1rem;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: #b9b3aa transparent;
+  padding: 0 0 .75rem;
+  -webkit-overflow-scrolling: touch;
+}
+.stitch-page .stitch-horizontal-rail > * { min-width: 0; scroll-snap-align: start; }
+.stitch-page .stitch-runway-rail { grid-auto-columns: minmax(220px, 42%); }
+.stitch-page .stitch-two-row-rail {
+  grid-template-rows: repeat(2, minmax(0, auto));
+  grid-auto-columns: minmax(180px, 23%);
+  gap: 1rem;
+}
+.stitch-page .stitch-video-rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(260px, 34%);
+  gap: 1rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  padding-bottom: .75rem;
+  -webkit-overflow-scrolling: touch;
+}
+.stitch-page .stitch-video-card { min-width: 0; overflow: hidden; background: #fff; scroll-snap-align: start; }
+.stitch-page .stitch-video-player { display: block; width: 100%; aspect-ratio: 9 / 16; max-height: 560px; background: #171717; object-fit: contain; }
+@media (max-width: 767px) {
+  .stitch-page .stitch-horizontal-rail { grid-auto-columns: minmax(68vw, 68vw); gap: .75rem; }
+  .stitch-page .stitch-runway-rail { grid-auto-columns: minmax(72vw, 72vw); }
+  .stitch-page .stitch-two-row-rail { grid-auto-columns: minmax(42vw, 42vw); grid-template-rows: repeat(2, minmax(0, auto)); }
+  .stitch-page .stitch-video-rail { grid-auto-columns: minmax(78vw, 78vw); gap: .75rem; }
+  .stitch-page .stitch-video-player { max-height: 440px; }
+}
