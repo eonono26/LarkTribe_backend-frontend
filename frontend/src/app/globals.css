@@ -2582,3 +2582,32 @@ main.lt-home #new-in .lt-product-tile__meta > span {
   .stitch-page .stitch-two-row-rail { grid-auto-columns:minmax(42vw,42vw); grid-template-rows:repeat(2,minmax(0,auto)); }
   .stitch-page .stitch-video-rail { grid-auto-columns:minmax(78vw,78vw); }
 }
+
+
+/* Boutique Rail refinement: garments turn edge-on around their rope suspension,
+   then face forward when selected. The rope remains attached at the top pivot. */
+.rack-rail .rack-stage {
+  perspective: 1050px;
+  perspective-origin: 50% 7%;
+}
+.rack-rail .rack-item {
+  transform-style: preserve-3d;
+  backface-visibility: visible;
+}
+.rack-rail .rack-card {
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+}
+.rack-rail .rack-card img {
+  backface-visibility: hidden;
+  transform: translateZ(0.1px);
+}
+.rack-rail .rack-rope {
+  transform: translateZ(0.2px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .rack-rail .rack-item,
+  .rack-rail .rack-card img {
+    transition-duration: 0.01ms !important;
+  }
+}
