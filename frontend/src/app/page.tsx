@@ -5,6 +5,7 @@ import type { Campaign, Department, ProductListItem, ShowcaseVideoItem } from "@
 import StitchProductCard from "@/components/StitchProductCard";
 import StitchNewsletter from "@/components/StitchNewsletter";
 import HeroSlider, { type HeroSlide } from "@/components/rail/HeroSlider";
+import HorizontalScrollRail from "@/components/rail/HorizontalScrollRail";
 import RackCarousel from "@/components/rail/RackCarousel";
 
 export const revalidate = 0;
@@ -152,7 +153,7 @@ export default async function HomePage() {
             <p className="mt-4 max-w-sm text-sm leading-6 text-[#747878]"><span className="hidden sm:inline">Limited-edition runway pieces crafted in small batches. Pure lines, uncompromised drape, and tactile natural fibres designed to anchor your wardrobe.</span><span className="sm:hidden">Limited-edition runway pieces crafted in pure natural fibres.</span></p>
             <Link href="/shop?collection=runway" className="mt-6 inline-flex items-center gap-3 border-b border-black pb-2 text-[10px] uppercase tracking-[.18em]">View Full Edit <span aria-hidden="true">→</span></Link>
           </div>
-          <div className="stitch-horizontal-rail stitch-runway-rail md:col-span-5 lg:col-span-7">
+          <HorizontalScrollRail className="stitch-horizontal-rail stitch-runway-rail md:col-span-5 lg:col-span-7" label="Runway products">
             {runwayProducts.length > 0 ? runwayProducts.map((product, index) => (
               <StitchProductCard key={product.id} product={product} placeholder={index === 0 ? STITCH.runwayCoat : STITCH.runwayDress} />
             )) : (
@@ -161,7 +162,7 @@ export default async function HomePage() {
                 <StitchPlaceholderCard name="Ivory Silk Bias-Cut Midi Dress" price="$295.00" image={STITCH.runwayDress} alt="Ivory Silk Bias-Cut Midi Dress" />
               </>
             )}
-          </div>
+          </HorizontalScrollRail>
         </div>
       </section>
 
@@ -172,7 +173,7 @@ export default async function HomePage() {
             <div><p className="mb-2 text-[10px] uppercase tracking-[.2em] text-[#747878]">Weekly Curation</p><h2 id="new-arrivals-title" className="font-serif text-3xl sm:text-4xl">New Arrivals</h2></div>
             <Link href="/shop?ordering=-created_at" className="border-b border-black pb-1 text-[10px] uppercase tracking-[.16em]">View All</Link>
           </div>
-          {newProducts.length > 0 ? <div className="stitch-horizontal-rail stitch-two-row-rail">{newProducts.map((product, i) => <StitchProductCard key={product.id} product={product} placeholder={[STITCH.runwayCoat, STITCH.runwayDress, STITCH.knitwear, STITCH.accessories][i % 4]} />)}</div> : <div className="stitch-horizontal-rail stitch-two-row-rail">{[{name:"Structured Sand Linen Blazer",price:"$245.00",image:STITCH.outerwear},{name:"Ivory Silk Bias-Cut Midi Dress",price:"$295.00",image:STITCH.runwayDress},{name:"Ribbed Cream Cashmere Turtleneck",price:"$210.00",image:STITCH.knitwear},{name:"Minimal Leather Shoulder Bag",price:"$185.00",image:STITCH.accessories}].map((item)=><StitchPlaceholderCard key={item.name} {...item} alt={item.name} />)}</div>}
+          {newProducts.length > 0 ? <HorizontalScrollRail className="stitch-horizontal-rail stitch-two-row-rail" label="New arrivals">{newProducts.map((product, i) => <StitchProductCard key={product.id} product={product} placeholder={[STITCH.runwayCoat, STITCH.runwayDress, STITCH.knitwear, STITCH.accessories][i % 4]} />)}</HorizontalScrollRail> : <HorizontalScrollRail className="stitch-horizontal-rail stitch-two-row-rail" label="New arrivals">{[{name:"Structured Sand Linen Blazer",price:"$245.00",image:STITCH.outerwear},{name:"Ivory Silk Bias-Cut Midi Dress",price:"$295.00",image:STITCH.runwayDress},{name:"Ribbed Cream Cashmere Turtleneck",price:"$210.00",image:STITCH.knitwear},{name:"Minimal Leather Shoulder Bag",price:"$185.00",image:STITCH.accessories}].map((item)=><StitchPlaceholderCard key={item.name} {...item} alt={item.name} />)}</HorizontalScrollRail>}
         </div>
       </section>
 
@@ -190,7 +191,7 @@ export default async function HomePage() {
             <div><p className="mb-2 text-[10px] uppercase tracking-[.2em] text-[#747878]">Most Coveted</p><h2 id="trending-title" className="font-serif text-3xl sm:text-4xl">Trending Now</h2></div>
             <Link href="/shop?ordering=-rating_avg" className="border-b border-black pb-1 text-[10px] uppercase tracking-[.16em]">Explore All</Link>
           </div>
-          {trendingProducts.length > 0 ? <div className="stitch-horizontal-rail stitch-two-row-rail">{trendingProducts.map((product, i) => <StitchProductCard key={product.id} product={product} placeholder={[STITCH.knitwear, STITCH.outerwear, STITCH.runwayDress, STITCH.accessories][i % 4]} />)}</div> : <div className="stitch-horizontal-rail stitch-two-row-rail">{[{name:"Ribbed Cashmere Turtleneck",price:"$210.00",image:STITCH.knitwear},{name:"Structured Wool Overcoat",price:"$420.00",image:STITCH.outerwear},{name:"Ivory Silk Bias-Cut Midi Dress",price:"$295.00",image:STITCH.runwayDress},{name:"Minimal Leather Shoulder Bag",price:"$185.00",image:STITCH.accessories}].map((item)=><StitchPlaceholderCard key={item.name} {...item} alt={item.name} />)}</div>}
+          {trendingProducts.length > 0 ? <HorizontalScrollRail className="stitch-horizontal-rail stitch-two-row-rail" label="Trending now">{trendingProducts.map((product, i) => <StitchProductCard key={product.id} product={product} placeholder={[STITCH.knitwear, STITCH.outerwear, STITCH.runwayDress, STITCH.accessories][i % 4]} />)}</HorizontalScrollRail> : <HorizontalScrollRail className="stitch-horizontal-rail stitch-two-row-rail" label="Trending now">{[{name:"Ribbed Cashmere Turtleneck",price:"$210.00",image:STITCH.knitwear},{name:"Structured Wool Overcoat",price:"$420.00",image:STITCH.outerwear},{name:"Ivory Silk Bias-Cut Midi Dress",price:"$295.00",image:STITCH.runwayDress},{name:"Minimal Leather Shoulder Bag",price:"$185.00",image:STITCH.accessories}].map((item)=><StitchPlaceholderCard key={item.name} {...item} alt={item.name} />)}</HorizontalScrollRail>}
         </div>
       </section>
 
@@ -201,7 +202,7 @@ export default async function HomePage() {
             <div className="mb-7 flex items-end justify-between gap-4 sm:mb-9">
               <div><p className="mb-2 text-[10px] uppercase tracking-[.2em] text-[#747878]">Behind the Collection</p><h2 id="video-showcase-title" className="font-serif text-3xl sm:text-4xl">The LarkTribe Edit</h2></div>
             </div>
-            <div className="stitch-video-rail">
+            <HorizontalScrollRail className="stitch-video-rail" label="LarkTribe video showcase">
               {showcaseVideos.slice(0, 8).map((item) => {
                 const videoSrc = absoluteMedia(item.video_url || item.video);
                 const poster = absoluteMedia(item.thumbnail_url || item.thumbnail);
@@ -217,7 +218,7 @@ export default async function HomePage() {
                   </article>
                 );
               })}
-            </div>
+            </HorizontalScrollRail>
           </div>
         </section>
       )}
