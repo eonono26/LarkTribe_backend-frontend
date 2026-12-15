@@ -116,8 +116,8 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
         const railX = 600 + (q.x / Math.max(1, width.current)) * 1200;
         const railT = Math.max(0, Math.min(1, (railX - 18) / 1164));
         // Match the exact quadratic curve drawn by the rail SVG:
-        // y = 14 + 104t(1-t), with the rope loop crossing at y=18.
-        const railY = 14 + 104 * railT * (1 - railT);
+        // y = 14 + 52t(1-t), with the rope loop crossing at y=18.
+        const railY = 14 + 52 * railT * (1 - railT);
         el.style.top = `${(railY - 18).toFixed(2)}px`;
       }
       el.style.transform = `translate3d(${q.x}px,${q.y}px,0) scale(${q.s}) rotateY(${q.r}deg)`;
