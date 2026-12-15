@@ -94,14 +94,14 @@ export default async function HomePage() {
 
       {/* RUNWAY — white canvas, editorial introduction and two product cards on the right. */}
       <section className="stitch-section border-b border-[#DCD9D5] bg-white py-12 sm:py-16 md:py-20" aria-labelledby="runway-title">
-        <div className="mx-auto grid max-w-[1440px] gap-8 px-4 sm:px-8 md:grid-cols-12 md:items-center md:gap-10 md:px-12">
-          <div className="md:col-span-4">
+        <div className="mx-auto grid max-w-[1440px] gap-8 px-4 sm:px-8 md:grid-cols-8 md:items-center md:gap-8 md:px-12 lg:grid-cols-12 lg:gap-10">
+          <div className="md:col-span-3 lg:col-span-5">
             <p className="mb-3 text-[10px] uppercase tracking-[.2em] text-[#747878]">Seasonal Edition</p>
             <h2 id="runway-title" className="font-serif text-4xl leading-tight tracking-[-.025em] sm:text-5xl">RUNWAY</h2>
             <p className="mt-4 max-w-sm text-sm leading-6 text-[#747878]">Limited-edition runway pieces crafted in small batches. Pure lines, uncompromised drape, and tactile natural fibres designed to anchor your wardrobe.</p>
             <Link href="/runway" className="mt-6 inline-flex items-center gap-3 border-b border-black pb-2 text-[10px] uppercase tracking-[.18em]">View Full Edit <span aria-hidden="true">→</span></Link>
           </div>
-          <div className="grid grid-cols-2 gap-3 sm:gap-5 md:col-span-8">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 md:col-span-5 lg:col-span-7">
             {runwayProducts.length > 0 ? runwayProducts.map((product, index) => (
               <StitchProductCard key={product.id} product={product} placeholder={index === 0 ? STITCH.runwayCoat : STITCH.runwayDress} />
             )) : (
@@ -121,7 +121,7 @@ export default async function HomePage() {
             <div><p className="mb-2 text-[10px] uppercase tracking-[.2em] text-[#747878]">Weekly Curation</p><h2 id="new-arrivals-title" className="font-serif text-3xl sm:text-4xl">New Arrivals</h2></div>
             <Link href="/shop?ordering=-created_at" className="border-b border-black pb-1 text-[10px] uppercase tracking-[.16em]">View All</Link>
           </div>
-          {newProducts.length > 0 ? <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-4">{newProducts.map((product, i) => <StitchProductCard key={product.id} product={product} placeholder={[STITCH.runwayCoat, STITCH.runwayDress, STITCH.knitwear, STITCH.accessories][i]} />)}</div> : <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{[STITCH.runwayCoat, STITCH.runwayDress, STITCH.knitwear, STITCH.accessories].map((src, i) => <div key={src} className="aspect-[3/4] bg-[#F5F3F0]"><img src={src} alt={`New arrivals design placeholder ${i+1}`} className="h-full w-full object-cover" /></div>)}</div>}
+          {newProducts.length > 0 ? <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">{newProducts.map((product, i) => <StitchProductCard key={product.id} product={product} placeholder={[STITCH.runwayCoat, STITCH.runwayDress, STITCH.knitwear, STITCH.accessories][i]} />)}</div> : <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{[STITCH.runwayCoat, STITCH.runwayDress, STITCH.knitwear, STITCH.accessories].map((src, i) => <div key={src} className="aspect-[3/4] bg-[#F5F3F0]"><img src={src} alt={`New arrivals design placeholder ${i+1}`} className="h-full w-full object-cover" /></div>)}</div>}
         </div>
       </section>
 
@@ -160,7 +160,7 @@ export default async function HomePage() {
       <section className="stitch-section bg-white py-12 sm:py-16 md:py-20" aria-labelledby="featured-collections-title">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-8 md:px-12">
           <div className="mb-7"><p className="mb-2 text-[10px] uppercase tracking-[.2em] text-[#747878]">Curated Categories</p><h2 id="featured-collections-title" className="font-serif text-3xl sm:text-4xl">Featured Collections</h2></div>
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-5">
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
             {[
               { title: "Tailored Outerwear", image: STITCH.outerwear, href: "/shop?category=outerwear" },
               { title: "Essential Knitwear", image: STITCH.knitwear, href: "/shop?category=knitwear" },
