@@ -227,7 +227,7 @@ export default function ProductImageGallery({
               >
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
-                  src={failedImages.includes(mediaUrl(image.image)) ? (DEFAULT_PRODUCT_GALLERY[images.indexOf(image)]?.image || DEFAULT_PRODUCT_IMAGE) : mediaUrl(image.image)}
+                  src={failedImages.includes(mediaUrl(image.image)) ? defaultProductImage(productName) : mediaUrl(image.image)}
                   onError={() => setFailedImages((current) => current.includes(mediaUrl(image.image)) ? current : [...current, mediaUrl(image.image)])}
                   style={tintStyle(tint)}
                   alt=""
@@ -284,7 +284,7 @@ export default function ProductImageGallery({
             <div className="relative w-full h-full">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={failedImages.includes(mediaUrl(galleryImages[idx].image)) ? DEFAULT_PRODUCT_IMAGE : mediaUrl(galleryImages[idx].image)}
+                src={failedImages.includes(mediaUrl(galleryImages[idx].image)) ? defaultProductImage(productName) : mediaUrl(galleryImages[idx].image)}
                 onError={() => setFailedImages((current) => current.includes(mediaUrl(galleryImages[idx].image)) ? current : [...current, mediaUrl(galleryImages[idx].image)])}
                 style={tintStyle(tint)}
                 alt={galleryImages[idx].alt_text || productName}
