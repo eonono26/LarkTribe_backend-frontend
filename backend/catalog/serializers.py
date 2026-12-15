@@ -453,7 +453,7 @@ def _versioned_product_image_url(image, request=None):
     url = image.image.url
     if request:
         url = request.build_absolute_uri(url)
-    version = int(image.updated_at.timestamp()) if getattr(image, "updated_at", None) else image.pk
+    version = int(image.updated_at.timestamp() * 1000000) if getattr(image, "updated_at", None) else image.pk
     separator = "&" if "?" in url else "?"
     return f"{url}{separator}v={version}"
 
