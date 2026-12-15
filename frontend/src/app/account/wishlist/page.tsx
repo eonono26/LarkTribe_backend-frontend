@@ -3,130 +3,64 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import EditorialProductCard from "@/components/EditorialProductCard";
+import StitchProductCard from "@/components/StitchProductCard";
 import AccountNav from "@/components/AccountNav";
 import { api } from "@/lib/api";
 import { isLoggedIn } from "@/lib/auth";
-import { useCart } from "@/lib/cart-context";
-import { useLocalization } from "@/lib/localization-context";
 import type { Wishlist } from "@/lib/types";
 
 export default function WishlistPage() {
   const router = useRouter();
-  const { addItem } = useCart();
-  const { formatPrice } = useLocalization();
   const [items, setItems] = useState<Wishlist[]>([]);
   const [loading, setLoading] = useState(true);
-  const [sort, setSort] = useState<"newest" | "oldest">("newest");
-  const [movingAll, setMovingAll] = useState(false);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     if (!isLoggedIn()) {
       router.push("/login");
       return;
     }
-    api.wishlist().then((r) => setItems(Array.isArray(r) ? r : r.results)).finally(() => setLoading(false));
+    api.wishlist()
+      .then((response) => setItems(Array.isArray(response) ? response : response.results || []))
+      .catch(() => setError("We could not load your saved pieces. Please try again."))
+      .finally(() => setLoading(false));
   }, [router]);
 
-  const sorted = [...items].sort((a, b) => {
-    const diff = new Date(b.created_at).getTime() - new Date(a.created_at).getTime();
-    return sort === "newest" ? diff : -diff;
-  });
-
-  const totalValue = items.reduce((sum, w) => sum + parseFloat(w.product?.price || "0"), 0);
-
-  async function moveAllToBag() {
-    if (movingAll) return;
-    setMovingAll(true);
+  async function removeItem(id: number) {
     try {
-      for (const w of items) {
-        await addItem(w.product.id, 1);
-      }
-      router.push("/cart");
-    } finally {
-      setMovingAll(false);
+      await api.removeFromWishlist(id);
+      setItems((current) => current.filter((item) => item.id !== id));
+    } catch {
+      setError("We could not remove that piece. Please try again.");
     }
   }
 
   return (
-    <main className="spatial-atelier bg-white text-black font-sans min-h-screen">
-      <div className="account-page">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+    <main className="stitch-page min-h-screen bg-white text-[#1C1B1B]">
+      <div className="mx-auto max-w-[1440px] px-4 py-9 sm:px-8 md:px-12 lg:py-14">
+        <header className="mb-8 flex flex-col gap-4 border-b border-[#DCD9D5] pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span className="text-[11px] uppercase tracking-widest text-stone-500 font-semibold block mb-1">Saved Curations</span>
-            <h1 className="font-editorial text-3xl sm:text-4xl text-espresso">
-              My Wishlist {items.length > 0 && <span className="text-stone-400 text-xl">({items.length})</span>}
-            </h1>
+            <p className="mb-2 text-[10px] uppercase tracking-[.2em] text-[#747878]">Saved Pieces</p>
+            <h1 className="font-serif text-4xl sm:text-5xl">Your Wishlist</h1>
           </div>
-          {items.length > 0 && (
-            <select
-              value={sort}
-              onChange={(e) => setSort(e.target.value as "newest" | "oldest")}
-              className="appearance-none bg-white border border-stone-300 text-black text-xs uppercase tracking-wider py-3 pl-3 pr-8 rounded-none focus:outline-none cursor-pointer transition-colors self-start"
-            >
-              <option value="newest">Newest Saved</option>
-              <option value="oldest">Oldest Saved</option>
-            </select>
-          )}
-        </div>
-
+          <Link href="/shop" className="border-b border-black pb-1 text-[10px] uppercase tracking-[.16em]">Continue Shopping</Link>
+        </header>
         <AccountNav />
-
+        {error && <p role="alert" className="mb-6 text-sm text-[#BA1A1A]">{error}</p>}
         {loading ? (
-          <p className="text-stone-400 mt-8">Loading…</p>
+          <p className="py-16 text-center text-[10px] uppercase tracking-[.16em] text-[#747878]">Loading saved pieces…</p>
         ) : items.length === 0 ? (
-          <div className="text-center py-16 bg-white border border-dashed border-stone-300 max-w-lg mt-8">
-            <p className="text-stone-600 font-medium">Nothing saved yet</p>
-            <p className="text-sm text-stone-400 mt-1 mb-5">Tap the heart on any product to add it here.</p>
-            <Link
-              href="/shop"
-              className="inline-flex px-6 py-2.5 bg-espresso text-stone-50 hover:bg-stone-900 text-xs uppercase tracking-widest font-semibold rounded-lg transition"
-            >
-              Browse The Shop
-            </Link>
+          <div className="mx-auto max-w-lg py-20 text-center">
+            <h2 className="font-serif text-2xl">Your wishlist is currently empty</h2>
+            <p className="mt-3 text-sm text-[#747878]">Save the pieces you love and they will appear here.</p>
+            <Link href="/shop" className="mt-7 inline-flex min-h-11 items-center justify-center bg-black px-7 text-[10px] uppercase tracking-[.16em] text-white">Explore the Collection</Link>
           </div>
         ) : (
           <>
-            {/* Summary bar */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-[#f5f3ef] text-black border border-stone-200 px-6 py-5 mt-8 mb-10">
-              <div className="flex items-center gap-8">
-                <div>
-                  <p className="text-[10px] uppercase tracking-widest text-stone-400">Pieces Saved</p>
-                  <p className="font-editorial text-xl mt-0.5">{items.length}</p>
-                </div>
-                <div className="h-8 w-px bg-white/10" />
-                <div>
-                  <p className="text-[10px] uppercase tracking-widest text-stone-400">Combined Value</p>
-                  <p className="font-editorial text-xl mt-0.5">{formatPrice(totalValue)}</p>
-                </div>
-              </div>
-              <button
-                onClick={moveAllToBag}
-                disabled={movingAll}
-                className="px-6 py-3 bg-white text-stone-900 hover:bg-stone-200 text-xs uppercase tracking-widest font-semibold rounded-lg transition disabled:opacity-60 whitespace-nowrap"
-              >
-                {movingAll ? "Moving…" : "Move All To Bag"}
-              </button>
-            </div>
-
-            <div className="flex items-center justify-between mb-4 pb-3 border-b border-stone-200">
-              <span className="text-[11px] uppercase tracking-widest text-stone-500 font-semibold">All Saved Pieces</span>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6">
-              {sorted.map((w) => (
-                <div key={w.id} className="space-y-2">
-                  <EditorialProductCard product={w.product} />
-                  <button
-                    onClick={async () => {
-                      await api.removeFromWishlist(w.id);
-                      setItems((prev) => prev.filter((x) => x.id !== w.id));
-                    }}
-                    className="w-full text-center text-[11px] uppercase tracking-widest text-stone-400 hover:text-espresso transition"
-                  >
-                    Remove from Wishlist
-                  </button>
-                </div>
+            <p className="mb-5 mt-8 text-[10px] uppercase tracking-[.16em] text-[#747878]">{items.length} Saved {items.length === 1 ? "Piece" : "Pieces"}</p>
+            <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4">
+              {items.map((item) => (
+                <StitchProductCard key={item.id} product={item.product} onRemove={() => removeItem(item.id)} />
               ))}
             </div>
           </>
