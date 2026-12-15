@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 import { useLocalization } from "@/lib/localization-context";
 import { sentenceCase } from "@/lib/format";
 import type { ProductListItem } from "@/lib/types";
-import { leadImage } from "./media";
+import { abs, leadImage } from "./media";
 import { useCart } from "@/lib/cart-context";
 
 // The take-off panel (sizes, flip, add to bag) only loads when someone opens a piece.
@@ -120,8 +120,18 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
     for (let i = 0; i < count; i++) {
       const el = els.current[i];
       if (!el) continue;
-      let q = place(i - pos.current, layoutRef.current, count, width.current);
+      const distance = i - pos.current;
+      let q = place(distance, layoutRef.current, count, width.current);
       if (layoutRef.current === "rail") {
+        const sideView = el.querySelector<HTMLElement>(".rack-side-view");
+        const frontView = el.querySelector<HTMLElement>(".rack-front-view");
+        const hasSideView = Boolean(sideView);
+        const sideMix = Math.max(0, Math.min(1, (Math.abs(distance) - 0.12) / 0.72));
+        if (sideView) sideView.style.opacity = String(sideMix);
+        if (frontView) frontView.style.opacity = String(1 - sideMix);
+        // When an actual side photograph exists, crossfade between the
+        // side and front views instead of turning one flat front photo.
+        if (hasSideView) q = { ...q, r: 0 };
         const mobile = width.current < 640;
         const itemWidth = mobile ? Math.min(220, Math.max(170, width.current * 0.52)) : Math.min(300, Math.max(180, width.current * 0.22));
         const maxX = Math.max(0, width.current / 2 - itemWidth / 2 - 10);
@@ -334,7 +344,15 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
                     <path d="M19 34 C17 49 13 70 12 92 M29 34 C31 49 35 70 36 92" fill="none" stroke="#e2cda9" strokeWidth="1.8" strokeLinecap="round"/>
                     <path d="M18 43 L20 45 M16 53 L18 55 M14 64 L16 66 M30 43 L28 45 M32 53 L30 55 M34 64 L32 66" fill="none" stroke="#f4e6cf" strokeWidth="1" strokeLinecap="round" opacity=".9"/>
                   </svg></span>}
-                  {image && <img src={image} alt={sentenceCase(p.name)} draggable={false} loading={Math.abs(i-active)<=2?"eager":"lazy"} className={layout === "ring" ? "rack-ring-product-image" : "absolute inset-0 h-full w-full object-contain px-3 pb-5 pt-10"} />}
+                  {layout === "rail" ? (
+                    <>
+                      {image && <img src={image} alt={sentenceCase(p.name)} draggable={false} loading={Math.abs(i-active)<=2?"eager":"lazy"} className="rack-garment-view rack-front-view" />}
+                      {(() => {
+                        const side = abs(p.images?.find((item) => item.view === "side")?.image);
+                        return side ? <img src={side} alt="" aria-hidden="true" draggable={false} loading="lazy" className="rack-garment-view rack-side-view" /> : null;
+                      })()}
+                    </>
+                  ) : image && <img src={image} alt={sentenceCase(p.name)} draggable={false} loading={Math.abs(i-active)<=2?"eager":"lazy"} className="rack-ring-product-image" />}
                   {layout === "ring" && (
                     <span className="rack-ring-product-meta">
                       <span className="rack-ring-product-name">{sentenceCase(p.name)}</span>
