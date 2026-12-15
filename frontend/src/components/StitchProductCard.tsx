@@ -52,7 +52,7 @@ export default function StitchProductCard({ product, placeholder, onRemove, show
 
   return (
     <>
-      <article className="stitch-product-card group flex min-w-0 flex-col bg-white">
+      <article className={`stitch-product-card group flex min-w-0 flex-col bg-white ${className}`}>
         <div className="stitch-product-image relative aspect-[3/4] w-full overflow-hidden bg-white">
           <Link href={`/product/${product.slug}`} aria-label={`View ${product.name}`} className="absolute inset-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -61,7 +61,8 @@ export default function StitchProductCard({ product, placeholder, onRemove, show
               src={image}
               onError={() => sourceImage && setFailedImageUrl(sourceImage)}
               alt={product.name}
-              loading="lazy"
+              loading={priority ? "eager" : "lazy"}
+              fetchPriority={priority ? "high" : "auto"}
               decoding="async"
               className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"
             />
