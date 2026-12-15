@@ -2458,3 +2458,41 @@ main.lt-home #new-in .lt-product-tile__meta > span {
   .stitch-page .stitch-video-rail { grid-auto-columns: minmax(78vw, 78vw); gap: .75rem; }
   .stitch-page .stitch-video-player { max-height: 440px; }
 }
+
+
+/* Boutique Rail: fixed horizontal bar with braided rope loops and hangers. */
+.lt-home #the-rail .rack-bar { top: 0 !important; }
+.lt-home #the-rail .rack-stage { overflow: hidden; }
+.rack-rail .rack-item { top: 0 !important; }
+.rack-rail .rack-hanger { top: 0; width: 60px; height: 66px; margin-left: -30px; }
+.rack-rail .rack-hanger svg { width: 60px; height: 66px; overflow: visible; }
+
+/* Horizontal product rails: mouse wheel, trackpad, scrollbar and arrow controls. */
+.lt-horizontal-scroller { position: relative; width: 100%; min-width: 0; }
+.lt-horizontal-scroller > .stitch-horizontal-rail,
+.lt-horizontal-scroller > .stitch-video-rail {
+  display: grid;
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  overscroll-behavior-x: contain;
+  scrollbar-width: auto;
+  scrollbar-color: #8e8981 #eeeae4;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x pan-y;
+}
+.lt-horizontal-controls { display:flex; justify-content:flex-end; gap:.45rem; margin-top:.65rem; }
+.lt-horizontal-controls button { display:grid; width:36px; height:36px; place-items:center; border:1px solid #c9c4bc; background:#fff; color:#25231f; }
+.lt-horizontal-controls button:hover { background:#171717; color:#fff; border-color:#171717; }
+.stitch-page .stitch-horizontal-rail { grid-auto-columns: minmax(250px, 27%); }
+.stitch-page .stitch-two-row-rail { grid-auto-flow:column; grid-template-rows:repeat(2,minmax(0,auto)); grid-auto-columns:minmax(230px,25%); }
+.stitch-page .stitch-video-rail { grid-auto-columns:minmax(280px,32%); }
+@media (max-width:767px) {
+  .lt-horizontal-controls { display:none; }
+  .stitch-page .stitch-horizontal-rail { grid-auto-columns:minmax(68vw,68vw); }
+  .stitch-page .stitch-runway-rail { grid-auto-columns:minmax(72vw,72vw); }
+  .stitch-page .stitch-two-row-rail { grid-auto-columns:minmax(42vw,42vw); grid-template-rows:repeat(2,minmax(0,auto)); }
+  .stitch-page .stitch-video-rail { grid-auto-columns:minmax(78vw,78vw); }
+}
