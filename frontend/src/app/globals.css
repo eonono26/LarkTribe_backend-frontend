@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@400;500;600;700&display=swap");
 
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@500;600;700;800&display=swap");
 @import "tailwindcss";
@@ -2379,7 +2380,6 @@ main.lt-home #new-in .lt-product-tile__meta > span {
 
 
 /* Stitch editorial storefront — scoped so the existing shared header remains untouched. */
-@import url("https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@400;500;600;700&display=swap");
 .stitch-page { font-family: "Red Hat Text", Inter, Arial, sans-serif; }
 .stitch-page .font-serif { font-family: "Playfair Display", Georgia, serif; }
 .stitch-page .stitch-product-image { aspect-ratio: 3 / 4; }
