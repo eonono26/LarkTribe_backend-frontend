@@ -9,7 +9,6 @@ import { isLoggedIn } from "@/lib/auth";
 import { useLocalization } from "@/lib/localization-context";
 import { sentenceCase } from "@/lib/format";
 import VariantBadge from "@/components/VariantBadge";
-import RecommendedRow from "@/components/RecommendedRow";
 import { DEFAULT_PRODUCT_IMAGE } from "@/lib/default-images";
 
 export default function CartPage() {
@@ -47,10 +46,10 @@ export default function CartPage() {
   if (!cart || cart.items.length === 0) {
     return (
       <main className="stitch-page min-h-[60vh] flex flex-col items-center justify-center bg-white px-4 py-24 text-center">
-        <ShoppingBag size={28} strokeWidth={1.25} className="mb-6 text-[var(--color-stone)]" />
-        <h1 className="font-serif text-3xl">Your bag is empty</h1>
-        <Link href="/shop" className="hb hb-primary mt-8">Continue shopping</Link>
-        <div className="w-full mt-20"><RecommendedRow title="Recommended for you" kind="recommended" /></div>
+        <ShoppingBag size={28} strokeWidth={1.25} className="mb-6 text-[#747878]" />
+        <h1 className="font-serif text-3xl">Your shopping bag is empty</h1>
+        <p className="mt-3 max-w-md text-sm leading-6 text-[#747878]">Explore our Autumn / Winter collection to discover tailored coats, silk dresses, and leather accessories.</p>
+        <Link href="/shop" className="mt-8 inline-flex min-h-11 items-center border border-black px-7 text-[10px] uppercase tracking-[.16em] hover:bg-black hover:text-white">Continue Shopping</Link>
       </main>
     );
   }
