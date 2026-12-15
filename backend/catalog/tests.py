@@ -159,7 +159,7 @@ class ColorGalleryTests(TestCase):
         self.assertEqual(res.status_code, 200)
         results = res.json().get("results", res.json())
         item = next(p for p in results if p["id"] == self.product.id)
-        self.assertTrue(item["color_images"]["Black"].endswith(front.image.url))
+        self.assertTrue(item["color_images"]["Black"].split("?")[0].endswith(front.image.url))
 
     def test_existing_product_variant_stock_fields_unchanged(self):
         data = self._detail()
