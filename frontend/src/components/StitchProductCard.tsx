@@ -101,9 +101,10 @@ export default function StitchProductCard({ product, placeholder, onRemove }: { 
               type="button"
               onClick={() => setQuickView(true)}
               aria-label={`Quick view ${product.name}`}
-              className="stitch-quick-view grid h-10 w-10 shrink-0 place-items-center border border-[#DCD9D5] bg-white text-black transition hover:border-black"
+              className="stitch-quick-view flex h-10 shrink-0 items-center justify-center gap-2 border border-[#DCD9D5] bg-white px-3 text-[10px] uppercase tracking-[.14em] text-black transition hover:border-black"
             >
               <Eye size={17} strokeWidth={1.5} />
+              <span className="stitch-quick-label">Quick View</span>
             </button>
           </div>
           {error && <p role="alert" className="text-xs text-[#BA1A1A]">{error}</p>}
