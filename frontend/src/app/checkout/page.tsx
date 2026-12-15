@@ -217,7 +217,8 @@ export default function CheckoutPage() {
           <div className="lg:col-span-7">
             {step === "auth" ? (
               <>
-                <p className="mb-2 text-[10px] uppercase tracking-[.2em] text-[#747878]">Your Order</p>\n                <h1 className="mb-8 font-serif text-4xl sm:text-5xl">Checkout</h1>
+                <p className="mb-2 text-[10px] uppercase tracking-[.2em] text-[#747878]">Your Order</p>
+                <h1 className="mb-8 font-serif text-4xl sm:text-5xl">Checkout</h1>
                 <div className="flex gap-6 mb-6 text-sm">
                   <button onClick={() => setMode("guest")} className={`pb-1 border-b-2 ${mode === "guest" ? "border-[#0B0B0B] font-medium" : "border-transparent text-[var(--color-stone)]"}`}>Guest</button>
                   <button onClick={() => setMode("member")} className={`pb-1 border-b-2 ${mode === "member" ? "border-[#0B0B0B] font-medium" : "border-transparent text-[var(--color-stone)]"}`}>Member</button>
@@ -258,7 +259,9 @@ export default function CheckoutPage() {
               </>
             ) : (
               <>
-                <p className="mb-2 text-[10px] uppercase tracking-[.2em] text-[#747878]">Almost There</p>\n                <h1 className="mb-8 font-serif text-4xl sm:text-5xl">Delivery & Payment</h1>\n                <h2 className="mb-4 border-b border-[#DCD9D5] pb-3 text-[11px] font-medium uppercase tracking-[.16em]">Delivery Address</h2>
+                <p className="mb-2 text-[10px] uppercase tracking-[.2em] text-[#747878]">Almost There</p>
+                <h1 className="mb-8 font-serif text-4xl sm:text-5xl">Delivery & Payment</h1>
+                <h2 className="mb-4 border-b border-[#DCD9D5] pb-3 text-[11px] font-medium uppercase tracking-[.16em]">Delivery Address</h2>
 
                 {mode === "member" && savedAddresses.length > 0 && (
                   <div className="mb-6 space-y-2">
@@ -352,10 +355,9 @@ export default function CheckoutPage() {
               <div className="space-y-4 max-h-80 overflow-y-auto pr-1">
                 {cart.items.map(item => (
                   <div key={item.id} className="flex items-center gap-3">
-                    <div className="relative shrink-0 w-14 h-16 bg-[var(--color-mist)] overflow-hidden">
-                      {(item.image || item.product.image_url || item.product.image) ? (
-                        <Image src={mediaUrl(item.image || item.product.image_url || item.product.image)} alt={item.product.name} fill className="object-cover" sizes="56px" />
-                      ) : null}
+                    <div className="relative h-16 w-14 shrink-0 overflow-hidden bg-[#F5F3F0]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={mediaUrl(item.image || item.product.image_url || item.product.image) || DEFAULT_PRODUCT_IMAGE} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = DEFAULT_PRODUCT_IMAGE; }} alt={item.product.name} className="h-full w-full object-cover" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium truncate">{item.product.name}</p>
