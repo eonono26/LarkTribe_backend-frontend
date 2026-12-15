@@ -12,7 +12,7 @@ export interface HeroSlide {
   cta?: string;
 }
 
-/** Full-bleed campaign carousel with autoplay, swipe, arrows and pagination. */
+/** Image-only campaign carousel with autoplay, swipe and previous/next arrows. */
 export default function HeroSlider({ slides, interval = 5500 }: { slides: HeroSlide[]; showroomHref?: string; interval?: number }) {
   const count = slides.length;
   const [active, setActive] = useState(0);
@@ -62,7 +62,7 @@ export default function HeroSlider({ slides, interval = 5500 }: { slides: HeroSl
 
       {count > 1 && (
         <>
-          <div className="pointer-events-none absolute inset-x-0 top-1/2 z-20 mx-auto flex w-full max-w-[1440px] -translate-y-1/2 items-center justify-between px-4 sm:px-8 md:px-12">
+          <div className="pointer-events-none absolute inset-x-0 top-1/2 z-20 mx-auto flex w-full max-w-[1920px] -translate-y-1/2 items-center justify-between px-[var(--margin-x)]">
             <button type="button" aria-label="Previous campaign" onClick={() => go(active - 1)} className="pointer-events-auto grid h-10 w-10 place-items-center rounded-full border border-white/65 bg-black/20 text-white backdrop-blur-sm transition hover:bg-white hover:text-black sm:h-12 sm:w-12">
               <ChevronLeft size={21} strokeWidth={1.4} />
             </button>
