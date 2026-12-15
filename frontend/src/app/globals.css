@@ -694,7 +694,7 @@ h1, h2, h3, h4, h5, h6, .font-display {
 .rack-rail .rack-hint { margin-top:.35rem; }
 @media (max-width:640px) {
   .rack-rail .rack-stage { height:390px; }
-  .rack-rail .rack-item { width:clamp(170px, 52vw, 220px); margin-left:calc(clamp(170px, 52vw, 220px) / -2); }
+  .rack-rail .rack-item { width:clamp(170px, 52vw, 220px); margin-left:calc(clamp(170px, 52vw, 220px) / -2); transform-origin:50% 18px; }
   .rack-rail .rack-card { height:330px; }
 }
 
