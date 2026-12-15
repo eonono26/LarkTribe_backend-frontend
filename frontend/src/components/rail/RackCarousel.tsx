@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { ChevronLeft, ChevronRight, ShoppingBag } from "lucide-react";
 import dynamic from "next/dynamic";
 import { useLocalization } from "@/lib/localization-context";
 import { sentenceCase } from "@/lib/format";
@@ -321,29 +322,39 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
       </div>
 
       {layout === "rail" && n > 0 && (
-        <div className="mx-auto mt-2 flex max-w-[520px] flex-col items-center gap-2 px-3">
-          <div
-            onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = "copy"; }}
-            onDrop={async (event) => {
-              event.preventDefault();
-              const id = event.dataTransfer.getData("text/plain");
-              const product = list.find((item) => String(item.id) === id) || draggingProduct;
-              setDraggingProduct(null);
-              if (!product) return;
-              if (product.needs_size) { setOpen(product); setDropMessage("Choose a size to add this piece to your bag."); return; }
-              try {
-                await addItem(product.id, 1, null);
-                setDropMessage(sentenceCase(product.name) + " added to your bag.");
-              } catch {
-                setDropMessage("We could not add this item. Please select it to try again.");
-              }
-            }}
-            className={`flex min-h-14 w-full items-center justify-center gap-3 border border-dashed px-5 text-center text-[10px] uppercase tracking-[.16em] transition ${draggingProduct ? "border-black bg-[#e9e5dd] text-black" : "border-[#bcb6aa] bg-white/70 text-[#77736c]"}`}
-          >
-            <span aria-hidden="true" className="text-xl">＋</span>
-            <span>Drag a garment here to add to bag</span>
+
+        <div className="mx-auto mt-2 flex max-w-[640px] flex-col items-center gap-2 px-3">
+          <div className="flex w-full items-center justify-center gap-3">
+            <button type="button" aria-label="Scroll rail left" onClick={() => goTo(Math.round(target.current) - 1)} className="grid h-11 w-11 shrink-0 place-items-center border border-[#bcb6aa] bg-white text-[#4b473f] transition hover:border-black hover:text-black">
+              <ChevronLeft size={19} strokeWidth={1.5} />
+            </button>
+            <div
+              onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = "copy"; }}
+              onDrop={async (event) => {
+                event.preventDefault();
+                const id = event.dataTransfer.getData("text/plain");
+                const product = list.find((item) => String(item.id) === id) || draggingProduct;
+                setDraggingProduct(null);
+                if (!product) return;
+                if (product.needs_size) { setOpen(product); setDropMessage("Choose a size to add to your bag."); return; }
+                try {
+                  await addItem(product.id, 1, null);
+                  setDropMessage("Added to bag.");
+                } catch {
+                  setDropMessage("Could not add item.");
+                }
+              }}
+              aria-label="Drop a garment here to add it to your bag"
+              className={`flex min-h-14 min-w-0 flex-1 items-center justify-center border border-dashed transition ${draggingProduct ? "border-black bg-[#e9e5dd] text-black" : "border-[#bcb6aa] bg-white/70 text-[#77736c]"}`}
+            >
+              <ShoppingBag size={21} strokeWidth={1.4} aria-hidden="true" />
+              <span className="sr-only">Drop garment to add to bag</span>
+            </div>
+            <button type="button" aria-label="Scroll rail right" onClick={() => goTo(Math.round(target.current) + 1)} className="grid h-11 w-11 shrink-0 place-items-center border border-[#bcb6aa] bg-white text-[#4b473f] transition hover:border-black hover:text-black">
+              <ChevronRight size={19} strokeWidth={1.5} />
+            </button>
           </div>
-          {dropMessage ? <p role="status" className="text-xs text-[#5d594f]">{dropMessage}</p> : <p className="rack-hint">Or select a piece to view colours, sizes and details</p>}
+          {dropMessage && <p role="status" className="text-xs text-[#5d594f]">{dropMessage}</p>}
         </div>
       )}
       {layout === "ring" && !touched && n > 1 && <p className="rack-hint">Swipe around the collection · select a piece to shop</p>}

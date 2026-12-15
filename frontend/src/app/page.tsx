@@ -28,10 +28,15 @@ const absoluteMedia = (value?: string | null) => {
   return /^https?:\/\//i.test(value) ? value : mediaUrl(value);
 };
 
-function departmentPhoto(departments: Department[], name: "women" | "men") {
-  const item = departments.find((d) => d.slug?.toLowerCase() === name || d.name?.toLowerCase() === name);
+function departmentPhoto(departments: Department[], name: "women" | "men" | "babies-kids") {
+  const item = departments.find((d) => {
+    const key = `${d.slug || ""} ${d.name || ""}`.toLowerCase().replace(/[^a-z]/g, "");
+    if (name === "babies-kids") return key.includes("kid") || key.includes("baby") || key.includes("child");
+    return key.includes(name);
+  });
   const media = item?.primary_image || item?.images?.[0];
-  return absoluteMedia(media?.file_url || media?.file) || (name === "women" ? STITCH.women : STITCH.men);
+  const fallback = name === "women" ? STITCH.women : name === "men" ? STITCH.men : STITCH.womenMobile;
+  return absoluteMedia(media?.file_url || media?.file) || fallback;
 }
 
 function departmentMobilePhoto(departments: Department[], name: "women" | "men") {
@@ -52,7 +57,7 @@ function EditorialCollection({ title, subtitle, image, mobileImage, href, label 
         <span className="block text-[10px] uppercase tracking-[.2em]">Editorial</span>
         <span className="mt-2 block font-serif text-2xl sm:text-3xl lg:text-4xl">{title}</span>
         <span className="mt-2 hidden max-w-sm text-xs leading-5 sm:block sm:text-sm">{subtitle}</span>
-        <span className="mt-4 inline-flex min-h-10 items-center bg-white px-5 text-[10px] font-medium uppercase tracking-[.16em] text-black transition-colors group-hover:bg-black group-hover:text-white sm:mt-5">Shop {title.startsWith("Women") ? "Women" : "Men"}</span>
+        <span className="mt-4 inline-flex min-h-10 items-center bg-white px-5 text-[10px] font-medium uppercase tracking-[.16em] text-black transition-colors group-hover:bg-black group-hover:text-white sm:mt-5">Shop {title.startsWith("Women") ? "Women" : title.startsWith("Babies") ? "Babies & Kids" : "Men"}</span>
       </span>
     </Link>
   );
@@ -129,9 +134,7 @@ export default async function HomePage() {
       <section id="boutique-rail" className="bg-[#f7f6f3] py-12 sm:py-16 md:py-20" aria-labelledby="boutique-rail-title">
         <div className="mx-auto max-w-[1440px] px-4 sm:px-8 md:px-12">
           <div className="mb-5 text-center sm:mb-8">
-            <p className="mb-3 text-[10px] uppercase tracking-[.24em] text-[#77736c]">Discover the collection</p>
             <h2 id="boutique-rail-title" className="font-serif text-3xl tracking-[-.02em] text-[#201e1a] sm:text-5xl">The Boutique Rail</h2>
-            <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-[#77736c]">Explore pieces hanging on the rail. Drag a garment into your bag or select it to view colours, sizes and details.</p>
           </div>
           <RackCarousel products={railProducts} label="Interactive shoppable boutique clothing rail" layout="rail" tabs autoplay autoplayMs={5600} />
         </div>
@@ -171,7 +174,8 @@ export default async function HomePage() {
       </section>
 
       {/* WOMENSWEAR AND MENSWEAR EDITORIAL COLLECTIONS */}
-      <section className="mx-auto grid max-w-[1440px] grid-cols-1 gap-4 px-4 pb-12 sm:grid-cols-2 sm:gap-6 sm:px-8 md:px-12 md:pb-20">
+      <section className="mx-auto grid max-w-[1440px] grid-cols-1 gap-4 px-4 pb-12 sm:grid-cols-2 sm:gap-6 sm:px-8 md:grid-cols-3 md:px-12 md:pb-20">
+        <EditorialCollection title="Babies & Kids" subtitle="Thoughtful everyday pieces and playful essentials for little ones." image={departmentPhoto(departments, "babies-kids")} href="/shop?department=babies-kids" label="LarkTribe Babies and Kids Collection" />
         <EditorialCollection title="Women's Collection" subtitle="Soft cashmere layers, architectural outerwear, and fluid evening tailoring." image={departmentPhoto(departments, "women")} mobileImage={departmentMobilePhoto(departments, "women")} href="/shop?department=women" label="LarkTribe Women's Collection" />
         <EditorialCollection title="Men's Collection" subtitle="Structured overshirts, heavyweight merino, and sharp monochrome suiting." image={departmentPhoto(departments, "men")} mobileImage={departmentMobilePhoto(departments, "men")} href="/shop?department=men" label="LarkTribe Men's Collection" />
       </section>
