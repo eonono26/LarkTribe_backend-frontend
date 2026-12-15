@@ -7,7 +7,7 @@ import { useCart } from "@/lib/cart-context";
 import { useLocalization } from "@/lib/localization-context";
 import { apiErrorMessage, mediaUrl } from "@/lib/api";
 import WishlistButton from "@/components/WishlistButton";
-import { defaultCategoryImage } from "@/lib/default-images";
+import { defaultProductImage } from "@/lib/default-images";
 import QuickViewModal from "@/components/QuickViewModal";
 import type { ProductListItem } from "@/lib/types";
 
@@ -28,7 +28,7 @@ export default function StitchProductCard({ product, placeholder, onRemove }: { 
   const [error, setError] = useState("");
 
   const sourceImage = productImage(product);
-  const fallbackImage = placeholder || defaultCategoryImage((product.category_name || "") + " " + product.name);
+  const fallbackImage = placeholder || defaultProductImage(product.name, product.category_name);
   const image = !sourceImage || failedImageUrl === sourceImage ? fallbackImage : sourceImage;
   const needsOptions = Boolean(product.needs_size || product.colors?.length);
 
