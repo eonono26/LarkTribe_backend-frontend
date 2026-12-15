@@ -19,7 +19,7 @@ function productImage(product: ProductListItem) {
   return /^https?:\/\//i.test(value) ? value : mediaUrl(value);
 }
 
-export default function StitchProductCard({ product, placeholder, onRemove, showQuickView = true }: { product: ProductListItem; placeholder?: string; onRemove?: () => void; showQuickView?: boolean }) {
+export default function StitchProductCard({ product, placeholder, onRemove, showQuickView = true, className = "", priority = false }: { product: ProductListItem; placeholder?: string; onRemove?: () => void; showQuickView?: boolean; className?: string; priority?: boolean }) {
   const { addItem, openDrawer } = useCart();
   const { formatPrice } = useLocalization();
   const [quickView, setQuickView] = useState(false);
