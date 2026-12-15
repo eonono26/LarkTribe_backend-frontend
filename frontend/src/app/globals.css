@@ -2393,3 +2393,10 @@ main.lt-home #new-in .lt-product-tile__meta > span {
 @media (min-width: 768px) {
   .stitch-page .stitch-editorial { aspect-ratio: 4 / 5; min-height: 560px; }
 }
+
+.stitch-page .stitch-shop-filters .lt-shop-filter-bar button,
+.stitch-page .stitch-shop-filters .lt-shop-filter-bar button span,
+.stitch-page .stitch-shop-filters .lt-shop-filter-bar .rack-pill { border-radius: 0 !important; }
+.stitch-page .stitch-shop-filters .lt-shop-filter-bar { border-color: #DCD9D5; }
+.stitch-page .stitch-shop-filters .lt-shop-filter-bar button { min-height: 40px; }
+.stitch-page .stitch-mobile-product-bar .hb { min-height: 44px; }
