@@ -125,7 +125,6 @@ export default function CartPage() {
           </aside>
         </div>
       </div>
-      <RecommendedRow title="Recommended for you" kind="recommended" />
     </main>
   );
 }
