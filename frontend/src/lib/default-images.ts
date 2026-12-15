@@ -32,6 +32,7 @@ export const DEFAULT_CATEGORY_IMAGES = {
   women: "https://lh3.googleusercontent.com/aida/ALJJyrBMXQgxEvCsccGBl3pep_HfqW7e46SHrf8fQZ35rEvdPFTzNdgt-Lv92EYVtMlPu9_1h-gsxV55786jGYPV5BKzjtHIyDbXXgdWDyHSCzURlnj0hT1CjNFuuB4iCadIQdBzWcOS0BDwYb3uci1HtszNLlB-AowUmEJYU3nVnxxW4T55HOxkMMHUh9naQOjlt3hI63ycIsQHyQ3dO25mwzGPkEMDwo3Hha--WghlvoHg4jBJtIc-lofendalrdtqOHLnHvz0",
   men: "https://lh3.googleusercontent.com/aida/ALJJyrD2ZQ4WjIxkxfCEJzz-vEIKA3yYYyjY2m45Cat5KYfkwDH-Arcyq1CcZ24XTPlvZ85wQdGdBUMgpJY_YtxHzCAdCnitHhrW8oQKHvL1oL79PNnmyz0xII_IyMyLp8FRJd9U2XQlxp5ucBCmLHtyljp57UtZ-0wCNF7kCUBXhSTCvcmv0Xs0EypNE87jGzfKAB-ooEshKfUnhBmTcz7DHv0r4zbjjFS6ZnUoAtURfhwziz3_eqH5rKwtcR1IMNuBFB8Egw",
   clothing: "https://lh3.googleusercontent.com/aida/ALJJyrBtAb1m8qtyGzFcD0XkovCsGYtwpbRD4xrI1yqKFGqPQcG-emjlwlausqBlrebx7PyhjPoesbuV1hn7DEr-odwaHvO0uOe1iYespQ_VkQ2Wy-tO40DGbAbuTXi0SHhxe3IY-M-mfmNclVIGfszZBZTvbBJPTrtBjtFVfeP3kGbhSSYRS4GkcMtOVcHc7LAy69m1kYNBAPLzdG4KO5VemVDrsAEnSkrjTzHOwS49E9Vgcgb8xO59dAu27Q",
+  dresses: "https://lh3.googleusercontent.com/aida/ALJJyrAs0L3_45K2hZF-xUpMO3leXS6b97s0SwGm4nBXskrct6gW-wyKWOPvaQd2ZwtjBPHfL-q9ATnkc02kVxTaufaymrRxxLeeW4mwgBx5aY0DRXEA74YKitekUDsRxoZFbFdag0ilOBnS8so8NZjE_EP31z18WHF7zzQ_fHF_EOO2dvKWGGzce8V0gRSxdw-ng0FCNXpwi4sDym_6t_xeuxeeb_Ups3XYjmC3oBn3hZ_UWd9l0LmPAPEocXTfw2E",
   shoes: "https://lh3.googleusercontent.com/aida/ALJJyrAJVYaOB7ap90nhbLzqylQ2LoYRwpfFrVu2ZAzf0fUkggYC5JX4HAXaspABBajxXNhMipiutZudxY_c3mbZoihFewamVU_tMUMvmxOJ58aNMZfd4zsX_AE5cuG4CnM9of9SekL2Bqqk8YpSza-xEVHMO-johbQTBEIQNPS-d8FjtYnDzMER-qzdkhNPEPq7kFT7j0eNVXqy4URO8pXnyJhGEZwSvNQWRqu_LyYOumU2STNqiNkMzWjGiE5nsQB4",
   bags: "https://lh3.googleusercontent.com/aida/ALJJyrDAgWJKVJ0hQ-oJRKYbyMcERnh2G277Cgr6VnTBO217s15ApUtNxu6mvkyio27abDMjFq_rGKe6rz_hcmkKV3GtL6ZRTyYrxnvjJyNVsSdIsTudhxda7C-V5oyP8d8RkU5OqdC6IjAoga32GdSuluws553J3XUk48fnkiXR3M51VONs3oonY72oQp5_BFP6Hnk-aWn2qb5a_J_keUsJcC6rposc3ivP_cqFWRnNgfWMpgPkXsWojFg6ugg",
   accessories: "https://lh3.googleusercontent.com/aida/ALJJyrBEyoiAzuzqGKTV9dbgrSoWP86u6xpfcU4kmlExJSu52WbsrG74q2Bjj8TNWiySbgMCYjDCIhRVHo9ts69HnJrdORo86ZQp3BXOMuMALdDttNV250u49aW8CH-8xHx7RqJCixfEbnbYC51AB8eoP9bg0j-A31AurAqjOAmN40tW7BL8l4-wWvnZAujQWh511iy8bYeb9durOeZBxefBfhEU8mNuhJizfe15qncS4XjbwFI734HqSoc2",
@@ -46,7 +47,8 @@ export function defaultCategoryImage(label: string): string {
   if (key.includes("accessor")) return DEFAULT_CATEGORY_IMAGES.accessories;
   if (key.includes("knit") || key.includes("cashmere")) return DEFAULT_CATEGORY_IMAGES.knitwear;
   if (key.includes("coat") || key.includes("outerwear") || key.includes("jacket") || key.includes("blazer")) return DEFAULT_CATEGORY_IMAGES.outerwear;
-  if (key.includes("cloth") || key.includes("dress") || key.includes("shirt") || key.includes("trouser")) return DEFAULT_CATEGORY_IMAGES.clothing;
+  if (key.includes("dress")) return DEFAULT_CATEGORY_IMAGES.dresses;
+  if (key.includes("cloth") || key.includes("shirt") || key.includes("trouser")) return DEFAULT_CATEGORY_IMAGES.clothing;
   if (key.includes("women") || key.includes("woman")) return DEFAULT_CATEGORY_IMAGES.women;
   if (key.includes("men") || key.includes("man")) return DEFAULT_CATEGORY_IMAGES.men;
   return DEFAULT_PRODUCT_IMAGE;
