@@ -37,6 +37,15 @@ function rows<T>(value: unknown): T[] {
   return [];
 }
 
+function countOf(value: unknown): number {
+  if (Array.isArray(value)) return value.length;
+  if (value && typeof value === "object" && "count" in value) {
+    const count = Number((value as { count: unknown }).count);
+    return Number.isFinite(count) ? count : 0;
+  }
+  return rows<unknown>(value).length;
+}
+
 export default function AccountOverviewPage() {
   const router = useRouter();
   const { formatPrice } = useLocalization();
@@ -61,8 +70,7 @@ export default function AccountOverviewPage() {
       setUser(profile);
       setOrders(rows<OrderRow>(orderResponse));
       setAddresses(rows<AddressRow>(addressResponse));
-      const wishlist = rows<unknown>(wishlistResponse);
-      setWishlistCount(wishlist.length);
+      setWishlistCount(countOf(wishlistResponse));
     }).catch(() => {
       setError("We couldn't load your account overview. Please refresh and try again.");
     }).finally(() => setLoading(false));
