@@ -2376,3 +2376,20 @@ main.lt-home #new-in .lt-product-tile__meta > span {
 @media (min-width: 1200px) {
   .lt-interactive-campaign-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+
+/* Stitch editorial storefront — scoped so the existing shared header remains untouched. */
+@import url("https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@400;500;600;700&display=swap");
+.stitch-page { font-family: "Red Hat Text", Inter, Arial, sans-serif; }
+.stitch-page .font-serif { font-family: "Playfair Display", Georgia, serif; }
+.stitch-page .stitch-product-image { aspect-ratio: 3 / 4; }
+.stitch-page .stitch-editorial { min-height: 440px; aspect-ratio: 4 / 5; }
+.stitch-page .stitch-add-to-bag { min-height: 42px; }
+@media (max-width: 767px) {
+  .stitch-page .stitch-add-to-bag { width: 42px; min-height: 42px; margin-left: auto; padding-left: 0; padding-right: 0; }
+  .stitch-page .stitch-add-label { display: none; }
+  .stitch-page .stitch-editorial { min-height: 420px; }
+}
+@media (min-width: 768px) {
+  .stitch-page .stitch-editorial { aspect-ratio: 4 / 5; min-height: 560px; }
+}
