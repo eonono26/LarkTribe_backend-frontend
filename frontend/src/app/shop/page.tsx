@@ -19,7 +19,7 @@ const STITCH_SHOP = {
   shoes: "https://lh3.googleusercontent.com/aida/ALJJyrAJVYaOB7ap90nhbLzqylQ2LoYRwpfFrVu2ZAzf0fUkggYC5JX4HAXaspABBajxXNhMipiutZudxY_c3mbZoihFewamVU_tMUMvmxOJ58aNMZfd4zsX_AE5cuG4CnM9of9SekL2Bqqk8YpSza-xEVHMO-johbQTBEIQNPS-d8FjtYnDzMER-qzdkhNPEPq7kFT7j0eNVXqy4URO8pXnyJhGEZwSvNQWRqu_LyYOumU2STNqiNkMzWjGiE5nsQB4",
   bags: "https://lh3.googleusercontent.com/aida/ALJJyrDAgWJKVJ0hQ-oJRKYbyMcERnh2G277Cgr6VnTBO217s15ApUtNxu6mvkyio27abDMjFq_rGKe6rz_hcmkKV3GtL6ZRTyYrxnvjJyNVsSdIsTudhxda7C-V5oyP8d8RkU5OqdC6IjAoga32GdSuluws553J3XUk48fnkiXR3M51VONs3oonY72oQp5_BFP6Hnk-aWn2qb5a_J_keUsJcC6rposc3ivP_cqFWRnNgfWMpgPkXsWojFg6ugg",
   accessories: "https://lh3.googleusercontent.com/aida/ALJJyrAZgqnKx_TTkvChbm8hGRO4IW4YVPMXANbBP2ubuxdWiyHDhxt3bbGAqlOHLBXEzZPmPt8qZ47WegnxWhV5OTaLNPFDt_t-VmUHJPJo-vKacP3h713cOoqyRg1xxgE8x_Clp0CHYUOBHMYv7kNjW3ziBfNJ-W7Buy66SK_ij0Cmm618JAQH9iHwbfjsF5-iu-MJHpK87jfS4D_kloK7PhPY6wAGRpz2BxsMlgj78sEjW-JLpI78tGGmuv1wd-zTKg",
-  outerwear: "undefined",
+  outerwear: "https://lh3.googleusercontent.com/aida/ALJJyrBgjFZ24rLOFrc_-P7sI_g2cW4o_V73G-uVVxgRz-xIeFjDVT6h2bJJeyI_5Qect1RmWxP5nkuiIK5oyRIw4ucylQi3uyVXTpzdmt10U-osmLjBZfH34mbEFCIbvD5pYD34fV1Xdj2K1komYfwBgCTG5Ls3_kutduQXcZ__FaXiPWrdj-RDtwG7Ba1Ma8evWuthcOZ7bOTliFFFc78CcOGFSFlsPUaSTos_v1Q1vlMPPXM7mNRIK72amlrMDZa6",
   knitwear: "https://lh3.googleusercontent.com/aida/ALJJyrBt_RLiTeVv0C_VXfCW_-yWPL6VLbGEuMhMx_UD92pnA8OwLGJvOZ7aMzL17KzmIlRjcnGVKADEZS-oXH6tPuwryHe1LxG3VixmXl-B4JgW20KjcFdKX1fdxatuQkzKgYnA0SXnUqFIKZCM-kAS3QCbnaJCYCOlcC1MFzx7mlzV5KSRR-Pvdbk6rs0fJrVZDIbn9zi61fFMIphMbfIT4HMz-dosDFXLGnoVYoBBiSOXRD5v5caPsfzxhxlzkmw",
   campaign: "https://lh3.googleusercontent.com/aida/ALJJyrDOxdZyX790fzTiIjXdDUnVrgAmI_cqzsxAHlBEp0n0oEzMOlrfHpW1xHzw6A-FtwAdNyZvjf0DNlq2nTRVDUkf_EbUwamQofHVpWWRwyMuivDrpprAstJdmoIeeqVxYV_QMfhvBQP-ocx24wVYGCVj7Hn6ATCqq9OSDT1WM5GBU_dneGad93rPVkEfbZ3H17s6vkM4uUuQ2TOlijYvbL17SNouE_zO0nNfAjeT1-45Ce299RIavUHUnafyf6FNE8GQVQM",
 };
@@ -111,20 +111,6 @@ async function ShopLanding() {
           ))}
         </div>
       </section>
-
-      {arrivals.length > 0 && (
-        <section className="border-t border-[#DCD9D5] bg-white py-12 sm:py-16">
-          <div className="mx-auto max-w-[1440px] px-4 sm:px-8 md:px-12">
-            <div className="mb-7 flex items-end justify-between">
-              <div><p className="text-[10px] uppercase tracking-[.2em] text-[#747878]">Curated Stories</p><h2 className="mt-2 font-serif text-3xl sm:text-4xl">Featured & Trending Collections</h2></div>
-              <Link href="/shop" className="border-b border-black pb-1 text-[10px] uppercase tracking-[.16em]">View All</Link>
-            </div>
-            <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-4 sm:gap-x-5">
-              {arrivals.slice(0, 4).map((product, index) => <StitchProductCard key={product.id} product={product} placeholder={[STITCH_SHOP.outerwear, STITCH_SHOP.knitwear, STITCH_SHOP.bags, STITCH_SHOP.shoes][index]} />)}
-            </div>
-          </div>
-        </section>
-      )}
 
       <section className="mx-auto grid max-w-[1440px] grid-cols-1 gap-3 px-4 pb-14 sm:grid-cols-3 sm:px-8 md:px-12 md:pb-20">
         {[
