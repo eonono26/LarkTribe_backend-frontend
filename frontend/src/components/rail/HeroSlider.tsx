@@ -1,44 +1,85 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
-export interface HeroSlide { id: string; image: string | null; title: string; description?: string; href: string; cta: string }
+export interface HeroSlide {
+  id: string;
+  image: string | null;
+  title: string;
+  description?: string;
+  href: string;
+  cta?: string;
+}
 
-/** Full-bleed hero that slides on its own (pauses on hover/touch/hidden tab), with swipe, arrows and dots. */
+/** Full-bleed campaign carousel with autoplay, swipe, arrows and pagination. */
 export default function HeroSlider({ slides, interval = 5500 }: { slides: HeroSlide[]; showroomHref?: string; interval?: number }) {
-  const n = slides.length;
-  const [i, setI] = useState(0);
+  const count = slides.length;
+  const [active, setActive] = useState(0);
   const [paused, setPaused] = useState(false);
-  const x0 = useRef<number | null>(null);
-  const go = useCallback((k: number) => setI(((k % n) + n) % n), [n]);
+  const touchStart = useRef<number | null>(null);
+  const go = useCallback((next: number) => setActive(((next % count) + count) % count), [count]);
 
   useEffect(() => {
-    if (n < 2 || paused) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const id = window.setInterval(() => { if (!document.hidden) setI((c) => (c + 1) % n); }, interval);
-    return () => window.clearInterval(id);
-  }, [n, paused, interval, i]);
+    if (count < 2 || paused || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setInterval(() => {
+      if (!document.hidden) setActive((current) => (current + 1) % count);
+    }, interval);
+    return () => window.clearInterval(timer);
+  }, [count, paused, interval]);
 
-  if (n === 0) return null;
+  if (!count) return null;
+
   return (
-    <section className="relative w-full h-[72svh] min-h-[380px] md:h-[min(86svh,780px)] overflow-hidden bg-stone-200 -mb-px -mt-20 block leading-[0]" aria-roledescription="carousel" aria-label="Featured"
-      onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
-      onTouchStart={(e) => { x0.current = e.touches[0].clientX; setPaused(true); }}
-      onTouchEnd={(e) => { const d = e.changedTouches[0].clientX - (x0.current ?? 0); if (Math.abs(d) > 50) go(i + (d < 0 ? 1 : -1)); x0.current = null; setPaused(false); }}>
-      <div className="flex h-full will-change-transform transition-transform duration-[900ms] ease-[cubic-bezier(.65,0,.25,1)]" style={{ transform: `translate3d(-${i * 100}%,0,0)` }}>
-        {slides.map((s, k) => (
-          <Link key={s.id} href={s.href} tabIndex={k === i ? 0 : -1} aria-label={s.title} aria-hidden={k !== i} role="group" className="relative block w-full h-full shrink-0">
-            {s.image && /* eslint-disable-next-line @next/next/no-img-element */ <img src={s.image} alt={s.title} draggable={false} className="absolute inset-0 w-full h-full object-cover" loading={k === 0 ? "eager" : "lazy"} fetchPriority={k === 0 ? "high" : "auto"} decoding="async" />}
-          </Link>
+    <section
+      className="relative h-[68svh] min-h-[430px] max-h-[780px] w-full overflow-hidden bg-[#24211f] sm:h-[74svh]"
+      aria-roledescription="carousel"
+      aria-label="LarkTribe featured campaigns"
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false); }}
+      onTouchStart={(event) => { touchStart.current = event.touches[0]?.clientX ?? null; setPaused(true); }}
+      onTouchEnd={(event) => {
+        const start = touchStart.current;
+        const end = event.changedTouches[0]?.clientX;
+        if (start !== null && end !== undefined && Math.abs(end - start) > 45) go(active + (end < start ? 1 : -1));
+        touchStart.current = null;
+        setPaused(false);
+      }}
+    >
+      <div className="absolute inset-0">
+        {slides.map((slide, index) => (
+          <div key={slide.id} aria-hidden={index !== active} className={"absolute inset-0 transition-opacity duration-1000 ease-in-out " + (index === active ? "z-[1] opacity-100" : "z-0 opacity-0")}>
+            {slide.image && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={slide.image} alt="" draggable={false} className="absolute inset-0 h-full w-full object-cover" loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} decoding="async" />
+            )}
+            <span className="absolute inset-0 bg-gradient-to-r from-black/75 via-black/35 to-black/10" />
+            <div className="relative z-[1] mx-auto flex h-full max-w-[1440px] items-end px-5 pb-16 text-white sm:px-10 sm:pb-20 md:px-14">
+              <div className="max-w-2xl">
+                <p className="mb-4 text-[10px] uppercase tracking-[.24em] sm:text-xs">LarkTribe · The edit</p>
+                <h1 className="font-serif text-4xl font-normal leading-[1.08] tracking-[-.03em] sm:text-6xl md:text-7xl">{slide.title}</h1>
+                {slide.description && <p className="mt-5 max-w-xl text-sm leading-6 text-white/90 sm:text-base">{slide.description}</p>}
+              </div>
+            </div>
+          </div>
         ))}
       </div>
 
-      {n > 1 && (
+      {count > 1 && (
         <>
-          <button type="button" aria-label="Previous slide" onClick={() => go(i - 1)} className="hidden md:grid absolute left-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 place-items-center rounded-full bg-white/15 text-white backdrop-blur hover:bg-white hover:text-black transition"><ChevronLeft size={20} strokeWidth={1.25} /></button>
-          <button type="button" aria-label="Next slide" onClick={() => go(i + 1)} className="hidden md:grid absolute right-5 top-1/2 -translate-y-1/2 z-20 w-11 h-11 place-items-center rounded-full bg-white/15 text-white backdrop-blur hover:bg-white hover:text-black transition"><ChevronRight size={20} strokeWidth={1.25} /></button>
+          <button type="button" aria-label="Previous campaign" onClick={() => go(active - 1)} className="absolute left-3 top-1/2 z-20 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-white/45 bg-black/15 text-white backdrop-blur-sm transition hover:bg-white hover:text-black sm:left-6 sm:h-12 sm:w-12">
+            <ChevronLeft size={21} strokeWidth={1.4} />
+          </button>
+          <button type="button" aria-label="Next campaign" onClick={() => go(active + 1)} className="absolute right-3 top-1/2 z-20 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-white/45 bg-black/15 text-white backdrop-blur-sm transition hover:bg-white hover:text-black sm:right-6 sm:h-12 sm:w-12">
+            <ChevronRight size={21} strokeWidth={1.4} />
+          </button>
+          <div className="absolute bottom-6 right-5 z-20 flex items-center gap-2 sm:bottom-8 sm:right-10" role="group" aria-label="Choose campaign slide">
+            {slides.map((slide, index) => (
+              <button key={slide.id} type="button" aria-label={"Go to slide " + (index + 1)} aria-current={index === active ? "true" : undefined} onClick={() => go(index)} className={"h-[3px] transition-all duration-300 " + (index === active ? "w-9 bg-white" : "w-5 bg-white/45 hover:bg-white/80")} />
+            ))}
+          </div>
         </>
       )}
     </section>
