@@ -16,15 +16,15 @@ function SearchProductCard({ product }: { product: ProductListItem }) {
   const source = product.image_url || product.image || product.images?.[0]?.image || "";
   const imageUrl = source && /^https?:\/\//i.test(source) ? source : mediaUrl(source);
   const fallback = defaultCategoryImage((product.category_name || "") + " " + product.name);
-  const [failed, setFailed] = useState(false);
+  const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
 
   return (
     <article className="flex min-w-0 flex-col">
       <Link href={`/product/${product.slug}`} aria-label={`View ${product.name}`}
         className="mb-3 block aspect-[3/4] overflow-hidden bg-[#F5F3F0]">
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img key={imageUrl || fallback} src={!imageUrl || failed ? fallback : imageUrl}
-          onError={() => setFailed(true)} alt={product.name}
+        <img key={imageUrl || fallback} src={!imageUrl || failedImageUrl === imageUrl ? fallback : imageUrl}
+          onError={() => imageUrl && setFailedImageUrl(imageUrl)} alt={product.name}
           className="h-full w-full object-contain" loading="lazy" decoding="async" />
       </Link>
       <Link href={`/product/${product.slug}`} className="text-[13px] leading-5 text-[#1C1B1B] hover:underline">
