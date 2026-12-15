@@ -134,18 +134,8 @@ export default async function HomePage() {
       {/* Campaign carousel: automatic sliding, swipe and arrows; no hero CTA buttons. */}
       <HeroSlider slides={heroSlides} interval={5200} />
 
-      {/* Interactive boutique rail based on the supplied Urban Chic PDF reference. */}
-      <section id="boutique-rail" className="bg-[#f7f6f3] py-12 sm:py-16 md:py-20" aria-labelledby="boutique-rail-title">
-        <div className="mx-auto max-w-[1440px] px-4 sm:px-8 md:px-12">
-          <div className="mb-5 text-center sm:mb-8">
-            <h2 id="boutique-rail-title" className="font-serif text-3xl tracking-[-.02em] text-[#201e1a] sm:text-5xl">The Boutique Rail</h2>
-          </div>
-          <RackCarousel products={railProducts} label="Interactive shoppable boutique clothing rail" layout="rail" tabs autoplay autoplayMs={5600} />
-        </div>
-      </section>
-
       {/* RUNWAY — white canvas, editorial introduction and two product cards on the right. */}
-      <section className="stitch-section border-b border-[#DCD9D5] bg-white py-12 sm:py-16 md:py-20" aria-labelledby="runway-title">
+      <section className="stitch-section border-b border-[#DCD9D5] bg-white pt-0 pb-12 sm:pb-16 md:pb-20" aria-labelledby="runway-title">
         <div className="mx-auto grid max-w-[1440px] gap-8 px-4 sm:px-8 md:grid-cols-8 md:items-start md:gap-8 md:px-12 lg:grid-cols-12 lg:gap-6">
           <div className="md:col-span-3 lg:col-span-5">
             <p className="mb-3 text-[10px] uppercase tracking-[.2em] text-[#747878]">Seasonal Edition</p>
@@ -163,6 +153,18 @@ export default async function HomePage() {
               </>
             )}
           </HorizontalScrollRail>
+        </div>
+      </section>
+
+      
+
+      {/* Interactive boutique rail based on the supplied Urban Chic PDF reference. */}
+      <section id="boutique-rail" className="bg-[#f7f6f3] py-12 sm:py-16 md:py-20" aria-labelledby="boutique-rail-title">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-8 md:px-12">
+          <div className="mb-5 text-center sm:mb-8">
+            <h2 id="boutique-rail-title" className="font-serif text-3xl tracking-[-.02em] text-[#201e1a] sm:text-5xl">The Boutique Rail</h2>
+          </div>
+          <RackCarousel products={railProducts} label="Interactive shoppable boutique clothing rail" layout="rail" tabs autoplay autoplayMs={5600} />
         </div>
       </section>
 
