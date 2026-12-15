@@ -106,7 +106,7 @@ export default async function HomePage() {
               <StitchProductCard key={product.id} product={product} placeholder={index === 0 ? STITCH.runwayCoat : STITCH.runwayDress} />
             )) : (
               <>
-                <div className="min-w-0"><div className="aspect-[3/4] bg-[#F5F3F0]"><img src={STITCH.runwayCoat} alt="Double-Breasted Wool Coat design placeholder" className="h-full w-full object-cover" /></div><p className="mt-3 text-[13px]">Double-Breasted Wool Coat</p><p className="mt-1 text-[13px] text-[#444748]">Product image placeholder</p></div>
+                <div className="min-w-0"><div className="aspect-[3/4] bg-white"><img src={STITCH.runwayCoat} alt="Double-Breasted Wool Coat design placeholder" className="h-full w-full object-contain" /></div><p className="mt-3 text-[13px]">Double-Breasted Wool Coat</p><p className="mt-1 text-[13px] text-[#444748]">Product image placeholder</p></div>
                 <div className="min-w-0"><div className="aspect-[3/4] bg-[#F5F3F0]"><img src={STITCH.runwayDress} alt="Ivory Silk Midi Dress design placeholder" className="h-full w-full object-cover" /></div><p className="mt-3 text-[13px]">Ivory Silk Midi Dress</p><p className="mt-1 text-[13px] text-[#444748]">Product image placeholder</p></div>
               </>
             )}
@@ -138,7 +138,7 @@ export default async function HomePage() {
             <div><p className="mb-2 text-[10px] uppercase tracking-[.2em] text-[#747878]">Most Coveted</p><h2 id="trending-title" className="font-serif text-3xl sm:text-4xl">Trending Now</h2></div>
             <Link href="/shop?ordering=-rating_avg" className="border-b border-black pb-1 text-[10px] uppercase tracking-[.16em]">Explore All</Link>
           </div>
-          {trendingProducts.length > 0 ? <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-4">{trendingProducts.map((product, i) => <StitchProductCard key={product.id} product={product} placeholder={[STITCH.knitwear, STITCH.outerwear, STITCH.runwayDress, STITCH.accessories][i]} />)}</div> : <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{[STITCH.knitwear, STITCH.outerwear, STITCH.runwayDress, STITCH.accessories].map((src, i) => <div key={src} className="aspect-[3/4] bg-[#F5F3F0]"><img src={src} alt={`Trending design placeholder ${i+1}`} className="h-full w-full object-cover" /></div>)}</div>}
+          {trendingProducts.length > 0 ? <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">{trendingProducts.map((product, i) => <StitchProductCard key={product.id} product={product} placeholder={[STITCH.knitwear, STITCH.outerwear, STITCH.runwayDress, STITCH.accessories][i]} />)}</div> : <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[STITCH.knitwear, STITCH.outerwear, STITCH.runwayDress, STITCH.accessories].map((src, i) => <div key={src} className="aspect-[3/4] bg-[#F5F3F0]"><img src={src} alt={`Trending design placeholder ${i+1}`} className="h-full w-full object-cover" /></div>)}</div>}
         </div>
       </section>
 
