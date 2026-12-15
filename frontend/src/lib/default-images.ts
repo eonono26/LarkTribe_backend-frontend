@@ -1,23 +1,53 @@
-/** Curated editorial fallbacks used only when an admin has not uploaded imagery.
- * Category defaults feature Nairobi-based fashion and family photography.
- */
-const photo = (id: string, width = 1200) =>
-  `https://images.unsplash.com/${id}?auto=format&fit=crop&w=${width}&q=85`;
+/** Stitch-supplied editorial placeholders. Live API media always takes precedence. */
+export const DEFAULT_PRODUCT_IMAGE = "https://lh3.googleusercontent.com/aida/ALJJyrAvdsF5DFOC-H4KBxDT1SL2CIHSoj8TsKv2rzycf43Q25EQOg6F633_llyaL9r0sDemo2Za";
 
-export const DEFAULT_PRODUCT_IMAGE = "https://lh3.googleusercontent.com/aida/ALJJyrCSyMtGF7gd3iFwXy2npKFOJunmg6irsQBOXExUC2sfITk4LBrYrjAXgj9jjQwaXjiXOIzoQYAP17Kd7tR03oDPtxpbfBQm55uHDTg-vvXc-Rol3V0-Jm_7DdcdW5vsqkbpUwTxnjMvTKSyjWAAo7jsL72DagCBXbyQusVZjdn-MSuIiN9qo-31pUzdPmzm56N68slkGJbVVhyAFQr8OSSvyg6gO_xormZ74__3EsEE9i2bulVPxCA33x4xRQ";
+export const DEFAULT_PRODUCT_GALLERY = [
+  {
+    id: -1,
+    image: DEFAULT_PRODUCT_IMAGE,
+    alt_text: "Camel Double-Faced Wool Coat — front view",
+    order: 0,
+  },
+  {
+    id: -2,
+    image: "https://lh3.googleusercontent.com/aida/ALJJyrClFeNkHxYQuU8U_M_g7mF5LsZY_D28CMiTA1eYirWIldmNSAxwXwTW0rR6xvAvCbGHAmLA",
+    alt_text: "Camel Double-Faced Wool Coat — back view",
+    order: 1,
+  },
+  {
+    id: -3,
+    image: "https://lh3.googleusercontent.com/aida/ALJJyrCRVYqlSl1mC_MHi-Ol9beqsinXI2I72TZZBteLF35AtEOMsU0hPNRiIWJFS2rCirqPAzrT",
+    alt_text: "Camel Double-Faced Wool Coat — side view",
+    order: 2,
+  },
+  {
+    id: -4,
+    image: "https://lh3.googleusercontent.com/aida/ALJJyrAQvAPuy5NYyP0E3FbVLGEDaaKMpTCN2dUnd3OMC1RJPldDMQC6Aaz-WTuvXZOPYrvM5Z26",
+    alt_text: "Camel Double-Faced Wool Coat — lapel and button detail",
+    order: 3,
+  },
+] as const;
 
 export const DEFAULT_CATEGORY_IMAGES = {
-  babies: photo("photo-1752057931418-9cdf5b0d849d"),
-  kids: photo("photo-1664990594725-552201db8079"),
   women: "https://lh3.googleusercontent.com/aida/ALJJyrBMXQgxEvCsccGBl3pep_HfqW7e46SHrf8fQZ35rEvdPFTzNdgt-Lv92EYVtMlPu9_1h-gsxV55786jGYPV5BKzjtHIyDbXXgdWDyHSCzURlnj0hT1CjNFuuB4iCadIQdBzWcOS0BDwYb3uci1HtszNLlB-AowUmEJYU3nVnxxW4T55HOxkMMHUh9naQOjlt3hI63ycIsQHyQ3dO25mwzGPkEMDwo3Hha--WghlvoHg4jBJtIc-lofendalrdtqOHLnHvz0",
   men: "https://lh3.googleusercontent.com/aida/ALJJyrD2ZQ4WjIxkxfCEJzz-vEIKA3yYYyjY2m45Cat5KYfkwDH-Arcyq1CcZ24XTPlvZ85wQdGdBUMgpJY_YtxHzCAdCnitHhrW8oQKHvL1oL79PNnmyz0xII_IyMyLp8FRJd9U2XQlxp5ucBCmLHtyljp57UtZ-0wCNF7kCUBXhSTCvcmv0Xs0EypNE87jGzfKAB-ooEshKfUnhBmTcz7DHv0r4zbjjFS6ZnUoAtURfhwziz3_eqH5rKwtcR1IMNuBFB8Egw",
+  clothing: "https://lh3.googleusercontent.com/aida/ALJJyrBtAb1m8qtyGzFcD0XkovCsGYtwpbRD4xrI1yqKFGqPQcG-emjlwlausqBlrebx7PyhjPoesbuV1hn7DEr-odwaHvO0uOe1iYespQ_VkQ2Wy-tO40DGbAbuTXi0SHhxe3IY-M-mfmNclVIGfszZBZTvbBJPTrtBjtFVfeP3kGbhSSYRS4GkcMtOVcHc7LAy69m1kYNBAPLzdG4KO5VemVDrsAEnSkrjTzHOwS49E9Vgcgb8xO59dAu27Q",
+  shoes: "https://lh3.googleusercontent.com/aida/ALJJyrAJVYaOB7ap90nhbLzqylQ2LoYRwpfFrVu2ZAzf0fUkggYC5JX4HAXaspABBajxXNhMipiutZudxY_c3mbZoihFewamVU_tMUMvmxOJ58aNMZfd4zsX_AE5cuG4CnM9of9SekL2Bqqk8YpSza-xEVHMO-johbQTBEIQNPS-d8FjtYnDzMER-qzdkhNPEPq7kFT7j0eNVXqy4URO8pXnyJhGEZwSvNQWRqu_LyYOumU2STNqiNkMzWjGiE5nsQB4",
+  bags: "https://lh3.googleusercontent.com/aida/ALJJyrDAgWJKVJ0hQ-oJRKYbyMcERnh2G277Cgr6VnTBO217s15ApUtNxu6mvkyio27abDMjFq_rGKe6rz_hcmkKV3GtL6ZRTyYrxnvjJyNVsSdIsTudhxda7C-V5oyP8d8RkU5OqdC6IjAoga32GdSuluws553J3XUk48fnkiXR3M51VONs3oonY72oQp5_BFP6Hnk-aWn2qb5a_J_keUsJcC6rposc3ivP_cqFWRnNgfWMpgPkXsWojFg6ugg",
+  accessories: "https://lh3.googleusercontent.com/aida/ALJJyrBEyoiAzuzqGKTV9dbgrSoWP86u6xpfcU4kmlExJSu52WbsrG74q2Bjj8TNWiySbgMCYjDCIhRVHo9ts69HnJrdORo86ZQp3BXOMuMALdDttNV250u49aW8CH-8xHx7RqJCixfEbnbYC51AB8eoP9bg0j-A31AurAqjOAmN40tW7BL8l4-wWvnZAujQWh511iy8bYeb9durOeZBxefBfhEU8mNuhJizfe15qncS4XjbwFI734HqSoc2",
+  outerwear: "https://lh3.googleusercontent.com/aida/ALJJyrBgjFZ24rLOFrc_-P7sI_g2cW4o_V73G-uVVxgRz-xIeFjDVT6h2bJJeyI_5Qect1RmWxP5nkuiIK5oyRIw4ucylQi3uyVXTpzdmt10U-osmLjBZfH34mbEFCIbvD5pYD34fV1Xdj2K1komYfwBgCTG5Ls3_kutduQXcZ__FaXiPWrdj-RDtwG7Ba1Ma8evWuthcOZ7bOTliFFFc78CcOGFSFlsPUaSTos_v1Q1vlMPPXM7mNRIK72amlrMDZa6",
+  knitwear: "https://lh3.googleusercontent.com/aida/ALJJyrB-QESf2Vh1sofccYktz6HdyJG0IGQPtviyyG6xMx3y5P6VFfkATY_q5DRjBZEAH8fEYekAR21Dn0EKe3cjbLJQNV_ZOlUOl2g10uDqgXiL8tQbgyMxTD2NRjwXigpUPG2VztrlrM2itDYpqG8IDD6BELN_iH_QLuexyCHCn-V1s8jaKBItUVJt6mVULOMR3LSu_YL73aaoDRMkcv6zEXqYVWc_kbMESqEbhWbHBJS9B51n0yzYVej6QnjrIcRd_A",
 } as const;
 
 export function defaultCategoryImage(label: string): string {
   const key = label.toLowerCase();
-  if (key.includes("baby") || key.includes("babies")) return DEFAULT_CATEGORY_IMAGES.babies;
-  if (key.includes("kid")) return DEFAULT_CATEGORY_IMAGES.kids;
   if (key.includes("women") || key.includes("woman")) return DEFAULT_CATEGORY_IMAGES.women;
   if (key.includes("men") || key.includes("man")) return DEFAULT_CATEGORY_IMAGES.men;
+  if (key.includes("shoe") || key.includes("footwear")) return DEFAULT_CATEGORY_IMAGES.shoes;
+  if (key.includes("bag")) return DEFAULT_CATEGORY_IMAGES.bags;
+  if (key.includes("accessor")) return DEFAULT_CATEGORY_IMAGES.accessories;
+  if (key.includes("knit") || key.includes("cashmere")) return DEFAULT_CATEGORY_IMAGES.knitwear;
+  if (key.includes("coat") || key.includes("outerwear") || key.includes("jacket")) return DEFAULT_CATEGORY_IMAGES.outerwear;
+  if (key.includes("cloth") || key.includes("dress") || key.includes("shirt") || key.includes("trouser")) return DEFAULT_CATEGORY_IMAGES.clothing;
   return DEFAULT_PRODUCT_IMAGE;
 }
