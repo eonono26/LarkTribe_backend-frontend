@@ -8,7 +8,7 @@ import { auth } from "@/lib/auth";
 import GoogleSignInButton from "@/components/GoogleSignInButton";
 
 const inputClass =
-  "w-full bg-stone-50 border border-stone-200 px-4 py-3 text-sm outline-none focus:border-black transition";
+  "w-full border border-[#DCD9D5] bg-white px-4 py-3 text-sm outline-none transition focus:border-black";
 
 const labelClass =
   "block text-[10px] uppercase tracking-widest text-stone-500 font-semibold mb-1.5";
@@ -47,9 +47,9 @@ export default function RegisterPage() {
   }
 
   return (
-    <main className="spatial-atelier bg-white text-black font-sans min-h-[70vh] flex items-center justify-center px-4 py-16">
+    <main className="stitch-page stitch-auth-page min-h-[70vh] bg-white text-[#1C1B1B]">
       <div className="w-full max-w-sm">
-        <h1 className="font-editorial text-3xl mb-1">Create Account</h1>
+        <h1 className="mb-1 font-serif text-4xl">Create Account</h1>
 
         <p className="text-sm text-stone-500 mb-6">
           Join Lark Tribe for faster checkout and easier shopping.
