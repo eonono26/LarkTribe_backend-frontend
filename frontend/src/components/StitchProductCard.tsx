@@ -7,7 +7,7 @@ import { useCart } from "@/lib/cart-context";
 import { useLocalization } from "@/lib/localization-context";
 import { apiErrorMessage, mediaUrl } from "@/lib/api";
 import WishlistButton from "@/components/WishlistButton";
-import { defaultProductImage } from "@/lib/default-images";
+import { defaultCategoryImage } from "@/lib/default-images";
 import QuickViewModal from "@/components/QuickViewModal";
 import type { ProductListItem } from "@/lib/types";
 
