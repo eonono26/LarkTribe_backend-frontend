@@ -46,6 +46,8 @@ export const DEFAULT_PRODUCT_IMAGES = {
   coat: "https://lh3.googleusercontent.com/aida/ALJJyrBgjFZ24rLOFrc_-P7sI_g2cW4o_V73G-uVVxgRz-xIeFjDVT6h2bJJeyI_5Qect1RmWxP5nkuiIK5oyRIw4ucylQi3uyVXTpzdmt10U-osmLjBZfH34mbEFCIbvD5pYD34fV1Xdj2K1komYfwBgCTG5Ls3_kutduQXcZ__FaXiPWrdj-RDtwG7Ba1Ma8evWuthcOZ7bOTliFFFc78CcOGFSFlsPUaSTos_v1Q1vlMPPXM7mNRIK72amlrMDZa6",
   dress: "https://lh3.googleusercontent.com/aida/ALJJyrAs0L3_45K2hZF-xUpMO3leXS6b97s0SwGm4nBXskrct6gW-wyKWOPvaQd2ZwtjBPHfL-q9ATnkc02kVxTaufaymrRxxLeeW",
   blazer: "https://lh3.googleusercontent.com/aida/ALJJyrAYn5btn287qMkXMIpl6OipSlwtnAL7RCAUkGtGMrd_UyOFOPZ88LUkopXS9G8rWvPkd7WikRzAUuMArVCVlLuT0jp_WB0DWWbRAXjXLkCGqbfGFtawoyUzhRXFUX5ddGV22Kd45PBFE19Glj70o7YCKr3Yw7AYzbdqb586PubcOeV1rRArZ2iM62m-T3UBRXmtGd972nmW9RJsjb8ZcjpJtuKEZn1uwwPk5sJ9v51XC6vNMwX889saobMl2p8",
+  skirt: "https://lh3.googleusercontent.com/aida/ALJJyrA4V2ta1AI6tu0AyNw_S2MWXgiTOSc5mn6aME1DBR3oB9qnRTa2VHq3SymvfOe3AUNTJljWgcQzDEJlm4I8pv6UtpXmZO18c",
+  denim: "https://lh3.googleusercontent.com/aida/ALJJyrD6l7nBWnIGg3iBdjWIcBq-Nzr94mOGNJWWI2gPgX9poMznG_DwBeLdvjbXNwPkmrZdAfBeenGDX9IRcepsuI2CRdvxdCPeX",
   tote: "https://lh3.googleusercontent.com/aida/ALJJyrDAgWJKVJ0hQ-oJRKYbyMcERnh2G277Cgr6VnTBO217s15ApUtNxu6mvkyio27abDMjFq_rGKe6rz_hcmkKV3GtL6ZRTyYrxnvjJyNVsSdIsTudhxda7C-V5oyP8d8RkU5OqdC6IjAoga32GdSuluws553J3XUk48fnkiXR3M51VONs3oonY72oQp5_BFP6Hnk-aWn2qb5a_J_keUsJcC6rposc3ivP_cqFWRnNgfWMpgPkXsWojFg6ugg",
   shoes: "https://lh3.googleusercontent.com/aida/ALJJyrAJVYaOB7ap90nhbLzqylQ2LoYRwpfFrVu2ZAzf0fUkggYC5JX4HAXaspABBajxXNhMipiutZudxY_c3mbZoihFewamVU_tMUMvmxOJ58aNMZfd4zsX_AE5cuG4CnM9of9SekL2Bqqk8YpSza-xEVHMO-johbQTBEIQNPS-d8FjtYnDzMER-qzdkhNPEPq7kFT7j0eNVXqy4URO8pXnyJhGEZwSvNQWRqu_LyYOumU2STNqiNkMzWjGiE5nsQB4",
   knitwear: "https://lh3.googleusercontent.com/aida/ALJJyrBt_RLiTeVv0C_VXfCW_-yWPL6VLbGEuMhMx_UD92pnA8OwLGJvOZ7aMzL17KzmIlRjcnGVKADEZS-oXH6tPuwryHe1LxG3VixmXl-B4JgW20KjcFdKX1fdxatuQkzKgYnA0SXnUqFIKZCM-kAS3QCbnaJCYCOlcC1MFzx7mlzV5KSRR-Pvdbk6rs0fJrVZDIbn9zi61fFMIphMbfIT4HMz-dosDFXLGnoVYoBBiSOXRD5v5caPsfzxhxlzkmw",
@@ -56,6 +58,8 @@ export function defaultProductImage(name: string, category?: string | null): str
   const value = name.toLowerCase();
   if (value.includes("dress") || value.includes("silk")) return DEFAULT_PRODUCT_IMAGES.dress;
   if (value.includes("blazer") || value.includes("suit")) return DEFAULT_PRODUCT_IMAGES.blazer;
+  if (value.includes("skirt")) return DEFAULT_PRODUCT_IMAGES.skirt;
+  if (value.includes("jean") || value.includes("denim") || value.includes("trouser") || value.includes("pant")) return DEFAULT_PRODUCT_IMAGES.denim;
   if (value.includes("bag") || value.includes("tote")) return DEFAULT_PRODUCT_IMAGES.tote;
   if (value.includes("shoe") || value.includes("boot") || value.includes("loafer")) return DEFAULT_PRODUCT_IMAGES.shoes;
   if (value.includes("knit") || value.includes("cashmere") || value.includes("sweater")) return DEFAULT_PRODUCT_IMAGES.knitwear;
