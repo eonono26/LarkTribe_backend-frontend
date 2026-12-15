@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { mediaUrl } from "@/lib/api";
-import { DEFAULT_PRODUCT_IMAGE } from "@/lib/default-images";
+import { DEFAULT_PRODUCT_GALLERY } from "@/lib/default-images";
 import { TintDefs, tintStyle } from "@/components/ColorTint";
 
 interface Props {
@@ -28,12 +28,13 @@ export default function ProductImageGallery({
   const [idx, setIdx] = useState(0);
   const [open, setOpen] = useState(false);
   const [failedImages, setFailedImages] = useState<string[]>([]);
+  const galleryImages: Array<{ id: number; image: string; alt_text: string; order: number }> = images?.length ? images : [...DEFAULT_PRODUCT_GALLERY];
 
-  const imageKey = images.map((i) => i.id).join(",");
+  const imageKey = galleryImages.map((i) => i.id).join(",");
 
   useEffect(() => {
-    setIdx((prev) => (prev >= images.length ? 0 : prev));
-  }, [imageKey, images.length]);
+    setIdx((prev) => (prev >= galleryImages.length ? 0 : prev));
+  }, [imageKey, galleryImages.length]);
 
   useEffect(() => {
     if (!open) return;
@@ -42,12 +43,12 @@ export default function ProductImageGallery({
       if (e.key === "Escape") setOpen(false);
 
       if (e.key === "ArrowRight") {
-        setIdx((current) => (current + 1) % images.length);
+        setIdx((current) => (current + 1) % galleryImages.length);
       }
 
       if (e.key === "ArrowLeft") {
         setIdx(
-          (current) => (current - 1 + images.length) % images.length
+          (current) => (current - 1 + galleryImages.length) % galleryImages.length
         );
       }
     };
@@ -59,24 +60,15 @@ export default function ProductImageGallery({
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = "";
     };
-  }, [open, images.length]);
+  }, [open, galleryImages.length]);
 
-  if (!images?.length) {
-    return (
-      <div className="relative aspect-[4/5] w-full overflow-hidden bg-white">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={DEFAULT_PRODUCT_IMAGE} alt={productName} loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-contain p-8" />
-      </div>
-    );
-  }
-
-  const many = images.length > 1;
+  const many = galleryImages.length > 1;
 
   const previous = (e?: React.MouseEvent) => {
     e?.stopPropagation();
 
     setIdx(
-      (current) => (current - 1 + images.length) % images.length
+      (current) => (current - 1 + galleryImages.length) % images.length
     );
   };
 
@@ -107,7 +99,7 @@ export default function ProductImageGallery({
           <div className="relative aspect-[4/5] w-full">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              key={images[idx].id}
+              key={galleryImages[idx].id}
               src={failedImages.includes(mediaUrl(images[idx].image)) ? DEFAULT_PRODUCT_IMAGE : mediaUrl(images[idx].image)}
               onError={() => setFailedImages((current) => current.includes(mediaUrl(images[idx].image)) ? current : [...current, mediaUrl(images[idx].image)])}
               style={tintStyle(tint)}
@@ -212,7 +204,7 @@ export default function ProductImageGallery({
         {/* Thumbnails */}
         {many && (
           <div className="grid grid-cols-4 gap-2 mt-2">
-            {images.map((image, i) => (
+            {galleryImages.map((image, i) => (
               <button
                 key={image.id}
                 type="button"
