@@ -10,7 +10,7 @@ import { auth, isLoggedIn } from "@/lib/auth";
 import CouponField from "@/components/CouponField";
 import VariantBadge from "@/components/VariantBadge";
 import { features } from "@/lib/features-api";
-import { Smartphone, CreditCard, Banknote } from "lucide-react";
+import { Smartphone, CreditCard, Banknote, Lock } from "lucide-react";
 import { DEFAULT_PRODUCT_IMAGE } from "@/lib/default-images";
 
 const MEMBER_DISCOUNT_PERCENT = 5;
@@ -212,13 +212,33 @@ export default function CheckoutPage() {
   return (
     <main className="stitch-page min-h-screen bg-white text-[#1C1B1B]">
       <div className="mx-auto max-w-[1280px] px-4 py-9 sm:px-8 lg:py-14 md:px-12">
+        <div className="mb-9 flex items-center justify-between gap-4 border-b border-[#DCD9D5] pb-5">
+          <div>
+            <p className="mb-2 flex items-center gap-2 text-[10px] uppercase tracking-[.2em] text-[#747878]"><Lock size={12} strokeWidth={1.5} /> Secure Checkout</p>
+            <h1 className="font-serif text-3xl sm:text-4xl">Checkout</h1>
+          </div>
+          <Link href="/cart" className="text-[10px] uppercase tracking-[.16em] underline underline-offset-4">Back to Bag</Link>
+        </div>
+        <ol aria-label="Checkout progress" className="mb-10 grid grid-cols-3 gap-x-3 gap-y-5 md:grid-cols-6">
+          {["Customer", "Address", "Delivery", "Payment", "Review", "Confirmation"].map((label, index) => {
+            const activeStep = step === "auth" ? 0 : 1;
+            const complete = index < activeStep;
+            const active = index === activeStep;
+            return (
+              <li key={label} className={active || complete ? "border-t-2 border-black pt-3 text-black" : "border-t-2 border-[#DCD9D5] pt-3 text-[#747878]"}>
+                <span className="block text-[9px] uppercase tracking-[.16em]">{String(index + 1).padStart(2, "0")}</span>
+                <span className="mt-1 block text-[10px] uppercase tracking-[.12em]">{label}</span>
+              </li>
+            );
+          })}
+        </ol>
         <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Left — form */}
           <div className="lg:col-span-7">
             {step === "auth" ? (
               <>
-                <p className="mb-2 text-[10px] uppercase tracking-[.2em] text-[#747878]">Your Order</p>
-                <h1 className="mb-8 font-serif text-4xl sm:text-5xl">Checkout</h1>
+                <p className="mb-2 text-[10px] uppercase tracking-[.2em] text-[#747878]">Step 1 of 6</p>
+                <h2 className="mb-8 font-serif text-4xl sm:text-5xl">Customer Information</h2>
                 <div className="flex gap-6 mb-6 text-sm">
                   <button onClick={() => setMode("guest")} className={`pb-1 border-b-2 ${mode === "guest" ? "border-[#0B0B0B] font-medium" : "border-transparent text-[var(--color-stone)]"}`}>Guest</button>
                   <button onClick={() => setMode("member")} className={`pb-1 border-b-2 ${mode === "member" ? "border-[#0B0B0B] font-medium" : "border-transparent text-[var(--color-stone)]"}`}>Member</button>
@@ -259,8 +279,8 @@ export default function CheckoutPage() {
               </>
             ) : (
               <>
-                <p className="mb-2 text-[10px] uppercase tracking-[.2em] text-[#747878]">Almost There</p>
-                <h1 className="mb-8 font-serif text-4xl sm:text-5xl">Delivery & Payment</h1>
+                <p className="mb-2 text-[10px] uppercase tracking-[.2em] text-[#747878]">Step 2 of 6</p>
+                <h2 className="mb-8 font-serif text-4xl sm:text-5xl">Delivery Address</h2>
                 <h2 className="mb-4 border-b border-[#DCD9D5] pb-3 text-[11px] font-medium uppercase tracking-[.16em]">Delivery Address</h2>
 
                 {mode === "member" && savedAddresses.length > 0 && (
