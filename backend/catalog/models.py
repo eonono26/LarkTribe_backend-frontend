@@ -4,6 +4,7 @@ from django.db.models.signals import post_delete
 from django.dispatch import receiver
 from django.core.validators import FileExtensionValidator
 from django.utils.text import slugify
+from django.utils import timezone
 from vendors.models import Vendor
 
 
@@ -909,6 +910,8 @@ class ProductImage(models.Model):
     product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="images")
     image = models.ImageField(upload_to="products/")
     background_removed = models.BooleanField(default=False, editable=False, db_index=True)
+    # Version every uploaded/replaced image URL so browsers and CDNs do not keep an older file.
+    updated_at = models.DateTimeField(default=timezone.now, editable=False)
     alt_text = models.CharField(max_length=200, blank=True)
     color = models.CharField(
         max_length=40,
@@ -979,6 +982,9 @@ class ProductImage(models.Model):
 
     def save(self, *args, **kwargs):
         self.color = (self.color or "").strip()
+        self.updated_at = timezone.now()
+        if kwargs.get("update_fields") is not None:
+            kwargs["update_fields"] = set(kwargs["update_fields"]) | {"updated_at"}
         if self.image and not self.background_removed and not getattr(self.image, "_committed", True):
             from .image_processing import remove_product_background
             output_name, output_bytes = remove_product_background(self.image.file, self.image.name)
