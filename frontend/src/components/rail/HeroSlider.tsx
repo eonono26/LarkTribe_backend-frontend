@@ -32,7 +32,7 @@ export default function HeroSlider({ slides, interval = 5500 }: { slides: HeroSl
 
   return (
     <section
-      className="relative w-full bg-white px-[var(--margin-x)]"
+      className="relative w-full overflow-hidden bg-white"
       aria-roledescription="carousel"
       aria-label="LarkTribe featured campaigns"
       onMouseEnter={() => setPaused(true)}
