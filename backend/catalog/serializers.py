@@ -459,7 +459,6 @@ def _versioned_product_image_url(image, request=None):
 
 
 class ProductImageSerializer(serializers.ModelSerializer):
-    image = serializers.SerializerMethodField()
     image_url = serializers.SerializerMethodField()
     view_display = serializers.CharField(source="get_view_display", read_only=True)
 
@@ -470,8 +469,11 @@ class ProductImageSerializer(serializers.ModelSerializer):
             "color", "view", "view_display", "is_primary", "order",
         ]
 
-    def get_image(self, obj):
-        return _versioned_product_image_url(obj)
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        # Keep the image field writable for admin uploads while versioning output URLs.
+        data["image"] = _versioned_product_image_url(instance)
+        return data
 
     def get_image_url(self, obj):
         return _versioned_product_image_url(obj, self.context.get("request"))
