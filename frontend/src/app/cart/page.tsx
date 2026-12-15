@@ -60,8 +60,12 @@ export default function CartPage() {
   return (
     <main className="stitch-page min-h-screen bg-white text-[#1C1B1B]">
       <div className="mx-auto max-w-[1440px] px-4 py-9 sm:px-8 lg:py-14 md:px-12">
-        <div className="flex items-end justify-between border-b hair pb-5 mb-8">
-          <h1 className="t-headline">Shopping bag <span className="t-body text-[var(--color-stone)] ml-2">({itemCount} {itemCount === 1 ? "piece" : "pieces"})</span></h1>
+        <div className="mb-8 border-b border-[#DCD9D5] pb-6">
+          <p className="mb-2 text-[10px] uppercase tracking-[.2em] text-[#747878]">Your Selection</p>
+          <div className="flex items-end justify-between gap-4">
+            <h1 className="font-serif text-4xl sm:text-5xl">Shopping Bag</h1>
+            <span className="text-[10px] uppercase tracking-[.14em] text-[#747878]">{itemCount} {itemCount === 1 ? "item" : "items"}</span>
+          </div>
         </div>
 
         {error && <p role="alert" className="mb-6 t-body text-[var(--color-ink)] border border-[var(--color-ink)] px-4 py-3">{error}</p>}
@@ -74,10 +78,8 @@ export default function CartPage() {
               return (
                 <li key={item.id} className="flex gap-4 border-b border-[#DCD9D5] py-6 sm:gap-6">
                   <Link href={`/product/${item.product.slug}`} className="relative aspect-[3/4] w-28 shrink-0 overflow-hidden bg-[#F5F3F0] sm:w-36">
-                    {img && (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={mediaUrl(img)} alt={sentenceCase(item.product.name)} className="absolute inset-0 w-full h-full object-cover" />
-                    )}
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={img ? mediaUrl(img) : DEFAULT_PRODUCT_IMAGE} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = DEFAULT_PRODUCT_IMAGE; }} alt={sentenceCase(item.product.name)} className="absolute inset-0 h-full w-full object-cover" />
                   </Link>
                   <div className="flex-1 min-w-0 flex flex-col justify-between">
                     <div className="flex justify-between gap-3">
