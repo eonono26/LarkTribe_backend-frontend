@@ -2646,3 +2646,12 @@ main.lt-home #new-in .lt-product-tile__meta > span {
 .rack-rail .rack-rope {
   transform:none !important;
 }
+
+/* Homepage video sections: hanging, swinging garments */
+@keyframes vs-swing { 0% { transform: rotate(-5deg); } 30% { transform: rotate(3deg); } 60% { transform: rotate(-1.5deg); } 100% { transform: rotate(0); } }
+@keyframes vs-rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+.vs-swing { transform-origin: 50% 0; animation: vs-swing 1.1s ease-out; }
+.vs-swing-hover { transform-origin: 50% 0; }
+.vs-swing-hover:hover, .vs-swing-hover:focus-visible { animation: vs-swing 1.1s ease-out; }
+.vs-rise { animation: vs-rise .6s ease both; }
+@media (prefers-reduced-motion: reduce) { .vs-swing, .vs-rise, .vs-swing-hover:hover, .vs-swing-hover:focus-visible { animation: none; } }

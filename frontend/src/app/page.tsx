@@ -7,6 +7,11 @@ import HeroSlider, { type HeroSlide } from "@/components/rail/HeroSlider";
 import HorizontalScrollRail from "@/components/rail/HorizontalScrollRail";
 import RackCarousel from "@/components/rail/RackCarousel";
 import ShopTheLook from "@/components/rail/ShopTheLook";
+import StoryBar, { type Story } from "@/components/rail/StoryBar";
+import RackStage from "@/components/sections/RackStage";
+import RingRunway from "@/components/sections/RingRunway";
+import StoreWall from "@/components/sections/StoreWall";
+import FlipRack from "@/components/sections/FlipRack";
 
 export const revalidate = 0;
 
@@ -66,16 +71,18 @@ export default async function HomePage() {
   let departments: Department[] = [];
   let arrivals: ProductListItem[] = [];
   let trending: ProductListItem[] = [];
+  let catalog: ProductListItem[] = [];
   let heroCampaigns: Campaign[] = [];
   let story: Campaign | null = null;
   let showcaseVideos: ShowcaseVideoItem[] = [];
 
   try {
-    const [home, campaignResponse, trendingResponse, videoResponse] = await Promise.all([
+    const [home, campaignResponse, trendingResponse, videoResponse, catalogResponse] = await Promise.all([
       api.homeLite().catch(() => null),
       api.campaigns().catch(() => ({ results: [] as Campaign[], count: 0 })),
       api.products({ page_size: "8", ordering: "-rating_avg" }).catch(() => ({ results: [] as ProductListItem[], count: 0 })),
       api.showcaseVideos().catch(() => ({ results: [] as ShowcaseVideoItem[], count: 0 })),
+      api.products({ page_size: "24", ordering: "-created_at" }).catch(() => ({ results: [] as ProductListItem[], count: 0 })),
     ]);
     departments = home?.departments || [];
     arrivals = home?.new_arrivals || [];
@@ -84,6 +91,7 @@ export default async function HomePage() {
     heroCampaigns = campaignSlides.filter((item, index, all) => Boolean(item.image) && all.findIndex((candidate) => candidate.id === item.id) === index);
     story = campaigns.find((item) => item.placement === "category_banner" && item.is_live && Boolean(item.image)) || null;
     trending = trendingResponse.results || [];
+    catalog = catalogResponse.results || [];
     showcaseVideos = (videoResponse.results || []).filter((item) => item.active && Boolean(item.video_url || item.video));
   } catch {
     // The editorial layout remains visible with its supplied design placeholders.
@@ -96,7 +104,14 @@ export default async function HomePage() {
     { id: "stitch-hero-03", image: STITCH.men, title: "The Men’s Collection", description: "Refined layers and understated pieces for every day.", href: "/shop?department=men", cta: "" }
   ];
   const railProducts = [...arrivals, ...trending].filter((product, index, all) => all.findIndex((candidate) => candidate.id === product.id) === index);
-  const looks = [0, 3, 6].map((start, index) => ({ id: `look-${index + 1}`, title: `Look ${index + 1}`, products: railProducts.slice(start, start + 3) })).filter((look) => look.products.length >= 2);
+  const pool = [...arrivals, ...trending, ...catalog].filter((product, index, all) => all.findIndex((candidate) => candidate.id === product.id) === index);
+  const kids = pool.filter((product) => (product.age_groups?.length ?? 0) > 0 || product.gender === "girls" || product.gender === "boys");
+  const stories: Story[] = Array.from(pool.reduce((map, product) => {
+    const key = product.category_name;
+    if (key) map.set(key, [...(map.get(key) || []), product]);
+    return map;
+  }, new Map<string, ProductListItem[]>())).slice(0, 8).map(([label, products]) => ({ id: label, label, href: `/shop?q=${encodeURIComponent(label)}`, products: products.slice(0, 5) }));
+  const looks = [0, 3, 6].map((start, index) => ({ id: `look-${index + 1}`, title: `Look ${index + 1}`, products: pool.slice(start, start + 3) })).filter((look) => look.products.length >= 2);
   const runwayProducts = arrivals.slice(0, 2);
   const newProducts = arrivals.slice(2, 10);
   const trendingProducts = trending.length ? trending.slice(0, 8) : arrivals.slice(6, 14);
@@ -116,11 +131,53 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* STORIES + SHOP THE LOOK */}
       {looks.length > 0 && (
         <section id="shop-the-look" className="bg-white py-12 sm:py-16 md:py-20" aria-labelledby="shop-the-look-title">
           <div className="mx-auto max-w-[1440px] px-4 sm:px-8 md:px-12">
-            <h2 id="shop-the-look-title" className="mb-7 text-center font-serif text-3xl sm:mb-9 sm:text-5xl">Shop the Look</h2>
+            <StoryBar stories={stories} />
+            <h2 id="shop-the-look-title" className="mb-7 mt-8 text-center font-serif text-3xl sm:mb-9 sm:text-5xl">Shop the Look</h2>
             <ShopTheLook looks={looks} />
+          </div>
+        </section>
+      )}
+
+      {/* CLOTHING RACK: turn it around, take one off */}
+      {pool.length >= 2 && (
+        <section id="rack" className="bg-white pb-12 sm:pb-16 md:pb-20" aria-labelledby="rack-title">
+          <div className="mx-auto max-w-[1440px] px-4 sm:px-8 md:px-12">
+            <h2 id="rack-title" className="mb-7 text-center font-serif text-3xl sm:mb-9 sm:text-5xl">Take One Off</h2>
+            <RackStage products={pool} />
+          </div>
+        </section>
+      )}
+
+      {/* KIDS RING */}
+      {(kids.length >= 3 || pool.length >= 3) && (
+        <section id="kids-ring" className="bg-white pb-12 sm:pb-16 md:pb-20" aria-labelledby="kids-ring-title">
+          <div className="mx-auto max-w-[1440px] px-4 sm:px-8 md:px-12">
+            <h2 id="kids-ring-title" className="mb-7 text-center font-serif text-3xl sm:mb-9 sm:text-5xl">Babies &amp; Kids</h2>
+            <RingRunway products={kids.length >= 3 ? kids : pool} />
+          </div>
+        </section>
+      )}
+
+      {/* STORE WALL */}
+      {pool.length >= 3 && (
+        <section id="store" className="bg-white pb-12 sm:pb-16 md:pb-20" aria-labelledby="store-title">
+          <div className="mx-auto max-w-[1440px] px-4 sm:px-8 md:px-12">
+            <h2 id="store-title" className="mb-7 text-center font-serif text-3xl sm:mb-9 sm:text-5xl">The Store</h2>
+            <StoreWall products={pool} />
+          </div>
+        </section>
+      )}
+
+      {/* FLIP RACK */}
+      {pool.length >= 2 && (
+        <section id="flip-rack" className="bg-white pb-12 sm:pb-16 md:pb-20" aria-labelledby="flip-rack-title">
+          <div className="mx-auto max-w-[1440px] px-4 sm:px-8 md:px-12">
+            <h2 id="flip-rack-title" className="mb-7 text-center font-serif text-3xl sm:mb-9 sm:text-5xl">Flip the Rack</h2>
+            <FlipRack products={[...pool].reverse()} />
           </div>
         </section>
       )}
