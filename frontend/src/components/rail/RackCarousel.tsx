@@ -280,9 +280,9 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
                   <stop offset="1" stopColor="#39352f" />
                 </linearGradient>
               </defs>
-              <path d="M18 16 H1182" fill="none" stroke="#e8e3da" strokeWidth="10" strokeLinecap="round" opacity=".8" />
-              <path d="M18 14 H1182" fill="none" stroke="url(#rail-metal)" strokeWidth="6" strokeLinecap="round" />
-              <path d="M18 12 H1182" fill="none" stroke="#fff" strokeWidth="1.2" strokeLinecap="round" opacity=".8" />
+              <path d="M18 16 Q600 42 1182 16" fill="none" stroke="#e8e3da" strokeWidth="10" strokeLinecap="round" opacity=".8" />
+              <path d="M18 14 Q600 40 1182 14" fill="none" stroke="url(#rail-metal)" strokeWidth="6" strokeLinecap="round" />
+              <path d="M18 12 Q600 38 1182 12" fill="none" stroke="#fff" strokeWidth="1.2" strokeLinecap="round" opacity=".8" />
             </svg>
           </div>
         )}
