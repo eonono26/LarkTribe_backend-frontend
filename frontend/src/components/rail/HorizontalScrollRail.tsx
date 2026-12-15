@@ -1,15 +1,15 @@
 "use client";
-import { useCallback, useRef } from "react";
+import { useCallback, useRef, type ReactNode } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-interface Props { children: React.ReactNode; className?: string; label?: string; }
-export default function HorizontalScrollRail({ children, className = "", label = "Scroll products" }: Props) {
+interface Props { children: ReactNode; className?: string; railClassName?: string; label?: string; }
+export default function HorizontalScrollRail({ children, className = "", railClassName = "", label = "Scroll products" }: Props) {
   const rail = useRef<HTMLDivElement>(null);
   const scroll = useCallback((direction: number) => {
     const el = rail.current;
     if (el) el.scrollBy({ left: direction * Math.max(280, el.clientWidth * .78), behavior: "smooth" });
   }, []);
-  return <div className="lt-horizontal-scroller">
-    <div ref={rail} className={className} aria-label={label} onWheel={(event) => {
+  return <div className={`lt-horizontal-scroller ${className}`}>
+    <div ref={rail} className={railClassName} aria-label={label} onWheel={(event) => {
       const el = rail.current;
       if (el && Math.abs(event.deltaY) > Math.abs(event.deltaX) && el.scrollWidth > el.clientWidth) {
         event.preventDefault();
