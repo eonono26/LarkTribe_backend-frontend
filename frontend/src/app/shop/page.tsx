@@ -43,7 +43,7 @@ async function ShopLanding() {
   ]);
   const departments = home?.departments || [];
   const categories = categoryResponse.results || [];
-  const arrivals = productResponse.results || home?.new_arrivals || [];
+  const arrivals = productResponse.results.length ? productResponse.results : home?.new_arrivals || [];
   const departmentImage = (slug: "women" | "men", fallback: string) => {
     const department = departments.find((item) => item.slug.toLowerCase() === slug);
     const media = department?.primary_image?.file_url || department?.images?.[0]?.file_url;
