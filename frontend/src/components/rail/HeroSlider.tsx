@@ -61,16 +61,14 @@ export default function HeroSlider({ slides, interval = 5500 }: { slides: HeroSl
       </div>
 
       {count > 1 && (
-        <>
-          <div className="pointer-events-none absolute inset-x-0 top-1/2 z-20 mx-auto flex w-full max-w-[1920px] -translate-y-1/2 items-center justify-between px-[var(--margin-x)]">
-            <button type="button" aria-label="Previous campaign" onClick={() => go(active - 1)} className="pointer-events-auto grid h-10 w-10 place-items-center rounded-full border border-white/80 bg-white/90 text-black shadow-md backdrop-blur-sm transition hover:bg-black hover:text-white sm:h-12 sm:w-12">
-              <ChevronLeft size={21} strokeWidth={1.4} />
-            </button>
-            <button type="button" aria-label="Next campaign" onClick={() => go(active + 1)} className="pointer-events-auto grid h-10 w-10 place-items-center rounded-full border border-white/65 bg-black/20 text-white backdrop-blur-sm transition hover:bg-white hover:text-black sm:h-12 sm:w-12">
-              <ChevronRight size={21} strokeWidth={1.4} />
-            </button>
-          </div>
-        </>
+        <div className="pointer-events-none absolute inset-0 z-20 mx-auto w-full max-w-[1920px]">
+          <button type="button" aria-label="Previous campaign" onClick={() => go(active - 1)} className="pointer-events-auto absolute left-[var(--margin-x)] top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-white/80 bg-white/90 text-black shadow-md backdrop-blur-sm transition hover:bg-black hover:text-white sm:h-12 sm:w-12">
+            <ChevronLeft size={21} strokeWidth={1.4} />
+          </button>
+          <button type="button" aria-label="Next campaign" onClick={() => go(active + 1)} className="pointer-events-auto absolute right-[var(--margin-x)] top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center rounded-full border border-white/65 bg-black/20 text-white backdrop-blur-sm transition hover:bg-white hover:text-black sm:h-12 sm:w-12">
+            <ChevronRight size={21} strokeWidth={1.4} />
+          </button>
+        </div>
       )}
     </section>
   );
