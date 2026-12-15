@@ -11,7 +11,7 @@ import { defaultCategoryImage } from "@/lib/default-images";
 import QuickViewModal from "@/components/QuickViewModal";
 import type { ProductListItem } from "@/lib/types";
 
-const FALLBACK = "https://lh3.googleusercontent.com/aida/ALJJyrCSyMtGF7gd3iFwXy2npKFOJunmg6irsQBOXExUC2sfITk4LBrYrjAXgj9jjQwaXjiXOIzoQYAP17Kd7tR03oDPtxpbfBQm55uHDTg-vvXc-Rol3V0-Jm_7DdcdW5vsqkbpUwTxnjMvTKSyjWAAo7jsL72DagCBXbyQusVZjdn-MSuIiN9qo-31pUzdPmzm56N68slkGJbVVhyAFQr8OSSvyg6gO_xormZ74__3EsEE9i2bulVPxCA33x4xRQ";
+
 
 function productImage(product: ProductListItem) {
   const value = product.image_url || product.image || product.images?.[0]?.image;
@@ -28,7 +28,7 @@ export default function StitchProductCard({ product, placeholder, onRemove }: { 
   const [error, setError] = useState("");
 
   const sourceImage = productImage(product);
-  const fallbackImage = placeholder || defaultCategoryImage((product.category_name || "") + " " + product.name) || FALLBACK;
+  const fallbackImage = placeholder || defaultCategoryImage((product.category_name || "") + " " + product.name);
   const image = !sourceImage || failedImageUrl === sourceImage ? fallbackImage : sourceImage;
   const needsOptions = Boolean(product.needs_size || product.colors?.length);
 
