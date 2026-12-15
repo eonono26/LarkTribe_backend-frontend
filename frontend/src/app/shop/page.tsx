@@ -99,7 +99,7 @@ async function ShopLanding() {
           <div><p className="text-[10px] uppercase tracking-[.2em] text-[#747878]">Explore the collection</p><h2 className="mt-2 font-serif text-3xl sm:text-4xl">Shop by Department</h2></div>
           <span className="text-[10px] uppercase tracking-[.14em] text-[#747878]">6 Departments</span>
         </div>
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-6 md:gap-4">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6 lg:gap-4">
           {tiles.map((tile) => (
             <Link key={tile.title} href={tile.href} className="group block">
               <div className="aspect-[4/5] overflow-hidden bg-[#F5F3F0]">
