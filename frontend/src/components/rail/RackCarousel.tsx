@@ -341,9 +341,9 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
 
       {layout === "rail" && n > 0 && (
 
-        <div className="mx-auto mt-2 flex max-w-[640px] flex-col items-center gap-2 px-3">
+        <div className="rack-rail-controls mx-auto mt-2 flex max-w-[640px] flex-col items-center gap-2 px-3">
           <div className="flex w-full items-center justify-center gap-3">
-            <button type="button" aria-label="Scroll rail left" onClick={() => goTo(Math.round(target.current) - 1)} className="grid h-11 w-11 shrink-0 place-items-center border border-[#bcb6aa] bg-white text-[#4b473f] transition hover:border-black hover:text-black">
+            <button type="button" aria-label="Scroll rail left" onClick={() => goTo(Math.round(target.current) - 1)} className="rack-rail-arrow grid h-11 w-11 shrink-0 place-items-center border border-[#bcb6aa] bg-white text-[#4b473f] transition hover:border-black hover:text-black">
               <ChevronLeft size={19} strokeWidth={1.5} />
             </button>
             <div
@@ -363,12 +363,13 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
                 }
               }}
               aria-label="Drop a garment here to add it to your bag"
-              className={`flex min-h-14 min-w-0 flex-1 items-center justify-center border border-dashed transition ${draggingProduct ? "border-black bg-[#e9e5dd] text-black" : "border-[#bcb6aa] bg-white/70 text-[#77736c]"}`}
+              className={`rack-rail-bag-target flex min-h-14 min-w-0 flex-1 items-center justify-center border border-dashed transition ${draggingProduct ? "border-black bg-[#e9e5dd] text-black" : "border-[#bcb6aa] bg-white/70 text-[#77736c]"}`}
             >
-              <ShoppingBag size={21} strokeWidth={1.4} aria-hidden="true" />
+              <ShoppingBag size={18} strokeWidth={1.4} aria-hidden="true" />
+              <span className="rack-rail-bag-label">Drop a piece to add to bag</span>
               <span className="sr-only">Drop garment to add to bag</span>
             </div>
-            <button type="button" aria-label="Scroll rail right" onClick={() => goTo(Math.round(target.current) + 1)} className="grid h-11 w-11 shrink-0 place-items-center border border-[#bcb6aa] bg-white text-[#4b473f] transition hover:border-black hover:text-black">
+            <button type="button" aria-label="Scroll rail right" onClick={() => goTo(Math.round(target.current) + 1)} className="rack-rail-arrow grid h-11 w-11 shrink-0 place-items-center border border-[#bcb6aa] bg-white text-[#4b473f] transition hover:border-black hover:text-black">
               <ChevronRight size={19} strokeWidth={1.5} />
             </button>
           </div>
