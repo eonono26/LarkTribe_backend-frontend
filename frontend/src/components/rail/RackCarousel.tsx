@@ -42,7 +42,7 @@ function place(d: number, layout: Layout, n: number, w: number) {
       s: Math.max(0.78, 1 - depth * 0.14),
       o: visible ? Math.max(0, 1 - depth * 0.34) : 0,
       z: 100 - Math.round(depth * 10),
-      r: Math.max(-68, Math.min(68, d * 58)),
+      r: Math.max(-82, Math.min(82, d * 78)),
       vis: visible,
     };
   }
@@ -78,7 +78,7 @@ function place(d: number, layout: Layout, n: number, w: number) {
   const o = ad > 2 ? 0 : 1 - ad * 0.16;
   // Side garments are presented edge-on. As the shopper moves them to
   // the active position, the rotation eases to zero and the garment faces front.
-  const railTurn = Math.max(-68, Math.min(68, d * 58));
+  const railTurn = Math.max(-82, Math.min(82, d * 78));
   return { x, y, s, o, z: 100 - Math.round(ad * 10), r: railTurn, vis: ad <= 2 };
 }
 
@@ -110,6 +110,7 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
   const els = useRef<(HTMLLIElement | null)[]>([]);
   const pos = useRef(0), target = useRef(0), raf = useRef(0), width = useRef(1000);
   const moved = useRef(false);
+  const pendingOpen = useRef<ProductListItem | null>(null);
   const hover = useRef(false), inView = useRef(true), lastUser = useRef(-1e9), openRef = useRef(false);
   const nRef = useRef(n); nRef.current = n;
   const layoutRef = useRef(layout); layoutRef.current = layout;
@@ -143,7 +144,7 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
 
   const tick = useCallback(() => {
     const diff = target.current - pos.current;
-    if (Math.abs(diff) < 0.0008) { pos.current = target.current; apply(); raf.current = 0; return; }
+    if (Math.abs(diff) < 0.0008) { pos.current = target.current; apply(); raf.current = 0; const selected = pendingOpen.current; if (selected) { pendingOpen.current = null; setOpen(selected); } return; }
     // The Rail glides gently between garments; retain the existing Ring pace.
     pos.current += diff * (layoutRef.current === "rail" ? 0.055 : 0.16);
     apply();
@@ -216,6 +217,7 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
     const startX = e.clientX, startPos = pos.current, t0 = performance.now();
     let lastX = startX, lastT = t0, v = 0;
     moved.current = false;
+    pendingOpen.current = null;
     const step = width.current * (layoutRef.current === "ring" ? 0.2 : 0.27);
     const mv = (ev: PointerEvent) => {
       const dx = ev.clientX - startX;
@@ -275,7 +277,9 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
   const onItem = (i: number) => {
     if (moved.current) return;
     const cur = ((Math.round(target.current) % n) + n) % n;
-    if (i === cur) setOpen(list[i]); else goTo(layout === "ring" ? Math.round(target.current) + shortest(i - cur, n) : i);
+    if (i === cur) { pendingOpen.current = null; setOpen(list[i]); return; }
+    pendingOpen.current = list[i];
+    goTo(layout === "ring" ? Math.round(target.current) + shortest(i - cur, n) : i);
   };
 
   const current = list[active];
