@@ -385,13 +385,13 @@ export default function ProductImageGallery({
                     }
                   `}
                 >
-                  <Image
-                    src={mediaUrl(image.image)}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={failedImages.includes(mediaUrl(image.image)) ? DEFAULT_PRODUCT_IMAGE : mediaUrl(image.image)}
+                    onError={() => setFailedImages((current) => current.includes(mediaUrl(image.image)) ? current : [...current, mediaUrl(image.image)])}
                     style={tintStyle(tint)}
                     alt=""
-                    fill
-                    sizes="56px"
-                    className="object-contain p-1"
+                    className="absolute inset-0 h-full w-full object-contain p-1"
                   />
                 </button>
               ))}
