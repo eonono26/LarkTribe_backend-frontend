@@ -105,9 +105,13 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
     for (let i = 0; i < count; i++) {
       const el = els.current[i];
       if (!el) continue;
-      const q = place(i - pos.current, layoutRef.current, count, width.current);
+      let q = place(i - pos.current, layoutRef.current, count, width.current);
       if (layoutRef.current === "rail") {
-        const railProgress = Math.max(-1, Math.min(1, q.x / (width.current * 0.43)));
+        const mobile = width.current < 640;
+        const itemWidth = mobile ? Math.min(220, Math.max(170, width.current * 0.52)) : Math.min(300, Math.max(180, width.current * 0.22));
+        const maxX = Math.max(0, width.current / 2 - itemWidth / 2 - 8);
+        q = { ...q, x: Math.max(-maxX, Math.min(maxX, q.x)) };
+        const railProgress = Math.max(-1, Math.min(1, q.x / Math.max(1, maxX)));
         const railY = 10 + 48 * (1 - railProgress * railProgress);
         el.style.top = `${Math.round(railY - 5)}px`;
       }
