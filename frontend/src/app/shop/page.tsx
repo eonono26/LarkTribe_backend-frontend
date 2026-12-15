@@ -11,6 +11,8 @@ const DEPARTMENT_LABEL: Record<string, string> = { women: "Women", men: "Men", k
 const STAGE_LABEL: Record<string, string> = { baby: "Babies", kids: "Kids", teens: "Teens" };
 const VALID_STAGES: AgeGroupStage[] = ["baby", "kids", "teens"];
 
+const STITCH_CATEGORY_BANNER = "https://lh3.googleusercontent.com/aida/ALJJyrBB7Rf-Jzn8mlRqN6k3me5y09pDNWRw1BtCkAilOuR9Xs4K-7Tt9uu7nmf75H_PqfxRbQVoqhdBe8pAOVSyd6SSMNaMqPucj9uiEhj1ztnRfVnrMSs5rrxsuj8savkk1U_RHoDx9bQaSWR7xoXAdFmdgBsmtwhOEjcNvUQxsnbAekeXTDia7fs5OtbdcObmNKCWBa36nc9-ZbVfpdcCcWq95sygWH4MVzBjQp47Zo4CfmkVY_gi8MJSTx2lNaih4jbLCl0";
+
 const STITCH_SHOP = {
   women: "https://lh3.googleusercontent.com/aida/ALJJyrBMXQgxEvCsccGBl3pep_HfqW7e46SHrf8fQZ35rEvdPFTzNdgt-Lv92EYVtMlPu9_1h-gsxV55786jGYPV5BKzjtHIyDbXXgdWDyHSCzURlnj0hT1CjNFuuB4iCadIQdBzWcOS0BDwYb3uci1HtszNLlB-AowUmEJYU3nVnxxW4T55HOxkMMHUh9naQOjlt3hI63ycIsQHyQ3dO25mwzGPkEMDwo3Hha--WghlvoHg4jBJtIc-lofendalrdtqOHLnHvz0",
   men: "https://lh3.googleusercontent.com/aida/ALJJyrD2ZQ4WjIxkxfCEJzz-vEIKA3yYYyjY2m45Cat5KYfkwDH-Arcyq1CcZ24XTPlvZ85wQdGdBUMgpJY_YtxHzCAdCnitHhrW8oQKHvL1oL79PNnmyz0xII_IyMyLp8FRJd9U2XQlxp5ucBCmLHtyljp57UtZ-0wCNF7kCUBXhSTCvcmv0Xs0EypNE87jGzfKAB-ooEshKfUnhBmTcz7DHv0r4zbjjFS6ZnUoAtURfhwziz3_eqH5rKwtcR1IMNuBFB8Egw",
@@ -180,7 +182,9 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const categoryLabel = params.category
     ? (deptCategoriesData.results || []).find((c) => c.slug === params.category)?.name || categories.find((c) => c.slug === params.category)?.name || ""
     : "";
-  const heading = [deptLabel, categoryLabel, stage ? STAGE_LABEL[stage] : null, params.gender ? GENDER_LABEL[params.gender] : null].filter(Boolean).join(" ") || "All Products";
+  const heading = categoryLabel && department === "women" ? "Women's " + categoryLabel : categoryLabel && department === "men" ? "Men's " + categoryLabel : [deptLabel, categoryLabel, stage ? STAGE_LABEL[stage] : null, params.gender ? GENDER_LABEL[params.gender] : null].filter(Boolean).join(" ") || "All Products";
+  const categoryDescription = department === "women" ? "Tailored outerwear, fluid silk dresses, structured blazers, and minimalist essentials crafted for the modern wardrobe." : department === "men" ? "Structured overshirts, heavyweight knitwear, sharp tailoring, and considered leather essentials." : "Explore the collection of considered silhouettes, natural fibres, and everyday essentials.";
+  const categoryBanner = absoluteMedia(currentDepartment?.primary_image?.file_url || currentDepartment?.images?.[0]?.file_url) || STITCH_CATEGORY_BANNER;
 
   function withParams(overrides: Record<string, string | undefined>) {
     const next: Record<string, string> = {};
@@ -202,13 +206,18 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
         <nav aria-label="Breadcrumb" className="mb-6 text-[10px] uppercase tracking-[.14em] text-[#747878]">
           <Link href="/" className="hover:text-black">Home</Link><span className="px-2">/</span><Link href="/shop" className="hover:text-black">Shop</Link><span className="px-2">/</span><span className="text-[#1C1B1B]">{heading}</span>
         </nav>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="grid gap-6 sm:grid-cols-[minmax(0,1fr)_minmax(240px,40%)] sm:items-center sm:gap-8">
           <div>
-            <p className="mb-2 text-[10px] uppercase tracking-[.2em] text-[#747878]">The LarkTribe Catalogue</p>
-            <h1 className="font-serif text-4xl leading-tight sm:text-5xl">{heading}</h1>
-            <p className="mt-3 max-w-2xl text-sm leading-6 text-[#747878]">Explore the collection of considered silhouettes, natural fibres, and everyday essentials.</p>
+            <div className="flex flex-wrap items-baseline gap-3">
+              <h1 className="font-serif text-4xl leading-tight sm:text-5xl">{heading}</h1>
+              <span className="text-sm tabular-nums text-[#747878]">{totalCount} items</span>
+            </div>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-[#747878]">{categoryDescription}</p>
           </div>
-          <p className="text-[10px] uppercase tracking-[.16em] text-[#747878]">{totalCount} {totalCount === 1 ? "piece" : "pieces"}</p>
+          <div className="hidden aspect-[16/9] overflow-hidden bg-[#F5F3F0] sm:block">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={categoryBanner} alt="Collection editorial campaign" className="h-full w-full object-cover" />
+          </div>
         </div>
       </header>
 
