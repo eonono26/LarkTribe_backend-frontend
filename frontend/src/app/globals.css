@@ -652,24 +652,18 @@ h1, h2, h3, h4, h5, h6, .font-display {
   background:transparent;
   box-shadow:none;
 }
-.rack-rail .rack-hanging-set {
+.rack-rail .rack-rope {
   position:absolute;
-  inset:0;
-  display:block;
-  transform-origin:50% 0;
-}
-.rack-rail .rack-hanger {
-  position:absolute;
-  top:-2px;
+  top:0;
   left:50%;
-  width:88px;
-  height:54px;
-  margin-left:-44px;
+  width:48px;
+  height:96px;
+  margin-left:-24px;
   z-index:5;
-  filter:drop-shadow(0 2px 1px rgba(71,43,20,.16));
   pointer-events:none;
+  filter:drop-shadow(0 2px 2px rgba(55,42,26,.16));
 }
-.rack-rail .rack-hanger svg { display:block; width:88px; height:54px; overflow:visible; }
+.rack-rail .rack-rope svg { display:block; width:48px; height:96px; overflow:visible; }
 .rack-rail .rack-3d-model {
   position:absolute;
   inset:34px 0 0;
@@ -2463,20 +2457,57 @@ main.lt-home #new-in .lt-product-tile__meta > span {
 /* Boutique Rail: preserve the curved rail and suspend each garment directly with rope. */
 .lt-home #the-rail .rack-bar { top: 0 !important; }
 .lt-home #the-rail .rack-stage { overflow: hidden; }
-.rack-rail .rack-item { top: 0; }
+.rack-rail .rack-item { top: 30px; }
 .rack-rail .rack-rope {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: 48px;
-  height: 96px;
-  margin-left: -24px;
-  z-index: 5;
-  pointer-events: none;
-  filter: drop-shadow(0 2px 1px rgba(71,43,20,.14));
+  position:absolute;
+  top:0;
+  left:50%;
+  width:48px;
+  height:96px;
+  margin-left:-24px;
+  z-index:5;
+  pointer-events:none;
+  filter:drop-shadow(0 2px 2px rgba(55,42,26,.16));
 }
-.rack-rail .rack-rope svg { display: block; width: 48px; height: 96px; overflow: visible; }
-.rack-rail .rack-card img { padding-top: 88px !important; }
+.rack-rail .rack-rope svg { display:block; width:48px; height:96px; overflow:visible; }
+.rack-rail .rack-card img { padding-top:88px !important; }
+.rack-rail .rack-stage {
+  background:#fff !important;
+  overflow:hidden;
+}
+.rack-rail .rack-bar {
+  filter:drop-shadow(0 3px 2px rgba(45,39,31,.12));
+}
+.rack-rail .rack-bar svg { overflow:visible; }
+.rack-rail .rack-hover-meta {
+  padding:2.25rem .85rem .9rem;
+  color:#24211d;
+  background:linear-gradient(transparent,rgba(255,255,255,.96));
+}
+.rack-rail .rack-hover-name {
+  font-size:.68rem;
+  letter-spacing:.12em;
+  font-weight:500;
+}
+.rack-rail .rack-hover-price {
+  font-size:.78rem;
+  color:#777064;
+}
+.rack-rail .rack-item { transition:filter .3s ease; }
+.rack-rail .rack-card {
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  overflow:visible;
+}
+.rack-rail .rack-card:focus-visible {
+  outline:1px solid rgba(91,75,55,.45);
+  outline-offset:3px;
+}
+@media (max-width:640px) {
+  .rack-rail .rack-stage { height:390px; }
+  .rack-rail .rack-card img { padding-top:88px !important; }
+}
 
 /* Horizontal product rails: mouse wheel, trackpad, scrollbar and arrow controls. */
 .lt-horizontal-scroller { position: relative; width: 100%; min-width: 0; }
