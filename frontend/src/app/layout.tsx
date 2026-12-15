@@ -4,15 +4,15 @@ import "./site-background.css";
 import RootShell from "@/components/RootShell";
 
 const siteUrl = "https://larktribe.com";
-const siteTitle = "LarkTribe | Premium Fashion for Baby, Kids, Women & Men";
-const siteDescription = "Discover premium fashion for babies, kids, women and men at LarkTribe. Explore new arrivals and curated collections in Kenya.";
+const siteTitle = "LarkTribe | Contemporary Fashion & Everyday Essentials";
+const siteDescription = "Explore considered womenswear and menswear, new arrivals, tailored outerwear, and curated fashion collections at LarkTribe.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: { default: siteTitle, template: "%s | LarkTribe" },
   description: siteDescription,
   applicationName: "LarkTribe",
-  keywords: ["LarkTribe", "fashion Kenya", "baby clothes", "kids clothing", "women's fashion", "men's fashion", "3D shopping"],
+  keywords: ["LarkTribe", "fashion Kenya", "womenswear", "menswear", "tailored outerwear", "new arrivals", "shoes", "bags", "accessories"],
   openGraph: {
     type: "website",
     url: siteUrl,
