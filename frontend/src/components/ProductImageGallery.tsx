@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import { mediaUrl } from "@/lib/api";
-import { DEFAULT_PRODUCT_IMAGE } from "@/lib/default-images";
+import { DEFAULT_PRODUCT_GALLERY, defaultProductImage } from "@/lib/default-images";
 import { TintDefs, tintStyle } from "@/components/ColorTint";
 
 interface Props {
@@ -28,12 +27,18 @@ export default function ProductImageGallery({
 }: Props) {
   const [idx, setIdx] = useState(0);
   const [open, setOpen] = useState(false);
+  const [failedImages, setFailedImages] = useState<string[]>([]);
+  const galleryImages: Array<{ id: number; image: string; alt_text: string; order: number }> = images?.length
+    ? images
+    : productName.toLowerCase().includes("coat")
+      ? [...DEFAULT_PRODUCT_GALLERY]
+      : [{ id: 0, image: defaultProductImage(productName), alt_text: productName, order: 0 }];
 
-  const imageKey = images.map((i) => i.id).join(",");
+  const imageKey = galleryImages.map((i) => i.id).join(",");
 
   useEffect(() => {
-    setIdx((prev) => (prev >= images.length ? 0 : prev));
-  }, [imageKey, images.length]);
+    setIdx((prev) => (prev >= galleryImages.length ? 0 : prev));
+  }, [imageKey, galleryImages.length]);
 
   useEffect(() => {
     if (!open) return;
@@ -42,12 +47,12 @@ export default function ProductImageGallery({
       if (e.key === "Escape") setOpen(false);
 
       if (e.key === "ArrowRight") {
-        setIdx((current) => (current + 1) % images.length);
+        setIdx((current) => (current + 1) % galleryImages.length);
       }
 
       if (e.key === "ArrowLeft") {
         setIdx(
-          (current) => (current - 1 + images.length) % images.length
+          (current) => (current - 1 + galleryImages.length) % galleryImages.length
         );
       }
     };
@@ -59,31 +64,22 @@ export default function ProductImageGallery({
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = "";
     };
-  }, [open, images.length]);
+  }, [open, galleryImages.length]);
 
-  if (!images?.length) {
-    return (
-      <div className="relative aspect-[4/5] w-full overflow-hidden bg-white">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={DEFAULT_PRODUCT_IMAGE} alt={productName} loading="eager" decoding="async" className="absolute inset-0 h-full w-full object-contain p-8" />
-      </div>
-    );
-  }
-
-  const many = images.length > 1;
+  const many = galleryImages.length > 1;
 
   const previous = (e?: React.MouseEvent) => {
     e?.stopPropagation();
 
     setIdx(
-      (current) => (current - 1 + images.length) % images.length
+      (current) => (current - 1 + galleryImages.length) % galleryImages.length
     );
   };
 
   const next = (e?: React.MouseEvent) => {
     e?.stopPropagation();
 
-    setIdx((current) => (current + 1) % images.length);
+    setIdx((current) => (current + 1) % galleryImages.length);
   };
 
   return (
@@ -105,15 +101,14 @@ export default function ProductImageGallery({
           aria-label={`View ${productName}`}
         >
           <div className="relative aspect-[4/5] w-full">
-            <Image
-              key={images[idx].id}
-              src={mediaUrl(images[idx].image)}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              key={galleryImages[idx].id}
+              src={failedImages.includes(mediaUrl(galleryImages[idx].image)) ? defaultProductImage(productName) : mediaUrl(galleryImages[idx].image)}
+              onError={() => setFailedImages((current) => current.includes(mediaUrl(galleryImages[idx].image)) ? current : [...current, mediaUrl(galleryImages[idx].image)])}
               style={tintStyle(tint)}
-              alt={images[idx].alt_text || productName}
-              fill
-              priority
-              sizes="(max-width: 1024px) 100vw, 70vw"
-              className="object-contain p-4 sm:p-6 transition-transform duration-700 group-hover:scale-[1.015]"
+              alt={galleryImages[idx].alt_text || productName}
+              className="absolute inset-0 h-full w-full object-contain p-4 transition-transform duration-700 group-hover:scale-[1.015] sm:p-6"
             />
           </div>
 
@@ -205,7 +200,7 @@ export default function ProductImageGallery({
               "
             >
               {String(idx + 1).padStart(2, "0")} /{" "}
-              {String(images.length).padStart(2, "0")}
+              {String(galleryImages.length).padStart(2, "0")}
             </div>
           )}
         </div>
@@ -213,7 +208,7 @@ export default function ProductImageGallery({
         {/* Thumbnails */}
         {many && (
           <div className="grid grid-cols-4 gap-2 mt-2">
-            {images.map((image, i) => (
+            {galleryImages.map((image, i) => (
               <button
                 key={image.id}
                 type="button"
@@ -230,13 +225,13 @@ export default function ProductImageGallery({
                   }
                 `}
               >
-                <Image
-                  src={mediaUrl(image.image)}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={failedImages.includes(mediaUrl(image.image)) ? defaultProductImage(productName) : mediaUrl(image.image)}
+                  onError={() => setFailedImages((current) => current.includes(mediaUrl(image.image)) ? current : [...current, mediaUrl(image.image)])}
                   style={tintStyle(tint)}
                   alt=""
-                  fill
-                  sizes="120px"
-                  className="object-contain p-1"
+                  className="absolute inset-0 h-full w-full object-contain p-1"
                 />
               </button>
             ))}
@@ -287,14 +282,13 @@ export default function ProductImageGallery({
             onClick={(e) => e.stopPropagation()}
           >
             <div className="relative w-full h-full">
-              <Image
-                src={mediaUrl(images[idx].image)}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={failedImages.includes(mediaUrl(galleryImages[idx].image)) ? defaultProductImage(productName) : mediaUrl(galleryImages[idx].image)}
+                onError={() => setFailedImages((current) => current.includes(mediaUrl(galleryImages[idx].image)) ? current : [...current, mediaUrl(galleryImages[idx].image)])}
                 style={tintStyle(tint)}
-                alt={images[idx].alt_text || productName}
-                fill
-                priority
-                sizes="100vw"
-                className="object-contain"
+                alt={galleryImages[idx].alt_text || productName}
+                className="absolute inset-0 h-full w-full object-contain"
               />
             </div>
           </div>
@@ -378,7 +372,7 @@ export default function ProductImageGallery({
               "
               onClick={(e) => e.stopPropagation()}
             >
-              {images.map((image, i) => (
+              {galleryImages.map((image, i) => (
                 <button
                   key={image.id}
                   type="button"
@@ -395,13 +389,13 @@ export default function ProductImageGallery({
                     }
                   `}
                 >
-                  <Image
-                    src={mediaUrl(image.image)}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={failedImages.includes(mediaUrl(image.image)) ? defaultProductImage(productName) : mediaUrl(image.image)}
+                    onError={() => setFailedImages((current) => current.includes(mediaUrl(image.image)) ? current : [...current, mediaUrl(image.image)])}
                     style={tintStyle(tint)}
                     alt=""
-                    fill
-                    sizes="56px"
-                    className="object-contain p-1"
+                    className="absolute inset-0 h-full w-full object-contain p-1"
                   />
                 </button>
               ))}

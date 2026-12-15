@@ -104,21 +104,24 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
   }
 
   return (
-    <main className="spatial-atelier bg-white text-black font-sans">
-      <div className="container-shell pt-2 pb-16">
-        {/* Breadcrumb — minimal */}
-        <div className="mb-6 container-shellheader">
-          <Link href="/shop" className="t-label text-[var(--color-stone)] hover:text-[var(--color-ink)] transition-colors">
-            ← Shop
-          </Link>
-        </div>
+    <main className="stitch-page min-h-screen bg-white text-[#1C1B1B]">
+      <div className="mx-auto max-w-[1440px] px-4 pb-24 pt-5 sm:px-8 sm:pt-8 md:px-12 md:pb-16">
+        <nav aria-label="Breadcrumb" className="mb-7 text-[10px] uppercase tracking-[.14em] text-[#747878]">
+          <Link href="/" className="hover:text-black">Home</Link>
+          <span className="px-2">/</span>
+          <Link href={`/shop?department=${product.category.department.slug}`} className="hover:text-black">{product.category.department.name}</Link>
+          <span className="px-2">/</span>
+          <Link href={`/shop?department=${product.category.department.slug}&category=${product.category.slug}`} className="hover:text-black">{product.category.name}</Link>
+          <span className="px-2">/</span>
+          <span className="text-[#1C1B1B]">{sentenceCase(product.name)}</span>
+        </nav>
 
-        <div className="grid container-shellheader grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-12">
           {/* ================= INFO — LEFT on desktop, sticky ================= */}
-          <div className="order-2 lg:col-span-5 lg:order-2 lg:sticky lg:top-24">
+          <div className="order-2 lg:col-span-5 lg:order-2 lg:sticky lg:top-28">
             <div className="flex flex-col gap-5">
               <div>
-                <h1 className="t-title">
+                <h1 className="font-serif text-3xl leading-tight tracking-[-.02em] sm:text-4xl">
                   {sentenceCase(product.name)}
                 </h1>
                 <div className="mt-2 flex items-baseline gap-3">
@@ -136,7 +139,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
 
               {colors.length > 0 && (
                 <div className="space-y-2">
-                  <span className="t-label-sm text-[var(--color-stone)]">
+                  <span className="text-[10px] uppercase tracking-[.16em] text-[#747878]">
                     Colour <span className="text-[var(--color-ink)] ml-2">{color}</span>
                   </span>
                   <div className="flex gap-2 flex-wrap" role="group" aria-label="Color">
@@ -157,7 +160,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
               {sizeOptions.length > 0 && (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="t-label-sm text-[var(--color-stone)]">Size</span>
+                    <span className="text-[10px] uppercase tracking-[.16em] text-[#747878]">Select Size</span>
                     {product.size_guide && (
                       <button
                         onClick={() => setShowSizeGuide(true)}
@@ -225,7 +228,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
                 fullWidth
               />
 
-              <p className="t-label-sm text-[var(--color-stone)]">
+              <p className="text-[10px] uppercase tracking-[.14em] text-[#747878]">
                 {inStock ? (stockLeft <= 5 ? `Only ${stockLeft} left` : "In stock") : "Out of stock"}
                 {color ? ` — ${[color, size].filter(Boolean).join(" / ")}` : ""}
               </p>
@@ -265,8 +268,8 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
         </div>
 
         {/* Reviews */}
-        <section className="mt-20 container-shellheader pt-12 border-t border-stone-200 max-w-2xl">
-          <h2 className="font-editorial text-xl mb-6">Reviews</h2>
+        <section className="mt-20 max-w-2xl border-t border-[#DCD9D5] pt-12">
+          <h2 className="mb-6 font-serif text-2xl">Reviews</h2>
           {reviews.length > 0 ? (
             <div className="space-y-6 mb-10">
               {reviews.map(r => (
@@ -291,10 +294,10 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
       </div>
 
       {/* Sticky mobile bottom bar */}
-      <div className="lg:hidden fixed bottom-0 left-0 w-full bg-white border-t border-stone-200 px-5 py-3 z-40 flex items-center justify-between">
+      <div className="stitch-mobile-product-bar fixed bottom-0 left-0 z-40 flex w-full items-center justify-between border-t border-[#DCD9D5] bg-white px-4 py-3 lg:hidden sm:px-6">
         <div>
-          <p className="text-[10px] uppercase text-stone-500 line-clamp-2 sm:truncate max-w-[140px]">{product.name}</p>
-          <p className="text-lg font-medium">{new Intl.NumberFormat().format(numericPrice)}</p>
+          <p className="max-w-[140px] text-[10px] uppercase tracking-[.12em] text-[#747878] line-clamp-2 sm:truncate">{product.name}</p>
+          <p className="text-base font-medium tabular-nums">{new Intl.NumberFormat().format(numericPrice)}</p>
         </div>
         <div className="flex items-center gap-2">
 

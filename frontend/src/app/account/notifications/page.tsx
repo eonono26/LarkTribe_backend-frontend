@@ -49,7 +49,7 @@ export default function NotificationsPage() {
     }
   }
 
-  if (loading) return <main className="account-page text-neutral-400">Loading notifications…</main>;
+  if (loading) return <main className="stitch-page account-page text-neutral-400">Loading notifications…</main>;
 
   return (
     <main className="account-page">

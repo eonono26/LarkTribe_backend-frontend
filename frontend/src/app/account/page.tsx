@@ -1,314 +1,157 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { auth, isLoggedIn, type AuthUser } from "@/lib/auth";
+import { ArrowRight, MapPin, Package, Heart } from "lucide-react";
 import AccountNav from "@/components/AccountNav";
-import MeasurementsCard from "@/components/MeasurementsCard";
-import Image from "next/image";
 import { api } from "@/lib/api";
+import { auth, isLoggedIn, type AuthUser } from "@/lib/auth";
+import { useLocalization } from "@/lib/localization-context";
 
-export default function AccountProfilePage() {
+type OrderRow = {
+  order_number: string;
+  status?: string;
+  payment_status?: string;
+  payment_method?: string;
+  total: string;
+  created_at?: string;
+};
+
+type AddressRow = {
+  id: number | string;
+  label?: string;
+  full_name?: string;
+  address_line?: string;
+  address?: string;
+  city?: string;
+  is_default?: boolean;
+  isDefault?: boolean;
+};
+
+function rows<T>(value: unknown): T[] {
+  if (Array.isArray(value)) return value as T[];
+  if (value && typeof value === "object" && "results" in value && Array.isArray((value as { results: unknown }).results)) {
+    return (value as { results: T[] }).results;
+  }
+  return [];
+}
+
+function countOf(value: unknown): number {
+  if (Array.isArray(value)) return value.length;
+  if (value && typeof value === "object" && "count" in value) {
+    const count = Number((value as { count: unknown }).count);
+    return Number.isFinite(count) ? count : 0;
+  }
+  return rows<unknown>(value).length;
+}
+
+export default function AccountOverviewPage() {
   const router = useRouter();
+  const { formatPrice } = useLocalization();
   const [user, setUser] = useState<AuthUser | null>(null);
-  const [form, setForm] = useState({ 
-    first_name: "", 
-    last_name: "", 
-    email: "", 
-    phone: "",
-    preferred_currency: "KES",
-    preferred_language: "en",
-  });
+  const [orders, setOrders] = useState<OrderRow[]>([]);
+  const [addresses, setAddresses] = useState<AddressRow[]>([]);
+  const [wishlistCount, setWishlistCount] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
-  const [saving, setSaving] = useState(false);
-  const [saved, setSaved] = useState(false);
   const [error, setError] = useState("");
-  const [profilePicture, setProfilePicture] = useState<File | null>(null);
-  const [profilePicturePreview, setProfilePicturePreview] = useState<string | null>(null);
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const [counts, setCounts] = useState<{ orders: number | null; saved: number | null }>({ orders: null, saved: null });
 
   useEffect(() => {
     if (!isLoggedIn()) {
-      router.push("/login");
+      router.replace("/login?next=%2Faccount");
       return;
     }
-    auth
-      .me()
-      .then((u) => {
-        setUser(u);
-        setForm({ 
-          first_name: u.first_name || "", 
-          last_name: u.last_name || "", 
-          email: u.email || "", 
-          phone: u.phone || "",
-          preferred_currency: u.preferred_currency || "KES",
-          preferred_language: u.preferred_language || "en",
-        });
-        if (u.profile_picture_url) {
-          setProfilePicturePreview(u.profile_picture_url);
-        }
-      })
-      .catch(() => setError("Couldn't load your profile."))
-      .finally(() => setLoading(false));
+    Promise.all([
+      auth.me(),
+      api.myOrders(),
+      api.addresses(),
+      api.wishlist(),
+    ]).then(([profile, orderResponse, addressResponse, wishlistResponse]) => {
+      setUser(profile);
+      setOrders(rows<OrderRow>(orderResponse));
+      setAddresses(rows<AddressRow>(addressResponse));
+      setWishlistCount(countOf(wishlistResponse));
+    }).catch(() => {
+      setError("We couldn't load your account overview. Please refresh and try again.");
+    }).finally(() => setLoading(false));
   }, [router]);
 
-  useEffect(() => {
-    if (!isLoggedIn()) return;
-    const len = (r: unknown): number | null =>
-      Array.isArray(r) ? r.length : r && typeof r === "object" && "count" in r ? Number((r as { count: number }).count) : null;
-    api.myOrders().then((r) => setCounts((c) => ({ ...c, orders: len(r) }))).catch(() => {});
-    api.wishlist().then((r) => setCounts((c) => ({ ...c, saved: len(r) }))).catch(() => {});
-  }, []);
-
-  async function handleSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setSaving(true);
-    setSaved(false);
-    setError("");
-    
-    try {
-      let updated;
-      
-      // If there's a new profile picture, use FormData
-      if (profilePicture) {
-        const formData = new FormData();
-        formData.append('profile_picture', profilePicture);
-        formData.append('first_name', form.first_name);
-        formData.append('last_name', form.last_name);
-        formData.append('email', form.email);
-        formData.append('phone', form.phone);
-        formData.append('preferred_currency', form.preferred_currency);
-        formData.append('preferred_language', form.preferred_language);
-        
-        updated = await auth.updateMe(formData);
-      } else {
-        // Otherwise use JSON
-        updated = await auth.updateMe(form);
-      }
-      
-      setUser(updated);
-      if (updated.profile_picture_url) {
-        setProfilePicturePreview(updated.profile_picture_url);
-      }
-      setProfilePicture(null);
-      setSaved(true);
-    } catch (err) {
-      setError("Couldn't save your changes. Please try again.");
-      console.error(err);
-    } finally {
-      setSaving(false);
-    }
-  }
-
-  function handleLogout() {
-    auth.logout();
-    router.push("/");
-  }
-
-  function handleProfilePictureChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (file) {
-      setProfilePicture(file);
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        setProfilePicturePreview(reader.result as string);
-      };
-      reader.readAsDataURL(file);
-    }
-  }
-
-  function handleRemoveProfilePicture() {
-    setProfilePicture(null);
-    setProfilePicturePreview(null);
-    if (fileInputRef.current) {
-      fileInputRef.current.value = "";
-    }
-  }
-
-  async function handleDeleteProfilePicture() {
-    if (!confirm("Are you sure you want to remove your profile picture?")) return;
-    
-    try {
-      const updated = await auth.deleteProfilePicture();
-      setUser(updated);
-      setProfilePicturePreview(null);
-      setProfilePicture(null);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = "";
-      }
-      setSaved(true);
-    } catch (err) {
-      setError("Couldn't remove profile picture. Please try again.");
-      console.error(err);
-    }
-  }
+  const recentOrder = orders[0] ?? null;
+  const defaultAddress = useMemo(
+    () => addresses.find((address) => address.is_default || address.isDefault) ?? addresses[0] ?? null,
+    [addresses],
+  );
+  const customerName = user ? [user.first_name, user.last_name].filter(Boolean).join(" ") || user.username : "Customer";
 
   return (
-    <main className="spatial-atelier min-h-screen bg-white text-[var(--color-ink)]">
-      <div className="account-page">
-      <p className="t-label-sm text-[var(--color-stone)] mb-6">Private client</p>
-      <div className="flex items-center gap-5 mb-8">
-        <div className="relative w-16 h-16 rounded-full bg-[var(--color-ink)] text-white overflow-hidden flex items-center justify-center t-title !text-[1.5rem] uppercase shrink-0">
-          {user?.profile_picture_url ? <img key={user.profile_picture_url} src={user.profile_picture_url} alt="Profile picture" className="absolute inset-0 h-full w-full object-cover" /> : <span>{(user?.first_name?.[0] || user?.username?.[0] || "?")}{user?.last_name?.[0] || ""}</span>}
-        </div>
-        <div className="min-w-0">
-          <h1 className="t-headline truncate">{user ? `${user.first_name || user.username} ${user.last_name || ""}`.trim() : "My account"}</h1>
-          <p className="t-label text-[var(--color-stone)] mt-1">{user ? `@${user.username}` : "\u00A0"}</p>
-        </div>
-      </div>
-      <div className="grid grid-cols-2 gap-3 mb-10">
-        <Link href="/account/orders" className="border hair p-5 hover:border-[var(--color-ink)] transition-colors">
-          <p className="t-headline">{counts.orders ?? "—"}</p>
-          <p className="t-label-sm text-[var(--color-stone)] mt-1">Orders</p>
-        </Link>
-        <Link href="/account/wishlist" className="border hair p-5 hover:border-[var(--color-ink)] transition-colors">
-          <p className="t-headline">{counts.saved ?? "—"}</p>
-          <p className="t-label-sm text-[var(--color-stone)] mt-1">Saved</p>
-        </Link>
-      </div>
-      <AccountNav />
-      <MeasurementsCard />
-
-      {loading ? (
-        <p className="text-stone-400">Loading…</p>
-      ) : (
-        <form onSubmit={handleSubmit} className="space-y-5 bg-white border hair p-4 sm:p-8">
-          {/* Profile Picture Section */}
-          <div className="flex flex-col sm:flex-row sm:items-center gap-4 p-5 bg-stone-50 border border-stone-200 rounded-xl">
-            <div className="relative w-20 h-20 rounded-full overflow-hidden bg-stone-200 flex-shrink-0">
-              {profilePicturePreview ? (
-                <Image
-                  src={profilePicturePreview}
-                  alt="Profile"
-                  fill
-                  unoptimized
-                  className="object-cover"
-                />
-              ) : (
-                <div className="w-full h-full flex items-center justify-center font-editorial text-2xl text-stone-400">
-                  {user?.first_name?.[0] || user?.username?.[0] || "?"}
-                </div>
-              )}
+    <main className="stitch-page min-h-screen bg-white text-[#1C1B1B]">
+      <div className="mx-auto max-w-[1440px] px-4 py-9 sm:px-8 md:px-12 lg:py-14">
+        <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
+          <aside className="lg:col-span-3 lg:sticky lg:top-24">
+            <AccountNav variant="sidebar" />
+          </aside>
+          <section className="min-w-0 lg:col-span-9">
+            <div className="mb-8 border-b border-[#DCD9D5] pb-5">
+              <p className="mb-2 text-[10px] uppercase tracking-[.2em] text-[#747878]">Customer Account</p>
+              <h1 className="font-serif text-3xl sm:text-4xl">Welcome back, {customerName}</h1>
             </div>
-            <div className="flex flex-col gap-2 flex-1">
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  className="text-xs uppercase tracking-wider bg-white px-4 py-1.5 rounded-full border border-stone-300 hover:border-espresso transition"
-                >
-                  Upload
-                </button>
-                {profilePicturePreview && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={handleRemoveProfilePicture}
-                      className="text-xs uppercase tracking-wider text-stone-500 px-4 py-1.5 rounded-full border border-stone-300 hover:border-espresso transition"
-                    >
-                      Cancel
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleDeleteProfilePicture}
-                      className="text-xs uppercase tracking-wider text-terracotta px-4 py-1.5 rounded-full border border-terracotta/40 hover:bg-terracotta/5 transition"
-                    >
-                      Remove
-                    </button>
-                  </>
-                )}
+
+            {loading ? (
+              <p className="py-12 text-center text-[10px] uppercase tracking-[.16em] text-[#747878]">Loading your account…</p>
+            ) : error ? (
+              <p role="alert" className="border border-[#DCD9D5] p-5 text-sm text-[#BA1A1A]">{error}</p>
+            ) : (
+              <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                <article className="flex min-h-48 flex-col border border-[#DCD9D5] p-5">
+                  <p className="mb-3 text-[10px] uppercase tracking-[.16em] text-[#747878]">Recent Order</p>
+                  {recentOrder ? (
+                    <>
+                      <p className="font-mono text-sm">{recentOrder.order_number}</p>
+                      <p className="mt-2 text-xs text-[#747878]">{recentOrder.status || "Order received"} · {recentOrder.payment_status || recentOrder.payment_method || "Payment pending"}</p>
+                      <p className="mt-3 font-serif text-2xl tabular-nums">{formatPrice(recentOrder.total)}</p>
+                      <Link href={`/orders/${recentOrder.order_number}`} className="mt-auto inline-flex items-center gap-2 pt-5 text-[10px] uppercase tracking-[.14em] underline underline-offset-4">Track Order <ArrowRight size={13} /></Link>
+                    </>
+                  ) : (
+                    <>
+                      <p className="font-serif text-xl">No recent orders</p>
+                      <p className="mt-2 text-sm text-[#747878]">Your purchases will appear here.</p>
+                      <Link href="/shop" className="mt-auto pt-5 text-[10px] uppercase tracking-[.14em] underline underline-offset-4">Explore the Collection</Link>
+                    </>
+                  )}
+                </article>
+
+                <article className="flex min-h-48 flex-col border border-[#DCD9D5] p-5">
+                  <p className="mb-3 flex items-center gap-2 text-[10px] uppercase tracking-[.16em] text-[#747878]"><MapPin size={14} /> Default Address</p>
+                  {defaultAddress ? (
+                    <>
+                      <p className="text-sm font-medium">{defaultAddress.full_name || customerName}</p>
+                      <p className="mt-2 text-sm leading-6 text-[#747878]">{defaultAddress.address_line || defaultAddress.address || ""}{defaultAddress.city ? `, ${defaultAddress.city}` : ""}</p>
+                      <Link href="/account/addresses" className="mt-auto inline-flex items-center gap-2 pt-5 text-[10px] uppercase tracking-[.14em] underline underline-offset-4">Manage Addresses <ArrowRight size={13} /></Link>
+                    </>
+                  ) : (
+                    <>
+                      <p className="font-serif text-xl">No saved address</p>
+                      <p className="mt-2 text-sm text-[#747878]">Add a delivery address for a faster checkout.</p>
+                      <Link href="/account/addresses" className="mt-auto pt-5 text-[10px] uppercase tracking-[.14em] underline underline-offset-4">Add Address</Link>
+                    </>
+                  )}
+                </article>
+
+                <article className="flex min-h-48 flex-col border border-[#DCD9D5] p-5">
+                  <p className="mb-3 flex items-center gap-2 text-[10px] uppercase tracking-[.16em] text-[#747878]"><Heart size={14} /> Wishlist Summary</p>
+                  <p className="font-serif text-3xl tabular-nums">{wishlistCount ?? "—"}</p>
+                  <p className="mt-2 text-sm text-[#747878]">{wishlistCount === 1 ? "saved silhouette" : "saved silhouettes"}</p>
+                  <Link href="/account/wishlist" className="mt-auto inline-flex items-center gap-2 pt-5 text-[10px] uppercase tracking-[.14em] underline underline-offset-4">View Wishlist <ArrowRight size={13} /></Link>
+                </article>
               </div>
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                onChange={handleProfilePictureChange}
-                className="hidden"
-              />
-              <p className="text-xs text-stone-400">
-                {profilePicture ? "New photo selected" : "JPG, PNG or WEBP, max 5MB"}
-              </p>
+            )}
+
+            <div className="mt-8 flex flex-wrap gap-3 border-t border-[#DCD9D5] pt-6">
+              <Link href="/account/orders" className="inline-flex min-h-11 items-center gap-2 border border-[#DCD9D5] px-5 text-[10px] uppercase tracking-[.14em] hover:border-black"><Package size={14} /> Order History</Link>
+              <Link href="/account/profile" className="inline-flex min-h-11 items-center border border-[#DCD9D5] px-5 text-[10px] uppercase tracking-[.14em] hover:border-black">Profile & Password</Link>
             </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <input
-              placeholder="First name"
-              value={form.first_name}
-              onChange={(e) => setForm({ ...form, first_name: e.target.value })}
-              className="w-full min-w-0 bg-stone-50 border border-stone-200 rounded-lg px-4 py-3 outline-none focus:bg-white focus:ring-1 focus:ring-espresso text-sm transition"
-            />
-            <input
-              placeholder="Last name"
-              value={form.last_name}
-              onChange={(e) => setForm({ ...form, last_name: e.target.value })}
-              className="w-full bg-stone-100 rounded-none px-4 py-3 outline-none focus:bg-stone-50 focus:ring-1 focus:ring-espresso text-sm"
-            />
-          </div>
-          <input
-            type="email"
-            placeholder="Email address"
-            value={form.email}
-            onChange={(e) => setForm({ ...form, email: e.target.value })}
-            className="w-full bg-stone-100 rounded-none px-4 py-3 outline-none focus:bg-stone-50 focus:ring-1 focus:ring-espresso text-sm"
-          />
-          <input
-            placeholder="Phone number"
-            value={form.phone}
-            onChange={(e) => setForm({ ...form, phone: e.target.value })}
-            className="w-full bg-stone-100 rounded-none px-4 py-3 outline-none focus:bg-stone-50 focus:ring-1 focus:ring-espresso text-sm"
-          />
-
-          {/* Preferences */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-            <div>
-              <label className="text-[11px] uppercase tracking-widest text-stone-500 block mb-1">Currency</label>
-              <select
-                value={form.preferred_currency}
-                onChange={(e) => setForm({ ...form, preferred_currency: e.target.value })}
-                className="w-full min-w-0 bg-stone-50 border border-stone-200 rounded-lg px-4 py-3 outline-none focus:ring-1 focus:ring-espresso text-sm"
-              >
-                <option value="KES">KES - Kenyan Shilling</option>
-                {/* <option value="USD">USD - US Dollar</option>
-                <option value="EUR">EUR - Euro</option>
-                <option value="GBP">GBP - British Pound</option> */}
-              </select>
-            </div>
-            <div>
-              <label className="text-[11px] uppercase tracking-widest text-stone-500 block mb-1">Language</label>
-              <select
-                value={form.preferred_language}
-                onChange={(e) => setForm({ ...form, preferred_language: e.target.value })}
-                className="w-full bg-stone-100 rounded-none px-4 py-3 outline-none text-sm"
-              >
-                <option value="en">English</option>
-                <option value="sw">Swahili</option>
-              </select>
-            </div>
-          </div>
-
-          {error && <p className="text-sm text-terracotta">{error}</p>}
-          {saved && <p className="text-sm text-emerald-700">Saved.</p>}
-
-          <div className="flex flex-col-reverse items-stretch gap-4 pt-3 sm:flex-row sm:items-center">
-            <button
-              disabled={saving}
-              className="px-8 py-3.5 bg-espresso text-stone-50 hover:bg-stone-900 disabled:opacity-40 text-xs uppercase tracking-widest font-semibold transition sm:w-auto"
-            >
-              {saving ? "Saving…" : "Save Changes"}
-            </button>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="self-center text-xs uppercase tracking-widest text-stone-500 hover:text-terracotta transition sm:self-auto"
-            >
-              Log Out
-            </button>
-          </div>
-        </form>
-      )}
+          </section>
+        </div>
       </div>
     </main>
   );

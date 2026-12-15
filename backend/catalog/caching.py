@@ -16,7 +16,7 @@ from django.http import HttpResponse
 from rest_framework.renderers import JSONRenderer
 
 VERSION_KEY = "catalog:version"
-CACHE_CONTROL = "public, max-age=30, stale-while-revalidate=60"
+CACHE_CONTROL = "no-store"
 
 
 def _version():
@@ -77,7 +77,7 @@ def _serve(request, scope, ttl, produce):
     return resp
 
 
-def cached_public_view(scope, ttl=60):
+def cached_public_view(scope, ttl=5):
     """Decorator for DRF function views (``@api_view`` outermost)."""
     def deco(fn):
         @functools.wraps(fn)
@@ -90,7 +90,7 @@ def cached_public_view(scope, ttl=60):
 class PublicCacheMixin:
     """Caches ``list`` and ``retrieve`` of a read-only public viewset."""
     cache_scope = "api"
-    cache_ttl = 60
+    cache_ttl = 5
 
     def list(self, request, *args, **kwargs):
         return _serve(request, self.cache_scope, self.cache_ttl,

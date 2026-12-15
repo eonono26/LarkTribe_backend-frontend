@@ -143,7 +143,13 @@ class AdminProductImageSerializer(serializers.ModelSerializer):
         fields = ["id", "url", "alt_text", "color", "view", "view_display", "is_primary", "order"]
 
     def get_url(self, obj):
-        return _abs(self.context.get("request"), obj.image)
+        url = _abs(self.context.get("request"), obj.image)
+        if not url:
+            return None
+        # Admin previews must refresh when a photo is replaced at the same storage path.
+        version = int(obj.updated_at.timestamp() * 1000000) if obj.updated_at else obj.pk
+        separator = "&" if "?" in url else "?"
+        return f"{url}{separator}v={version}"
 
 
 class AdminProductVariantSerializer(serializers.ModelSerializer):

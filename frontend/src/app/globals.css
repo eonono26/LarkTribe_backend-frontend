@@ -1,3 +1,4 @@
+@import url("https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@400;500;600;700&display=swap");
 
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@500;600;700;800&display=swap");
 @import "tailwindcss";
@@ -2376,3 +2377,39 @@ main.lt-home #new-in .lt-product-tile__meta > span {
 @media (min-width: 1200px) {
   .lt-interactive-campaign-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
+
+
+/* Stitch editorial storefront — scoped so the existing shared header remains untouched. */
+.stitch-page { font-family: "Red Hat Text", Inter, Arial, sans-serif; }
+.stitch-page .font-serif { font-family: "Playfair Display", Georgia, serif; }
+.stitch-page .stitch-product-image { aspect-ratio: 3 / 4; }
+.stitch-page .stitch-editorial { min-height: 440px; aspect-ratio: 4 / 5; }
+.stitch-page .stitch-add-to-bag { min-height: 42px; }
+.stitch-page .stitch-quick-label { display: inline; }
+@media (max-width: 767px) {
+  .stitch-page .stitch-add-to-bag { width: 42px; min-height: 42px; margin-left: auto; padding-left: 0; padding-right: 0; }
+  .stitch-page .stitch-add-label,
+  .stitch-page .stitch-quick-label { display: none; }
+  .stitch-page .stitch-quick-view { width: 42px; height: 42px; padding: 0; }
+  .stitch-page .stitch-editorial { min-height: 420px; }
+}
+@media (min-width: 768px) {
+  .stitch-page .stitch-editorial { aspect-ratio: 4 / 5; min-height: 560px; }
+}
+
+.stitch-page .stitch-shop-filters .lt-shop-filter-bar button,
+.stitch-page .stitch-shop-filters .lt-shop-filter-bar button span,
+.stitch-page .stitch-shop-filters .lt-shop-filter-bar .rack-pill { border-radius: 0 !important; }
+.stitch-page .stitch-shop-filters .lt-shop-filter-bar { border-color: #DCD9D5; }
+.stitch-page .stitch-shop-filters .lt-shop-filter-bar button { min-height: 40px; }
+.stitch-page .stitch-mobile-product-bar .hb { min-height: 44px; }
+
+/* Stitch authentication split layout; does not affect the shared storefront header. */
+.stitch-auth-page { display: flex; align-items: center; justify-content: flex-end; padding: 4rem 8%; position: relative; }
+.stitch-auth-page::before { content: ""; display: none; }
+.stitch-auth-page > div { width: 100%; max-width: 460px; position: relative; z-index: 1; }
+@media (min-width: 1024px) {
+  .stitch-auth-page { min-height: 720px; padding-left: 54%; padding-right: 8%; }
+  .stitch-auth-page::before { display: block; position: absolute; inset: 0 auto 0 0; width: 50%; background: linear-gradient(0deg, rgba(0,0,0,.26), rgba(0,0,0,.04)), url("https://lh3.googleusercontent.com/aida/ALJJyrBt5ve8fwaeKpXJ29fDYbFCmFrAPd2u1o_byo4nfVAhmnkeeObZTZmta3gqsgR-yur053jBLkToseMXU0nevIT4IIlYzbdA-CpUyQf0C9Yg3qfaE8r4b6u7Ziu90xuFOMRis1cpJM7lAT04Mya9iq8b1TDb7I91M6_tWTjF1QEu7KU7oNYAxGDaRtVFXyY59js5m4StywntXDUGNhAWwxEZR0TC7bIQaPJR9fyWvxSOHLC-rKFEjYk4sqvfESrlXV_SAJAS") center/cover no-repeat; }
+}
+@media (max-width: 1023px) { .stitch-auth-page { justify-content: center; padding: 3rem 1.25rem; } }

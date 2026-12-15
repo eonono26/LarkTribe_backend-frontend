@@ -3,7 +3,6 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
 import { useCart } from "@/lib/cart-context";
 import { api, apiErrorMessage, mediaUrl } from "@/lib/api";
 import { useLocalization } from "@/lib/localization-context";
@@ -11,7 +10,8 @@ import { auth, isLoggedIn } from "@/lib/auth";
 import CouponField from "@/components/CouponField";
 import VariantBadge from "@/components/VariantBadge";
 import { features } from "@/lib/features-api";
-import { Smartphone, CreditCard, Banknote } from "lucide-react";
+import { Smartphone, CreditCard, Banknote, Lock } from "lucide-react";
+import { DEFAULT_PRODUCT_IMAGE } from "@/lib/default-images";
 
 const MEMBER_DISCOUNT_PERCENT = 5;
 
@@ -91,14 +91,14 @@ export default function CheckoutPage() {
   }, []);
 
   if (cartLoading) {
-    return <main className="spatial-atelier bg-white min-h-[60vh] flex items-center justify-center"><p className="text-sm text-[var(--color-stone)]">Loading your bag…</p></main>;
+    return <main className="stitch-page flex min-h-[60vh] items-center justify-center bg-white"><p className="text-sm text-[var(--color-stone)]">Loading your bag…</p></main>;
   }
 
   if (!cart || cart.items.length === 0) {
     return (
-      <main className="bg-white min-h-[60vh] flex items-center justify-center">
+      <main className="stitch-page flex min-h-[60vh] items-center justify-center bg-white">
         <div className="text-center">
-          <h1 className="font-editorial text-2xl mb-2">Your bag is empty</h1>
+          <h1 className="mb-2 font-serif text-3xl">Your bag is empty</h1>
           <Link href="/shop" className="text-[11px] uppercase tracking-widest underline">Continue Shopping</Link>
         </div>
       </main>
@@ -207,17 +207,38 @@ export default function CheckoutPage() {
     }
   }
 
-  const inputClass = "w-full bg-[var(--color-gallery)] border border-[#E5E5E5] px-4 py-3 text-sm outline-none focus:border-[#0B0B0B] transition";
+  const inputClass = "w-full bg-white border border-[#DCD9D5] px-4 py-3 text-sm outline-none focus:border-black transition placeholder:text-[#747878]";
 
   return (
-    <main className="spatial-atelier bg-white text-black font-sans min-h-screen">
-      <div className="container-shell py-10 lg:py-16">
+    <main className="stitch-page min-h-screen bg-white text-[#1C1B1B]">
+      <div className="mx-auto max-w-[1280px] px-4 py-9 sm:px-8 lg:py-14 md:px-12">
+        <div className="mb-9 flex items-center justify-between gap-4 border-b border-[#DCD9D5] pb-5">
+          <div>
+            <p className="mb-2 flex items-center gap-2 text-[10px] uppercase tracking-[.2em] text-[#747878]"><Lock size={12} strokeWidth={1.5} /> Secure Checkout</p>
+            <h1 className="font-serif text-3xl sm:text-4xl">Checkout</h1>
+          </div>
+          <Link href="/cart" className="text-[10px] uppercase tracking-[.16em] underline underline-offset-4">Back to Bag</Link>
+        </div>
+        <ol aria-label="Checkout progress" className="mb-10 grid grid-cols-3 gap-x-3 gap-y-5 md:grid-cols-6">
+          {["Customer", "Address", "Delivery", "Payment", "Review", "Confirmation"].map((label, index) => {
+            const activeStep = step === "auth" ? 0 : 1;
+            const complete = index < activeStep;
+            const active = index === activeStep;
+            return (
+              <li key={label} className={active || complete ? "border-t-2 border-black pt-3 text-black" : "border-t-2 border-[#DCD9D5] pt-3 text-[#747878]"}>
+                <span className="block text-[9px] uppercase tracking-[.16em]">{String(index + 1).padStart(2, "0")}</span>
+                <span className="mt-1 block text-[10px] uppercase tracking-[.12em]">{label}</span>
+              </li>
+            );
+          })}
+        </ol>
         <div className="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Left — form */}
           <div className="lg:col-span-7">
             {step === "auth" ? (
               <>
-                <h1 className="font-editorial text-3xl mb-8">Checkout</h1>
+                <p className="mb-2 text-[10px] uppercase tracking-[.2em] text-[#747878]">Step 1 of 6</p>
+                <h2 className="mb-8 font-serif text-4xl sm:text-5xl">Customer Information</h2>
                 <div className="flex gap-6 mb-6 text-sm">
                   <button onClick={() => setMode("guest")} className={`pb-1 border-b-2 ${mode === "guest" ? "border-[#0B0B0B] font-medium" : "border-transparent text-[var(--color-stone)]"}`}>Guest</button>
                   <button onClick={() => setMode("member")} className={`pb-1 border-b-2 ${mode === "member" ? "border-[#0B0B0B] font-medium" : "border-transparent text-[var(--color-stone)]"}`}>Member</button>
@@ -258,7 +279,9 @@ export default function CheckoutPage() {
               </>
             ) : (
               <>
-                <h1 className="font-editorial text-3xl mb-8">Delivery & Payment</h1>
+                <p className="mb-2 text-[10px] uppercase tracking-[.2em] text-[#747878]">Step 2 of 6</p>
+                <h2 className="mb-8 font-serif text-4xl sm:text-5xl">Delivery Address</h2>
+                <h2 className="mb-4 border-b border-[#DCD9D5] pb-3 text-[11px] font-medium uppercase tracking-[.16em]">Delivery Address</h2>
 
                 {mode === "member" && savedAddresses.length > 0 && (
                   <div className="mb-6 space-y-2">
@@ -345,17 +368,16 @@ export default function CheckoutPage() {
           {/* Right — summary */}
           <div className="lg:col-span-5">
             <div className="bg-[var(--color-gallery)] border border-[#E5E5E5] p-6 lg:sticky lg:top-24">
-              <div className="flex items-center justify-between mb-5 pb-4 border-b border-[#E5E5E5]">
-                <h2 className="font-editorial text-lg">Order Summary</h2>
+              <div className="mb-5 flex items-center justify-between border-b border-[#DCD9D5] pb-4">
+                <h2 className="font-serif text-2xl">Order Summary</h2>
                 <span className="text-xs text-[var(--color-stone)]">{itemCount} Item{itemCount !== 1 ? "s" : ""}</span>
               </div>
               <div className="space-y-4 max-h-80 overflow-y-auto pr-1">
                 {cart.items.map(item => (
                   <div key={item.id} className="flex items-center gap-3">
-                    <div className="relative shrink-0 w-14 h-16 bg-[var(--color-mist)] overflow-hidden">
-                      {(item.image || item.product.image_url || item.product.image) ? (
-                        <Image src={mediaUrl(item.image || item.product.image_url || item.product.image)} alt={item.product.name} fill className="object-cover" sizes="56px" />
-                      ) : null}
+                    <div className="relative h-16 w-14 shrink-0 overflow-hidden bg-[#F5F3F0]">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={mediaUrl(item.image || item.product.image_url || item.product.image) || DEFAULT_PRODUCT_IMAGE} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = DEFAULT_PRODUCT_IMAGE; }} alt={item.product.name} className="h-full w-full object-cover" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium truncate">{item.product.name}</p>
@@ -366,7 +388,7 @@ export default function CheckoutPage() {
                   </div>
                 ))}
               </div>
-              <div className="mt-6 pt-5 border-t border-[#E5E5E5] space-y-2 text-sm">
+              <div className="mt-6 space-y-2 border-t border-[#DCD9D5] pt-5 text-sm">
                 <div className="flex justify-between text-[var(--color-stone)]"><span>Subtotal</span><span>{formatPrice(cart.total)}</span></div>
                 {discount > 0 && <div className="flex justify-between text-[var(--color-stone)]"><span>Coupon</span><span>-{formatPrice(discount)}</span></div>}
                 {memberDiscount > 0 && <div className="flex justify-between text-[var(--color-stone)]"><span>Member Discount</span><span>-{formatPrice(memberDiscount)}</span></div>}

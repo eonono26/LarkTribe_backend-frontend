@@ -165,7 +165,7 @@ export default function SupportPage() {
   }, [router]);
 
   return (
-    <main className="account-page">
+    <main className="stitch-page account-page">
       <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.18em] text-neutral-500">Your account</span>
       <h1 className="mb-2 font-editorial text-3xl sm:text-4xl">Help & support</h1>
       <p className="mb-6 text-sm text-neutral-500">Send our team a message and follow the conversation here.</p>

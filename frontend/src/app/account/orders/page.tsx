@@ -51,7 +51,7 @@ export default function MyOrdersPage() {
   }, [router]);
 
   return (
-    <main className="account-page">
+    <main className="stitch-page account-page">
       <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.18em] text-neutral-500">Your account</span>
       <h1 className="mb-2 font-editorial text-3xl sm:text-4xl">Orders</h1>
       <p className="mb-6 text-sm text-neutral-500">Track your purchases from confirmation to delivery.</p>

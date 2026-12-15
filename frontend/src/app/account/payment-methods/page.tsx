@@ -115,7 +115,7 @@ export default function PaymentMethodsPage() {
   }
 
   return (
-    <main className="account-page">
+    <main className="stitch-page account-page">
       <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.18em] text-neutral-500">Your account</span>
       <h1 className="mb-2 font-editorial text-3xl sm:text-4xl">Payment methods</h1>
       <p className="mb-6 text-sm text-neutral-500">Manage your saved M-Pesa numbers and card references securely.</p>

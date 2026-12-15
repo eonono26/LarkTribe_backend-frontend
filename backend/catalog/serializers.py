@@ -441,6 +441,23 @@ class BrandSerializer(serializers.ModelSerializer):
             return obj.logo.url
         return None
 
+def _versioned_product_image_url(image, request=None):
+    """Return a cache-busted URL for an uploaded product image.
+
+    Replacing a file in the admin can preserve its storage path. The timestamp
+    changes on every ProductImage save, forcing browsers/CDNs to fetch the new
+    bytes instead of displaying a cached previous upload.
+    """
+    if not image or not image.image:
+        return None
+    url = image.image.url
+    if request:
+        url = request.build_absolute_uri(url)
+    version = int(image.updated_at.timestamp() * 1000000) if getattr(image, "updated_at", None) else image.pk
+    separator = "&" if "?" in url else "?"
+    return f"{url}{separator}v={version}"
+
+
 class ProductImageSerializer(serializers.ModelSerializer):
     image_url = serializers.SerializerMethodField()
     view_display = serializers.CharField(source="get_view_display", read_only=True)
@@ -452,14 +469,14 @@ class ProductImageSerializer(serializers.ModelSerializer):
             "color", "view", "view_display", "is_primary", "order",
         ]
 
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        # Keep the image field writable for admin uploads while versioning output URLs.
+        data["image"] = _versioned_product_image_url(instance)
+        return data
+
     def get_image_url(self, obj):
-        """Get the absolute URL of the product image"""
-        if obj.image:
-            request = self.context.get('request')
-            if request:
-                return request.build_absolute_uri(obj.image.url)
-            return obj.image.url
-        return None
+        return _versioned_product_image_url(obj, self.context.get("request"))
 
 
 # ------------------------------------------------------------
@@ -477,9 +494,7 @@ def _gallery_order(img):
 
 def serialize_product_image(img, request=None):
     """One photo as the storefront receives it. ``image`` is an absolute URL."""
-    url = img.image.url
-    if request:
-        url = request.build_absolute_uri(url)
+    url = _versioned_product_image_url(img, request)
 
     return {
         "id": img.id,
@@ -701,24 +716,13 @@ class ProductListSerializer(serializers.ModelSerializer):
         first = obj.images.first()
 
         if first and first.image:
-            return first.image.url
+            return _versioned_product_image_url(first)
 
         return None
 
     def get_image_url(self, obj):
         first = obj.images.first()
-
-        if first and first.image:
-            request = self.context.get("request")
-
-            if request:
-                return request.build_absolute_uri(
-                    first.image.url
-                )
-
-            return first.image.url
-
-        return None
+        return _versioned_product_image_url(first, self.context.get("request"))
 
     def get_images(self, obj):
         return product_images_payload(obj, self.context.get("request"))

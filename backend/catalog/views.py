@@ -35,7 +35,7 @@ from catalog.serializers import (
 from promotions.serializers import CampaignSerializer
 
 @api_view(['GET'])
-@cached_public_view('home', ttl=60)
+@cached_public_view('home', ttl=5)
 def home_data(request):
     """
     Consolidated home payload.
