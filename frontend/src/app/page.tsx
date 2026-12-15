@@ -121,7 +121,7 @@ export default async function HomePage() {
             <div><p className="mb-2 text-[10px] uppercase tracking-[.2em] text-[#747878]">Weekly Curation</p><h2 id="new-arrivals-title" className="font-serif text-3xl sm:text-4xl">New Arrivals</h2></div>
             <Link href="/shop?ordering=-created_at" className="border-b border-black pb-1 text-[10px] uppercase tracking-[.16em]">View All</Link>
           </div>
-          {newProducts.length > 0 ? <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">{newProducts.map((product, i) => <StitchProductCard key={product.id} product={product} placeholder={[STITCH.runwayCoat, STITCH.runwayDress, STITCH.knitwear, STITCH.accessories][i]} />)}</div> : <div className="grid grid-cols-2 gap-3 md:grid-cols-4">{[STITCH.runwayCoat, STITCH.runwayDress, STITCH.knitwear, STITCH.accessories].map((src, i) => <div key={src} className="aspect-[3/4] bg-[#F5F3F0]"><img src={src} alt={`New arrivals design placeholder ${i+1}`} className="h-full w-full object-cover" /></div>)}</div>}
+          {newProducts.length > 0 ? <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">{newProducts.map((product, i) => <StitchProductCard key={product.id} product={product} placeholder={[STITCH.runwayCoat, STITCH.runwayDress, STITCH.knitwear, STITCH.accessories][i]} />)}</div> : <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{[STITCH.runwayCoat, STITCH.runwayDress, STITCH.knitwear, STITCH.accessories].map((src, i) => <div key={src} className="aspect-[3/4] bg-[#F5F3F0]"><img src={src} alt={`New arrivals design placeholder ${i+1}`} className="h-full w-full object-cover" /></div>)}</div>}
         </div>
       </section>
 
