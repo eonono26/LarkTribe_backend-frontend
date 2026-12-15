@@ -182,7 +182,8 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const categoryLabel = params.category
     ? (deptCategoriesData.results || []).find((c) => c.slug === params.category)?.name || categories.find((c) => c.slug === params.category)?.name || ""
     : "";
-  const heading = categoryLabel && department === "women" ? "Women's " + categoryLabel : categoryLabel && department === "men" ? "Men's " + categoryLabel : [deptLabel, categoryLabel, stage ? STAGE_LABEL[stage] : null, params.gender ? GENDER_LABEL[params.gender] : null].filter(Boolean).join(" ") || "All Products";
+  const heading = department === "women" ? (categoryLabel ? "Women's " + categoryLabel : "Women's Clothing") : department === "men" ? (categoryLabel ? "Men's " + categoryLabel : "Men's Clothing") : [deptLabel, categoryLabel, stage ? STAGE_LABEL[stage] : null, params.gender ? GENDER_LABEL[params.gender] : null].filter(Boolean).join(" ") || "All Products";
+  const breadcrumbLabel = department === "women" ? "Women's Collection" : department === "men" ? "Men's Collection" : heading;
   const categoryDescription = department === "women" ? "Tailored outerwear, fluid silk dresses, structured blazers, and minimalist essentials crafted for the modern wardrobe." : department === "men" ? "Structured overshirts, heavyweight knitwear, sharp tailoring, and considered leather essentials." : "Explore the collection of considered silhouettes, natural fibres, and everyday essentials.";
   const categoryBanner = absoluteMedia(currentDepartment?.primary_image?.file_url || currentDepartment?.images?.[0]?.file_url) || STITCH_CATEGORY_BANNER;
 
@@ -204,7 +205,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
     <main className="stitch-page min-h-screen bg-white text-[#1C1B1B]">
       <header className="mx-auto max-w-[1440px] px-4 pb-7 pt-8 sm:px-8 md:px-12 md:pt-12">
         <nav aria-label="Breadcrumb" className="mb-6 text-[10px] uppercase tracking-[.14em] text-[#747878]">
-          <Link href="/" className="hover:text-black">Home</Link><span className="px-2">/</span><Link href="/shop" className="hover:text-black">Shop</Link><span className="px-2">/</span><span className="text-[#1C1B1B]">{heading}</span>
+          <Link href="/" className="hover:text-black">Home</Link><span className="px-2">/</span><Link href="/shop" className="hover:text-black">Shop</Link><span className="px-2">/</span><span className="text-[#1C1B1B]">{breadcrumbLabel}</span>
         </nav>
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(320px,40%)] lg:items-center lg:gap-8">
           <div>
