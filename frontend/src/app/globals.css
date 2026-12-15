@@ -2463,20 +2463,20 @@ main.lt-home #new-in .lt-product-tile__meta > span {
 /* Boutique Rail: preserve the curved rail and suspend each garment directly with rope. */
 .lt-home #the-rail .rack-bar { top: 0 !important; }
 .lt-home #the-rail .rack-stage { overflow: hidden; }
-.rack-rail .rack-item { top: 0 !important; }
+.rack-rail .rack-item { top: 0; }
 .rack-rail .rack-rope {
   position: absolute;
-  top: 4px;
+  top: 0;
   left: 50%;
   width: 48px;
-  height: 88px;
+  height: 96px;
   margin-left: -24px;
   z-index: 5;
   pointer-events: none;
   filter: drop-shadow(0 2px 1px rgba(71,43,20,.14));
 }
-.rack-rail .rack-rope svg { display: block; width: 48px; height: 88px; overflow: visible; }
-.rack-rail .rack-card img { padding-top: 76px !important; }
+.rack-rail .rack-rope svg { display: block; width: 48px; height: 96px; overflow: visible; }
+.rack-rail .rack-card img { padding-top: 88px !important; }
 
 /* Horizontal product rails: mouse wheel, trackpad, scrollbar and arrow controls. */
 .lt-horizontal-scroller { position: relative; width: 100%; min-width: 0; }
