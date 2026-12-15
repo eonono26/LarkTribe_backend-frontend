@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { mediaUrl } from "@/lib/api";
-import { DEFAULT_PRODUCT_GALLERY } from "@/lib/default-images";
+import { DEFAULT_PRODUCT_GALLERY, DEFAULT_PRODUCT_IMAGE } from "@/lib/default-images";
 import { TintDefs, tintStyle } from "@/components/ColorTint";
 
 interface Props {
@@ -68,14 +68,14 @@ export default function ProductImageGallery({
     e?.stopPropagation();
 
     setIdx(
-      (current) => (current - 1 + galleryImages.length) % images.length
+      (current) => (current - 1 + galleryImages.length) % galleryImages.length
     );
   };
 
   const next = (e?: React.MouseEvent) => {
     e?.stopPropagation();
 
-    setIdx((current) => (current + 1) % images.length);
+    setIdx((current) => (current + 1) % galleryImages.length);
   };
 
   return (
@@ -100,10 +100,10 @@ export default function ProductImageGallery({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               key={galleryImages[idx].id}
-              src={failedImages.includes(mediaUrl(images[idx].image)) ? DEFAULT_PRODUCT_IMAGE : mediaUrl(images[idx].image)}
-              onError={() => setFailedImages((current) => current.includes(mediaUrl(images[idx].image)) ? current : [...current, mediaUrl(images[idx].image)])}
+              src={failedImages.includes(mediaUrl(galleryImages[idx].image)) ? DEFAULT_PRODUCT_IMAGE : mediaUrl(galleryImages[idx].image)}
+              onError={() => setFailedImages((current) => current.includes(mediaUrl(galleryImages[idx].image)) ? current : [...current, mediaUrl(galleryImages[idx].image)])}
               style={tintStyle(tint)}
-              alt={images[idx].alt_text || productName}
+              alt={galleryImages[idx].alt_text || productName}
               className="absolute inset-0 h-full w-full object-contain p-4 transition-transform duration-700 group-hover:scale-[1.015] sm:p-6"
             />
           </div>
@@ -196,7 +196,7 @@ export default function ProductImageGallery({
               "
             >
               {String(idx + 1).padStart(2, "0")} /{" "}
-              {String(images.length).padStart(2, "0")}
+              {String(galleryImages.length).padStart(2, "0")}
             </div>
           )}
         </div>
@@ -280,10 +280,10 @@ export default function ProductImageGallery({
             <div className="relative w-full h-full">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={failedImages.includes(mediaUrl(images[idx].image)) ? DEFAULT_PRODUCT_IMAGE : mediaUrl(images[idx].image)}
-                onError={() => setFailedImages((current) => current.includes(mediaUrl(images[idx].image)) ? current : [...current, mediaUrl(images[idx].image)])}
+                src={failedImages.includes(mediaUrl(galleryImages[idx].image)) ? DEFAULT_PRODUCT_IMAGE : mediaUrl(galleryImages[idx].image)}
+                onError={() => setFailedImages((current) => current.includes(mediaUrl(galleryImages[idx].image)) ? current : [...current, mediaUrl(galleryImages[idx].image)])}
                 style={tintStyle(tint)}
-                alt={images[idx].alt_text || productName}
+                alt={galleryImages[idx].alt_text || productName}
                 className="absolute inset-0 h-full w-full object-contain"
               />
             </div>
@@ -368,7 +368,7 @@ export default function ProductImageGallery({
               "
               onClick={(e) => e.stopPropagation()}
             >
-              {images.map((image, i) => (
+              {galleryImages.map((image, i) => (
                 <button
                   key={image.id}
                   type="button"
