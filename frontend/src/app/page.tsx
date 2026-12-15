@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Eye, Heart, ShoppingBag } from "lucide-react";
 import { api, mediaUrl } from "@/lib/api";
-import type { Campaign, Department, ProductListItem } from "@/lib/types";
+import type { Campaign, Department, ProductListItem, ShowcaseVideoItem } from "@/lib/types";
 import StitchProductCard from "@/components/StitchProductCard";
 import StitchNewsletter from "@/components/StitchNewsletter";
 import HeroSlider, { type HeroSlide } from "@/components/rail/HeroSlider";
@@ -96,12 +96,14 @@ export default async function HomePage() {
   let trending: ProductListItem[] = [];
   let heroCampaigns: Campaign[] = [];
   let story: Campaign | null = null;
+  let showcaseVideos: ShowcaseVideoItem[] = [];
 
   try {
-    const [home, campaignResponse, trendingResponse] = await Promise.all([
+    const [home, campaignResponse, trendingResponse, videoResponse] = await Promise.all([
       api.homeLite().catch(() => null),
       api.campaigns().catch(() => ({ results: [] as Campaign[], count: 0 })),
       api.products({ page_size: "8", ordering: "-rating_avg" }).catch(() => ({ results: [] as ProductListItem[], count: 0 })),
+      api.showcaseVideos().catch(() => ({ results: [] as ShowcaseVideoItem[], count: 0 })),
     ]);
     departments = home?.departments || [];
     arrivals = home?.new_arrivals || [];
@@ -110,6 +112,7 @@ export default async function HomePage() {
     heroCampaigns = campaignSlides.filter((item, index, all) => Boolean(item.image) && all.findIndex((candidate) => candidate.id === item.id) === index);
     story = campaigns.find((item) => item.placement === "category_banner" && item.is_live && Boolean(item.image)) || null;
     trending = trendingResponse.results || [];
+    showcaseVideos = (videoResponse.results || []).filter((item) => item.active && Boolean(item.video_url || item.video));
   } catch {
     // The editorial layout remains visible with its supplied design placeholders.
   }
@@ -122,8 +125,8 @@ export default async function HomePage() {
   ];
   const railProducts = [...arrivals, ...trending].filter((product, index, all) => all.findIndex((candidate) => candidate.id === product.id) === index);
   const runwayProducts = arrivals.slice(0, 2);
-  const newProducts = arrivals.slice(2, 6);
-  const trendingProducts = trending.length ? trending.slice(0, 4) : arrivals.slice(6, 10);
+  const newProducts = arrivals.slice(2, 10);
+  const trendingProducts = trending.length ? trending.slice(0, 8) : arrivals.slice(6, 14);
 
   return (
     <main className="stitch-page min-h-screen w-full bg-white text-[#1C1B1B]">
@@ -149,7 +152,7 @@ export default async function HomePage() {
             <p className="mt-4 max-w-sm text-sm leading-6 text-[#747878]"><span className="hidden sm:inline">Limited-edition runway pieces crafted in small batches. Pure lines, uncompromised drape, and tactile natural fibres designed to anchor your wardrobe.</span><span className="sm:hidden">Limited-edition runway pieces crafted in pure natural fibres.</span></p>
             <Link href="/shop?collection=runway" className="mt-6 inline-flex items-center gap-3 border-b border-black pb-2 text-[10px] uppercase tracking-[.18em]">View Full Edit <span aria-hidden="true">→</span></Link>
           </div>
-          <div className="grid grid-cols-2 gap-3 sm:gap-5 md:col-span-5 lg:col-span-7">
+          <div className="stitch-horizontal-rail stitch-runway-rail md:col-span-5 lg:col-span-7">
             {runwayProducts.length > 0 ? runwayProducts.map((product, index) => (
               <StitchProductCard key={product.id} product={product} placeholder={index === 0 ? STITCH.runwayCoat : STITCH.runwayDress} />
             )) : (
@@ -169,7 +172,7 @@ export default async function HomePage() {
             <div><p className="mb-2 text-[10px] uppercase tracking-[.2em] text-[#747878]">Weekly Curation</p><h2 id="new-arrivals-title" className="font-serif text-3xl sm:text-4xl">New Arrivals</h2></div>
             <Link href="/shop?ordering=-created_at" className="border-b border-black pb-1 text-[10px] uppercase tracking-[.16em]">View All</Link>
           </div>
-          {newProducts.length > 0 ? <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">{newProducts.map((product, i) => <StitchProductCard key={product.id} product={product} placeholder={[STITCH.runwayCoat, STITCH.runwayDress, STITCH.knitwear, STITCH.accessories][i]} />)}</div> : <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">{[{name:"Structured Sand Linen Blazer",price:"$245.00",image:STITCH.outerwear},{name:"Ivory Silk Bias-Cut Midi Dress",price:"$295.00",image:STITCH.runwayDress},{name:"Ribbed Cream Cashmere Turtleneck",price:"$210.00",image:STITCH.knitwear},{name:"Minimal Leather Shoulder Bag",price:"$185.00",image:STITCH.accessories}].map((item)=><StitchPlaceholderCard key={item.name} {...item} alt={item.name} />)}</div>}
+          {newProducts.length > 0 ? <div className="stitch-horizontal-rail stitch-two-row-rail">{newProducts.map((product, i) => <StitchProductCard key={product.id} product={product} placeholder={[STITCH.runwayCoat, STITCH.runwayDress, STITCH.knitwear, STITCH.accessories][i % 4]} />)}</div> : <div className="stitch-horizontal-rail stitch-two-row-rail">{[{name:"Structured Sand Linen Blazer",price:"$245.00",image:STITCH.outerwear},{name:"Ivory Silk Bias-Cut Midi Dress",price:"$295.00",image:STITCH.runwayDress},{name:"Ribbed Cream Cashmere Turtleneck",price:"$210.00",image:STITCH.knitwear},{name:"Minimal Leather Shoulder Bag",price:"$185.00",image:STITCH.accessories}].map((item)=><StitchPlaceholderCard key={item.name} {...item} alt={item.name} />)}</div>}
         </div>
       </section>
 
@@ -187,9 +190,37 @@ export default async function HomePage() {
             <div><p className="mb-2 text-[10px] uppercase tracking-[.2em] text-[#747878]">Most Coveted</p><h2 id="trending-title" className="font-serif text-3xl sm:text-4xl">Trending Now</h2></div>
             <Link href="/shop?ordering=-rating_avg" className="border-b border-black pb-1 text-[10px] uppercase tracking-[.16em]">Explore All</Link>
           </div>
-          {trendingProducts.length > 0 ? <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">{trendingProducts.map((product, i) => <StitchProductCard key={product.id} product={product} placeholder={[STITCH.knitwear, STITCH.outerwear, STITCH.runwayDress, STITCH.accessories][i]} />)}</div> : <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4">{[{name:"Ribbed Cashmere Turtleneck",price:"$210.00",image:STITCH.knitwear},{name:"Structured Wool Overcoat",price:"$420.00",image:STITCH.outerwear},{name:"Ivory Silk Bias-Cut Midi Dress",price:"$295.00",image:STITCH.runwayDress},{name:"Minimal Leather Shoulder Bag",price:"$185.00",image:STITCH.accessories}].map((item)=><StitchPlaceholderCard key={item.name} {...item} alt={item.name} />)}</div>}
+          {trendingProducts.length > 0 ? <div className="stitch-horizontal-rail stitch-two-row-rail">{trendingProducts.map((product, i) => <StitchProductCard key={product.id} product={product} placeholder={[STITCH.knitwear, STITCH.outerwear, STITCH.runwayDress, STITCH.accessories][i % 4]} />)}</div> : <div className="stitch-horizontal-rail stitch-two-row-rail">{[{name:"Ribbed Cashmere Turtleneck",price:"$210.00",image:STITCH.knitwear},{name:"Structured Wool Overcoat",price:"$420.00",image:STITCH.outerwear},{name:"Ivory Silk Bias-Cut Midi Dress",price:"$295.00",image:STITCH.runwayDress},{name:"Minimal Leather Shoulder Bag",price:"$185.00",image:STITCH.accessories}].map((item)=><StitchPlaceholderCard key={item.name} {...item} alt={item.name} />)}</div>}
         </div>
       </section>
+
+      {/* HOMEPAGE VIDEO SHOWCASE — videos managed from the promotions admin. */}
+      {showcaseVideos.length > 0 && (
+        <section id="video-showcase" className="stitch-section bg-[#F7F6F3] py-12 sm:py-16 md:py-20" aria-labelledby="video-showcase-title">
+          <div className="mx-auto max-w-[1440px] px-4 sm:px-8 md:px-12">
+            <div className="mb-7 flex items-end justify-between gap-4 sm:mb-9">
+              <div><p className="mb-2 text-[10px] uppercase tracking-[.2em] text-[#747878]">Behind the Collection</p><h2 id="video-showcase-title" className="font-serif text-3xl sm:text-4xl">The LarkTribe Edit</h2></div>
+            </div>
+            <div className="stitch-video-rail">
+              {showcaseVideos.slice(0, 8).map((item) => {
+                const videoSrc = absoluteMedia(item.video_url || item.video);
+                const poster = absoluteMedia(item.thumbnail_url || item.thumbnail);
+                return (
+                  <article key={item.id} className="stitch-video-card">
+                    <video className="stitch-video-player" controls playsInline preload="metadata" poster={poster || undefined}>
+                      <source src={videoSrc || ""} />
+                    </video>
+                    <div className="flex items-center justify-between gap-3 px-3 py-3">
+                      <h3 className="min-w-0 truncate text-sm">{item.title}</h3>
+                      {(item.resolved_link || item.link_url) && <Link href={item.resolved_link || item.link_url} className="shrink-0 border-b border-black pb-1 text-[10px] uppercase tracking-[.14em]">{item.cta_label || "Shop the look"}</Link>}
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* EDITORIAL CAMPAIGN */}
       <section className="relative flex h-[420px] w-full items-center justify-center overflow-hidden bg-[#F5F3F0] text-center sm:h-[520px]">
