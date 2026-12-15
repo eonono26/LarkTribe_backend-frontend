@@ -32,6 +32,12 @@ function departmentPhoto(departments: Department[], name: "women" | "men") {
   return absoluteMedia(media?.file_url || media?.file) || (name === "women" ? STITCH.women : STITCH.men);
 }
 
+function departmentMobilePhoto(departments: Department[], name: "women" | "men") {
+  const item = departments.find((d) => d.slug?.toLowerCase() === name || d.name?.toLowerCase() === name);
+  const media = item?.primary_image || item?.images?.[0];
+  return absoluteMedia(media?.file_url || media?.file) || (name === "women" ? STITCH.womenMobile : STITCH.men);
+}
+
 function EditorialCollection({ title, subtitle, image, mobileImage, href, label }: { title: string; subtitle: string; image: string; mobileImage?: string; href: string; label: string }) {
   return (
     <Link href={href} className="stitch-editorial group relative block aspect-[3/4] overflow-hidden bg-[#F5F3F0]">
@@ -160,8 +166,8 @@ export default async function HomePage() {
 
       {/* WOMENSWEAR AND MENSWEAR EDITORIAL COLLECTIONS */}
       <section className="mx-auto grid max-w-[1440px] grid-cols-1 gap-4 px-4 pb-12 sm:grid-cols-2 sm:gap-6 sm:px-8 md:px-12 md:pb-20">
-        <EditorialCollection title="Women's Collection" subtitle="Soft cashmere layers, architectural outerwear, and fluid evening tailoring." image={departmentPhoto(departments, "women")} mobileImage={STITCH.womenMobile} href="/shop?department=women" label="LarkTribe Women's Collection" />
-        <EditorialCollection title="Men's Collection" subtitle="Structured overshirts, heavyweight merino, and sharp monochrome suiting." image={departmentPhoto(departments, "men")} mobileImage={STITCH.men} href="/shop?department=men" label="LarkTribe Men's Collection" />
+        <EditorialCollection title="Women's Collection" subtitle="Soft cashmere layers, architectural outerwear, and fluid evening tailoring." image={departmentPhoto(departments, "women")} mobileImage={departmentMobilePhoto(departments, "women")} href="/shop?department=women" label="LarkTribe Women's Collection" />
+        <EditorialCollection title="Men's Collection" subtitle="Structured overshirts, heavyweight merino, and sharp monochrome suiting." image={departmentPhoto(departments, "men")} mobileImage={departmentMobilePhoto(departments, "men")} href="/shop?department=men" label="LarkTribe Men's Collection" />
       </section>
 
       {/* TRENDING */}
