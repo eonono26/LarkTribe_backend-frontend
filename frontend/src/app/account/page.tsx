@@ -168,7 +168,6 @@ export default function AccountProfilePage() {
         </Link>
       </div>
       <AccountNav />
-      <MeasurementsCard />
 
       {loading ? (
         <p className="text-stone-400">Loading…</p>
