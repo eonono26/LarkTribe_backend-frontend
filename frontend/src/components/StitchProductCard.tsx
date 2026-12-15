@@ -19,7 +19,7 @@ function productImage(product: ProductListItem) {
   return /^https?:\/\//i.test(value) ? value : mediaUrl(value);
 }
 
-export default function StitchProductCard({ product, placeholder, onRemove }: { product: ProductListItem; placeholder?: string; onRemove?: () => void }) {
+export default function StitchProductCard({ product, placeholder, onRemove, showQuickView = true }: { product: ProductListItem; placeholder?: string; onRemove?: () => void; showQuickView?: boolean }) {
   const { addItem, openDrawer } = useCart();
   const { formatPrice } = useLocalization();
   const [quickView, setQuickView] = useState(false);
@@ -97,15 +97,17 @@ export default function StitchProductCard({ product, placeholder, onRemove }: { 
               <ShoppingBag size={15} strokeWidth={1.5} />
               <span className="stitch-add-label">{product.stock <= 0 ? "Out of stock" : busy ? "Adding" : "Add to Cart"}</span>
             </button>
-            <button
-              type="button"
-              onClick={() => setQuickView(true)}
-              aria-label={`Quick view ${product.name}`}
-              className="stitch-quick-view flex h-10 shrink-0 items-center justify-center gap-2 border border-[#DCD9D5] bg-white px-3 text-[10px] uppercase tracking-[.14em] text-black transition hover:border-black"
-            >
-              <Eye size={17} strokeWidth={1.5} />
-              <span className="stitch-quick-label">Quick View</span>
-            </button>
+            {showQuickView && (
+              <button
+                type="button"
+                onClick={() => setQuickView(true)}
+                aria-label={`Quick view ${product.name}`}
+                className="stitch-quick-view flex h-10 shrink-0 items-center justify-center gap-2 border border-[#DCD9D5] bg-white px-3 text-[10px] uppercase tracking-[.14em] text-black transition hover:border-black"
+              >
+                <Eye size={17} strokeWidth={1.5} />
+                <span className="stitch-quick-label">Quick View</span>
+              </button>
+            )}
           </div>
           {error && <p role="alert" className="text-xs text-[#BA1A1A]">{error}</p>}
         </div>
