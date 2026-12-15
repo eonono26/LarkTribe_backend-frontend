@@ -41,13 +41,13 @@ export const DEFAULT_CATEGORY_IMAGES = {
 
 export function defaultCategoryImage(label: string): string {
   const key = label.toLowerCase();
-  if (key.includes("women") || key.includes("woman")) return DEFAULT_CATEGORY_IMAGES.women;
-  if (key.includes("men") || key.includes("man")) return DEFAULT_CATEGORY_IMAGES.men;
   if (key.includes("shoe") || key.includes("footwear")) return DEFAULT_CATEGORY_IMAGES.shoes;
   if (key.includes("bag")) return DEFAULT_CATEGORY_IMAGES.bags;
   if (key.includes("accessor")) return DEFAULT_CATEGORY_IMAGES.accessories;
   if (key.includes("knit") || key.includes("cashmere")) return DEFAULT_CATEGORY_IMAGES.knitwear;
-  if (key.includes("coat") || key.includes("outerwear") || key.includes("jacket")) return DEFAULT_CATEGORY_IMAGES.outerwear;
+  if (key.includes("coat") || key.includes("outerwear") || key.includes("jacket") || key.includes("blazer")) return DEFAULT_CATEGORY_IMAGES.outerwear;
   if (key.includes("cloth") || key.includes("dress") || key.includes("shirt") || key.includes("trouser")) return DEFAULT_CATEGORY_IMAGES.clothing;
+  if (key.includes("women") || key.includes("woman")) return DEFAULT_CATEGORY_IMAGES.women;
+  if (key.includes("men") || key.includes("man")) return DEFAULT_CATEGORY_IMAGES.men;
   return DEFAULT_PRODUCT_IMAGE;
 }
