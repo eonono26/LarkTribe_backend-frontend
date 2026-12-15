@@ -6,6 +6,7 @@ import { useLocalization } from "@/lib/localization-context";
 import { sentenceCase } from "@/lib/format";
 import type { ProductListItem } from "@/lib/types";
 import { leadImage } from "./media";
+import { useCart } from "@/lib/cart-context";
 
 // The take-off panel (sizes, flip, add to bag) only loads when someone opens a piece.
 const TakeOffPanel = dynamic(() => import("./TakeOffPanel"), { ssr: false });
@@ -68,6 +69,9 @@ function place(d: number, layout: Layout, n: number, w: number) {
 
 export default function RackCarousel({ products, layout = "rail", label = "Rail", tabs = true, hasMore, onNearEnd, autoplay = true, autoplayMs = 6500 }: Props) {
   const { formatPrice } = useLocalization();
+  const { addItem } = useCart();
+  const [draggingProduct, setDraggingProduct] = useState<ProductListItem | null>(null);
+  const [dropMessage, setDropMessage] = useState("");
   const [cat, setCat] = useState("All");
   const [active, setActive] = useState(0);
   const [open, setOpen] = useState<ProductListItem | null>(null);
@@ -181,6 +185,8 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
   }, [autoplay, autoplayMs, n, goTo]);
 
   const onDown = (e: React.PointerEvent) => {
+    // Let native HTML drag start from a garment; empty rail space remains draggable for carousel navigation.
+    if ((e.target as HTMLElement).closest("[data-rack-draggable]")) return;
     if (e.pointerType === "mouse" && e.button !== 0) return;
     e.preventDefault();
     const startX = e.clientX, startPos = pos.current, t0 = performance.now();
@@ -285,6 +291,10 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
                   type="button"
                   tabIndex={-1}
                   className={`rack-card ${i === active ? "is-active rack-sway" : ""}`}
+                  data-rack-draggable="true"
+                  draggable
+                  onDragStart={(event) => { event.dataTransfer.effectAllowed = "copy"; event.dataTransfer.setData("text/plain", String(p.id)); setDraggingProduct(p); setDropMessage(""); }}
+                  onDragEnd={() => setDraggingProduct(null)}
                   style={layout === "ring" ? { height: "clamp(410px, 46vw, 560px)", paddingTop: "0" } : { height: "clamp(300px, 38vw, 480px)", paddingTop: "26px" }}
                   onClick={() => onItem(i)}
                   aria-label={`${sentenceCase(p.name)}${i === active ? " — view product" : ""}`}
@@ -310,7 +320,32 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
         </ul>
       </div>
 
-      {layout === "rail" && !touched && n > 1 && <p className="rack-hint">←　Drag to explore　→</p>}
+      {layout === "rail" && n > 0 && (
+        <div className="mx-auto mt-2 flex max-w-[520px] flex-col items-center gap-2 px-3">
+          <div
+            onDragOver={(event) => { event.preventDefault(); event.dataTransfer.dropEffect = "copy"; }}
+            onDrop={async (event) => {
+              event.preventDefault();
+              const id = event.dataTransfer.getData("text/plain");
+              const product = list.find((item) => String(item.id) === id) || draggingProduct;
+              setDraggingProduct(null);
+              if (!product) return;
+              if (product.needs_size) { setOpen(product); setDropMessage("Choose a size to add this piece to your bag."); return; }
+              try {
+                await addItem(product.id, 1, null);
+                setDropMessage(sentenceCase(product.name) + " added to your bag.");
+              } catch {
+                setDropMessage("We could not add this item. Please select it to try again.");
+              }
+            }}
+            className={`flex min-h-14 w-full items-center justify-center gap-3 border border-dashed px-5 text-center text-[10px] uppercase tracking-[.16em] transition ${draggingProduct ? "border-black bg-[#e9e5dd] text-black" : "border-[#bcb6aa] bg-white/70 text-[#77736c]"}`}
+          >
+            <span aria-hidden="true" className="text-xl">＋</span>
+            <span>Drag a garment here to add to bag</span>
+          </div>
+          {dropMessage ? <p role="status" className="text-xs text-[#5d594f]">{dropMessage}</p> : <p className="rack-hint">Or select a piece to view colours, sizes and details</p>}
+        </div>
+      )}
       {layout === "ring" && !touched && n > 1 && <p className="rack-hint">Swipe around the collection · select a piece to shop</p>}
       {n === 0 && <p className="rack-hint">Nothing on this rail yet.</p>}
 
