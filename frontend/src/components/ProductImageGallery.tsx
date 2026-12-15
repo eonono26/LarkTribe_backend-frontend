@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Image from "next/image";
 import { mediaUrl } from "@/lib/api";
 import { DEFAULT_PRODUCT_IMAGE } from "@/lib/default-images";
 import { TintDefs, tintStyle } from "@/components/ColorTint";
@@ -28,6 +27,7 @@ export default function ProductImageGallery({
 }: Props) {
   const [idx, setIdx] = useState(0);
   const [open, setOpen] = useState(false);
+  const [failedImages, setFailedImages] = useState<number[]>([]);
 
   const imageKey = images.map((i) => i.id).join(",");
 
@@ -105,15 +105,14 @@ export default function ProductImageGallery({
           aria-label={`View ${productName}`}
         >
           <div className="relative aspect-[4/5] w-full">
-            <Image
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
               key={images[idx].id}
-              src={mediaUrl(images[idx].image)}
+              src={failedImages.includes(images[idx].id) ? DEFAULT_PRODUCT_IMAGE : mediaUrl(images[idx].image)}
+              onError={() => setFailedImages((current) => current.includes(images[idx].id) ? current : [...current, images[idx].id])}
               style={tintStyle(tint)}
               alt={images[idx].alt_text || productName}
-              fill
-              priority
-              sizes="(max-width: 1024px) 100vw, 70vw"
-              className="object-contain p-4 sm:p-6 transition-transform duration-700 group-hover:scale-[1.015]"
+              className="absolute inset-0 h-full w-full object-contain p-4 transition-transform duration-700 group-hover:scale-[1.015] sm:p-6"
             />
           </div>
 
@@ -230,13 +229,13 @@ export default function ProductImageGallery({
                   }
                 `}
               >
-                <Image
-                  src={mediaUrl(image.image)}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={failedImages.includes(image.id) ? DEFAULT_PRODUCT_IMAGE : mediaUrl(image.image)}
+                  onError={() => setFailedImages((current) => current.includes(image.id) ? current : [...current, image.id])}
                   style={tintStyle(tint)}
                   alt=""
-                  fill
-                  sizes="120px"
-                  className="object-contain p-1"
+                  className="absolute inset-0 h-full w-full object-contain p-1"
                 />
               </button>
             ))}
