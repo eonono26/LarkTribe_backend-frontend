@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Eye, ShoppingBag } from "lucide-react";
+import { Eye, ShoppingBag, X } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
 import { useLocalization } from "@/lib/localization-context";
 import { apiErrorMessage, mediaUrl } from "@/lib/api";
@@ -18,7 +18,7 @@ function productImage(product: ProductListItem) {
   return /^https?:\/\//i.test(value) ? value : mediaUrl(value);
 }
 
-export default function StitchProductCard({ product, placeholder }: { product: ProductListItem; placeholder?: string }) {
+export default function StitchProductCard({ product, placeholder, onRemove }: { product: ProductListItem; placeholder?: string; onRemove?: () => void }) {
   const { addItem, openDrawer } = useCart();
   const { formatPrice } = useLocalization();
   const [quickView, setQuickView] = useState(false);
@@ -57,7 +57,9 @@ export default function StitchProductCard({ product, placeholder }: { product: P
             <img src={imageFailed ? (placeholder || FALLBACK) : image} onError={() => setImageFailed(true)} alt={product.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.025]" />
           </Link>
           <div className="absolute right-3 top-3 z-[3] grid h-9 w-9 place-items-center rounded-full bg-white/95">
-            <WishlistButton productId={product.id} size={17} />
+            {onRemove ? (
+              <button type="button" onClick={onRemove} aria-label={`Remove ${product.name} from wishlist`} className="grid h-9 w-9 place-items-center text-black"><X size={17} strokeWidth={1.6} /></button>
+            ) : <WishlistButton productId={product.id} size={17} />}
           </div>
           <button type="button" onClick={() => setQuickView(true)} aria-label={`Quick view ${product.name}`} className="stitch-quick-view absolute bottom-3 left-3 z-[3] grid h-10 w-10 place-items-center bg-white text-black opacity-100 transition sm:opacity-0 sm:group-hover:opacity-100">
             <Eye size={17} strokeWidth={1.6} />
