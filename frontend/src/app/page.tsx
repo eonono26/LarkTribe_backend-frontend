@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Eye, Heart, ShoppingBag } from "lucide-react";
 import { api, mediaUrl } from "@/lib/api";
 import type { Campaign, Department, ProductListItem } from "@/lib/types";
 import StitchProductCard from "@/components/StitchProductCard";
@@ -41,6 +42,33 @@ function EditorialCollection({ title, subtitle, image, href, label }: { title: s
         <span className="mt-5 inline-block border-b border-white pb-1 text-[10px] uppercase tracking-[.18em]">Shop collection</span>
       </span>
     </Link>
+  );
+}
+
+function StitchPlaceholderCard({ name, price, image, alt }: { name: string; price: string; image: string; alt: string }) {
+  return (
+    <article className="stitch-product-card group flex min-w-0 flex-col bg-white">
+      <div className="stitch-product-image relative aspect-[3/4] w-full overflow-hidden bg-white">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={image} alt={alt} loading="lazy" decoding="async" className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]" />
+        <button type="button" disabled aria-label={`Add ${name} to wishlist`} className="absolute right-3 top-3 z-[2] grid h-9 w-9 place-items-center rounded-full border border-[#DCD9D5] bg-white text-black">
+          <Heart size={17} strokeWidth={1.5} />
+        </button>
+      </div>
+      <div className="flex flex-1 flex-col gap-1 pt-3">
+        <h3 className="text-[13px] leading-[1.45] text-[#1C1B1B]">{name}</h3>
+        <span className="text-[13px] tabular-nums text-[#1C1B1B]">{price}</span>
+        <div className="mt-auto flex items-center gap-2 pt-3">
+          <button type="button" disabled aria-label={`Add ${name} to cart`} className="stitch-add-to-bag flex min-h-10 min-w-0 flex-1 items-center justify-center gap-2 border border-black bg-white px-3 text-[10px] font-medium uppercase tracking-[.16em] text-black">
+            <ShoppingBag size={15} strokeWidth={1.5} />
+            <span className="stitch-add-label">Add to Cart</span>
+          </button>
+          <button type="button" disabled aria-label={`Quick view ${name}`} className="stitch-quick-view flex h-10 shrink-0 items-center justify-center border border-[#DCD9D5] bg-white px-3 text-black">
+            <Eye size={17} strokeWidth={1.5} />
+          </button>
+        </div>
+      </div>
+    </article>
   );
 }
 
@@ -106,8 +134,8 @@ export default async function HomePage() {
               <StitchProductCard key={product.id} product={product} placeholder={index === 0 ? STITCH.runwayCoat : STITCH.runwayDress} />
             )) : (
               <>
-                <div className="min-w-0"><div className="aspect-[3/4] bg-white"><img src={STITCH.runwayCoat} alt="Double-Breasted Wool Coat design placeholder" className="h-full w-full object-contain" /></div><p className="mt-3 text-[13px]">Double-Breasted Wool Coat</p><p className="mt-1 text-[13px] text-[#444748]">Product image placeholder</p></div>
-                <div className="min-w-0"><div className="aspect-[3/4] bg-[#F5F3F0]"><img src={STITCH.runwayDress} alt="Ivory Silk Midi Dress design placeholder" className="h-full w-full object-cover" /></div><p className="mt-3 text-[13px]">Ivory Silk Midi Dress</p><p className="mt-1 text-[13px] text-[#444748]">Product image placeholder</p></div>
+                <StitchPlaceholderCard name="Double-Breasted Wool Coat" price="$380.00" image={STITCH.runwayCoat} alt="Double-Breasted Wool Coat in Obsidian Black" />
+                <StitchPlaceholderCard name="Ivory Silk Bias-Cut Midi Dress" price="$295.00" image={STITCH.runwayDress} alt="Ivory Silk Bias-Cut Midi Dress" />
               </>
             )}
           </div>
