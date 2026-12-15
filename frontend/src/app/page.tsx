@@ -4,6 +4,8 @@ import { api, mediaUrl } from "@/lib/api";
 import type { Campaign, Department, ProductListItem } from "@/lib/types";
 import StitchProductCard from "@/components/StitchProductCard";
 import StitchNewsletter from "@/components/StitchNewsletter";
+import HeroSlider, { type HeroSlide } from "@/components/rail/HeroSlider";
+import RackCarousel from "@/components/rail/RackCarousel";
 
 export const revalidate = 0;
 
@@ -87,7 +89,7 @@ export default async function HomePage() {
   let departments: Department[] = [];
   let arrivals: ProductListItem[] = [];
   let trending: ProductListItem[] = [];
-  let hero: Campaign | null = null;
+  let heroCampaigns: Campaign[] = [];
   let story: Campaign | null = null;
 
   try {
@@ -99,35 +101,39 @@ export default async function HomePage() {
     departments = home?.departments || [];
     arrivals = home?.new_arrivals || [];
     const campaigns = campaignResponse.results || [];
-    hero = (home?.hero_campaigns || []).find((item) => Boolean(item.image)) || campaigns.find((item) => item.placement === "homepage_banner" && item.is_live && Boolean(item.image)) || null;
+    const campaignSlides = [...(home?.hero_campaigns || []), ...campaigns.filter((item) => item.placement === "homepage_banner" && item.is_live && Boolean(item.image))];
+    heroCampaigns = campaignSlides.filter((item, index, all) => Boolean(item.image) && all.findIndex((candidate) => candidate.id === item.id) === index);
     story = campaigns.find((item) => item.placement === "category_banner" && item.is_live && Boolean(item.image)) || null;
     trending = trendingResponse.results || [];
   } catch {
     // The editorial layout remains visible with its supplied design placeholders.
   }
 
-  const heroImage = absoluteMedia(hero?.image) || STITCH.hero;
   const storyImage = absoluteMedia(story?.image) || STITCH.story;
+  const heroSlides: HeroSlide[] = heroCampaigns.length ? heroCampaigns.slice(0, 5).map((item) => ({ id: String(item.id), image: absoluteMedia(item.image), title: item.title, description: item.description, href: item.link_url || "/shop", cta: "" })) : [
+    { id: "stitch-hero-01", image: STITCH.hero, title: "Architectural Tailoring", description: "Precision silhouettes in double-faced wool, organic poplin, and fluid silk.", href: "/shop", cta: "" },
+    { id: "stitch-hero-02", image: STITCH.women, title: "The Women’s Edit", description: "Modern proportions. Considered essentials. Timeless expression.", href: "/shop?department=women", cta: "" },
+    { id: "stitch-hero-03", image: STITCH.men, title: "The Men’s Collection", description: "Refined layers and understated pieces for every day.", href: "/shop?department=men", cta: "" }
+  ];
+  const railProducts = [...arrivals, ...trending].filter((product, index, all) => all.findIndex((candidate) => candidate.id === product.id) === index);
   const runwayProducts = arrivals.slice(0, 2);
   const newProducts = arrivals.slice(2, 6);
   const trendingProducts = trending.length ? trending.slice(0, 4) : arrivals.slice(6, 10);
 
   return (
     <main className="stitch-page min-h-screen w-full bg-white text-[#1C1B1B]">
-      {/* Campaign hero — the shared site header is intentionally outside this page and unchanged. */}
-      <section className="stitch-hero relative w-full overflow-hidden bg-[#F5F3F0]">
-        <img src={heroImage} alt={hero?.title || "LarkTribe Autumn Winter editorial campaign"} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
-        <span className="absolute inset-0 bg-gradient-to-r from-black/90 via-black/65 to-black/15" />
-        <div className="relative z-[1] mx-auto flex h-[520px] max-w-[1440px] items-end px-5 pb-10 pt-20 text-white sm:px-8 sm:pb-16 md:h-[680px] md:px-12 md:pb-20">
-          <div className="max-w-2xl">
-            <p className="mb-4 text-[10px] uppercase tracking-[.24em] sm:text-xs">Autumn / Winter 2026</p>
-            <h1 className="font-serif text-[32px] font-medium leading-[1.12] tracking-[-.03em] sm:text-6xl md:text-[56px] md:leading-[1.1]">Architectural<br className="hidden sm:block" /> Tailoring</h1>
-            <p className="mt-5 max-w-lg text-sm leading-6 text-white/90 sm:text-base">{hero?.description || "Precision silhouettes in double-faced wool, organic poplin, and fluid silk."}</p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/shop?department=women" className="inline-flex min-h-12 items-center justify-center border border-white bg-white px-7 text-[10px] font-medium uppercase tracking-[.18em] text-black transition hover:bg-transparent hover:text-white">Shop Women</Link>
-              <Link href="/shop?department=men" className="inline-flex min-h-12 items-center justify-center border border-white px-7 text-[10px] font-medium uppercase tracking-[.18em] text-white transition hover:bg-white hover:text-black">Shop Men</Link>
-            </div>
+      {/* Campaign carousel: automatic sliding, swipe and arrows; no hero CTA buttons. */}
+      <HeroSlider slides={heroSlides} interval={5200} />
+
+      {/* Interactive boutique rail based on the supplied Urban Chic PDF reference. */}
+      <section id="boutique-rail" className="bg-[#f7f6f3] py-12 sm:py-16 md:py-20" aria-labelledby="boutique-rail-title">
+        <div className="mx-auto max-w-[1440px] px-4 sm:px-8 md:px-12">
+          <div className="mb-5 text-center sm:mb-8">
+            <p className="mb-3 text-[10px] uppercase tracking-[.24em] text-[#77736c]">Discover the collection</p>
+            <h2 id="boutique-rail-title" className="font-serif text-3xl tracking-[-.02em] text-[#201e1a] sm:text-5xl">The Boutique Rail</h2>
+            <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-[#77736c]">Explore pieces hanging on the rail. Drag a garment into your bag or select it to view colours, sizes and details.</p>
           </div>
+          <RackCarousel products={railProducts} label="Interactive shoppable boutique clothing rail" layout="rail" tabs autoplay autoplayMs={5600} />
         </div>
       </section>
 
