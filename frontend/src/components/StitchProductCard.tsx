@@ -22,6 +22,7 @@ export default function StitchProductCard({ product, placeholder }: { product: P
   const { addItem, openDrawer } = useCart();
   const { formatPrice } = useLocalization();
   const [quickView, setQuickView] = useState(false);
+  const [imageFailed, setImageFailed] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -53,7 +54,7 @@ export default function StitchProductCard({ product, placeholder }: { product: P
       <article className="stitch-product-card group min-w-0">
         <div className="stitch-product-image relative overflow-hidden bg-[#F5F3F0]">
           <Link href={`/product/${product.slug}`} aria-label={`View ${product.name}`} className="absolute inset-0 z-[1]">
-            <img src={image} alt={product.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.025]" />
+            <img src={imageFailed ? (placeholder || FALLBACK) : image} onError={() => setImageFailed(true)} alt={product.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.025]" />
           </Link>
           <div className="absolute right-3 top-3 z-[3] grid h-9 w-9 place-items-center rounded-full bg-white/95">
             <WishlistButton productId={product.id} size={17} />
