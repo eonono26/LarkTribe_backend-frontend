@@ -145,7 +145,9 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
         const railY = 14 + 52 * railT * (1 - railT);
         el.style.top = `${(railY - 18).toFixed(2)}px`;
       }
-      el.style.transform = layoutRef.current === "rail"\n        ? `translate3d(${q.x}px,${q.y}px,0) scale(${q.s})`\n        : `translate3d(${q.x}px,${q.y}px,0) scale(${q.s}) rotateY(${q.r}deg)`;
+      el.style.transform = layoutRef.current === "rail"
+        ? `translate3d(${q.x}px,${q.y}px,0) scale(${q.s})`
+        : `translate3d(${q.x}px,${q.y}px,0) scale(${q.s}) rotateY(${q.r}deg)`;
       el.style.opacity = String(Math.max(0, q.o));
       el.style.zIndex = String(q.z);
       el.style.visibility = q.vis ? "visible" : "hidden";
