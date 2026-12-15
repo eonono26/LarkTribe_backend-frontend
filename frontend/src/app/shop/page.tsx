@@ -1,8 +1,8 @@
 import Link from "next/link";
-import { api } from "@/lib/api";
+import { api, mediaUrl } from "@/lib/api";
+import StitchProductCard from "@/components/StitchProductCard";
 import ShopProductGrid from "@/components/ShopProductGrid";
 import ShopFilters from "@/components/ShopFilters";
-import ShopCategoryRail from "@/components/ShopCategoryRail";
 import GrowthChart from "@/components/rail/GrowthChart";
 import type { Category, Brand, Department, ProductListItem, AgeGroup, AgeGroupStage } from "@/lib/types";
 
@@ -11,16 +11,149 @@ const DEPARTMENT_LABEL: Record<string, string> = { women: "Women", men: "Men", k
 const STAGE_LABEL: Record<string, string> = { baby: "Babies", kids: "Kids", teens: "Teens" };
 const VALID_STAGES: AgeGroupStage[] = ["baby", "kids", "teens"];
 
-const BAND_IMG: Record<string, string> = {
-  women: "https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=2070&auto=format&fit=crop",
-  men: "https://images.unsplash.com/photo-1490578474895-699cd4e2cf59?q=80&w=2071&auto=format&fit=crop",
+const STITCH_SHOP = {
+  women: "https://lh3.googleusercontent.com/aida/ALJJyrBMXQgxEvCsccGBl3pep_HfqW7e46SHrf8fQZ35rEvdPFTzNdgt-Lv92EYVtMlPu9_1h-gsxV55786jGYPV5BKzjtHIyDbXXgdWDyHSCzURlnj0hT1CjNFuuB4iCad",
+  men: "https://lh3.googleusercontent.com/aida/ALJJyrD2ZQ4WjIxkxfCEJzz-vEIKA3yYYyjY2m45Cat5KYfkwDH-Arcyq1CcZ24XTPlvZ85wQdGdBUMgpJY_YtxHzCAdCnitHhrW8oQKHvL1oL79PNnmyz0xII_IyMyLp8F",
+  blazer: "https://lh3.googleusercontent.com/aida/ALJJyrAYn5btn287qMkXMIpl6OipSlwtnAL7RCAUkGtGMrd_UyOFOPZ88LUkopXS9G8rWvPkd7WikRzAUuMArVCVlLuT0jp_WB0DWWbRAXjXLkCGqbfGFtawoyUzhRXFUX5",
+  clothing: "https://lh3.googleusercontent.com/aida/ALJJyrBtAb1m8qtyGzFcD0XkovCsGYtwpbRD4xrI1yqKFGqPQcG-emjlwlausqBlrebx7PyhjPoesbuV1hn7DEr-odwaHvO0uOe1iYespQ_VQk2Wy-tO40DGbAbuTXi0SHh",
+  shoes: "https://lh3.googleusercontent.com/aida/ALJJyrAJVYaOB7ap90nhbLzqylQ2LoYRwpfFrVu2ZAzf0fUkggYC5JX4HAXaspABBajxXNhMipiutZudxY_c3mbZoihFewamVU_tMUMvmxOJ58aNMZfd4zsX_AE5cuG4CnM",
+  bags: "https://lh3.googleusercontent.com/aida/ALJJyrDAgWJKVJ0hQ-oJRKYbyMcERnh2G277Cgr6VnTBO217s15ApUtNxu6mvkyio27abDMjFq_rGKe6rz_hcmkKV3GtL6ZRTyYrxnvjJyNVsSdIsTudhxda7C-V5oyP8d8",
+  accessories: "https://lh3.googleusercontent.com/aida/ALJJyrBEyoiAzuzqGKTV9dbgrSoWP86u6xpfcU4kmlExJSu52WbsrG74q2Bjj8TNWiySbgMCYjDCIhRVHo9ts69HnJrdORo86ZQp3BXOMuMALdDttNV250u49aW8CH-8xHx",
+  outerwear: "https://lh3.googleusercontent.com/aida/ALJJyrBgjFZ24rLOFrc_-P7sI_g2cW4o_V73G-uVVxgRz-xIeFjDVT6h2bJJeyI_5Qect1RmWxP5nkuiIK5oyRIw4ucylQi3uyVXTpzdmt10U-osmLjBZfH34mbEFCIbvD5",
+  knitwear: "https://lh3.googleusercontent.com/aida/ALJJyrBt_RLiTeVv0C_VXfCW_-yWPL6VLbGEuMhMx_UD92pnA8OwLGJvOZ7aMzL17KzmIlRjcnGVKADEZS-oXH6tPuwryHe1LxG3VixmXl-B4JgW20KjcFdKX1fdxatuQkz",
+  campaign: "https://lh3.googleusercontent.com/aida/ALJJyrDOxdZyX790fzTiIjXdDUnVrgAmI_cqzsxAHlBEp0n0oEzMOlrfHpW1xHzw6A-FtwAdNyZvjf0DNlq2nTRVDUkf_EbUwamQofHVpWWRwyMuivDrpprAstJdmoIeeVq",
 };
+
+const absoluteMedia = (value?: string | null) => {
+  if (!value) return null;
+  return /^https?:\/\//i.test(value) ? value : mediaUrl(value);
+};
+
+function mediaForCategory(categories: Category[], matcher: RegExp, fallback: string) {
+  const category = categories.find((item) => matcher.test(`${item.name} ${item.slug}`.toLowerCase()));
+  const image = category?.primary_image?.file_url || category?.media_files?.find((media) => media.media_type === "image")?.file_url;
+  return absoluteMedia(image) || fallback;
+}
+
+async function ShopLanding() {
+  const [home, categoryResponse, productResponse] = await Promise.all([
+    api.homeLite().catch(() => null),
+    api.categories({ page_size: "300" }).catch(() => ({ results: [] as Category[], count: 0 })),
+    api.products({ page_size: "8", ordering: "-updated_at" }).catch(() => ({ results: [] as ProductListItem[], count: 0 })),
+  ]);
+  const departments = home?.departments || [];
+  const categories = categoryResponse.results || [];
+  const arrivals = productResponse.results || home?.new_arrivals || [];
+  const departmentImage = (slug: "women" | "men", fallback: string) => {
+    const department = departments.find((item) => item.slug.toLowerCase() === slug);
+    const media = department?.primary_image?.file_url || department?.images?.[0]?.file_url;
+    return absoluteMedia(media) || fallback;
+  };
+  const tiles = [
+    { title: "New Arrivals", count: arrivals.length ? `${arrivals.length} pieces` : "New season", image: arrivals[0]?.image_url ? absoluteMedia(arrivals[0].image_url)! : STITCH_SHOP.blazer, href: "/shop?sort=-created_at" },
+    { title: "Clothing", count: "Explore the collection", image: mediaForCategory(categories, /clothing|apparel|shirts|dresses/, STITCH_SHOP.clothing), href: "/shop?category=clothing" },
+    { title: "Shoes", count: "Footwear", image: mediaForCategory(categories, /shoe|footwear|boots/, STITCH_SHOP.shoes), href: "/shop?category=shoes" },
+    { title: "Bags", count: "Leather goods", image: mediaForCategory(categories, /bag|leather-goods/, STITCH_SHOP.bags), href: "/shop?category=bags" },
+    { title: "Accessories", count: "Finishing pieces", image: mediaForCategory(categories, /accessor/, STITCH_SHOP.accessories), href: "/shop?category=accessories" },
+    { title: "Seasonal Sale", count: "Selected pieces", image: STITCH_SHOP.outerwear, href: "/shop?on_sale=true" },
+  ];
+
+  return (
+    <main className="stitch-page min-h-screen bg-white text-[#1C1B1B]">
+      <section className="mx-auto max-w-[1440px] border-b border-[#DCD9D5] px-4 py-10 sm:px-8 sm:py-14 md:px-12 md:py-16">
+        <p className="text-[10px] uppercase tracking-[.2em] text-[#747878]">The LarkTribe Catalogue</p>
+        <div className="mt-3 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+          <h1 className="font-serif text-4xl leading-tight tracking-[-.03em] sm:text-5xl md:text-6xl">Shop Autumn / Winter</h1>
+          <p className="max-w-md text-sm leading-6 text-[#747878]">Explore our complete seasonal wardrobe across womenswear, menswear, footwear, and architectural leather goods.</p>
+        </div>
+        <nav aria-label="Shop departments" className="mt-8 flex gap-6 overflow-x-auto border-t border-[#DCD9D5] pt-4">
+          {["Women", "Men", "New Arrivals", "Clothing", "Shoes", "Bags", "Accessories", "Sale"].map((label) => (
+            <Link key={label} href={label === "Women" ? "/shop?department=women" : label === "Men" ? "/shop?department=men" : label === "Sale" ? "/shop?on_sale=true" : "/shop"} className="shrink-0 text-[10px] uppercase tracking-[.16em] text-[#444748] hover:text-black">{label}</Link>
+          ))}
+        </nav>
+      </section>
+
+      <section className="mx-auto grid max-w-[1440px] grid-cols-1 gap-4 px-4 py-10 sm:grid-cols-2 sm:px-8 md:gap-6 md:px-12 md:py-16">
+        {[
+          { title: "Womenswear", subtitle: "Women's Fashion", description: "Dresses, tailored coats, cashmere knitwear, and silk separates.", image: departmentImage("women", STITCH_SHOP.women), href: "/shop?department=women", cta: "Explore Women" },
+          { title: "Menswear", subtitle: "Men's Fashion", description: "Overshirts, structured blazers, pleated trousers, and leather footwear.", image: departmentImage("men", STITCH_SHOP.men), href: "/shop?department=men", cta: "Explore Men" },
+        ].map((item) => (
+          <Link key={item.title} href={item.href} className="group block">
+            <div className="aspect-[4/5] overflow-hidden bg-[#F5F3F0]">
+              <img src={item.image} alt={item.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.025]" />
+            </div>
+            <div className="pt-4">
+              <p className="text-[10px] uppercase tracking-[.18em] text-[#747878]">{item.subtitle}</p>
+              <h2 className="mt-2 font-serif text-3xl">{item.title}</h2>
+              <p className="mt-2 max-w-md text-sm leading-6 text-[#747878]">{item.description}</p>
+              <span className="mt-4 inline-block border-b border-black pb-1 text-[10px] uppercase tracking-[.16em]">{item.cta}</span>
+            </div>
+          </Link>
+        ))}
+      </section>
+
+      <section className="mx-auto max-w-[1440px] px-4 pb-12 sm:px-8 md:px-12 md:pb-20">
+        <div className="mb-7 flex items-end justify-between">
+          <div><p className="text-[10px] uppercase tracking-[.2em] text-[#747878]">Explore the collection</p><h2 className="mt-2 font-serif text-3xl sm:text-4xl">Shop by Department</h2></div>
+          <span className="text-[10px] uppercase tracking-[.14em] text-[#747878]">6 Departments</span>
+        </div>
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-6 md:gap-4">
+          {tiles.map((tile) => (
+            <Link key={tile.title} href={tile.href} className="group block">
+              <div className="aspect-[4/5] overflow-hidden bg-[#F5F3F0]">
+                <img src={tile.image} alt={tile.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+              </div>
+              <div className="flex items-start justify-between gap-2 pt-3">
+                <span className="text-[12px] text-[#1C1B1B]">{tile.title}</span>
+                <span className="text-[10px] text-[#747878]">{tile.count}</span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {arrivals.length > 0 && (
+        <section className="border-t border-[#DCD9D5] bg-white py-12 sm:py-16">
+          <div className="mx-auto max-w-[1440px] px-4 sm:px-8 md:px-12">
+            <div className="mb-7 flex items-end justify-between">
+              <div><p className="text-[10px] uppercase tracking-[.2em] text-[#747878]">Curated Stories</p><h2 className="mt-2 font-serif text-3xl sm:text-4xl">Featured & Trending Collections</h2></div>
+              <Link href="/shop" className="border-b border-black pb-1 text-[10px] uppercase tracking-[.16em]">View All</Link>
+            </div>
+            <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-4 sm:gap-x-5">
+              {arrivals.slice(0, 4).map((product, index) => <StitchProductCard key={product.id} product={product} placeholder={[STITCH_SHOP.outerwear, STITCH_SHOP.knitwear, STITCH_SHOP.bags, STITCH_SHOP.shoes][index]} />)}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section className="mx-auto grid max-w-[1440px] grid-cols-1 gap-3 px-4 pb-14 sm:grid-cols-3 sm:px-8 md:px-12 md:pb-20">
+        {[
+          { eyebrow: "Featured Collection", title: "Architectural Outerwear", image: STITCH_SHOP.outerwear, href: "/shop?category=outerwear" },
+          { eyebrow: "Trending Now", title: "Cashmere & Knitwear", image: STITCH_SHOP.knitwear, href: "/shop?category=knitwear" },
+          { eyebrow: "Seasonal Campaign", title: "The Tailored Capsule", image: STITCH_SHOP.campaign, href: "/shop" },
+        ].map((item) => (
+          <Link key={item.title} href={item.href} className="group block">
+            <div className="aspect-[5/4] overflow-hidden bg-[#F5F3F0]"><img src={item.image} alt={item.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.025]" /></div>
+            <p className="mt-3 text-[10px] uppercase tracking-[.18em] text-[#747878]">{item.eyebrow}</p>
+            <h3 className="mt-1 font-serif text-2xl">{item.title}</h3>
+          </Link>
+        ))}
+      </section>
+    </main>
+  );
+}
 
 export default async function ShopPage({ searchParams }: { searchParams: Promise<{ [key: string]: string | undefined }> }) {
   const params = await searchParams;
   const stage = VALID_STAGES.includes(params.stage as AgeGroupStage) ? (params.stage as AgeGroupStage) : undefined;
   const sort = params.sort || "-updated_at";
   const department = params.department || "";
+
+  const hasListingParams = Boolean(
+    department || stage || params.gender || params.age_group || params.category ||
+    params.brand || params.on_sale || params.price_range || params.size || params.sort
+  );
+  if (!hasListingParams) return <ShopLanding />;
 
   const productParams: Record<string, string> = { ordering: sort };
   if (department) productParams.department = department;
@@ -77,105 +210,50 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
     return `?${new URLSearchParams(next).toString()}`;
   }
 
-  const activeFilterCount = ["gender", "age_group", "price_range", "size", "category", "brand", "on_sale"].filter((k) => params[k]).length;
-
   return (
-    <main className="spatial-atelier bg-white page-shell text-black min-h-screen">
-      {/* Slim department band — image only for adult depts */}
-      {/* {isAdultDept && (
-        <div className="relative h-40 lg:h-56 overflow-hidden">
-          <img src={BAND_IMG[department]} alt={heading} className="absolute inset-0 w-full h-full object-cover" />
-          <div className="absolute inset-0 bg-black/30" />
-          <div className="absolute inset-0 flex items-end container-shell pb-5">
-            <h1 className="font-editorial text-3xl lg:text-5xl text-white tracking-wide">{heading}</h1>
+    <main className="stitch-page min-h-screen bg-white text-[#1C1B1B]">
+      <header className="mx-auto max-w-[1440px] px-4 pb-7 pt-8 sm:px-8 md:px-12 md:pt-12">
+        <nav aria-label="Breadcrumb" className="mb-6 text-[10px] uppercase tracking-[.14em] text-[#747878]">
+          <Link href="/" className="hover:text-black">Home</Link><span className="px-2">/</span><Link href="/shop" className="hover:text-black">Shop</Link><span className="px-2">/</span><span className="text-[#1C1B1B]">{heading}</span>
+        </nav>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="mb-2 text-[10px] uppercase tracking-[.2em] text-[#747878]">The LarkTribe Catalogue</p>
+            <h1 className="font-serif text-4xl leading-tight sm:text-5xl">{heading}</h1>
+            <p className="mt-3 max-w-2xl text-sm leading-6 text-[#747878]">Explore the collection of considered silhouettes, natural fibres, and everyday essentials.</p>
           </div>
+          <p className="text-[10px] uppercase tracking-[.16em] text-[#747878]">{totalCount} {totalCount === 1 ? "piece" : "pieces"}</p>
         </div>
-      )} */}
-
-      <header className="relative overflow-hidden pt-10 pb-6 xl:min-h-[220px]">
-        <p className="relative z-10 t-label-sm text-[var(--color-stone)] mb-3">{totalCount} {totalCount === 1 ? "piece" : "pieces"}</p>
-        <h1 className="relative z-10 max-w-[65%] t-display !text-[clamp(2rem,5vw,3.5rem)]">{heading}</h1>
       </header>
 
-      <ShopCategoryRail
-        categories={categories}
-        department={department}
-        activeCategory={params.category}
-        gender={params.gender}
-        ageGroup={params.age_group}
-        stage={stage}
-      />
-
-      <div className="pb-2">
-        {/* {!isAdultDept && (
-          <div className="flex items-end justify-between mb-6">
-            <h1 className="font-editorial text-3xl lg:text-4xl tracking-tight">{heading}</h1>
-            <span className="text-[11px] text-stone-500 uppercase tracking-widest">{totalCount} Items</span>
+      {categories.length > 0 && (
+        <nav aria-label="Browse categories" className="mx-auto mb-5 max-w-[1440px] overflow-x-auto border-y border-[#DCD9D5] px-4 sm:px-8 md:px-12">
+          <div className="flex min-w-max items-center gap-6">
+            <Link href={withParams({ category: undefined })} aria-current={!params.category ? "page" : undefined} className={`border-b pb-3 pt-4 text-[10px] uppercase tracking-[.16em] ${!params.category ? "border-black text-black" : "border-transparent text-[#747878]"}`}>All</Link>
+            {categories.map((category) => (
+              <Link key={category.slug} href={withParams({ category: category.slug })} aria-current={params.category === category.slug ? "page" : undefined} className={`border-b pb-3 pt-4 text-[10px] uppercase tracking-[.16em] ${params.category === category.slug ? "border-black text-black" : "border-transparent text-[#747878]"}`}>{category.name}</Link>
+            ))}
           </div>
-        )}
-        {isAdultDept && (
-          <div className="flex items-center justify-between mb-5">
-            <span className="text-[11px] text-stone-500 uppercase tracking-widest">{totalCount} Items</span>
-          </div>
-        )} */}
-
-        {/* Editorial category navigation — complements the existing filter drawer. */}
-        {categories.length > 0 && (
-          <nav aria-label="Browse categories" className="mb-5 overflow-x-auto no-scrollbar border-b border-stone-200">
-            <div className="flex min-w-max items-center gap-6">
-              <Link
-                href={withParams({ category: undefined })}
-                aria-current={!params.category ? "page" : undefined}
-                className={`pb-3 text-[11px] uppercase tracking-[0.14em] whitespace-nowrap border-b-2 -mb-px transition ${!params.category ? "border-black text-black font-medium" : "border-transparent text-stone-500 hover:text-black"}`}
-              >
-                All
-              </Link>
-              {categories.map((c) => (
-                <Link
-                  key={c.slug}
-                  href={withParams({ category: c.slug })}
-                  aria-current={params.category === c.slug ? "page" : undefined}
-                  className={`pb-3 text-[11px] uppercase tracking-[0.14em] whitespace-nowrap border-b-2 -mb-px transition ${params.category === c.slug ? "border-black text-black font-medium" : "border-transparent text-stone-500 hover:text-black"}`}
-                >
-                  {c.name}
-                </Link>
-              ))}
-            </div>
-          </nav>
-        )}
-      </div>
-
-      <ShopFilters
-        categories={categories}
-        brands={brands}
-        ageGroups={stageAgeGroups}
-        showGender={!isAdultDept}
-        totalCount={totalCount}
-        sort={sort}
-      />
-
-      <div className="py-8">
-        <div>
-          <div className="w-full">
-            {products.length === 0 ? (
-              <div className="text-center py-24 border border-dashed border-stone-200">
-                <p className="text-stone-600 text-sm">No products match these filters.</p>
-              </div>
-            ) : (
-              <ShopProductGrid
-                key={JSON.stringify(productParams)}
-                initialProducts={products}
-                totalCount={totalCount}
-                productParams={productParams}
-              />
-            )}
-          </div>
-        </div>
-      </div>
-
-      {(stage === "baby" || stage === "kids") && (
-        <div className="py-12 border-t hair"><GrowthChart initialStage={stage} /></div>
+        </nav>
       )}
+
+      <div className="stitch-shop-filters">
+        <ShopFilters categories={categories} brands={brands} ageGroups={stageAgeGroups} showGender={!isAdultDept} totalCount={totalCount} sort={sort} />
+      </div>
+
+      <section className="mx-auto max-w-[1440px] px-4 py-8 sm:px-8 md:px-12">
+        {products.length === 0 ? (
+          <div className="py-24 text-center">
+            <p className="font-serif text-2xl">No pieces found</p>
+            <p className="mt-2 text-sm text-[#747878]">Try adjusting your filters to explore more of the collection.</p>
+            <Link href={`/shop${department ? `?department=${department}` : ""}`} className="mt-6 inline-block border-b border-black pb-1 text-[10px] uppercase tracking-[.16em]">Clear filters</Link>
+          </div>
+        ) : (
+          <ShopProductGrid key={JSON.stringify(productParams)} initialProducts={products} totalCount={totalCount} productParams={productParams} />
+        )}
+      </section>
+
+      {(stage === "baby" || stage === "kids") && <div className="border-t border-[#DCD9D5] py-12"><GrowthChart initialStage={stage} /></div>}
     </main>
   );
 }
