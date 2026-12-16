@@ -652,7 +652,7 @@ h1, h2, h3, h4, h5, h6, .font-display {
   background:transparent;
   box-shadow:none;
 }
-.rack-rail .rack-rope {
+.rack-rail .rack-hanger {
   position:absolute;
   top:0;
   left:50%;
@@ -663,7 +663,7 @@ h1, h2, h3, h4, h5, h6, .font-display {
   pointer-events:none;
   filter:drop-shadow(0 2px 2px rgba(55,42,26,.16));
 }
-.rack-rail .rack-rope svg { display:block; width:48px; height:96px; overflow:visible; }
+.rack-rail .rack-hanger svg { display:block; width:48px; height:96px; overflow:visible; }
 .rack-rail .rack-3d-model {
   position:absolute;
   inset:34px 0 0;
@@ -2458,19 +2458,19 @@ main.lt-home #new-in .lt-product-tile__meta > span {
 .lt-home #the-rail .rack-bar { top: 0 !important; }
 .lt-home #the-rail .rack-stage { overflow: hidden; }
 .rack-rail .rack-item { top: 30px; }
-.rack-rail .rack-rope {
+.rack-rail .rack-hanger {
   position:absolute;
-  top:0;
+  top:18px;
   left:50%;
-  width:48px;
-  height:96px;
-  margin-left:-24px;
+  width:76px;
+  height:38px;
+  margin-left:-38px;
   z-index:5;
   pointer-events:none;
   filter:drop-shadow(0 2px 2px rgba(55,42,26,.16));
 }
-.rack-rail .rack-rope svg { display:block; width:48px; height:96px; overflow:visible; }
-.rack-rail .rack-card img { padding-top:88px !important; }
+.rack-rail .rack-hanger svg { display:block; width:76px; height:38px; overflow:visible; }
+.rack-rail .rack-card img { padding-top:58px !important; }
 .rack-rail .rack-stage {
   background:#fff !important;
   overflow:hidden;
@@ -2550,7 +2550,7 @@ main.lt-home #new-in .lt-product-tile__meta > span {
 }
 @media (max-width:640px) {
   .rack-rail .rack-stage { height:390px; }
-  .rack-rail .rack-card img { padding-top:88px !important; }
+  .rack-rail .rack-card img { padding-top:58px !important; }
 }
 
 /* Horizontal product rails: mouse wheel, trackpad, scrollbar and arrow controls. */
@@ -2584,8 +2584,8 @@ main.lt-home #new-in .lt-product-tile__meta > span {
 }
 
 
-/* Boutique Rail refinement: garments turn edge-on around their rope suspension,
-   then face forward when selected. The rope remains attached at the top pivot. */
+/* Boutique Rail refinement: garments turn edge-on around their hanger suspension,
+   then face forward when selected. The hanger remains attached at the top pivot. */
 .rack-rail .rack-stage {
   perspective: 1050px;
   perspective-origin: 50% 7%;
@@ -2602,7 +2602,7 @@ main.lt-home #new-in .lt-product-tile__meta > span {
   backface-visibility: hidden;
   transform: translateZ(0.1px);
 }
-.rack-rail .rack-rope {
+.rack-rail .rack-hanger {
   transform: translateZ(0.2px);
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2621,7 +2621,7 @@ main.lt-home #new-in .lt-product-tile__meta > span {
   display:block;
   width:100%;
   height:100%;
-  padding:88px 12px 20px !important;
+  padding:58px 12px 20px !important;
   object-fit:contain;
   background:transparent;
   box-shadow:none;
@@ -2632,7 +2632,7 @@ main.lt-home #new-in .lt-product-tile__meta > span {
 .rack-rail .rack-card .rack-side-view { opacity:0; }
 
 /* Velvetica Boutique Rail is a flat, image-based interaction — not a 3D viewer.
-   Keep the curved rod and rope suspension, but remove perspective/depth transforms. */
+   Keep the curved rod and hanger suspension, but remove perspective/depth transforms. */
 .rack-rail .rack-stage {
   perspective:none !important;
   perspective-origin:center top !important;
@@ -2643,7 +2643,7 @@ main.lt-home #new-in .lt-product-tile__meta > span {
   transform-style:flat !important;
   backface-visibility:visible !important;
 }
-.rack-rail .rack-rope {
+.rack-rail .rack-hanger {
   transform:none !important;
 }
 
