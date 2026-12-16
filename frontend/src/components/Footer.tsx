@@ -11,7 +11,7 @@ const COLS = [
     { label: "Delivery", href: "/delivery" }, { label: "Returns", href: "/returns" },
     { label: "FAQ", href: "/faq" }, { label: "Contact", href: "/contact" } ] },
   { title: "The maison", links: [
-    { label: "About", href: "/about" }, { label: "3D showroom", href: "/showroom" },
+    { label: "About", href: "/about" }, { label: "Our collections", href: "/categories" },
     { label: "Brands", href: "/brands" }, { label: "Get the app", href: "/download" } ] },
 ] as const;
 
@@ -45,7 +45,7 @@ export default function Footer() {
   if (pathname.startsWith("/admin") || pathname.startsWith("/vendor") || pathname.startsWith("/driver")) return null;
 
   return (
-    <footer className="lt-footer border-t hair bg-white pb-safe">
+    <footer className="lt-footer border-t hair bg-white pb-20 lg:pb-0">
       <div className="lt-footer-main page-x py-10 md:py-14 grid gap-8 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <Link href="/" aria-label="LarkTribe home" className="inline-flex min-h-10 items-center">

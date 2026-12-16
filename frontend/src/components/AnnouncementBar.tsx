@@ -33,6 +33,7 @@ export default function AnnouncementBar() {
 
   if (dismissed) return null;
   const { strip, coupon } = data ?? { strip: null, coupon: null };
+  if (!strip?.title && !coupon) return null;
 
   return (
     <div className="border-b border-stone-200 bg-white px-3 py-1.5 font-sans text-stone-800 sm:px-5">
@@ -47,14 +48,9 @@ export default function AnnouncementBar() {
           </div>
         )}
         <p className="order-3 basis-full text-center uppercase tracking-[0.12em] leading-relaxed sm:order-none sm:min-w-0 sm:flex-1 sm:basis-auto">
-          <span className="font-semibold">Get 5% off your first order</span>
-          <span className="text-stone-500"> · Sign up and shop with us</span>
-          {strip?.title && <span className="hidden text-stone-500 lg:inline"> · {strip.title}</span>}
+          {strip?.title || (coupon ? "A little something for your next order" : "")}
         </p>
-        <div className="order-2 flex shrink-0 items-center gap-2 sm:order-none">
-          <Link href="/register" className="border border-stone-300 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-stone-800 transition hover:bg-stone-900 hover:text-white">Sign up</Link>
-          <Link href="/shop" className="border border-stone-300 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.12em] text-stone-800 transition hover:bg-stone-900 hover:text-white">Open app</Link>
-        </div>
+        <Link href="/shop" className="order-2 shrink-0 border-b border-stone-400 pb-0.5 text-[9px] font-semibold uppercase tracking-[0.12em] text-stone-800 transition hover:border-stone-900 sm:order-none">Shop now</Link>
         <button aria-label="Dismiss announcement" onClick={() => setDismissed(true)} className="order-2 shrink-0 text-stone-500 hover:text-stone-900 sm:order-none">
           <X className="h-3.5 w-3.5" strokeWidth={1.8} />
         </button>

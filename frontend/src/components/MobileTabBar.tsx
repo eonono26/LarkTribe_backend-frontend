@@ -2,22 +2,22 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass, LayoutGrid, Box, Heart, ShoppingBag } from "lucide-react";
+import { Compass, LayoutGrid, UserRound, Heart, ShoppingBag } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
 
-/** Mobile bottom navigation from the Stitch mobile screens: Explore · Categories · 3D Room · Wishlist · Bag. */
+/** Keep the primary shopping actions within easy reach on mobile. */
 const TABS = [
   { href: "/", label: "Explore", icon: Compass, exact: true },
-  { href: "/shop", label: "Categories", icon: LayoutGrid },
-  { href: "/showroom", label: "3D Room", icon: Box },
+  { href: "/shop", label: "Shop", icon: LayoutGrid },
   { href: "/account/wishlist", label: "Wishlist", icon: Heart },
   { href: "/cart", label: "Bag", icon: ShoppingBag },
+  { href: "/account", label: "Account", icon: UserRound },
 ] as const;
 
 export default function MobileTabBar() {
   const pathname = usePathname() || "/";
   const { itemCount } = useCart();
-  if (/^\/(admin|vendor|driver)/.test(pathname)) return null;
+  if (/^\/(admin|vendor|driver)/.test(pathname) || pathname === "/checkout") return null;
 
   return (
     <nav aria-label="Primary" className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t hair pb-[env(safe-area-inset-bottom,0px)]">
