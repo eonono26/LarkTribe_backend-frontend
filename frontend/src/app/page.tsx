@@ -1,5 +1,6 @@
 import Link from "next/link";
 import HeroSlider, { type HeroSlide } from "@/components/rail/HeroSlider";
+import HomepageInteractions from "@/components/sections/HomepageInteractions";
 import StitchProductCard from "@/components/StitchProductCard";
 import StitchNewsletter from "@/components/StitchNewsletter";
 import { api, mediaUrl } from "@/lib/api";
@@ -119,6 +120,11 @@ export default async function HomePage() {
   const uniquePopular = popular
     .filter((product) => !uniqueArrivals.some((arrival) => arrival.id === product.id))
     .slice(0, 4);
+  const interactiveProducts = [...uniqueArrivals.slice(0, 8), ...popular]
+    .filter((product, index, all) =>
+      all.findIndex((candidate) => candidate.id === product.id) === index
+    )
+    .slice(0, 16);
   const departmentTiles = [
     { label: "Babies", href: "/shop?stage=baby", match: /bab(?:y|ies)|infant/i },
     { label: "Kids", href: "/shop?stage=kids", match: /kid|child/i },
@@ -163,6 +169,8 @@ export default async function HomePage() {
         href="/shop?sort=-created_at"
         products={uniqueArrivals}
       />
+
+      <HomepageInteractions products={interactiveProducts} />
 
       {story && featuredStoryImage && (
         <section className="lt-home-campaign" aria-label={story.title}>

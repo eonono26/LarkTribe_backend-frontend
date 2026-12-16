@@ -27,8 +27,8 @@ export default function FlipRack({ products }: { products: ProductListItem[] }) 
   const [open, setOpen] = useState<ProductListItem | null>(null);
   const x0 = useRef<number | null>(null);
   const activeTab = (tabs.includes(tab as keyof typeof groups) ? tab : tabs[0]) as keyof typeof groups | undefined;
-  if (!activeTab) return null;
-  const list = groups[activeTab].slice(0, 10);
+  if (usable.length < 2) return null;
+  const list = (activeTab ? groups[activeTab] : usable).slice(0, 10);
   const idx = Math.min(i, list.length - 1);
   const p = list[idx];
   const go = (d: number) => setI(Math.max(0, Math.min(list.length - 1, idx + d)));
