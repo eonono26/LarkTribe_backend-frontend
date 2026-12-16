@@ -4,36 +4,11 @@ import { Suspense, useEffect, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Search as SearchIcon } from "lucide-react";
-import { api, apiErrorMessage, mediaUrl } from "@/lib/api";
-import { defaultCategoryImage } from "@/lib/default-images";
-import { useLocalization } from "@/lib/localization-context";
+import { api, apiErrorMessage } from "@/lib/api";
+import StitchProductCard from "@/components/StitchProductCard";
 import type { ProductListItem } from "@/lib/types";
 
 const RECENT_SEARCHES = ["Wool Coat", "Silk Dress", "Penny Loafers"];
-
-function SearchProductCard({ product }: { product: ProductListItem }) {
-  const { formatPrice } = useLocalization();
-  const source = product.image_url || product.image || product.images?.[0]?.image || "";
-  const imageUrl = source && /^https?:\/\//i.test(source) ? source : mediaUrl(source);
-  const fallback = defaultCategoryImage((product.category_name || "") + " " + product.name);
-  const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
-
-  return (
-    <article className="flex min-w-0 flex-col">
-      <Link href={`/product/${product.slug}`} aria-label={`View ${product.name}`}
-        className="mb-3 block aspect-[3/4] overflow-hidden bg-[#F5F3F0]">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img key={imageUrl || fallback} src={!imageUrl || failedImageUrl === imageUrl ? fallback : imageUrl}
-          onError={() => imageUrl && setFailedImageUrl(imageUrl)} alt={product.name}
-          className="h-full w-full object-contain" loading="lazy" decoding="async" />
-      </Link>
-      <Link href={`/product/${product.slug}`} className="text-[13px] leading-5 text-[#1C1B1B] hover:underline">
-        {product.name}
-      </Link>
-      <span className="mt-1 text-[13px] tabular-nums text-[#1C1B1B]">{formatPrice(product.price)}</span>
-    </article>
-  );
-}
 
 function SearchResults() {
   const router = useRouter();
@@ -45,17 +20,20 @@ function SearchResults() {
   const [error, setError] = useState("");
   
   useEffect(() => {
-    setInput(q);
-    setError("");
-    setLoading(true);
-    api.smartSearch(q)
-      .then((response) => setProducts(response.results || []))
-      .catch((err) => {
-        setProducts([]);
-        setError(apiErrorMessage(err, "Search is unavailable right now."));
-      })
-      .finally(() => setLoading(false));
-    api.track("search", { search_query: q });
+    const frame = window.requestAnimationFrame(() => {
+      setInput(q);
+      setError("");
+      setLoading(true);
+      api.smartSearch(q)
+        .then((response) => setProducts(response.results || []))
+        .catch((err) => {
+          setProducts([]);
+          setError(apiErrorMessage(err, "Search is unavailable right now."));
+        })
+        .finally(() => setLoading(false));
+      api.track("search", { search_query: q });
+    });
+    return () => window.cancelAnimationFrame(frame);
   }, [q]);
 
   function submit(event: React.FormEvent) {
@@ -104,8 +82,8 @@ function SearchResults() {
             <Link href="/shop" className="mt-8 inline-flex min-h-11 items-center border border-black px-7 text-[10px] uppercase tracking-[.16em] hover:bg-black hover:text-white">Continue Shopping</Link>
           </div>
         ) : (
-          <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 lg:grid-cols-4 lg:gap-x-6">
-            {products.map((product) => <SearchProductCard key={product.id} product={product} />)}
+          <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4 lg:gap-x-6">
+            {products.map((product) => <StitchProductCard key={product.id} product={product} />)}
           </div>
         )}
       </section>

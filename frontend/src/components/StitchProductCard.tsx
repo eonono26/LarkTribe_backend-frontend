@@ -32,7 +32,12 @@ export default function StitchProductCard({ product, placeholder, onRemove, show
   const sourceImage = productImage(product);
   const fallbackImage = placeholder || defaultProductImage(product.name, product.category_name);
   const selectedColorImage = selectedColor ? product.color_images?.[selectedColor] : null;
-  const displayedSource = selectedColorImage || sourceImage;
+  const selectedColorSource = selectedColorImage
+    ? /^https?:\/\//i.test(selectedColorImage)
+      ? selectedColorImage
+      : mediaUrl(selectedColorImage)
+    : null;
+  const displayedSource = selectedColorSource || sourceImage;
   const image = failedImageUrl === displayedSource
     ? (selectedColorImage ? sourceImage || fallbackImage : fallbackImage)
     : displayedSource || fallbackImage;
