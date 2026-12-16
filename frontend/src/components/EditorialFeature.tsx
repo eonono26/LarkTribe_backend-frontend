@@ -12,7 +12,7 @@ function CampaignLink({ campaign, children, className }: { campaign: Campaign; c
 export default function EditorialFeature({ campaign, imageUrl }: { campaign: Campaign; imageUrl: string }) {
   return (
     <section id="editorial" className="w-full bg-[#f4f2ed] py-12 md:py-16" aria-label="Featured collection">
-      <div className="page-x mx-auto max-w-[1480px]">
+      <div className="lt-container">
         <article className="mx-auto grid max-w-[76rem] grid-cols-1 items-center gap-0 md:grid-cols-2">
           <CampaignLink campaign={campaign} className="relative block aspect-[4/5] overflow-hidden bg-[#e8e5de] md:aspect-[5/6]">
             {/* eslint-disable-next-line @next/next/no-img-element */}

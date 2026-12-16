@@ -132,11 +132,11 @@ export default function VirtualClosetClient() {
 
   return <main className="min-h-screen bg-[#faf9f6] text-[#201d19]">
     <header className="border-b border-stone-200 bg-white">
-      <div className="mx-auto flex max-w-[1500px] items-center justify-between px-5 py-5 md:px-10">
+      <div className="lt-container flex items-center justify-between py-5">
         <Link href="/fashion-studio" className="text-[10px] tracking-[.22em] text-stone-500">← FASHION STUDIO</Link>
         <p className="text-[10px] tracking-[.22em]">LARKTRIBE / YOUR CLOSET</p>
       </div>
-      <div className="mx-auto max-w-[1500px] px-5 pb-10 pt-5 md:px-10 md:pb-14">
+      <div className="lt-container pb-10 pt-5 md:pb-14">
         <p className="text-[9px] tracking-[.3em] text-[#9a5946]">A LITTLE SPACE FOR YOUR STYLE</p>
         <h1 className="mt-3 max-w-3xl font-serif text-5xl leading-[.98] tracking-[-.04em] md:text-7xl">Your wardrobe,<br/><i>your combinations.</i></h1>
         <p className="mt-5 max-w-xl text-sm leading-6 text-stone-500">A personal virtual closet, not a shop. Browse the sample pieces, add clothes from your own camera roll, and build looks from everything on your shelves.</p>
@@ -158,7 +158,7 @@ export default function VirtualClosetClient() {
       </div>
     </div>}
 
-    <div className="mx-auto grid max-w-[1500px] gap-8 px-5 py-8 md:px-10 lg:grid-cols-[minmax(0,1fr)_360px]">
+    <div className="lt-container grid gap-8 py-8 lg:grid-cols-[minmax(0,1fr)_360px]">
       <section className="min-w-0">
         <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div><p className="text-[9px] tracking-[.24em] text-[#9a5946]">FOUR INDEPENDENT SHELVES</p><h2 className="mt-2 font-serif text-3xl md:text-4xl">The wardrobe</h2></div>

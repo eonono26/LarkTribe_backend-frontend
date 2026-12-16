@@ -28,7 +28,7 @@ export default function StoreWall({ products }: { products: ProductListItem[] })
   const move = (d: number) => track.current?.scrollBy({ left: d * Math.max(240, (track.current?.clientWidth || 600) * 0.6), behavior: "smooth" });
 
   return (
-    <div className="relative overflow-hidden bg-gradient-to-b from-[#f5f5f3] via-[#ecebe8] to-[#d9d8d4]">
+    <div className="lt-stage flex flex-col justify-between bg-gradient-to-b from-[#f5f5f3] via-[#ecebe8] to-[#d9d8d4]">
       <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[22%] bg-gradient-to-b from-[#d6d5d1] to-[#c9c8c3]" />
       <div className="relative pt-14 sm:pt-20">
         <div aria-hidden="true" className="absolute inset-x-0 top-[calc(3.5rem+1px)] h-[2px] bg-[#2b2925] shadow-[0_8px_16px_rgba(0,0,0,.16)] sm:top-[calc(5rem+1px)]" />

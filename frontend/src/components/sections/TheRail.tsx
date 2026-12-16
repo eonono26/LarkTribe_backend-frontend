@@ -108,7 +108,7 @@ export default function TheRail({ products }: { products: ProductListItem[] }) {
   if (items.length < 3) return null;
 
   return (
-    <section ref={zone} className="vs-zone relative h-[min(100svh,880px)] min-h-[640px] overflow-hidden bg-[#f1f0f3]" aria-label="The Rail">
+    <section ref={zone} className="vs-zone lt-stage bg-[#f1f0f3]" aria-label="The Rail">
       <FollowCursor zone={zone} />
       <div aria-hidden="true" className="absolute inset-x-0 top-[13%] z-0 h-px bg-black/65 shadow-[0_8px_14px_rgba(0,0,0,.12)]" />
       <div

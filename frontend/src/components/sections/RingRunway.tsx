@@ -64,11 +64,11 @@ export default function RingRunway({ products, word = "TRIBE" }: { products: Pro
   const colors = p.colors?.filter((c) => p.color_images?.[c]) ?? [];
 
   return (
-    <div className="relative overflow-hidden bg-[radial-gradient(90%_80%_at_50%_30%,#f6efe3,#ece3d2)] px-4 pb-10 pt-6 sm:px-8">
+    <div className="lt-stage flex flex-col justify-center bg-[radial-gradient(90%_80%_at_50%_30%,#f6efe3,#ece3d2)] px-4 pb-6 pt-4 sm:px-8">
       <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[8%] select-none text-center font-serif text-[34vw] leading-none tracking-[-.04em] text-[#b88a4a]/[.13] md:text-[24vw]">{word}</span>
       <div
         ref={stage}
-        className="relative mx-auto h-[300px] w-full max-w-[1100px] cursor-grab touch-pan-y select-none active:cursor-grabbing sm:h-[400px] md:h-[460px]"
+        className="relative mx-auto h-[300px] w-full max-w-[1100px] cursor-grab touch-pan-y select-none active:cursor-grabbing sm:h-[330px] md:h-[360px]"
         role="group" aria-label="Spinning ring of pieces"
         onPointerDown={(e) => { drag.current = { x: e.clientX, t: target.current, moved: false }; hold.current = true; }}
         onPointerMove={(e) => {

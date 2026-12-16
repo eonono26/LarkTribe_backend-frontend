@@ -1,4 +1,5 @@
 import Link from "next/link";
+import HorizontalScrollRail from "@/components/rail/HorizontalScrollRail";
 import HeroSlider, { type HeroSlide } from "@/components/rail/HeroSlider";
 import HomepageInteractions from "@/components/sections/HomepageInteractions";
 import StitchProductCard from "@/components/StitchProductCard";
@@ -54,11 +55,11 @@ function ProductSection({
         </div>
         <Link href={href} className="lt-text-link">Shop all <span aria-hidden="true">→</span></Link>
       </div>
-      <div className="lt-home-product-grid">
-        {products.slice(0, 4).map((product, index) => (
-          <StitchProductCard key={product.id} product={product} priority={index < 2} />
+      <HorizontalScrollRail railClassName="lt-rail" label={title}>
+        {products.slice(0, 12).map((product, index) => (
+          <StitchProductCard key={product.id} product={product} priority={index < 4} />
         ))}
-      </div>
+      </HorizontalScrollRail>
     </section>
   );
 }
@@ -67,8 +68,8 @@ export default async function HomePage() {
   const [home, campaignResponse, arrivalResponse, popularResponse, brandResponse, runwayResponse] = await Promise.all([
     api.homeLite().catch(() => null),
     api.campaigns().catch(() => ({ results: [] as Campaign[], count: 0 })),
-    api.products({ page_size: "8", ordering: "-created_at" }).catch(() => ({ results: [] as ProductListItem[], count: 0 })),
-    api.products({ page_size: "8", ordering: "-rating_avg" }).catch(() => ({ results: [] as ProductListItem[], count: 0 })),
+    api.products({ page_size: "12", ordering: "-created_at" }).catch(() => ({ results: [] as ProductListItem[], count: 0 })),
+    api.products({ page_size: "12", ordering: "-rating_avg" }).catch(() => ({ results: [] as ProductListItem[], count: 0 })),
     api.brands({ page_size: "12", ordering: "name" }).catch(() => ({ results: [] as Brand[], count: 0 })),
     api.runwayCollections().catch(() => [] as RunwayCollection[]),
   ]);
@@ -122,7 +123,7 @@ export default async function HomePage() {
   );
   const uniquePopular = popular
     .filter((product) => !uniqueArrivals.some((arrival) => arrival.id === product.id))
-    .slice(0, 4);
+    .slice(0, 12);
   const interactiveProducts = [...uniqueArrivals.slice(0, 8), ...popular]
     .filter((product, index, all) =>
       all.findIndex((candidate) => candidate.id === product.id) === index
@@ -180,8 +181,13 @@ export default async function HomePage() {
       <HomepageInteractions products={interactiveProducts} />
 
       {(lookbook.length > 0 || railProducts.length >= 3) && (
-        <div id="lookbook">
-          {lookbook.length > 0 && <LookStage looks={lookbook} />}
+        <div id="lookbook" className="lt-container lt-stack">
+          {lookbook.length > 0 && (
+            <section aria-labelledby="home-look-title">
+              <h3 id="home-look-title" className="mb-3 font-serif text-2xl text-[#201e1a] sm:text-3xl">Shop the look</h3>
+              <LookStage looks={lookbook} />
+            </section>
+          )}
           {railProducts.length >= 3 && <TheRail products={railProducts} />}
         </div>
       )}

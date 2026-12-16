@@ -81,7 +81,7 @@ export default function LookStage({ looks }: { looks: Look[] }) {
 
   return (
     <section
-      ref={zone} className="vs-zone relative overflow-hidden bg-[#f0eff3]" aria-label="Shop the look"
+      ref={zone} className="vs-zone lt-stage flex flex-col bg-[#f0eff3]" aria-label="Shop the look"
       onKeyDown={(e) => { if (e.key === "ArrowRight") go(idx + 1); if (e.key === "ArrowLeft") go(idx - 1); }}
       onWheel={(e) => { if (Math.abs(e.deltaX) > 30 && Math.abs(e.deltaX) > Math.abs(e.deltaY) && Date.now() > wheelLock.current) { wheelLock.current = Date.now() + 700; go(idx + (e.deltaX > 0 ? 1 : -1)); } }}
     >
@@ -90,9 +90,9 @@ export default function LookStage({ looks }: { looks: Look[] }) {
         <span className="text-[11px] font-black uppercase tracking-[.2em] text-[#1d1b18]">LarkTribe</span>
         <button type="button" onClick={openDrawer} className="text-[10px] uppercase tracking-[.2em] text-[#1d1b18]">Bag <span className="ml-1 inline-block min-w-5 bg-[#8c1d2c] px-1.5 py-0.5 text-center text-white">{itemCount}</span></button>
       </div>
-      <div className="grid md:grid-cols-[1.7fr_1fr]">
+      <div className="grid min-h-0 flex-1 md:grid-cols-[1.7fr_1fr]">
         <div
-          className="relative h-[min(64svh,520px)] touch-pan-y outline-none md:h-[clamp(520px,80svh,760px)]" tabIndex={0}
+          className="relative h-[min(64svh,520px)] touch-pan-y outline-none md:h-auto md:min-h-0" tabIndex={0}
           onPointerDown={(e) => { drag.current = e.clientX; }}
           onPointerUp={(e) => { if (drag.current !== null) { const dx = e.clientX - drag.current; if (Math.abs(dx) > 60) go(idx + (dx < 0 ? 1 : -1)); } drag.current = null; }}
         >

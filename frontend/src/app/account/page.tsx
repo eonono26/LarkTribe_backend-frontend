@@ -85,7 +85,7 @@ export default function AccountOverviewPage() {
 
   return (
     <main className="stitch-page min-h-screen bg-white text-[#1C1B1B]">
-      <div className="mx-auto max-w-[1440px] px-4 py-9 sm:px-8 md:px-12 lg:py-14">
+      <div className="lt-container py-9 lg:py-14">
         <div className="grid gap-8 lg:grid-cols-12 lg:items-start">
           <aside className="lg:col-span-3 lg:sticky lg:top-24">
             <AccountNav variant="sidebar" />

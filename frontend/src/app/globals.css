@@ -3129,3 +3129,96 @@ main.lt-home #new-in .lt-product-tile__meta > span {
 .vs-flip { animation: vs-flip .6s ease-out both; }
 @media (hover: hover) and (pointer: fine) { .vs-zone [data-cursor] { cursor: none; } }
 @media (prefers-reduced-motion: reduce) { .vs-blur-in, .vs-flip { animation: none; } }
+
+/* =====================================================================
+   LarkTribe layout system
+   One gutter, one container, one card size, one stage height, everywhere.
+   Only the hero carousel runs edge to edge.
+   ===================================================================== */
+:root {
+  --lt-gutter: clamp(1rem, 4.4vw, 4.5rem);
+  --lt-card-w: clamp(10.25rem, 23.4vw, 19rem);
+  --lt-rail-gap: clamp(.75rem, 1.6vw, 1.5rem);
+  --lt-stage-h: clamp(34rem, 78vh, 42.5rem);
+}
+html { overflow-x: clip; }
+body { max-width: 100%; overflow-x: clip; }
+main { --margin-x: var(--lt-gutter); min-width: 0; }
+.lt-container { width: 100%; max-width: 1800px; margin-inline: auto; padding-inline: var(--lt-gutter); }
+.lt-stack { display: flex; flex-direction: column; gap: clamp(1.25rem, 2.4vw, 2.25rem); padding-block: clamp(1.75rem, 3vw, 2.75rem); }
+.lt-stage { position: relative; overflow: hidden; width: 100%; min-height: var(--lt-stage-h); }
+@media (min-width: 768px) { .lt-stage { height: var(--lt-stage-h); } }
+
+/* Product rails: every card the same width, every row the same height */
+.lt-horizontal-scroller { position: relative; width: 100%; min-width: 0; }
+.lt-rail {
+  display: flex; align-items: stretch; gap: var(--lt-rail-gap);
+  overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain;
+  scroll-snap-type: x proximity; scroll-padding-inline: 0; scrollbar-width: none;
+  -webkit-overflow-scrolling: touch; padding-bottom: .25rem; outline-offset: 4px;
+}
+.lt-rail::-webkit-scrollbar { display: none; }
+.lt-rail > * { flex: 0 0 var(--lt-card-w); min-width: 0; scroll-snap-align: start; }
+.stitch-page .stitch-horizontal-rail:not(.stitch-two-row-rail):not(.stitch-video-rail):not(.stitch-runway-rail) {
+  display: flex; align-items: stretch; gap: var(--lt-rail-gap); scrollbar-width: none; scroll-snap-type: x proximity;
+}
+.stitch-page .stitch-horizontal-rail:not(.stitch-two-row-rail):not(.stitch-video-rail):not(.stitch-runway-rail)::-webkit-scrollbar { display: none; }
+.stitch-page .stitch-horizontal-rail:not(.stitch-two-row-rail):not(.stitch-video-rail):not(.stitch-runway-rail) > * { flex: 0 0 var(--lt-card-w); }
+.stitch-page .stitch-video-rail > * { min-width: 0; }
+.lt-horizontal-controls { display: none; }
+.lt-rail-arrow {
+  position: absolute; top: calc(var(--lt-card-w) * .667); z-index: 5; display: none; width: 44px; height: 44px;
+  transform: translateY(-50%); place-items: center; border: 1px solid #d9d5ce; border-radius: 50%;
+  background: #fff; color: #1d1b18; box-shadow: 0 8px 24px rgba(0,0,0,.14); transition: opacity .2s, transform .2s, background .2s, color .2s;
+}
+.lt-rail-arrow:hover { background: #1d1b18; color: #fff; transform: translateY(-50%) scale(1.06); }
+.lt-rail-arrow.prev { left: -.75rem; }
+.lt-rail-arrow.next { right: -.75rem; }
+.lt-rail-arrow[disabled] { opacity: 0; pointer-events: none; }
+@media (hover: hover) and (pointer: fine) { .lt-rail-arrow { display: grid; } }
+
+/* Product cards: one image ratio, two-line names, equal heights */
+.stitch-page .stitch-product-card { height: 100%; transition: transform .35s cubic-bezier(.2,.7,.2,1); }
+.stitch-page .stitch-product-card:hover { transform: translateY(-3px); }
+.stitch-page .stitch-product-image { aspect-ratio: 3 / 4; }
+.stitch-page .stitch-product-primary { transition: transform .6s cubic-bezier(.2,.7,.2,1), opacity .3s; }
+.stitch-page .stitch-product-card:hover .stitch-product-primary { transform: scale(1.035); }
+.stitch-page .stitch-product-meta { min-height: 5.75rem; }
+.stitch-page .stitch-product-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; min-height: 2.6em; }
+
+/* Home: categories and brands slide sideways on small screens, sections breathe equally */
+.lt-home-section, .lt-home-brands { padding-block: clamp(2rem, 4vw, 3.75rem); }
+@media (max-width: 899px) {
+  .lt-category-grid, .lt-brand-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: .75rem; scrollbar-width: none; }
+  .lt-category-grid::-webkit-scrollbar, .lt-brand-grid::-webkit-scrollbar { display: none; }
+  .lt-category-grid > * { flex: 0 0 min(62vw, 16rem); scroll-snap-align: start; }
+  .lt-brand-grid > * { flex: 0 0 9.5rem; scroll-snap-align: start; }
+}
+
+/* Shop page */
+.stitch-page nav[aria-label="Browse categories"] { border: 0 !important; padding-block: .25rem .75rem; scrollbar-width: none; }
+.stitch-page nav[aria-label="Browse categories"]::-webkit-scrollbar { display: none; }
+.stitch-page nav[aria-label="Browse categories"] > div { gap: .5rem !important; }
+.stitch-page nav[aria-label="Browse categories"] a {
+  border: 1px solid #dcd9d5 !important; border-radius: 999px; padding: .6rem 1.15rem !important; white-space: nowrap;
+  transition: background .2s, color .2s, border-color .2s;
+}
+.stitch-page nav[aria-label="Browse categories"] a:hover { border-color: #171717 !important; }
+.stitch-page nav[aria-label="Browse categories"] a[aria-current="page"] { background: #171717; border-color: #171717 !important; color: #fff; }
+.stitch-page .stitch-shop-filters {
+  position: sticky; top: calc(var(--bar-offset, 0px) + var(--lt-header-height, 4.5rem)); z-index: 30;
+  background: rgba(255,255,255,.94); backdrop-filter: blur(12px); border-bottom: 1px solid #eeeae4;
+}
+.stitch-page .stitch-shop-filters > * { max-width: 1800px; margin-inline: auto; padding-inline: var(--lt-gutter); }
+.stitch-page main > header h1, .stitch-page header h1 { letter-spacing: -.03em; }
+
+/* Interactive shopping touches */
+.vs-chip { display: inline-grid; min-width: 2.5rem; min-height: 2.5rem; place-items: center; border: 1px solid rgba(0,0,0,.25); padding: 0 .6rem; font-size: .7rem; letter-spacing: .08em; text-transform: uppercase; transition: background .2s, color .2s, border-color .2s, transform .2s; }
+.vs-chip:hover:not(:disabled) { border-color: #000; transform: translateY(-1px); }
+.vs-chip[aria-pressed="true"] { background: #000; border-color: #000; color: #fff; }
+.vs-chip:disabled { opacity: .3; text-decoration: line-through; }
+@keyframes vs-pop { 0% { transform: scale(.85); } 60% { transform: scale(1.08); } 100% { transform: scale(1); } }
+@keyframes vs-shake { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+.vs-pop { animation: vs-pop .4s ease-out; }
+.vs-shake { animation: vs-shake .4s ease-out; }
+@media (prefers-reduced-motion: reduce) { .vs-pop, .vs-shake, .stitch-page .stitch-product-card, .stitch-page .stitch-product-primary { animation: none; transition: none; } }

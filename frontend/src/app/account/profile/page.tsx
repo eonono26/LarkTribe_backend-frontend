@@ -146,7 +146,7 @@ export default function AccountProfilePage() {
 
   return (
     <main className="stitch-page min-h-screen bg-white text-[#1C1B1B]">
-      <div className="mx-auto max-w-[1440px] px-4 py-9 sm:px-8 md:px-12 lg:py-14">
+      <div className="lt-container py-9 lg:py-14">
       <p className="mb-6 text-[10px] uppercase tracking-[.2em] text-[#747878]">Customer Account</p>
       <div className="flex items-center gap-5 mb-8">
         <div className="relative w-16 h-16 rounded-full bg-[var(--color-ink)] text-white overflow-hidden flex items-center justify-center t-title !text-[1.5rem] uppercase shrink-0">

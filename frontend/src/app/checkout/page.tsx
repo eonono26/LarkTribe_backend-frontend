@@ -211,7 +211,7 @@ export default function CheckoutPage() {
 
   return (
     <main className="stitch-page min-h-screen bg-white text-[#1C1B1B]">
-      <div className="mx-auto max-w-[1280px] px-4 py-9 sm:px-8 lg:py-14 md:px-12">
+      <div className="lt-container py-9 lg:py-14">
         <div className="mb-9 flex items-center justify-between gap-4 border-b border-[#DCD9D5] pb-5">
           <div>
             <p className="mb-2 flex items-center gap-2 text-[10px] uppercase tracking-[.2em] text-[#747878]"><Lock size={12} strokeWidth={1.5} /> Secure Checkout</p>

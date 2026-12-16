@@ -58,7 +58,7 @@ export default function CartPage() {
 
   return (
     <main className="stitch-page min-h-screen bg-white text-[#1C1B1B]">
-      <div className="mx-auto max-w-[1440px] px-4 py-9 sm:px-8 lg:py-14 md:px-12">
+      <div className="lt-container py-9 lg:py-14">
         <div className="mb-8 border-b border-[#DCD9D5] pb-6">
           <p className="mb-2 text-[10px] uppercase tracking-[.2em] text-[#747878]">Your Selection</p>
           <div className="flex items-end justify-between gap-4">

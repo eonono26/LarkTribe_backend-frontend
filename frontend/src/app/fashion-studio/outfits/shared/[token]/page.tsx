@@ -20,7 +20,7 @@ export default async function SharedOutfitPage({ params }: { params: Promise<{ t
   }
 
   return (
-    <main className="mx-auto min-h-[65vh] max-w-[1500px] px-5 py-12 md:px-12 md:py-16">
+    <main className="lt-container min-h-[65vh] py-12 md:py-16">
       <p className="text-[9px] font-semibold tracking-[.25em] text-[#8b3a2a]">LARKTRIBE / SHARED LOOK</p>
       <h1 className="mt-4 font-serif text-5xl md:text-7xl">{look.name}</h1>
       {look.description && <p className="mt-4 max-w-xl text-sm text-stone-500">{look.description}</p>}

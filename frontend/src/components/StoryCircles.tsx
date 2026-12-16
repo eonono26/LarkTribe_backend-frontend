@@ -13,7 +13,7 @@ export default function StoryCircles({ videos }: { videos: ShowcaseVideoItem[] }
 
   return (
     <section className="lt-home-stories w-full bg-white" aria-label="Explore fashion stories">
-      <div className="page-x mx-auto max-w-[1480px]">
+      <div className="lt-container">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-[11px] font-medium uppercase tracking-[0.2em] text-stone-600">Stories</h2>
         </div>

@@ -62,7 +62,7 @@ async function ShopLanding() {
 
   return (
     <main className="stitch-page min-h-screen bg-white text-[#1C1B1B]">
-      <section className="mx-auto max-w-[1440px] border-b border-[#DCD9D5] px-4 py-10 sm:px-8 sm:py-14 md:px-12 md:py-16">
+      <section className="lt-container border-b border-[#DCD9D5] py-10 sm:py-14 md:py-16">
         <p className="text-[10px] uppercase tracking-[.2em] text-[#747878]">The LarkTribe Catalogue</p>
         <div className="mt-3 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <h1 className="font-serif text-4xl leading-tight tracking-[-.03em] sm:text-5xl md:text-6xl">Shop Autumn / Winter</h1>
@@ -75,7 +75,7 @@ async function ShopLanding() {
         </nav>
       </section>
 
-      <section className="mx-auto grid max-w-[1440px] grid-cols-1 gap-4 px-4 py-10 sm:grid-cols-2 sm:px-8 md:gap-6 md:px-12 md:py-16">
+      <section className="lt-container grid grid-cols-1 gap-4 py-10 sm:grid-cols-2 md:gap-6 md:py-16">
         {[
           { title: "Womenswear", subtitle: "Women's Fashion", description: "Dresses, tailored coats, cashmere knitwear, and silk separates.", image: departmentImage("women", STITCH_SHOP.women), href: "/shop?department=women", cta: "Explore Women" },
           { title: "Menswear", subtitle: "Men's Fashion", description: "Overshirts, structured blazers, pleated trousers, and leather footwear.", image: departmentImage("men", STITCH_SHOP.men), href: "/shop?department=men", cta: "Explore Men" },
@@ -94,7 +94,7 @@ async function ShopLanding() {
         ))}
       </section>
 
-      <section className="mx-auto max-w-[1440px] px-4 pb-12 sm:px-8 md:px-12 md:pb-20">
+      <section className="lt-container pb-12 md:pb-20">
         <div className="mb-7 flex items-end justify-between">
           <div><p className="text-[10px] uppercase tracking-[.2em] text-[#747878]">Explore the collection</p><h2 className="mt-2 font-serif text-3xl sm:text-4xl">Shop by Department</h2></div>
           <span className="text-[10px] uppercase tracking-[.14em] text-[#747878]">6 Departments</span>
@@ -115,7 +115,7 @@ async function ShopLanding() {
       </section>
 
       {arrivals.length > 0 && (
-        <section className="mx-auto max-w-[1440px] px-4 pb-14 sm:px-8 md:px-12 md:pb-20" aria-labelledby="shop-new-arrivals">
+        <section className="lt-container pb-14 md:pb-20" aria-labelledby="shop-new-arrivals">
           <div className="mb-6 flex items-end justify-between gap-4">
             <div>
               <p className="text-[10px] uppercase tracking-[.2em] text-[#747878]">Just landed</p>
@@ -131,7 +131,7 @@ async function ShopLanding() {
         </section>
       )}
 
-      <section className="mx-auto grid max-w-[1440px] grid-cols-1 gap-3 px-4 pb-14 sm:grid-cols-3 sm:px-8 md:px-12 md:pb-20">
+      <section className="lt-container grid grid-cols-1 gap-3 pb-14 sm:grid-cols-3 md:pb-20">
         {[
           { eyebrow: "Featured Collection", title: "Architectural Outerwear", image: STITCH_SHOP.outerwear, href: "/shop?category=outerwear" },
           { eyebrow: "Trending Now", title: "Cashmere & Knitwear", image: STITCH_SHOP.knitwear, href: "/shop?category=knitwear" },
@@ -220,7 +220,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
 
   return (
     <main className="stitch-page min-h-screen bg-white text-[#1C1B1B]">
-      <header className="mx-auto max-w-[1440px] px-4 pb-7 pt-8 sm:px-8 md:px-12 md:pt-12">
+      <header className="lt-container pb-7 pt-8 md:pt-12">
         <nav aria-label="Breadcrumb" className="mb-6 text-[10px] uppercase tracking-[.14em] text-[#747878]">
           <Link href="/" className="hover:text-black">Home</Link><span className="px-2">/</span><Link href="/shop" className="hover:text-black">Shop</Link><span className="px-2">/</span><span className="text-[#1C1B1B]">{breadcrumbLabel}</span>
         </nav>
@@ -240,7 +240,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       </header>
 
       {categories.length > 0 && (
-        <nav aria-label="Browse categories" className="mx-auto mb-5 max-w-[1440px] overflow-x-auto border-y border-[#DCD9D5] px-4 sm:px-8 md:px-12">
+        <nav aria-label="Browse categories" className="lt-container mb-5 overflow-x-auto border-y border-[#DCD9D5]">
           <div className="flex min-w-max items-center gap-6">
             <Link href={withParams({ category: undefined })} aria-current={!params.category ? "page" : undefined} className={`border-b pb-3 pt-4 text-[10px] uppercase tracking-[.16em] ${!params.category ? "border-black text-black" : "border-transparent text-[#747878]"}`}>All</Link>
             {categories.map((category) => (
@@ -254,7 +254,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
         <ShopFilters categories={categories} brands={brands} ageGroups={stageAgeGroups} showGender={!isAdultDept} totalCount={totalCount} sort={sort} />
       </div>
 
-      <section className="mx-auto max-w-[1440px] px-4 py-8 sm:px-8 md:px-12">
+      <section className="lt-container py-8">
         {products.length === 0 ? (
           <div className="py-24 text-center">
             <p className="font-serif text-2xl">No pieces found</p>

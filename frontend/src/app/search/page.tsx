@@ -49,7 +49,7 @@ function SearchResults() {
 
   return (
     <main className="stitch-page min-h-[60vh] bg-white text-[#1C1B1B]">
-      <section className="mx-auto max-w-[1440px] px-4 py-9 sm:px-8 md:px-12 lg:py-14">
+      <section className="lt-container py-9 lg:py-14">
         <form onSubmit={submit} className="mb-7 flex items-center gap-4 border-b border-[#DCD9D5] pb-4">
           <SearchIcon size={24} strokeWidth={1.4} aria-hidden="true" />
           <input type="search" aria-label="Search results query" value={input}
