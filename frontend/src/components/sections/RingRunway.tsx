@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useLocalization } from "@/lib/localization-context";
@@ -20,39 +20,54 @@ export default function RingRunway({ products, word = "TRIBE" }: { products: Pro
   const [angle, setAngle] = useState(0);
   const [open, setOpen] = useState<ProductListItem | null>(null);
   const [tint, setTint] = useState<Record<string, string>>({});
+  const [inView, setInView] = useState(false);
   const target = useRef(0);
   const current = useRef(0);
   const hold = useRef(false);
   const resumeAt = useRef(0);
   const drag = useRef<{ x: number; t: number; moved: boolean } | null>(null);
+  const stage = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    if (n < 2) return;
+    const node = stage.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { rootMargin: "100px" });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (n < 2 || !inView) return;
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (still) return;
     let raf = 0;
     const frame = () => {
-      if (!still && !hold.current && !document.hidden && Date.now() > resumeAt.current) target.current -= 0.14;
+      if (!hold.current && !document.hidden && Date.now() > resumeAt.current) target.current -= 0.14;
       current.current += (target.current - current.current) * 0.09;
       setAngle(current.current);
       raf = requestAnimationFrame(frame);
     };
     raf = requestAnimationFrame(frame);
     return () => cancelAnimationFrame(raf);
-  }, [n]);
+  }, [n, inView]);
 
-  if (n < 2) return null;
   const step = 360 / n;
-  const front = Math.round(-current.current / step);
+  const pause = useCallback(() => { resumeAt.current = Date.now() + 3500; }, []);
+  const spinTo = useCallback((k: number) => {
+    target.current = angle + norm(-k * step - angle);
+    pause();
+  }, [angle, pause, step]);
+  if (n < 2) return null;
+  const front = Math.round(-angle / step);
   const frontIdx = ((front % n) + n) % n;
   const p = pieces[frontIdx];
-  const pause = () => { resumeAt.current = Date.now() + 3500; };
-  const spinTo = (k: number) => { target.current = current.current + norm(-k * step - current.current); pause(); };
   const colors = p.colors?.filter((c) => p.color_images?.[c]) ?? [];
 
   return (
     <div className="relative overflow-hidden bg-[radial-gradient(90%_80%_at_50%_30%,#f6efe3,#ece3d2)] px-4 pb-10 pt-6 sm:px-8">
       <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[8%] select-none text-center font-serif text-[34vw] leading-none tracking-[-.04em] text-[#b88a4a]/[.13] md:text-[24vw]">{word}</span>
       <div
+        ref={stage}
         className="relative mx-auto h-[300px] w-full max-w-[1100px] cursor-grab touch-pan-y select-none active:cursor-grabbing sm:h-[400px] md:h-[460px]"
         role="group" aria-label="Spinning ring of pieces"
         onPointerDown={(e) => { drag.current = { x: e.clientX, t: target.current, moved: false }; hold.current = true; }}

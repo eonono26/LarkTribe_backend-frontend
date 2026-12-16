@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import type { ProductListItem } from "@/lib/types";
 import FlipRack from "./FlipRack";
 import RackStage from "./RackStage";
@@ -8,10 +7,7 @@ import RingRunway from "./RingRunway";
 import StoreWall from "./StoreWall";
 import { leadImage } from "@/components/rail/media";
 
-type Experience = "rail" | "spin" | "store" | "flip";
-
 export default function HomepageInteractions({ products }: { products: ProductListItem[] }) {
-  const [active, setActive] = useState<Experience>("rail");
   const pictured = products.filter((product) => Boolean(leadImage(product)));
   if (pictured.length < 2) return null;
 
@@ -19,13 +15,12 @@ export default function HomepageInteractions({ products }: { products: ProductLi
     (product.age_groups?.length ?? 0) > 0 || product.gender === "girls" || product.gender === "boys"
   );
   const spinProducts = kids.length >= 2 ? kids : pictured;
-  const options: { id: Experience; label: string }[] = [
-    { id: "rail", label: "Take one off" },
-    { id: "spin", label: kids.length >= 2 ? "Kids' edit" : "Spin the edit" },
-    ...(pictured.length >= 3 ? [{ id: "store" as const, label: "Store wall" }] : []),
-    { id: "flip", label: "Flip rack" },
+  const experiences = [
+    { id: "home-rack-stage", label: "Take one off" },
+    { id: "home-ring-runway", label: kids.length >= 2 ? "Kids' edit" : "Spin the edit" },
+    ...(pictured.length >= 3 ? [{ id: "home-store-wall", label: "Store wall" }] : []),
+    { id: "home-flip-rack", label: "Flip rack" },
   ];
-  const selected = options.some((option) => option.id === active) ? active : options[0].id;
 
   return (
     <section
@@ -40,31 +35,46 @@ export default function HomepageInteractions({ products }: { products: ProductLi
       </div>
 
       <div
-        className="-mx-1 mb-4 flex snap-x gap-2 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-        role="group"
-        aria-label="Choose a shopping experience"
+        className="mb-5 flex snap-x gap-4 overflow-x-auto pb-2 text-[10px] font-medium uppercase tracking-[.14em] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mb-6 sm:gap-6"
+        aria-label="Interactive shopping experiences"
       >
-        {options.map((option) => (
-          <button
-            key={option.id}
-            type="button"
-            aria-pressed={selected === option.id}
-            onClick={() => setActive(option.id)}
-            className={`min-h-10 shrink-0 snap-start border px-4 text-[10px] font-medium uppercase tracking-[.15em] transition-colors ${
-              selected === option.id
-                ? "border-[#201e1a] bg-[#201e1a] text-white"
-                : "border-[#d7d2ca] bg-white text-[#4c4943] hover:border-[#201e1a] hover:text-[#201e1a]"
-            }`}
+        {experiences.map((experience) => (
+          <a
+            key={experience.id}
+            href={`#${experience.id}`}
+            className="shrink-0 snap-start border-b border-[#d7d2ca] pb-2 text-[#4c4943] transition-colors hover:border-[#201e1a] hover:text-[#201e1a]"
           >
-            {option.label}
-          </button>
+            {experience.label}
+            <span className="ml-1" aria-hidden="true">↓</span>
+          </a>
         ))}
       </div>
 
-      {selected === "rail" && <RackStage products={pictured} />}
-      {selected === "spin" && <RingRunway products={spinProducts} />}
-      {selected === "store" && pictured.length >= 3 && <StoreWall products={pictured} />}
-      {selected === "flip" && <FlipRack products={pictured} />}
+      <div className="space-y-7 sm:space-y-9">
+        <section id="home-rack-stage" aria-labelledby="home-rack-stage-title" className="scroll-mt-24">
+          <h3 id="home-rack-stage-title" className="mb-3 font-serif text-2xl text-[#201e1a] sm:text-3xl">Take one off</h3>
+          <RackStage products={pictured} />
+        </section>
+
+        <section id="home-ring-runway" aria-labelledby="home-ring-runway-title" className="scroll-mt-24">
+          <h3 id="home-ring-runway-title" className="mb-3 font-serif text-2xl text-[#201e1a] sm:text-3xl">
+            {kids.length >= 2 ? "Kids' edit" : "Spin the edit"}
+          </h3>
+          <RingRunway products={spinProducts} />
+        </section>
+
+        {pictured.length >= 3 && (
+          <section id="home-store-wall" aria-labelledby="home-store-wall-title" className="scroll-mt-24">
+            <h3 id="home-store-wall-title" className="mb-3 font-serif text-2xl text-[#201e1a] sm:text-3xl">Store wall</h3>
+            <StoreWall products={pictured} />
+          </section>
+        )}
+
+        <section id="home-flip-rack" aria-labelledby="home-flip-rack-title" className="scroll-mt-24">
+          <h3 id="home-flip-rack-title" className="mb-3 font-serif text-2xl text-[#201e1a] sm:text-3xl">Flip rack</h3>
+          <FlipRack products={pictured} />
+        </section>
+      </div>
     </section>
   );
 }
