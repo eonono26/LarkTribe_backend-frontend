@@ -25,8 +25,6 @@ const NAV_LINKS = [
   { href: "/shop?department=women", label: "Women", key: "women" },
   { href: "/shop?department=men", label: "Men", key: "men" },
   { href: "/shop", label: "New In" },
-  { href: "/showroom", label: "Studio" },
-  { href: "/fashion-studio", label: "Fashion Studio" },
 ] as const;
 
 export default function Header() {
@@ -242,7 +240,6 @@ export default function Header() {
                   </details>
                 ) : <Link key={l.label} href={l.href} onClick={() => setMenuOpen(false)} className="font-headline-lg-mobile text-headline-lg-mobile text-primary">{l.label}</Link>
               ))}
-              <Link href="/showroom" onClick={() => setMenuOpen(false)} className="font-label-md text-label-md uppercase text-secondary mt-space-sm">Clothing Rack</Link>
             </nav>
             <div className="px-margin-mobile py-space-md border-t border-surface-container-high flex flex-col gap-space-sm font-label-md text-label-md uppercase">
               <Link href="/account/wishlist">Wishlist</Link>
