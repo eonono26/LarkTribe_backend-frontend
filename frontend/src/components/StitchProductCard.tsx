@@ -7,6 +7,7 @@ import { useCart } from "@/lib/cart-context";
 import { useLocalization } from "@/lib/localization-context";
 import { apiErrorMessage, mediaUrl } from "@/lib/api";
 import WishlistButton from "@/components/WishlistButton";
+import ColorSwatch from "@/components/ColorSwatch";
 import { defaultProductImage } from "@/lib/default-images";
 import QuickViewModal from "@/components/QuickViewModal";
 import type { ProductListItem } from "@/lib/types";
@@ -23,13 +24,16 @@ export default function StitchProductCard({ product, placeholder, onRemove, show
   const { addItem, openDrawer } = useCart();
   const { formatPrice } = useLocalization();
   const [quickView, setQuickView] = useState(false);
+  const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [failedImageUrl, setFailedImageUrl] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
   const sourceImage = productImage(product);
   const fallbackImage = placeholder || defaultProductImage(product.name, product.category_name);
-  const image = !sourceImage || failedImageUrl === sourceImage ? fallbackImage : sourceImage;
+  const selectedColorImage = selectedColor ? product.color_images?.[selectedColor] : null;
+  const displayedSource = selectedColorImage || sourceImage;
+  const image = !displayedSource || (!selectedColorImage && failedImageUrl === sourceImage) ? fallbackImage : displayedSource;
   const needsOptions = Boolean(product.needs_size || product.colors?.length);
 
   async function addToBag() {
@@ -79,9 +83,23 @@ export default function StitchProductCard({ product, placeholder, onRemove, show
         </div>
 
         <div className="flex flex-1 flex-col gap-1 pt-3">
-          <Link href={`/product/${product.slug}`} className="block text-[13px] leading-[1.45] text-[#1C1B1B] hover:underline">
+          <Link href={`/product/${product.slug}`} className="line-clamp-2 min-h-[2.9em] text-[13px] leading-[1.45] text-[#1C1B1B] hover:underline">
             {product.name}
           </Link>
+          {product.colors?.length > 0 && (
+            <div className="flex min-h-7 flex-wrap items-center gap-2 pt-1" role="group" aria-label={`Available colours for ${product.name}`}>
+              {product.colors.map((color) => (
+                <ColorSwatch
+                  key={color}
+                  color={color}
+                  size={19}
+                  shape="round"
+                  selected={selectedColor === color}
+                  onClick={(event) => { event.preventDefault(); event.stopPropagation(); setSelectedColor(color); }}
+                />
+              ))}
+            </div>
+          )}
           <div className="flex items-center justify-between gap-2">
             <span className="text-[13px] tabular-nums text-[#1C1B1B]">{formatPrice(product.price)}</span>
             {product.discount_percent > 0 && <span className="text-[10px] uppercase tracking-[.12em] text-[#BA1A1A]">Sale</span>}
@@ -113,7 +131,7 @@ export default function StitchProductCard({ product, placeholder, onRemove, show
           {error && <p role="alert" className="text-xs text-[#BA1A1A]">{error}</p>}
         </div>
       </article>
-      {quickView && <QuickViewModal slug={product.slug} fallbackProduct={product} onClose={() => setQuickView(false)} />}
+      {quickView && <QuickViewModal slug={product.slug} fallbackProduct={product} initialColor={selectedColor} onClose={() => setQuickView(false)} />}
     </>
   );
 }
