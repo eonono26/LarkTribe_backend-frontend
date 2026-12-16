@@ -33,7 +33,9 @@ export default function StitchProductCard({ product, placeholder, onRemove, show
   const fallbackImage = placeholder || defaultProductImage(product.name, product.category_name);
   const selectedColorImage = selectedColor ? product.color_images?.[selectedColor] : null;
   const displayedSource = selectedColorImage || sourceImage;
-  const image = !displayedSource || (!selectedColorImage && failedImageUrl === sourceImage) ? fallbackImage : displayedSource;
+  const image = failedImageUrl === displayedSource
+    ? (selectedColorImage ? sourceImage || fallbackImage : fallbackImage)
+    : displayedSource || fallbackImage;
   const needsOptions = Boolean(product.needs_size || product.colors?.length);
 
   async function addToBag() {
@@ -61,9 +63,9 @@ export default function StitchProductCard({ product, placeholder, onRemove, show
           <Link href={`/product/${product.slug}`} aria-label={`View ${product.name}`} className="absolute inset-0">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              key={sourceImage || fallbackImage}
+              key={displayedSource || fallbackImage}
               src={image}
-              onError={() => sourceImage && setFailedImageUrl(sourceImage)}
+              onError={() => displayedSource && setFailedImageUrl(displayedSource)}
               alt={product.name}
               loading={priority ? "eager" : "lazy"}
               fetchPriority={priority ? "high" : "auto"}
