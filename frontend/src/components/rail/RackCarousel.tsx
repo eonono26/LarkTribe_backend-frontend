@@ -8,6 +8,7 @@ import { sentenceCase } from "@/lib/format";
 import type { ProductListItem } from "@/lib/types";
 import { abs, leadImage } from "./media";
 import { useCart } from "@/lib/cart-context";
+import Hanger from "@/components/sections/Hanger";
 
 // The take-off panel (sizes, flip, add to bag) only loads when someone opens a piece.
 const TakeOffPanel = dynamic(() => import("./TakeOffPanel"), { ssr: false });
@@ -339,13 +340,7 @@ export default function RackCarousel({ products, layout = "rail", label = "Rail"
                   onClick={() => onItem(i)}
                   aria-label={`${sentenceCase(p.name)}${i === active ? " — view product" : ""}`}
                 >
-                  {layout === "rail" && <span className="rack-rope" aria-hidden="true"><svg viewBox="0 0 48 96" width="48" height="96">
-                    <path d="M24 2 C10 2 8 14 13 25 C16 32 21 36 24 36 C27 36 32 32 35 25 C40 14 38 2 24 2" fill="none" stroke="#806344" strokeWidth="4.2" strokeLinecap="round"/>
-                    <path d="M24 2 C10 2 8 14 13 25 C16 32 21 36 24 36 C27 36 32 32 35 25 C40 14 38 2 24 2" fill="none" stroke="#d8c09b" strokeWidth="2.1" strokeLinecap="round"/>
-                    <path d="M19 34 C17 49 13 70 12 92 M29 34 C31 49 35 70 36 92" fill="none" stroke="#806344" strokeWidth="3.8" strokeLinecap="round"/>
-                    <path d="M19 34 C17 49 13 70 12 92 M29 34 C31 49 35 70 36 92" fill="none" stroke="#e2cda9" strokeWidth="1.8" strokeLinecap="round"/>
-                    <path d="M18 43 L20 45 M16 53 L18 55 M14 64 L16 66 M30 43 L28 45 M32 53 L30 55 M34 64 L32 66" fill="none" stroke="#f4e6cf" strokeWidth="1" strokeLinecap="round" opacity=".9"/>
-                  </svg></span>}
+                  {layout === "rail" && <span className="rack-hanger" aria-hidden="true"><Hanger /></span>}
                   {layout === "rail" ? (
                     <>
                       {image && <img src={image} alt={sentenceCase(p.name)} draggable={false} loading={Math.abs(i-active)<=2?"eager":"lazy"} className="rack-garment-view rack-front-view" />}
