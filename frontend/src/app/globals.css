@@ -2454,7 +2454,7 @@ main.lt-home #new-in .lt-product-tile__meta > span {
 }
 
 
-/* Boutique Rail: preserve the curved rail and suspend each garment directly with rope. */
+/* Boutique Rail: preserve the curved rail and suspend each garment from a shaped hanger. */
 .lt-home #the-rail .rack-bar { top: 0 !important; }
 .lt-home #the-rail .rack-stage { overflow: hidden; }
 .rack-rail .rack-item { top: 30px; }
