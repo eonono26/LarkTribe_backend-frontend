@@ -683,7 +683,9 @@ class Product(models.Model):
 
     vendor = models.ForeignKey(
         Vendor,
-        on_delete=models.CASCADE,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
         related_name="products",
     )
 

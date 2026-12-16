@@ -622,10 +622,7 @@ class ProductListSerializer(serializers.ModelSerializer):
     color_variant_ids = serializers.SerializerMethodField()
     needs_size = serializers.SerializerMethodField()
 
-    vendor_name = serializers.CharField(
-        source="vendor.store_name",
-        read_only=True
-    )
+    vendor_name = serializers.SerializerMethodField()
 
     category_name = serializers.CharField(
         source="category.name",
@@ -711,6 +708,9 @@ class ProductListSerializer(serializers.ModelSerializer):
 
             "updated_at",
         ]
+
+    def get_vendor_name(self, obj):
+        return obj.vendor.store_name if obj.vendor_id else "LarkTribe"
 
     def get_image(self, obj):
         first = obj.images.first()
@@ -806,14 +806,11 @@ class ProductDetailSerializer(serializers.ModelSerializer):
         read_only=True
     )
 
-    vendor_name = serializers.CharField(
-        source="vendor.store_name",
-        read_only=True
-    )
+    vendor_name = serializers.SerializerMethodField()
 
     vendor_id = serializers.IntegerField(
-        source="vendor.id",
-        read_only=True
+        read_only=True,
+        allow_null=True,
     )
 
     department = serializers.SerializerMethodField()
@@ -900,6 +897,9 @@ class ProductDetailSerializer(serializers.ModelSerializer):
 
             "updated_at",
         ]
+
+    def get_vendor_name(self, obj):
+        return obj.vendor.store_name if obj.vendor_id else "LarkTribe"
 
     def get_available_sizes(self, obj):
         sizes = (
@@ -1104,7 +1104,7 @@ class WishlistSerializer(serializers.ModelSerializer):
 # Additional serializers for admin and bulk operations
 class ProductAdminSerializer(serializers.ModelSerializer):
     """Serializer for admin panel with full access"""
-    vendor_name = serializers.CharField(source="vendor.store_name", read_only=True)
+    vendor_name = serializers.SerializerMethodField()
     category_name = serializers.CharField(source="category.name", read_only=True)
     image_count = serializers.SerializerMethodField()
     
@@ -1115,6 +1115,9 @@ class ProductAdminSerializer(serializers.ModelSerializer):
     
     def get_image_count(self, obj):
         return obj.images.count()
+
+    def get_vendor_name(self, obj):
+        return obj.vendor.store_name if obj.vendor_id else "LarkTribe"
 
 
 class DepartmentAdminSerializer(serializers.ModelSerializer):

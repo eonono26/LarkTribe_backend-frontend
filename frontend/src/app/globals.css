@@ -2696,12 +2696,10 @@ main.lt-home #new-in .lt-product-tile__meta > span {
 }
 .lt-home-hero-link {
   position: relative;
-  display: flex;
+  display: block;
   width: 100%;
   height: 100%;
-  align-items: flex-end;
   overflow: hidden;
-  color: #fff;
   background: linear-gradient(115deg, #797063, #c0b5a5 60%, #e1d9cf);
 }
 .lt-home-hero-link > img,
@@ -2722,20 +2720,6 @@ main.lt-home #new-in .lt-product-tile__meta > span {
 .lt-home-hero-placeholder {
   background: linear-gradient(120deg, #8b8072, #c8bdae 68%, #e7e1d7);
 }
-.lt-home-hero-shade {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, rgba(20,18,16,.47), rgba(20,18,16,.12) 65%, transparent);
-}
-.lt-home-hero-copy {
-  position: relative;
-  display: flex;
-  width: min(760px, 76%);
-  flex-direction: column;
-  align-items: flex-start;
-  gap: .9rem;
-  margin: 0 0 clamp(2.5rem, 7vw, 6rem) var(--lt-gutter);
-}
 .lt-eyebrow {
   margin: 0;
   color: #7d756b;
@@ -2744,42 +2728,6 @@ main.lt-home #new-in .lt-product-tile__meta > span {
   letter-spacing: .18em;
   line-height: 1.4;
   text-transform: uppercase;
-}
-.lt-home-hero-copy .lt-eyebrow { color: rgba(255,255,255,.82); }
-.lt-home-hero-title {
-  max-width: 12ch;
-  font-family: "Bodoni Moda", "Playfair Display", Georgia, serif;
-  font-size: clamp(3.2rem, 7.4vw, 7rem);
-  font-weight: 400;
-  letter-spacing: -.055em;
-  line-height: .96;
-  text-wrap: balance;
-}
-.lt-home-hero-description {
-  max-width: 36rem;
-  color: rgba(255,255,255,.9);
-  font-size: clamp(.85rem, 1.2vw, 1rem);
-  line-height: 1.65;
-}
-.lt-home-hero-cta {
-  display: inline-flex;
-  min-height: 2.9rem;
-  align-items: center;
-  gap: 1.3rem;
-  margin-top: .55rem;
-  padding: 0 1.4rem;
-  border: 1px solid rgba(255,255,255,.9);
-  background: #fff;
-  color: #171717;
-  font-size: .65rem;
-  font-weight: 600;
-  letter-spacing: .13em;
-  text-transform: uppercase;
-  transition: background .2s ease, color .2s ease;
-}
-.lt-home-hero-link:hover .lt-home-hero-cta {
-  background: transparent;
-  color: #fff;
 }
 .lt-home-hero-controls {
   position: absolute;
@@ -2800,22 +2748,6 @@ main.lt-home #new-in .lt-product-tile__meta > span {
   transition: background .2s ease, color .2s ease;
 }
 .lt-home-hero-controls button:hover { background:#fff; color:#171717; }
-.lt-home-hero-dots {
-  position: absolute;
-  z-index: 3;
-  bottom: 3.55rem;
-  left: var(--lt-gutter);
-  display: flex;
-  gap: .45rem;
-}
-.lt-home-hero-dots button {
-  width: 1.8rem;
-  height: 2px;
-  padding: 0;
-  border: 0;
-  background: rgba(255,255,255,.5);
-}
-.lt-home-hero-dots button[aria-current="true"] { background:#fff; }
 
 .lt-home-section,
 .lt-home-brands {
@@ -3158,12 +3090,7 @@ main.lt-home #new-in .lt-product-tile__meta > span {
   .lt-site-header-inner { height:4rem; }
   .lt-home-hero { height:min(72svh, 38rem); min-height:28rem; }
   .lt-home-hero-link > img { object-position:center 35%; }
-  .lt-home-hero-shade { background:linear-gradient(0deg,rgba(18,16,14,.55),rgba(18,16,14,.05) 75%); }
-  .lt-home-hero-copy { width:calc(100% - 2*var(--lt-gutter)); gap:.7rem; margin-bottom:4rem; }
-  .lt-home-hero-title { max-width:11ch; font-size:clamp(2.75rem, 12vw, 4.2rem); }
-  .lt-home-hero-description { max-width:27rem; font-size:.82rem; }
   .lt-home-hero-controls { right:var(--lt-gutter); bottom:1.1rem; }
-  .lt-home-hero-dots { bottom:2.35rem; }
   .lt-home-section-heading { margin-bottom:1.1rem; }
   .lt-home-product-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.5rem .65rem; }
   .lt-category-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }

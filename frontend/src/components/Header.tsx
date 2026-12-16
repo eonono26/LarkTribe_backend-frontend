@@ -39,6 +39,7 @@ export default function Header() {
   const [menuData, setMenuData] = useState<Record<string, MenuData>>({});
   const [signedIn, setSignedIn] = useState(false);
   const [logoUrl, setLogoUrl] = useState("");
+  const [logoMode, setLogoMode] = useState<"text" | "image">("text");
   const [wishlistCount, setWishlistCount] = useState(0);
   const [profilePictureUrl, setProfilePictureUrl] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
@@ -47,7 +48,10 @@ export default function Header() {
   useEffect(() => {
     let cancelled = false;
     features.publicConfig().then((config) => {
-      if (!cancelled) setLogoUrl(config.logo_url || "");
+      if (!cancelled) {
+        setLogoUrl(config.logo_url || "");
+        setLogoMode(config.logo_mode === "image" ? "image" : "text");
+      }
     }).catch(() => {});
     return () => { cancelled = true; };
   }, []);
@@ -135,7 +139,7 @@ export default function Header() {
           </div>
 
           <Link href="/" aria-label="LarkTribe home" className="flex items-center justify-center gap-space-xs max-sm:absolute max-sm:left-[4.5rem] max-sm:translate-x-0 max-sm:mr-0 max-sm:max-w-[132px]">
-            {logoUrl ? (
+            {logoMode === "image" && logoUrl ? (
               <img src={logoUrl} alt="LarkTribe" className="max-h-12 max-w-[180px] max-sm:max-w-[132px] object-contain" />
             ) : (
               <span className="font-serif text-[15px] uppercase tracking-[.18em] text-[#171717] sm:text-[18px]">LarkTribe</span>
@@ -232,7 +236,7 @@ export default function Header() {
           <button aria-label="Close menu" className="absolute inset-0 bg-primary/40" onClick={() => setMenuOpen(false)} />
           <aside className="absolute left-0 top-0 h-full w-[84%] max-w-sm bg-surface-container-lowest flex flex-col">
             <div className="h-20 px-margin-mobile flex items-center justify-between border-b border-surface-container-high">
-              {logoUrl ? (
+              {logoMode === "image" && logoUrl ? (
                 <img src={logoUrl} alt="LarkTribe" className="max-h-10 max-w-[160px] object-contain" />
               ) : (
                 <span className="font-serif text-base uppercase tracking-[.16em] text-[#171717]">LarkTribe</span>

@@ -3,7 +3,13 @@ from django.db import models
 
 class SiteBranding(models.Model):
     """Singleton storefront branding assets managed by platform administrators."""
+
+    class LogoMode(models.TextChoices):
+        TEXT = "text", "Text"
+        IMAGE = "image", "Image"
+
     logo = models.ImageField(upload_to="site-branding/", blank=True, null=True)
+    logo_mode = models.CharField(max_length=8, choices=LogoMode.choices, default=LogoMode.TEXT)
     updated_at = models.DateTimeField(auto_now=True)
 
     class Meta:

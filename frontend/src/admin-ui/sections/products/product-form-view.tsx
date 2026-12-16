@@ -49,7 +49,7 @@ const EMPTY: Form = {
 const fromProduct = (p: AdminProduct): Form => ({
   name: p.name, sku: p.sku, description: p.description, featuresText: (p.features ?? []).join('\n'), materials: p.materials,
   care_instructions: p.care_instructions, price: p.price, compare_at_price: p.compare_at_price ?? '', stock: String(p.stock),
-  status: p.status, is_featured: p.is_featured, vendor: p.vendor, category: p.category, brand: p.brand ?? '', runway_collection: p.runway_collection ?? '', runway_order: String(p.runway_order ?? 0), gender: p.gender, age_groups: p.age_groups,
+  status: p.status, is_featured: p.is_featured, vendor: p.vendor ?? '', category: p.category, brand: p.brand ?? '', runway_collection: p.runway_collection ?? '', runway_order: String(p.runway_order ?? 0), gender: p.gender, age_groups: p.age_groups,
 });
 
 export function ProductFormView({ productId }: { productId?: number }) {
@@ -113,7 +113,6 @@ export function ProductFormView({ productId }: { productId?: number }) {
     if (!form.name.trim()) e.name = 'Give the product a name.';
     if (!form.sku.trim()) e.sku = 'SKU is required and must be unique.';
     if (!form.description.trim()) e.description = 'Add a description.';
-    if (!form.vendor) e.vendor = 'Choose which vendor sells this.';
     if (!form.category) e.category = 'Choose a category.';
     if (!(Number(form.price) > 0)) e.price = 'Enter a price above 0.';
     if (form.compare_at_price && Number(form.compare_at_price) <= Number(form.price)) e.compare_at_price = 'Must be higher than the price.';
@@ -126,7 +125,7 @@ export function ProductFormView({ productId }: { productId?: number }) {
     name: form.name.trim(), sku: form.sku.trim(), description: form.description, materials: form.materials, care_instructions: form.care_instructions,
     features: form.featuresText.split('\n').map((s) => s.trim()).filter(Boolean),
     price: form.price, compare_at_price: form.compare_at_price || null, stock: Number(form.stock),
-    status: form.status, is_featured: form.is_featured, vendor: form.vendor, category: form.category,
+    status: form.status, is_featured: form.is_featured, vendor: form.vendor === '' ? null : form.vendor, category: form.category,
     brand: form.brand === '' ? null : form.brand, runway_collection: form.runway_collection === '' ? null : form.runway_collection, runway_order: Math.max(0, Number.parseInt(form.runway_order, 10) || 0), gender: form.gender, age_groups: form.age_groups,
   });
 
@@ -208,7 +207,7 @@ export function ProductFormView({ productId }: { productId?: number }) {
             <Button size="small" color="error" variant="outlined" onClick={() => setRejectOpen(true)}>Reject…</Button>
           </Box>
         }>
-          This product is waiting for review by {current.vendor_name}&apos;s moderator (you).
+          This product is waiting for review{current.vendor ? <> by {current.vendor_name}&apos;s moderator</> : ' by a platform admin'}.
         </Alert>
       )}
 
@@ -262,7 +261,8 @@ export function ProductFormView({ productId }: { productId?: number }) {
             <Card>
               <CardHeader title="Organisation" />
               <Box sx={{ p: 3, pt: 2.5, display: 'flex', flexDirection: 'column', gap: 3 }}>
-                <TextField select required label="Vendor" value={form.vendor} onChange={(e) => set('vendor', Number(e.target.value))} {...err('vendor')}>
+                <TextField select label="Vendor (optional)" value={form.vendor} onChange={(e) => set('vendor', e.target.value === '' ? '' : Number(e.target.value))} error={!!errors.vendor} helperText={errors.vendor || "Leave blank for a LarkTribe-managed product."}>
+                  <MenuItem value="">No vendor</MenuItem>
                   {(lk?.vendors ?? []).map((v) => <MenuItem key={v.id} value={v.id}>{v.store_name}{v.status !== 'approved' ? ` (${v.status})` : ''}</MenuItem>)}
                 </TextField>
                 <Autocomplete

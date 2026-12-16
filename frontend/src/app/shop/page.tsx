@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { api, mediaUrl } from "@/lib/api";
-import StitchProductCard from "@/components/StitchProductCard";
 import ShopProductGrid from "@/components/ShopProductGrid";
 import ShopFilters from "@/components/ShopFilters";
 import GrowthChart from "@/components/rail/GrowthChart";
@@ -46,6 +45,7 @@ async function ShopLanding() {
   const departments = home?.departments || [];
   const categories = categoryResponse.results || [];
   const arrivals = productResponse.results.length ? productResponse.results : home?.new_arrivals || [];
+  const arrivalCount = productResponse.results.length ? productResponse.count : arrivals.length;
   const departmentImage = (slug: "women" | "men", fallback: string) => {
     const department = departments.find((item) => item.slug.toLowerCase() === slug);
     const media = department?.primary_image?.file_url || department?.images?.[0]?.file_url;
@@ -113,6 +113,23 @@ async function ShopLanding() {
           ))}
         </div>
       </section>
+
+      {arrivals.length > 0 && (
+        <section className="mx-auto max-w-[1440px] px-4 pb-14 sm:px-8 md:px-12 md:pb-20" aria-labelledby="shop-new-arrivals">
+          <div className="mb-6 flex items-end justify-between gap-4">
+            <div>
+              <p className="text-[10px] uppercase tracking-[.2em] text-[#747878]">Just landed</p>
+              <h2 id="shop-new-arrivals" className="mt-2 font-serif text-3xl sm:text-4xl">New Arrivals</h2>
+            </div>
+            <Link href="/shop?sort=-updated_at" className="shrink-0 border-b border-black pb-1 text-[10px] uppercase tracking-[.16em]">Shop all</Link>
+          </div>
+          <ShopProductGrid
+            initialProducts={arrivals}
+            totalCount={arrivalCount}
+            productParams={{ ordering: "-updated_at", page_size: "8" }}
+          />
+        </section>
+      )}
 
       <section className="mx-auto grid max-w-[1440px] grid-cols-1 gap-3 px-4 pb-14 sm:grid-cols-3 sm:px-8 md:px-12 md:pb-20">
         {[

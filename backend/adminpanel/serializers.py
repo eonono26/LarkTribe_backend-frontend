@@ -159,7 +159,7 @@ class AdminProductVariantSerializer(serializers.ModelSerializer):
 
 
 class AdminProductSerializer(serializers.ModelSerializer):
-    vendor_name = serializers.CharField(source="vendor.store_name", read_only=True)
+    vendor_name = serializers.SerializerMethodField()
     category_name = serializers.CharField(source="category.name", read_only=True)
     department_name = serializers.CharField(source="category.department.name", read_only=True)
     brand_name = serializers.CharField(source="brand.name", read_only=True, default=None)
@@ -181,7 +181,11 @@ class AdminProductSerializer(serializers.ModelSerializer):
         extra_kwargs = {
             "slug": {"required": False, "allow_blank": True},
             "age_groups": {"required": False},
+            "vendor": {"required": False, "allow_null": True},
         }
+
+    def get_vendor_name(self, obj):
+        return obj.vendor.store_name if obj.vendor_id else "LarkTribe"
 
     def get_primary_image(self, obj):
         images = list(obj.images.all())

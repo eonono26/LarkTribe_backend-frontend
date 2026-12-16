@@ -85,9 +85,7 @@ export default async function HomePage() {
     id: `campaign-${campaign.id}`,
     image: absoluteMedia(campaign.image),
     title: campaign.title,
-    description: campaign.description,
     href: campaign.link_url || "/shop",
-    cta: campaign.cta_label || "Shop the edit",
   }));
 
   if (!heroSlides.length) {
@@ -98,9 +96,7 @@ export default async function HomePage() {
         id: `department-${department.id}`,
         image: departmentImage(department),
         title: department.name,
-        description: department.description || "Discover pieces for the season.",
         href: departmentHref(department),
-        cta: `Shop ${department.name}`,
       }));
   }
 
@@ -109,9 +105,7 @@ export default async function HomePage() {
       id: "larktribe-edit",
       image: productImage(arrivals[0]),
       title: "The LarkTribe edit",
-      description: "Thoughtful style for every generation.",
       href: "/shop",
-      cta: "Explore the collection",
     }];
   }
 
@@ -128,8 +122,8 @@ export default async function HomePage() {
   const departmentTiles = [
     { label: "Babies", href: "/shop?stage=baby", match: /bab(?:y|ies)|infant/i },
     { label: "Kids", href: "/shop?stage=kids", match: /kid|child/i },
-    { label: "Women", href: "/shop?department=women", match: /women|woman/i },
-    { label: "Men", href: "/shop?department=men", match: /men/i },
+    { label: "Women", href: "/shop?department=women", match: /\bwomen\b|\bwoman\b/i },
+    { label: "Men", href: "/shop?department=men", match: /\bmen\b|\bmenswear\b/i },
   ].map((tile) => {
     const department = departments.find((item) =>
       tile.match.test(`${item.slug} ${item.name}`)

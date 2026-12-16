@@ -112,8 +112,10 @@ class PublicConfigView(views.APIView):
         return request.build_absolute_uri(branding.logo.url)
 
     def get(self, request):
+        branding = SiteBranding.objects.filter(pk=1).first()
         return Response({
             "logo_url": self._logo_url(request),
+            "logo_mode": branding.logo_mode if branding else SiteBranding.LogoMode.TEXT,
             "meta_pixel_id": settings.META_PIXEL_ID,
             "tiktok_pixel_id": settings.TIKTOK_PIXEL_ID,
             "whatsapp_number": settings.WHATSAPP_BUSINESS_NUMBER,
@@ -141,21 +143,34 @@ class SiteBrandingView(views.APIView):
         if not user.is_authenticated or not (user.is_staff or getattr(user, "role", None) == "admin"):
             return Response({"detail": "Administrator access required."}, status=status.HTTP_403_FORBIDDEN)
         logo = request.FILES.get("logo")
-        if not logo:
-            return Response({"detail": "Choose a logo image to upload."}, status=status.HTTP_400_BAD_REQUEST)
-        if logo.size > 5 * 1024 * 1024:
-            return Response({"detail": "Logo must be 5MB or smaller."}, status=status.HTTP_400_BAD_REQUEST)
-        if (logo.content_type or "") not in ("image/png", "image/jpeg", "image/webp"):
-            return Response({"detail": "Upload a PNG, JPG or WEBP image."}, status=status.HTTP_400_BAD_REQUEST)
-        try:
-            Image.open(logo).verify()
-            logo.seek(0)
-        except Exception:
-            return Response({"detail": "The uploaded file is not a valid image."}, status=status.HTTP_400_BAD_REQUEST)
-        branding, _ = SiteBranding.objects.get_or_create(pk=1)
-        branding.logo = logo
-        branding.save(update_fields=["logo", "updated_at"])
-        return Response({"logo_url": request.build_absolute_uri(branding.logo.url)})
+        logo_mode = request.data.get("logo_mode")
+        if logo_mode is not None and logo_mode not in SiteBranding.LogoMode.values:
+            return Response({"detail": "Choose either a text or image logo."}, status=status.HTTP_400_BAD_REQUEST)
+        if not logo and logo_mode is None:
+            return Response({"detail": "Choose a logo mode or upload a logo image."}, status=status.HTTP_400_BAD_REQUEST)
+        if logo:
+            if logo.size > 5 * 1024 * 1024:
+                return Response({"detail": "Logo must be 5MB or smaller."}, status=status.HTTP_400_BAD_REQUEST)
+            if (logo.content_type or "") not in ("image/png", "image/jpeg", "image/webp"):
+                return Response({"detail": "Upload a PNG, JPG or WEBP image."}, status=status.HTTP_400_BAD_REQUEST)
+            try:
+                Image.open(logo).verify()
+                logo.seek(0)
+            except Exception:
+                return Response({"detail": "The uploaded file is not a valid image."}, status=status.HTTP_400_BAD_REQUEST)
+
+        branding = SiteBranding.objects.filter(pk=1).first()
+        if logo_mode == SiteBranding.LogoMode.IMAGE and not logo and not (branding and branding.logo):
+            return Response({"detail": "Upload a logo image before selecting image mode."}, status=status.HTTP_400_BAD_REQUEST)
+        if branding is None:
+            branding = SiteBranding(pk=1)
+        if logo:
+            branding.logo = logo
+        if logo_mode is not None:
+            branding.logo_mode = logo_mode
+        branding.save()
+        logo_url = request.build_absolute_uri(branding.logo.url) if branding.logo else ""
+        return Response({"logo_url": logo_url, "logo_mode": branding.logo_mode})
 
 
 class MetaCatalogFeedView(views.APIView):

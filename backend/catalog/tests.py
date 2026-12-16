@@ -168,6 +168,22 @@ class ColorGalleryTests(TestCase):
         self.assertEqual(data["available_sizes"], ["S", "M"])
         self.assertTrue(data["is_in_stock"])
 
+    def test_platform_product_can_exist_without_vendor(self):
+        product = Product.objects.create(
+            category=self.product.category,
+            name="LarkTribe Essential",
+            price=1250,
+            sku="LT-ESSENTIAL-1",
+            status=Product.Status.ACTIVE,
+            stock=2,
+        )
+
+        response = APIClient().get(f"/api/catalog/products/{product.slug}/")
+
+        self.assertEqual(response.status_code, 200, response.content)
+        self.assertIsNone(response.data["vendor_id"])
+        self.assertEqual(response.data["vendor_name"], "LarkTribe")
+
     # ---------------- vendor upload ----------------
 
     def test_vendor_upload_with_color_view_order_and_primary(self):

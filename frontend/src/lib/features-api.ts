@@ -28,6 +28,7 @@ async function req<T>(path: string, options: RequestInit = {}): Promise<T> {
 
 export interface PublicConfig {
   logo_url: string;
+  logo_mode: "text" | "image";
   meta_pixel_id: string;
   tiktok_pixel_id: string;
   whatsapp_number: string;

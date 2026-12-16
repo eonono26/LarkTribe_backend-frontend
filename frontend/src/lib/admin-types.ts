@@ -14,7 +14,7 @@ export interface ProductARGenerateResponse { message: string; asset: ProductARAs
 export interface ProductImage { id: number; url: string | null; alt_text: string; color: string; view: ProductImageView; view_display?: string; is_primary: boolean; order: number }
 export interface ProductVariant { id: number; size: string; color: string; stock: number; sku_suffix: string }
 export interface AdminProduct {
-  id: number; vendor: number; vendor_name: string; category: number; category_name: string; department_name: string;
+  id: number; vendor: number | null; vendor_name: string; category: number; category_name: string; department_name: string;
   brand: number | null; brand_name: string | null; runway_collection: number | null; runway_order: number; age_groups: number[]; gender: 'girls' | 'boys' | 'unisex';
   name: string; slug: string; description: string; features: string[]; materials: string; care_instructions: string;
   price: string; compare_at_price: string | null; discount_percent: number; stock: number; sku: string;

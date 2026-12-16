@@ -8,9 +8,7 @@ export interface HeroSlide {
   id: string;
   image: string | null;
   title: string;
-  description?: string;
   href: string;
-  cta?: string;
 }
 
 export default function HeroSlider({ slides, interval = 6000 }: { slides: HeroSlide[]; interval?: number }) {
@@ -59,18 +57,11 @@ export default function HeroSlider({ slides, interval = 6000 }: { slides: HeroSl
           aria-hidden={index !== active}
           className={`lt-home-hero-slide${index === active ? " is-active" : ""}`}
         >
-          <Link href={slide.href || "/shop"} tabIndex={index === active ? 0 : -1} className="lt-home-hero-link">
+          <Link href={slide.href || "/shop"} aria-label={slide.title} tabIndex={index === active ? 0 : -1} className="lt-home-hero-link">
             {slide.image ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={slide.image} alt="" loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} decoding="async" />
             ) : <span className="lt-home-hero-placeholder" aria-hidden="true" />}
-            <span className="lt-home-hero-shade" aria-hidden="true" />
-            <span className="lt-home-hero-copy">
-              <span className="lt-eyebrow">LarkTribe · New season</span>
-              <span className="lt-home-hero-title">{slide.title}</span>
-              {slide.description && <span className="lt-home-hero-description">{slide.description}</span>}
-              <span className="lt-home-hero-cta">{slide.cta || "Discover the edit"} <span aria-hidden="true">→</span></span>
-            </span>
           </Link>
         </div>
       ))}
@@ -80,17 +71,6 @@ export default function HeroSlider({ slides, interval = 6000 }: { slides: HeroSl
           <div className="lt-home-hero-controls">
             <button type="button" aria-label="Previous collection" onClick={() => go(active - 1)}><ChevronLeft size={18} /></button>
             <button type="button" aria-label="Next collection" onClick={() => go(active + 1)}><ChevronRight size={18} /></button>
-          </div>
-          <div className="lt-home-hero-dots" aria-label="Choose a collection">
-            {slides.map((slide, index) => (
-              <button
-                key={slide.id}
-                type="button"
-                aria-label={`Show collection ${index + 1}: ${slide.title}`}
-                aria-current={index === active ? "true" : undefined}
-                onClick={() => go(index)}
-              />
-            ))}
           </div>
         </>
       )}

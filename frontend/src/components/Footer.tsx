@@ -41,7 +41,14 @@ export default function Footer() {
   const pathname = usePathname() || "/";
   const [social, setSocial] = useState<{ instagram: string; facebook: string; tiktok: string } | null>(null);
   const [logoUrl, setLogoUrl] = useState("");
-  useEffect(() => { features.publicConfig().then((config) => { setSocial(config.social); setLogoUrl(config.logo_url || ""); }).catch(() => {}); }, []);
+  const [logoMode, setLogoMode] = useState<"text" | "image">("text");
+  useEffect(() => {
+    features.publicConfig().then((config) => {
+      setSocial(config.social);
+      setLogoUrl(config.logo_url || "");
+      setLogoMode(config.logo_mode === "image" ? "image" : "text");
+    }).catch(() => {});
+  }, []);
   if (pathname.startsWith("/admin") || pathname.startsWith("/vendor") || pathname.startsWith("/driver")) return null;
 
   return (
@@ -49,7 +56,7 @@ export default function Footer() {
       <div className="lt-footer-main page-x py-10 md:py-14 grid gap-8 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <Link href="/" aria-label="LarkTribe home" className="inline-flex min-h-10 items-center">
-            {logoUrl ? (
+            {logoMode === "image" && logoUrl ? (
               <img src={logoUrl} alt="LarkTribe" className="max-h-12 max-w-[190px] object-contain" />
             ) : (
               <span className="font-serif text-xl uppercase tracking-[.16em] text-[#171717]">LarkTribe</span>

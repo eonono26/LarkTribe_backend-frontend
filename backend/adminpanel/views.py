@@ -243,6 +243,8 @@ class AdminProductViewSet(AdminBase, viewsets.ModelViewSet):
 
     # --- moderation (same effect + vendor notification as /catalog/admin/products/<id>/approve|reject) ---
     def _notify_vendor(self, product, title, body):
+        if not product.vendor_id:
+            return
         try:
             from notifications.models import Notification
             from notifications.utils import notify

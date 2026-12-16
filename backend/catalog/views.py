@@ -1596,6 +1596,8 @@ class AdminProductModerationViewSet(viewsets.ModelViewSet):
 
     def _notify(self, product, title, body):
         """Send notification to vendor"""
+        if not product.vendor_id:
+            return
         try:
             from notifications.utils import notify
             from notifications.models import Notification
