@@ -3,7 +3,9 @@ import HeroSlider, { type HeroSlide } from "@/components/rail/HeroSlider";
 import HomepageInteractions from "@/components/sections/HomepageInteractions";
 import StitchProductCard from "@/components/StitchProductCard";
 import StitchNewsletter from "@/components/StitchNewsletter";
-import { api, mediaUrl } from "@/lib/api";
+import { api, mediaUrl, type RunwayCollection } from "@/lib/api";
+import LookStage, { type Look } from "@/components/sections/LookStage";
+import TheRail from "@/components/sections/TheRail";
 import type { Brand, Campaign, Department, ProductListItem } from "@/lib/types";
 
 export const revalidate = 0;
@@ -62,12 +64,13 @@ function ProductSection({
 }
 
 export default async function HomePage() {
-  const [home, campaignResponse, arrivalResponse, popularResponse, brandResponse] = await Promise.all([
+  const [home, campaignResponse, arrivalResponse, popularResponse, brandResponse, runwayResponse] = await Promise.all([
     api.homeLite().catch(() => null),
     api.campaigns().catch(() => ({ results: [] as Campaign[], count: 0 })),
     api.products({ page_size: "8", ordering: "-created_at" }).catch(() => ({ results: [] as ProductListItem[], count: 0 })),
     api.products({ page_size: "8", ordering: "-rating_avg" }).catch(() => ({ results: [] as ProductListItem[], count: 0 })),
     api.brands({ page_size: "12", ordering: "name" }).catch(() => ({ results: [] as Brand[], count: 0 })),
+    api.runwayCollections().catch(() => [] as RunwayCollection[]),
   ]);
 
   const departments = (home?.departments || []).filter((item) => item.is_active);
@@ -136,6 +139,10 @@ export default async function HomePage() {
     );
     return { ...tile, image: department ? departmentImage(department) : null };
   });
+  const lookbook: Look[] = (runwayResponse || []).flatMap((collection) => (collection.looks || [])
+    .filter((look) => look.image_url && look.products?.length)
+    .map((look) => ({ id: look.id, title: look.title, image_url: look.image_url, alt: look.alt_text || look.title, who: (/girl|women/.test(collection.category) ? "her" : /boy|men/.test(collection.category) ? "him" : "them") as Look["who"], products: look.products.slice(0, 3) }))).slice(0, 7);
+  const railProducts = interactiveProducts.filter((product) => Boolean(product.image_url || product.image || product.images?.length));
   const brandLogos = brands.filter((brand) => brand.is_active && (brand.logo_url || brand.primary_image?.file_url));
 
   return (
@@ -171,6 +178,13 @@ export default async function HomePage() {
       />
 
       <HomepageInteractions products={interactiveProducts} />
+
+      {(lookbook.length > 0 || railProducts.length >= 3) && (
+        <div id="lookbook">
+          {lookbook.length > 0 && <LookStage looks={lookbook} />}
+          {railProducts.length >= 3 && <TheRail products={railProducts} />}
+        </div>
+      )}
 
       {story && featuredStoryImage && (
         <section className="lt-home-campaign" aria-label={story.title}>

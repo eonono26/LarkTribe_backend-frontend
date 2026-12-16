@@ -3122,3 +3122,10 @@ main.lt-home #new-in .lt-product-tile__meta > span {
     animation-duration:.01ms !important;
   }
 }
+/* Lookbook: look stage + the rail */
+@keyframes vs-blur-in { from { filter: blur(10px); opacity: 0; } to { filter: blur(0); opacity: 1; } }
+@keyframes vs-flip { 0% { transform: perspective(900px) rotateY(75deg); opacity: .2; } 100% { transform: perspective(900px) rotateY(0); opacity: 1; } }
+.vs-blur-in { animation: vs-blur-in .9s ease-out both; }
+.vs-flip { animation: vs-flip .6s ease-out both; }
+@media (hover: hover) and (pointer: fine) { .vs-zone [data-cursor] { cursor: none; } }
+@media (prefers-reduced-motion: reduce) { .vs-blur-in, .vs-flip { animation: none; } }
