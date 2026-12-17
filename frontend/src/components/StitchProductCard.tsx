@@ -153,7 +153,6 @@ export default function StitchProductCard({
         </div>
 
         <div className="stitch-product-meta flex flex-1 flex-col pt-3">
-          {product.vendor_name && <span className="stitch-product-vendor">{product.vendor_name}</span>}
           <Link href={`/product/${product.slug}`} className="stitch-product-name">
             {product.name}
           </Link>
