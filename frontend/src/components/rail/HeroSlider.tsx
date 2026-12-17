@@ -9,6 +9,7 @@ export interface HeroSlide {
   image: string | null;
   title: string;
   href: string;
+  mediaType?: "image" | "video";
 }
 
 export default function HeroSlider({ slides, interval = 6000 }: { slides: HeroSlide[]; interval?: number }) {
@@ -58,7 +59,9 @@ export default function HeroSlider({ slides, interval = 6000 }: { slides: HeroSl
           className={`lt-home-hero-slide${index === active ? " is-active" : ""}`}
         >
           <Link href={slide.href || "/shop"} aria-label={slide.title} tabIndex={index === active ? 0 : -1} className="lt-home-hero-link">
-            {slide.image ? (
+            {slide.image ? slide.mediaType === "video" ? (
+              <video src={slide.image} autoPlay muted loop playsInline preload={index === 0 ? "auto" : "metadata"} className="lt-home-hero-media" aria-label={slide.title} />
+            ) : (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={slide.image} alt="" loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} decoding="async" />
             ) : <span className="lt-home-hero-placeholder" aria-hidden="true" />}
@@ -68,10 +71,10 @@ export default function HeroSlider({ slides, interval = 6000 }: { slides: HeroSl
 
       {count > 1 && (
         <>
-          <div className="lt-home-hero-controls">
-            <button type="button" aria-label="Previous collection" onClick={() => go(active - 1)}><ChevronLeft size={18} /></button>
-            <button type="button" aria-label="Next collection" onClick={() => go(active + 1)}><ChevronRight size={18} /></button>
-          </div>
+          <>
+            <button className="lt-home-hero-arrow lt-home-hero-arrow-prev" type="button" aria-label="Previous collection" onClick={() => go(active - 1)}><ChevronLeft size={18} /></button>
+            <button className="lt-home-hero-arrow lt-home-hero-arrow-next" type="button" aria-label="Next collection" onClick={() => go(active + 1)}><ChevronRight size={18} /></button>
+          </>
         </>
       )}
     </section>
