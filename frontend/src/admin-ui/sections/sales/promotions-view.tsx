@@ -241,7 +241,7 @@ function CampaignDialog({ campaign, onClose }: { campaign: Campaign | null; onCl
           <TextField select label="Attach coupon" value={f.coupon} onChange={(e) => set('coupon', e.target.value)}>
             <MenuItem value="">None</MenuItem>{(coupons.data?.results ?? []).map((c) => <MenuItem key={c.id} value={c.id}>{c.code}</MenuItem>)}
           </TextField>
-          <Box><Button component="label" variant="outlined" color="inherit" startIcon={<Iconify icon="solar:upload-minimalistic-bold" />}>{file ? file.name : campaign?.image ? 'Replace image' : 'Upload image'}<input hidden type="file" accept="image/*" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></Button></Box>
+          <Box><Button component="label" variant="outlined" color="inherit" startIcon={<Iconify icon="solar:upload-minimalistic-bold" />}>{file ? file.name : campaign?.image ? 'Replace image' : 'Upload image'}<input hidden type="file" accept="image/*,video/mp4,video/webm,video/ogg,video/quicktime" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></Button></Box>
           <TextField type="datetime-local" label="Starts" value={f.starts_at} onChange={(e) => set('starts_at', e.target.value)} slotProps={{ inputLabel: { shrink: true } }} {...ep('starts_at')} />
           <TextField type="datetime-local" label="Ends" value={f.ends_at} onChange={(e) => set('ends_at', e.target.value)} slotProps={{ inputLabel: { shrink: true } }} helperText={errors.ends_at || 'Leave empty to run until switched off.'} error={!!errors.ends_at} />
           <FormControlLabel control={<Switch checked={f.active} onChange={(e) => set('active', e.target.checked)} />} label="Active" />
