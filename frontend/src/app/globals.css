@@ -3530,3 +3530,32 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
     flex-basis: 2.1rem;
   }
 }
+
+
+
+/* Mobile homepage categories: show the complete category set as a grid, not a sideways rail. */
+@media (max-width: 767px) {
+  .lt-home-categories .lt-category-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-auto-flow: row !important;
+    gap: .65rem !important;
+    overflow: visible !important;
+    padding: 0 !important;
+  }
+  .lt-home-categories .lt-category-grid > * {
+    min-width: 0 !important;
+    width: auto !important;
+    flex: initial !important;
+    scroll-snap-align: none !important;
+  }
+  .lt-home-categories .lt-category-tile {
+    aspect-ratio: 4 / 4.5;
+  }
+  .lt-home-categories .lt-category-tile > span {
+    right: .65rem;
+    bottom: .65rem;
+    left: .65rem;
+    font-size: clamp(1rem, 4vw, 1.3rem);
+  }
+}
