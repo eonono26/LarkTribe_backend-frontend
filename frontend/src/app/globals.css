@@ -3562,35 +3562,55 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
 
 
 
-/* Mobile New Arrivals: two columns with three rows visible, then vertical scrolling. */
+/* New In: horizontal auto-scrolling product rail. Desktop is one row. */
+.lt-home .lt-new-arrivals-rail {
+  display: flex !important;
+  flex-flow: row nowrap !important;
+  align-items: stretch;
+  gap: 1rem !important;
+  overflow-x: auto !important;
+  overflow-y: hidden !important;
+  scroll-snap-type: x mandatory;
+  scroll-behavior: smooth;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  padding: 0 .1rem .65rem;
+}
+.lt-home .lt-new-arrivals-rail::-webkit-scrollbar { display: none; }
+.lt-home .lt-new-arrivals-rail > * {
+  flex: 0 0 clamp(190px, 19vw, 260px) !important;
+  width: clamp(190px, 19vw, 260px) !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  scroll-snap-align: start;
+}
+.lt-home .lt-new-arrivals-rail .stitch-product-image { aspect-ratio: 1 / 1 !important; }
+.lt-home .lt-new-arrivals-rail .stitch-product-meta { padding: .5rem .45rem .6rem; }
 @media (max-width: 767px) {
   .lt-home .lt-new-arrivals-rail {
     display: grid !important;
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    grid-auto-flow: row;
-    grid-auto-rows: max-content;
-    align-items: stretch;
-    gap: .85rem .65rem !important;
-    max-height: 810px;
-    overflow-x: hidden !important;
-    overflow-y: auto !important;
-    padding: 0 .1rem .5rem;
-    overscroll-behavior-y: contain;
-    scroll-snap-type: y proximity;
+    grid-auto-flow: column !important;
+    grid-template-rows: repeat(3, auto) !important;
+    grid-template-columns: none !important;
+    grid-auto-columns: calc((100% - .7rem) / 2) !important;
+    gap: .75rem .7rem !important;
+    align-items: start;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    max-height: none !important;
+    padding: 0 .1rem .6rem;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
   }
   .lt-home .lt-new-arrivals-rail > * {
-    width: auto !important;
+    width: 100% !important;
     min-width: 0 !important;
     max-width: none !important;
+    height: auto !important;
     flex: initial !important;
     scroll-snap-align: start;
   }
-  .lt-home .lt-new-arrivals-rail .stitch-product-image {
-    aspect-ratio: 1 / 1 !important;
-  }
-  .lt-home .lt-new-arrivals-rail .stitch-product-meta {
-    padding: .5rem .45rem .6rem;
-  }
+  .lt-home .lt-new-arrivals-rail .stitch-product-image { aspect-ratio: 1 / 1 !important; }
 }
 
 /* Keep SKU metadata out of storefront product cards. */
