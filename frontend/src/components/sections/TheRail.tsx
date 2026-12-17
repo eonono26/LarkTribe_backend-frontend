@@ -10,6 +10,7 @@ import { galleryForColor } from "@/lib/variants";
 import type { ProductListItem } from "@/lib/types";
 import { abs, leadImage } from "@/components/rail/media";
 import ColorSwatch from "@/components/ColorSwatch";
+import CutImg from "./CutImg";
 import Hanger from "./Hanger";
 import PaperBag from "./PaperBag";
 import FollowCursor from "./FollowCursor";
@@ -43,7 +44,7 @@ function Piece({ product, onClose, count, openBag }: { product: ProductListItem;
 
   const add = async () => {
     if (!(await b.add())) return;
-    flyToBag(img.current, bag.current, src);
+    flyToBag(img.current, bag.current, img.current?.src || src);
     setBagShown(true);
   };
 
@@ -60,8 +61,7 @@ function Piece({ product, onClose, count, openBag }: { product: ProductListItem;
           onPointerDown={(e) => { drag.current = e.clientX; }}
           onPointerUp={(e) => { if (drag.current !== null) { const dx = e.clientX - drag.current; if (Math.abs(dx) > 40) turn(dx < 0 ? 1 : -1); } drag.current = null; }}
         >
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          {src && <img ref={img} key={`${b.color}-${view}`} src={src} alt={sentenceCase(product.name)} draggable={false} className={`vs-flip mx-auto h-[108%] max-w-full select-none object-contain object-top mix-blend-multiply transition-opacity duration-500 ${added ? "opacity-0" : "opacity-100"}`} />}
+          {src && <CutImg ref={img} key={`${b.color}-${view}`} src={src} alt={sentenceCase(product.name)} draggable={false} className={`vs-flip mx-auto h-[108%] max-w-full select-none object-contain object-top mix-blend-multiply transition-opacity duration-500 ${added ? "opacity-0" : "opacity-100"}`} />}
         </div>
       </div>
       <div className="vs-rise relative z-10 bg-[#f1f0f3]/90 px-5 pb-10 pt-4 md:absolute md:right-[4vw] md:top-[16%] md:w-[min(440px,40vw)] md:bg-transparent md:p-0">
@@ -123,12 +123,11 @@ export default function TheRail({ products }: { products: ProductListItem[] }) {
           <button
             key={p.id} role="listitem" type="button" data-cursor="VIEW" aria-label={`${sentenceCase(p.name)}, take it down`}
             onClick={() => { if (!pan.current?.moved) setSel(p); }}
-            className="vs-swing-hover relative flex w-[clamp(92px,11vw,170px)] shrink-0 flex-col items-center"
+            className="vs-swing-hover relative flex w-[clamp(136px,11vw,170px)] shrink-0 flex-col items-center"
             style={{ marginTop: [0, 8, 0, 14, 0, 6, 0, 10][k % 8] }}
           >
             <Hanger wood className="relative z-10 -mb-2.5 h-7 w-12" />
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={leadImage(p) || ""} alt="" draggable={false} loading={k < 6 ? "eager" : "lazy"} className="h-[clamp(150px,30vh,300px)] w-full object-contain object-top mix-blend-multiply drop-shadow-[0_10px_10px_rgba(0,0,0,.14)]" />
+            <CutImg src={leadImage(p) || ""} alt="" draggable={false} loading={k < 6 ? "eager" : "lazy"} className="h-[clamp(220px,32vh,300px)] w-full object-contain object-top mix-blend-multiply drop-shadow-[0_10px_10px_rgba(0,0,0,.14)]" />
           </button>
         ))}
       </div>

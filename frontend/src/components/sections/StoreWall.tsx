@@ -7,6 +7,7 @@ import { useLocalization } from "@/lib/localization-context";
 import { sentenceCase } from "@/lib/format";
 import type { ProductListItem } from "@/lib/types";
 import { leadImage } from "@/components/rail/media";
+import CutImg from "./CutImg";
 import Hanger from "./Hanger";
 
 const TakeOffPanel = dynamic(() => import("@/components/rail/TakeOffPanel"), { ssr: false });
@@ -36,8 +37,7 @@ export default function StoreWall({ products }: { products: ProductListItem[] })
           {list.map((p, k) => (
             <button key={p.id} type="button" onClick={() => setOpen(p)} aria-label={`${sentenceCase(p.name)}, ${formatPrice(Number(p.price))}`} className="vs-swing-hover group relative flex w-[44vw] min-w-[150px] max-w-[230px] shrink-0 snap-center flex-col items-center outline-none sm:w-[24vw]">
               <Hanger className="-mb-2 h-8 w-12" />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={leadImage(p) || ""} alt="" loading={k < 4 ? "eager" : "lazy"} draggable={false} className="aspect-[3/4] w-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.03]" />
+              <CutImg src={leadImage(p) || ""} alt="" loading={k < 4 ? "eager" : "lazy"} draggable={false} className="aspect-[3/4] w-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.03]" />
               <span aria-hidden="true" className="-mt-2 h-2.5 w-3/5 rounded-[50%] bg-black/15 blur-md" />
               <span className="mt-3 line-clamp-1 text-[10px] uppercase tracking-[.12em] text-[#292722]">{sentenceCase(p.name)}</span>
               <span className="mt-0.5 text-[11px] tabular-nums text-[#6d6a63]">{formatPrice(Number(p.price))}</span>

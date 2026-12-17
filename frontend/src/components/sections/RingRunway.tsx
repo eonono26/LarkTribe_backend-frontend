@@ -7,6 +7,7 @@ import { useLocalization } from "@/lib/localization-context";
 import { sentenceCase } from "@/lib/format";
 import type { ProductListItem } from "@/lib/types";
 import { leadImage } from "@/components/rail/media";
+import CutImg from "./CutImg";
 
 const TakeOffPanel = dynamic(() => import("@/components/rail/TakeOffPanel"), { ssr: false });
 
@@ -95,8 +96,7 @@ export default function RingRunway({ products, word = "TRIBE" }: { products: Pro
               className="absolute left-1/2 top-1/2 w-[46%] max-w-[330px] will-change-transform sm:w-[34%]"
               style={{ transform: `translate(-50%,-50%) translateX(${Math.sin(rad) * 112}%) translateY(${-Math.cos(rad) * 5}%) scale(${0.5 + depth * 0.5})`, opacity: 0.25 + depth * 0.75, zIndex: Math.round(depth * 100), filter: isFront ? "none" : `blur(${(1 - depth) * 1.6}px)` }}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={src || ""} alt={isFront ? sentenceCase(item.name) : ""} draggable={false} className="aspect-[3/4] w-full object-contain mix-blend-multiply" />
+              <CutImg src={src || ""} alt={isFront ? sentenceCase(item.name) : ""} draggable={false} className="h-[260px] w-full object-contain mix-blend-multiply sm:h-[290px] md:h-[320px]" />
             </button>
           );
         })}

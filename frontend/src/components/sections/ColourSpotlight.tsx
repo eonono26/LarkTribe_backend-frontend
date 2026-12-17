@@ -6,6 +6,7 @@ import { useLocalization } from "@/lib/localization-context";
 import { sentenceCase } from "@/lib/format";
 import type { ProductListItem } from "@/lib/types";
 import { abs, leadImage } from "@/components/rail/media";
+import CutImg from "./CutImg";
 import QuickBuy from "./QuickBuy";
 
 /** Three pieces side by side. Pick one and it steps forward; tap a colour and the piece changes colour. */
@@ -24,8 +25,7 @@ export default function ColourSpotlight({ products }: { products: ProductListIte
           <span aria-hidden="true" className="absolute inset-x-0 bottom-[8%] mx-auto h-24 w-[86%] rounded-[50%] bg-[#d9d0bf]/70 blur-sm" />
           {trio.map((p, k) => (
             <button key={p.id} type="button" onClick={() => setSel(k)} aria-label={`Open ${sentenceCase(p.name)}`} className="group relative flex-1 transition duration-500 hover:-translate-y-3">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={leadImage(p) || ""} alt={sentenceCase(p.name)} draggable={false} className="aspect-[3/4] max-h-[340px] w-full object-contain mix-blend-multiply drop-shadow-[0_18px_18px_rgba(60,45,20,.2)] transition-transform duration-500 group-hover:scale-105" />
+              <CutImg src={leadImage(p) || ""} alt={sentenceCase(p.name)} draggable={false} className="aspect-[3/4] max-h-[340px] w-full object-contain mix-blend-multiply drop-shadow-[0_18px_18px_rgba(60,45,20,.2)] transition-transform duration-500 group-hover:scale-105" />
               <span className="mt-3 block text-center text-[10px] uppercase tracking-[.2em] text-[#4a4132] opacity-0 transition-opacity group-hover:opacity-100">{sentenceCase(p.name)}</span>
             </button>
           ))}
@@ -43,8 +43,7 @@ export default function ColourSpotlight({ products }: { products: ProductListIte
     <div className="lt-stage grid items-center bg-[linear-gradient(180deg,#f1ece2,#e5dfd2)] md:grid-cols-2">
       <button type="button" onClick={() => setSel(null)} className="absolute left-4 top-4 z-10 inline-flex items-center gap-2 text-[10px] uppercase tracking-[.2em] text-[#2a2318]"><ArrowLeft size={14} /> All</button>
       <div className="relative flex h-[320px] items-center justify-center px-6 md:h-full">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img key={`${p.id}-${color}`} src={src || ""} alt={sentenceCase(p.name)} draggable={false} className="vs-blur-in h-[86%] max-w-full object-contain mix-blend-multiply drop-shadow-[0_22px_22px_rgba(60,45,20,.22)]" />
+        <CutImg key={`${p.id}-${color}`} src={src || ""} alt={sentenceCase(p.name)} draggable={false} className="vs-blur-in h-[86%] max-w-full object-contain mix-blend-multiply drop-shadow-[0_22px_22px_rgba(60,45,20,.22)]" />
         <button type="button" aria-label="Previous" onClick={() => go(-1)} className="absolute left-3 grid h-10 w-10 place-items-center rounded-full border border-black/20 bg-white/70"><ChevronLeft size={18} /></button>
         <button type="button" aria-label="Next" onClick={() => go(1)} className="absolute right-3 grid h-10 w-10 place-items-center rounded-full border border-black/20 bg-white/70 md:hidden"><ChevronRight size={18} /></button>
       </div>

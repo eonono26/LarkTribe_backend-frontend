@@ -6,6 +6,7 @@ import { useLocalization } from "@/lib/localization-context";
 import { sentenceCase } from "@/lib/format";
 import type { ProductListItem } from "@/lib/types";
 import { leadImage } from "@/components/rail/media";
+import CutImg from "./CutImg";
 import QuickBuy from "./QuickBuy";
 
 /** Arrows swap the piece on the stage with a scan, glass cards show what is next, the bag bar sits underneath. */
@@ -41,22 +42,19 @@ export default function TryOnStage({ products }: { products: ProductListItem[] }
         <div className="hidden items-center gap-3 md:flex">
           {side([-2, -1]).map(({ k, item }) => (
             <button key={k} type="button" onClick={() => go(k)} aria-label={sentenceCase(item.name)} className="w-24 rounded-xl border border-white/50 bg-white/30 p-2 backdrop-blur transition hover:bg-white/50 lg:w-28">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={leadImage(item) || ""} alt="" draggable={false} className="aspect-[3/4] w-full object-contain mix-blend-multiply" />
+              <CutImg src={leadImage(item) || ""} alt="" draggable={false} className="aspect-[3/4] w-full object-contain mix-blend-multiply" />
               <span className="mt-1 block truncate text-center text-[9px] uppercase tracking-[.1em] text-white">{formatPrice(Number(item.price))}</span>
             </button>
           ))}
         </div>
         <div className="relative h-[min(46vh,340px)] w-[min(60vw,320px)] overflow-hidden md:h-full md:max-h-[360px]">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img key={`${p.id}-${swaps}`} src={leadImage(p) || ""} alt={sentenceCase(p.name)} draggable={false} className="vs-scan h-full w-full object-contain mix-blend-multiply drop-shadow-[0_24px_24px_rgba(40,20,0,.35)]" />
+          <CutImg key={`${p.id}-${swaps}`} src={leadImage(p) || ""} alt={sentenceCase(p.name)} draggable={false} className="vs-scan h-full w-full object-contain mix-blend-multiply drop-shadow-[0_24px_24px_rgba(40,20,0,.35)]" />
           <span key={`l-${swaps}`} aria-hidden="true" className="vs-scanline" />
         </div>
         <div className="hidden items-center gap-3 md:flex">
           {side([1, 2]).map(({ k, item }) => (
             <button key={k} type="button" onClick={() => go(k)} aria-label={sentenceCase(item.name)} className="w-24 rounded-xl border border-white/50 bg-white/30 p-2 backdrop-blur transition hover:bg-white/50 lg:w-28">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={leadImage(item) || ""} alt="" draggable={false} className="aspect-[3/4] w-full object-contain mix-blend-multiply" />
+              <CutImg src={leadImage(item) || ""} alt="" draggable={false} className="aspect-[3/4] w-full object-contain mix-blend-multiply" />
               <span className="mt-1 block truncate text-center text-[9px] uppercase tracking-[.1em] text-white">{formatPrice(Number(item.price))}</span>
             </button>
           ))}

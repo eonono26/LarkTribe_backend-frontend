@@ -6,6 +6,7 @@ import { useLocalization } from "@/lib/localization-context";
 import { sentenceCase } from "@/lib/format";
 import type { ProductListItem } from "@/lib/types";
 import { leadImage } from "@/components/rail/media";
+import CutImg from "./CutImg";
 import Hanger from "./Hanger";
 import QuickBuy from "./QuickBuy";
 
@@ -24,8 +25,7 @@ export default function RackStage({ products }: { products: ProductListItem[] })
       <div className="relative grid items-center gap-6 px-4 pb-4 pt-14 sm:px-10 md:grid-cols-[1.2fr_1fr] md:gap-10 md:pt-16 lg:px-16">
         <div key={p.id} className="vs-swing relative mx-auto flex w-full max-w-[460px] flex-col items-center">
           <Hanger className="relative -mb-3 h-9 w-14" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={leadImage(p) || ""} alt={sentenceCase(p.name)} draggable={false} className="h-[52vw] max-h-[340px] min-h-[220px] md:max-h-[360px] w-full object-contain mix-blend-multiply" />
+          <CutImg src={leadImage(p) || ""} alt={sentenceCase(p.name)} draggable={false} className="h-[52vw] max-h-[340px] min-h-[220px] md:max-h-[360px] w-full object-contain mix-blend-multiply" />
           <span aria-hidden="true" className="mt-1 h-3 w-2/3 rounded-[50%] bg-black/15 blur-md" />
         </div>
         <div key={`info-${p.id}`} className="vs-rise text-center md:text-left">
@@ -41,8 +41,7 @@ export default function RackStage({ products }: { products: ProductListItem[] })
           {pieces.map((item, k) => (
             <button key={item.id} type="button" onClick={() => setI(k)} aria-label={sentenceCase(item.name)} aria-current={k === i} className={`vs-swing-hover flex shrink-0 flex-col items-center transition-opacity ${k === i ? "opacity-100" : "opacity-55 hover:opacity-100"}`}>
               <Hanger className="-mb-1.5 h-5 w-8" />
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={leadImage(item) || ""} alt="" loading="lazy" draggable={false} className="h-16 w-12 object-contain mix-blend-multiply sm:h-20 sm:w-16" />
+              <CutImg src={leadImage(item) || ""} alt="" loading="lazy" draggable={false} className="h-16 w-12 object-contain mix-blend-multiply sm:h-20 sm:w-16" />
             </button>
           ))}
         </div>

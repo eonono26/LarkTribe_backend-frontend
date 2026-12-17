@@ -6,6 +6,7 @@ import { useLocalization } from "@/lib/localization-context";
 import { sentenceCase } from "@/lib/format";
 import type { ProductListItem } from "@/lib/types";
 import { leadImage } from "@/components/rail/media";
+import CutImg from "./CutImg";
 import QuickBuy from "./QuickBuy";
 
 /** Pieces float along a curve. The one at the front is yours to buy; tap any other to bring it forward. */
@@ -47,8 +48,7 @@ export default function ArcShowcase({ products }: { products: ProductListItem[] 
               className="absolute w-[46%] max-w-[420px] transition-[left,top,transform,opacity] duration-[900ms] ease-[cubic-bezier(.2,.7,.2,1)] sm:w-[40%]"
               style={{ left: `${left}%`, top: `${top}%`, transform: `translate(-50%,-50%) scale(${front ? 1.35 : 0.95 - t * 0.55}) rotate(${front ? -8 : -14 + t * 12}deg)`, opacity: front ? 1 : 0.9 - t * 0.35, zIndex: n - slot }}
             >
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={leadImage(item) || ""} alt="" draggable={false} className={`aspect-[4/3] w-full object-contain mix-blend-multiply ${front ? "drop-shadow-[0_28px_22px_rgba(0,0,0,.2)]" : "drop-shadow-[0_14px_12px_rgba(0,0,0,.14)]"}`} />
+              <CutImg src={leadImage(item) || ""} alt="" draggable={false} className={`aspect-[4/3] w-full object-contain mix-blend-multiply ${front ? "drop-shadow-[0_28px_22px_rgba(0,0,0,.2)]" : "drop-shadow-[0_14px_12px_rgba(0,0,0,.14)]"}`} />
             </button>
           );
         })}

@@ -7,6 +7,7 @@ import { useLocalization } from "@/lib/localization-context";
 import { sentenceCase } from "@/lib/format";
 import type { ProductListItem } from "@/lib/types";
 import { abs, leadImage } from "@/components/rail/media";
+import CutImg from "./CutImg";
 import Hanger from "./Hanger";
 import PaperBag from "./PaperBag";
 import FollowCursor from "./FollowCursor";
@@ -27,7 +28,7 @@ function LookItem({ product, active, bagRef, onAdded }: { product: ProductListIt
 
   const go = async () => {
     if (!(await b.add())) return;
-    flyToBag(img.current, bagRef.current, leadImage(product));
+    flyToBag(img.current, bagRef.current, img.current?.src || leadImage(product));
     onAdded();
   };
 
@@ -35,8 +36,7 @@ function LookItem({ product, active, bagRef, onAdded }: { product: ProductListIt
     <div className="flex min-w-0 flex-col">
       <div className="relative flex flex-col items-center">
         <Hanger wood className="relative z-10 -mb-2 h-6 w-10" />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img ref={img} src={leadImage(product) || ""} alt={sentenceCase(product.name)} draggable={false} className={`h-[clamp(120px,22vh,210px)] w-full object-contain mix-blend-multiply transition-opacity duration-500 ${state === "added" ? "opacity-0" : "opacity-100"}`} />
+        <CutImg ref={img} src={leadImage(product) || ""} alt={sentenceCase(product.name)} draggable={false} className={`h-[clamp(120px,22vh,210px)] w-full object-contain mix-blend-multiply transition-opacity duration-500 ${state === "added" ? "opacity-0" : "opacity-100"}`} />
       </div>
       <p className="mt-3 line-clamp-2 min-h-[2.4em] text-[11px] font-semibold leading-tight text-[#1d1b18]">{sentenceCase(product.name)}</p>
       <p className="mt-1 text-[11px] tabular-nums text-[#55525a]">{formatPrice(Number(product.price))}</p>

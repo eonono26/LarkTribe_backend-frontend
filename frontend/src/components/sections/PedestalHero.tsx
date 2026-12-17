@@ -6,6 +6,7 @@ import { useLocalization } from "@/lib/localization-context";
 import { sentenceCase } from "@/lib/format";
 import type { ProductListItem } from "@/lib/types";
 import { leadImage } from "@/components/rail/media";
+import CutImg from "./CutImg";
 import QuickBuy from "./QuickBuy";
 
 const DECOR = [
@@ -52,8 +53,7 @@ export default function PedestalHero({ products }: { products: ProductListItem[]
           ))}
           <div aria-hidden="true" className="absolute bottom-[7%] left-1/2 h-[70px] w-[64%] -translate-x-1/2 rounded-[50%] bg-gradient-to-b from-white to-[#e6ddcc] shadow-[0_24px_40px_rgba(70,50,20,.28)]" />
           <div aria-hidden="true" className="absolute bottom-[3%] left-1/2 h-[60px] w-[58%] -translate-x-1/2 rounded-[50%] bg-[#d3c7b0]/70 blur-[1px]" />
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img key={p.id} src={leadImage(p) || ""} alt={sentenceCase(p.name)} draggable={false} className="vs-floaty vs-blur-in absolute bottom-[16%] left-1/2 h-[68%] max-w-[70%] -translate-x-1/2 object-contain mix-blend-multiply drop-shadow-[0_26px_26px_rgba(60,40,10,.25)]" style={{ translate: "calc(var(--px,0) * 12px) calc(var(--py,0) * 8px)" }} />
+          <CutImg key={p.id} src={leadImage(p) || ""} alt={sentenceCase(p.name)} draggable={false} className="vs-floaty vs-blur-in absolute inset-x-0 bottom-[16%] mx-auto h-[68%] w-[70%] object-contain mix-blend-multiply drop-shadow-[0_26px_26px_rgba(60,40,10,.25)]" style={{ translate: "calc(var(--px,0) * 12px) calc(var(--py,0) * 8px)" }} />
           <div className="absolute inset-x-0 bottom-2 z-10 flex items-center justify-center gap-2">
             <button type="button" aria-label="Previous piece" onClick={() => go(-1)} className="grid h-9 w-9 place-items-center rounded-full border border-[#8a7650]/40 bg-white/70"><ChevronLeft size={16} /></button>
             {items.map((item, k) => <button key={item.id} type="button" aria-label={sentenceCase(item.name)} aria-current={k === i} onClick={() => setI(k)} className={`h-2 rounded-full transition-all ${k === i ? "w-7 bg-[#2a2318]" : "w-2 bg-[#8a7650]/50"}`} />)}

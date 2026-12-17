@@ -7,6 +7,7 @@ import { useLocalization } from "@/lib/localization-context";
 import { sentenceCase } from "@/lib/format";
 import type { ProductListItem } from "@/lib/types";
 import { leadImage } from "@/components/rail/media";
+import CutImg from "./CutImg";
 import Hanger from "./Hanger";
 import QuickBuy from "./QuickBuy";
 
@@ -57,8 +58,7 @@ export default function FlipRack({ products }: { products: ProductListItem[] }) 
                 style={{ transform: gone ? "translateX(-70%) rotate(-8deg)" : `translate(${rel * 15}%, ${rel * 1.6}%) scale(${1 - rel * 0.035})`, opacity: gone || rel > 5 ? 0 : 1 - rel * 0.1, zIndex: list.length - rel, pointerEvents: gone || rel > 5 ? "none" : "auto", transformOrigin: "50% 0" }}
               >
                 <Hanger className="-mb-2 h-8 w-12" />
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={leadImage(item) || ""} alt={rel === 0 ? sentenceCase(item.name) : ""} draggable={false} className="aspect-[3/4] w-full object-contain mix-blend-multiply" />
+                <CutImg src={leadImage(item) || ""} alt={rel === 0 ? sentenceCase(item.name) : ""} draggable={false} className="aspect-[3/4] w-full object-contain mix-blend-multiply" />
               </button>
             );
           })}
