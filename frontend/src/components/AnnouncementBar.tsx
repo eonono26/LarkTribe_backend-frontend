@@ -20,7 +20,6 @@ export default function AnnouncementBar() {
           A little something for your next order
         </p>
         <div className="lt-announcement-utilities flex shrink-0 items-center gap-3">
-          <Link href="/shop" className="lt-announcement-shop border-b border-stone-400 pb-0.5 text-[9px] font-semibold uppercase tracking-[.12em] text-stone-800 transition hover:border-stone-900">Shop now</Link>
           <nav className="lt-topbar-account-links flex items-center gap-3 text-[9px] font-semibold uppercase tracking-[.08em]" aria-label="Account and app links">
             <Link href="/login" className="text-stone-700 transition hover:text-black">Sign in</Link>
             <Link href="/register" className="text-stone-700 transition hover:text-black">Sign up</Link>
