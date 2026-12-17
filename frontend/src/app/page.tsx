@@ -57,7 +57,7 @@ function ProductSection({
     <section className="lt-home-section" aria-label={title}>
       <div className="lt-home-section-heading">
         <div>
-          <p className="lt-eyebrow">{eyebrow}</p>
+          {eyebrow && <p className="lt-eyebrow">{eyebrow}</p>}
           <h2>{title}</h2>
         </div>
         <Link href={href} className="lt-text-link">Shop all <span aria-hidden="true">→</span></Link>
