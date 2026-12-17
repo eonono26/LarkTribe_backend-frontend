@@ -3746,3 +3746,83 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
 @media (max-width: 767px) {
   .lt-announcement-inner { padding-inline: var(--margin-x); }
 }
+
+
+/* Final storefront polish: flat product icons, tighter section rhythm and balanced mobile utility links. */
+.lt-customer-shell .stitch-product-actions .stitch-product-action-icon,
+.lt-customer-shell .stitch-product-actions .stitch-product-action-icon:hover:not(:disabled),
+.lt-customer-shell .stitch-product-wishlist,
+.lt-customer-shell .stitch-product-wishlist button,
+.lt-customer-shell .stitch-product-wishlist button:hover,
+.lt-customer-shell .stitch-product-wishlist button:focus-visible {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.lt-customer-shell .stitch-product-actions .stitch-product-action-icon {
+  background: transparent !important;
+}
+.lt-customer-shell .stitch-product-wishlist {
+  background: transparent !important;
+}
+.lt-home-section,
+.lt-home-brands {
+  padding-block: clamp(.9rem, 1.8vw, 1.5rem);
+}
+.lt-home-section-heading { margin-bottom: .8rem; }
+.lt-home .lt-stack { gap: clamp(.9rem, 1.8vw, 1.5rem); }
+.lt-home-video-section { padding-top: clamp(1rem, 2vw, 1.75rem); }
+
+@media (max-width: 767px) {
+  .lt-mobile-account-links {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: center;
+    justify-items: stretch;
+    gap: .35rem !important;
+    min-height: 2.65rem;
+    padding-inline: var(--margin-x) !important;
+    text-align: center;
+  }
+  .lt-mobile-account-links a {
+    display: flex;
+    min-width: 0;
+    min-height: 2rem;
+    align-items: center;
+    justify-content: center;
+    white-space: nowrap;
+    padding: .35rem .2rem;
+    font-size: 9px;
+    letter-spacing: .08em;
+  }
+  .lt-mobile-account-links a:last-child {
+    padding-inline: .2rem;
+  }
+  .lt-announcement-inner {
+    padding-inline: var(--margin-x) !important;
+  }
+  .lt-announcement-offer {
+    justify-content: center;
+    text-align: center;
+    white-space: nowrap;
+    font-size: 9px;
+  }
+  .lt-home-section,
+  .lt-home-brands {
+    padding-block: .9rem;
+  }
+  .lt-home-section-heading { margin-bottom: .65rem; }
+  .lt-home .lt-stack { gap: .9rem; }
+  .lt-home-video-section { padding-top: .9rem; }
+  .lt-customer-shell .stitch-product-actions .stitch-product-action-icon {
+    width: 1.75rem;
+    height: 1.75rem;
+    min-height: 1.75rem;
+    flex-basis: 1.75rem;
+  }
+  .lt-customer-shell .stitch-product-actions { gap: .1rem; }
+  .lt-customer-shell .stitch-product-actions svg { width: 17px; height: 17px; }
+  .lt-customer-shell .stitch-product-wishlist button {
+    width: 1.6rem;
+    height: 1.6rem;
+  }
+}
