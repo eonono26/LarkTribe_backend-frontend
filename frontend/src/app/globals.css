@@ -3321,3 +3321,130 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
   .lt-home-hero-arrow-prev { left: .55rem; }
   .lt-home-hero-arrow-next { right: .55rem; }
 }
+
+
+
+/* LarkTribe storefront: clean Edgars-style product cards */
+.lt-customer-shell .stitch-product-card {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #ecebea;
+  border-radius: 5px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0,0,0,.045);
+}
+.lt-customer-shell .stitch-product-image {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1 !important;
+  overflow: hidden;
+  background: #f0efed;
+}
+.lt-customer-shell .stitch-product-image > a:first-child {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+.lt-customer-shell .stitch-product-image img {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  object-fit: contain;
+  object-position: center;
+}
+.lt-customer-shell .stitch-product-meta {
+  gap: .28rem;
+  padding: .65rem .65rem .8rem;
+}
+.lt-customer-shell .stitch-product-vendor {
+  order: 1;
+  color: #777;
+  font-size: .64rem;
+  letter-spacing: .025em;
+  line-height: 1.25;
+}
+.lt-customer-shell .stitch-product-name {
+  order: 0;
+  min-height: 2.55em;
+  color: #282828;
+  font-size: .78rem;
+  line-height: 1.3;
+  letter-spacing: 0;
+  -webkit-line-clamp: 2;
+}
+.lt-customer-shell .stitch-product-price {
+  order: 2;
+  margin-top: .15rem;
+  gap: .45rem;
+  color: #171717;
+  font-size: .88rem;
+  font-weight: 700;
+}
+.lt-customer-shell .stitch-product-compare {
+  color: #858585;
+  font-size: .72rem;
+  font-weight: 400;
+}
+.lt-customer-shell .stitch-product-badge {
+  top: 0;
+  right: 0;
+  left: auto;
+  padding: .4rem .55rem;
+  background: #e00016;
+  color: #fff;
+  font-size: .65rem;
+  letter-spacing: 0;
+}
+.lt-customer-shell .stitch-product-wishlist {
+  top: auto;
+  right: .55rem;
+  bottom: .55rem;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 0;
+  background: rgba(255,255,255,.96);
+  box-shadow: 0 1px 4px rgba(0,0,0,.12);
+}
+.lt-customer-shell .stitch-product-colors { display: none !important; }
+
+/* Carousel controls: only two subtle side arrows, vertically centred. */
+.lt-home-hero-arrow {
+  top: 50%;
+  bottom: auto !important;
+  width: 2.65rem;
+  height: 2.65rem;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255,255,255,.94);
+  color: #262626;
+  box-shadow: 0 2px 12px rgba(0,0,0,.13);
+  transform: translateY(-50%);
+}
+.lt-home-hero-arrow:hover {
+  background: #fff;
+  color: #6b21a8;
+  transform: translateY(-50%) scale(1.04);
+}
+.lt-home-hero-arrow-prev { left: 1rem; }
+.lt-home-hero-arrow-next { right: 1rem; }
+@media (max-width: 767px) {
+  .lt-home-hero {
+    height: auto !important;
+    min-height: 0 !important;
+    aspect-ratio: 16 / 5;
+  }
+  .lt-home-hero-arrow {
+    top: 50%;
+    bottom: auto !important;
+    width: 2rem;
+    height: 2rem;
+    transform: translateY(-50%);
+  }
+  .lt-home-hero-arrow:hover { transform: translateY(-50%) scale(1.03); }
+  .lt-home-hero-arrow-prev { left: .5rem; }
+  .lt-home-hero-arrow-next { right: .5rem; }
+  .lt-customer-shell .stitch-product-meta { padding: .5rem .5rem .65rem; }
+  .lt-customer-shell .stitch-product-name { font-size: .72rem; }
+  .lt-customer-shell .stitch-product-price { font-size: .82rem; }
+  .lt-customer-shell .stitch-product-wishlist { right: .4rem; bottom: .4rem; width: 1.95rem; height: 1.95rem; }
+}
