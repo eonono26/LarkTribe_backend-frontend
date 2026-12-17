@@ -3826,3 +3826,18 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
     height: 1.6rem;
   }
 }
+
+
+/* Keep sign-in, sign-up and app download links in the primary navbar row. */
+.lt-header-account-links { flex-shrink: 0; white-space: nowrap; }
+@media (max-width: 767px) {
+  .lt-site-header-inner { gap: .35rem; }
+  .lt-header-account-links { gap: .45rem; font-size: 8px; letter-spacing: .035em; }
+  .lt-header-account-links a { white-space: nowrap; }
+  .lt-header-account-links a:last-child { padding: .35rem .4rem; border-width: 1px; }
+}
+@media (max-width: 380px) {
+  .lt-site-header-inner { padding-inline: .65rem; }
+  .lt-header-account-links { gap: .3rem; font-size: 7px; }
+  .lt-header-account-links a:last-child { padding-inline: .25rem; }
+}
