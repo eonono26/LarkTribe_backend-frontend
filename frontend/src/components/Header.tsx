@@ -142,7 +142,7 @@ export default function Header() {
             {logoMode === "image" && logoUrl ? (
               <img src={logoUrl} alt="LarkTribe" className="max-h-12 max-w-[180px] max-sm:max-w-[132px] object-contain" />
             ) : (
-              <span className="font-sans text-[15px] font-black uppercase tracking-[.08em] text-[#171717] sm:text-[18px] [ -webkit-text-stroke:0.45px_currentColor ]">LarkTribe</span>
+              <span className="font-sans text-[15px] font-black uppercase tracking-[.08em] text-[#171717] sm:text-[18px] [-webkit-text-stroke:0.45px_currentColor]">LarkTribe</span>
             )}
           </Link>
 
