@@ -147,6 +147,13 @@ export default function Header() {
           </Link>
 
           <div className="flex items-center justify-end gap-space-md lg:gap-space-lg flex-1">
+            {!signedIn && (
+              <div className="hidden md:flex items-center gap-4 text-[10px] font-semibold uppercase tracking-[.12em]">
+                <Link href="/login" className="text-stone-700 transition hover:text-black">Sign in</Link>
+                <Link href="/register" className="text-stone-700 transition hover:text-black">Sign up</Link>
+                <Link href="/download" className="border border-stone-900 px-3 py-2 text-stone-900 transition hover:bg-stone-900 hover:text-white">Download App</Link>
+              </div>
+            )}
             <button aria-label="Search" className={btn} onClick={() => { setActiveCategory(null); setSearchOpen((v) => !v); }}>
               <span className="material-symbols-outlined text-[20px]">{searchOpen ? "close" : "search"}</span>
             </button>
@@ -165,6 +172,13 @@ export default function Header() {
             </Link>
           </div>
         </div>
+        {!signedIn && (
+          <div className="lt-mobile-account-links md:hidden page-x flex items-center justify-center gap-5 border-t border-stone-100 py-2 text-[9px] font-semibold uppercase tracking-[.12em]">
+            <Link href="/login" className="text-stone-700">Sign in</Link>
+            <Link href="/register" className="text-stone-700">Sign up</Link>
+            <Link href="/download" className="bg-stone-900 px-3 py-1.5 text-white">Download App</Link>
+          </div>
+        )}
         {activeCategory && menuData[activeCategory] && (
           <div className="absolute left-0 right-0 top-full bg-white border-b border-stone-200 shadow-xl" onMouseEnter={() => setActiveCategory(activeCategory)} onMouseLeave={() => setActiveCategory(null)}>
             <MegaPanel
