@@ -3559,3 +3559,45 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
     font-size: clamp(1rem, 4vw, 1.3rem);
   }
 }
+
+
+
+/* Mobile New Arrivals: two columns with three rows visible, then vertical scrolling. */
+@media (max-width: 767px) {
+  .lt-home .lt-new-arrivals-rail {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    grid-auto-flow: row;
+    grid-auto-rows: max-content;
+    align-items: stretch;
+    gap: .85rem .65rem !important;
+    max-height: 810px;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding: 0 .1rem .5rem;
+    overscroll-behavior-y: contain;
+    scroll-snap-type: y proximity;
+  }
+  .lt-home .lt-new-arrivals-rail > * {
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    flex: initial !important;
+    scroll-snap-align: start;
+  }
+  .lt-home .lt-new-arrivals-rail .stitch-product-image {
+    aspect-ratio: 1 / 1 !important;
+  }
+  .lt-home .lt-new-arrivals-rail .stitch-product-meta {
+    padding: .5rem .45rem .6rem;
+  }
+}
+
+/* Keep SKU metadata out of storefront product cards. */
+.lt-customer-shell .stitch-product-sku,
+.lt-customer-shell .product-sku,
+.lt-customer-shell .sku,
+.lt-customer-shell [data-product-sku],
+.lt-customer-shell [data-sku] {
+  display: none !important;
+}
