@@ -92,12 +92,12 @@ function VideoTile({ item }: { item: ShowcaseVideoItem }) {
 }
 
 export default function VideoShowcase({ videos }: { videos: ShowcaseVideoItem[] }) {
-  const items = videos.filter((item) => item.active && item.video_url).slice(0, 3);
+  const items = videos.filter((item) => item.active && item.video_url).slice(0, 12);
   if (items.length === 0) return null;
 
   return (
     <section aria-label="LarkTribe campaign films" className="w-full">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3 lg:gap-4">
         {items.map((item) => <VideoTile key={item.id} item={item} />)}
       </div>
     </section>
