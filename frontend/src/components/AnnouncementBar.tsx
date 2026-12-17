@@ -19,8 +19,13 @@ export default function AnnouncementBar() {
         <p className="lt-announcement-message min-w-0 flex-1 text-center text-[10px] uppercase tracking-[.12em] text-stone-600">
           A little something for your next order
         </p>
-        <div className="flex shrink-0 items-center gap-3">
-          <Link href="/shop" className="border-b border-stone-400 pb-0.5 text-[9px] font-semibold uppercase tracking-[.12em] text-stone-800 transition hover:border-stone-900">Shop now</Link>
+        <div className="lt-announcement-utilities flex shrink-0 items-center gap-3">
+          <Link href="/shop" className="lt-announcement-shop border-b border-stone-400 pb-0.5 text-[9px] font-semibold uppercase tracking-[.12em] text-stone-800 transition hover:border-stone-900">Shop now</Link>
+          <nav className="lt-topbar-account-links flex items-center gap-3 text-[9px] font-semibold uppercase tracking-[.08em]" aria-label="Account and app links">
+            <Link href="/login" className="text-stone-700 transition hover:text-black">Sign in</Link>
+            <Link href="/register" className="text-stone-700 transition hover:text-black">Sign up</Link>
+            <Link href="/download" className="border border-stone-900 px-2.5 py-1.5 text-stone-900 transition hover:bg-stone-900 hover:text-white">Download App</Link>
+          </nav>
           <button aria-label="Dismiss announcement" onClick={() => setDismissed(true)} className="text-stone-500 hover:text-stone-900">
             <X className="h-3.5 w-3.5" strokeWidth={1.8} />
           </button>
