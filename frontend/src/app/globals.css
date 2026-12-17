@@ -3828,30 +3828,52 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
 }
 
 
-/* Account and app links belong in the thin top utility bar, not the main category header. */
+/* Compact single-line utility bar above the main navigation. */
+.lt-announcement-inner { min-height: 2rem; gap: .75rem; }
+.lt-announcement-offer { font-size: 9px; gap: .4rem; }
+.lt-announcement-message { font-size: 9px; }
+.lt-announcement-utilities,
 .lt-topbar-account-links { white-space: nowrap; }
-.lt-announcement-utilities { white-space: nowrap; }
+.lt-topbar-account-links { gap: .85rem; font-size: 8px; letter-spacing: .06em; }
+.lt-topbar-account-links a:last-child { padding: .25rem .45rem; }
 @media (max-width: 767px) {
   .lt-announcement-inner {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: .4rem;
-    padding-block: .45rem;
+    display: flex;
+    min-height: 2rem;
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    gap: .45rem;
+    padding-block: .25rem;
   }
-  .lt-announcement-offer { justify-content: center; }
-  .lt-announcement-message { display: none; }
+  .lt-announcement-offer {
+    flex: 0 1 auto;
+    justify-content: flex-start;
+    gap: .28rem;
+    font-size: 7px;
+    letter-spacing: .04em;
+  }
+  .lt-announcement-offer strong { letter-spacing: .06em; }
+  .lt-announcement-message,
+  .lt-announcement-shop { display: none; }
   .lt-announcement-utilities {
     position: static !important;
-    justify-content: center;
-    gap: .65rem;
+    display: flex;
+    flex: 0 0 auto;
+    justify-content: flex-end;
+    gap: 0;
   }
-  .lt-announcement-shop { display: none; }
-  .lt-announcement-utilities .lt-topbar-account-links a { display: inline-flex; }
-  .lt-topbar-account-links { gap: .8rem; font-size: 8px; letter-spacing: .04em; }
-  .lt-topbar-account-links a:last-child { padding: .3rem .4rem; }
-  .lt-announcement-utilities > button { position: absolute; right: .65rem; top: .45rem; }
+  .lt-topbar-account-links {
+    display: flex;
+    gap: .55rem;
+    font-size: 7px;
+    letter-spacing: .025em;
+  }
+  .lt-topbar-account-links a:last-child { padding: .22rem .3rem; }
+  .lt-announcement-utilities > button { display: none; }
 }
 @media (max-width: 380px) {
-  .lt-topbar-account-links { gap: .55rem; font-size: 7px; }
-  .lt-topbar-account-links a:last-child { padding-inline: .3rem; }
+  .lt-announcement-inner { gap: .25rem; }
+  .lt-announcement-offer { font-size: 6.5px; gap: .2rem; }
+  .lt-topbar-account-links { gap: .4rem; font-size: 6.5px; }
+  .lt-topbar-account-links a:last-child { padding-inline: .25rem; }
 }
