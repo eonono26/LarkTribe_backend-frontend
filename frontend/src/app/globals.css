@@ -3594,10 +3594,10 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
 }
 
 /* Keep SKU metadata out of storefront product cards. */
-.lt-customer-shell .stitch-product-sku,
-.lt-customer-shell .product-sku,
-.lt-customer-shell .sku,
-.lt-customer-shell [data-product-sku],
-.lt-customer-shell [data-sku] {
+.stitch-product-card .stitch-product-sku,
+.stitch-product-card .product-sku,
+.stitch-product-card .sku,
+.stitch-product-card [data-product-sku],
+.stitch-product-card [data-sku] {
   display: none !important;
 }
