@@ -3828,16 +3828,29 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
 }
 
 
-/* Keep sign-in, sign-up and app download links in the primary navbar row. */
-.lt-header-account-links { flex-shrink: 0; white-space: nowrap; }
+/* Account and app links belong in the thin top utility bar, not the main category header. */
+.lt-topbar-account-links { white-space: nowrap; }
+.lt-announcement-utilities { white-space: nowrap; }
 @media (max-width: 767px) {
-  .lt-site-header-inner { gap: .35rem; }
-  .lt-header-account-links { gap: .45rem; font-size: 8px; letter-spacing: .035em; }
-  .lt-header-account-links a { white-space: nowrap; }
-  .lt-header-account-links a:last-child { padding: .35rem .4rem; border-width: 1px; }
+  .lt-announcement-inner {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: .4rem;
+    padding-block: .45rem;
+  }
+  .lt-announcement-offer { justify-content: center; }
+  .lt-announcement-message { display: none; }
+  .lt-announcement-utilities {
+    position: static !important;
+    justify-content: center;
+    gap: .65rem;
+  }
+  .lt-announcement-shop { display: none; }
+  .lt-topbar-account-links { gap: .8rem; font-size: 8px; letter-spacing: .04em; }
+  .lt-topbar-account-links a:last-child { padding: .3rem .4rem; }
+  .lt-announcement-utilities > button { position: absolute; right: .65rem; top: .45rem; }
 }
 @media (max-width: 380px) {
-  .lt-site-header-inner { padding-inline: .65rem; }
-  .lt-header-account-links { gap: .3rem; font-size: 7px; }
-  .lt-header-account-links a:last-child { padding-inline: .25rem; }
+  .lt-topbar-account-links { gap: .55rem; font-size: 7px; }
+  .lt-topbar-account-links a:last-child { padding-inline: .3rem; }
 }
