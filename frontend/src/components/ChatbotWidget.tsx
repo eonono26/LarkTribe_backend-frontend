@@ -64,9 +64,9 @@ export default function ChatbotWidget() {
   }
 
   return (
-    <div className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 left-auto z-[70] w-auto font-sans sm:bottom-5 sm:right-5">
+    <div className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-4 left-auto z-[70] w-auto font-sans">
       {open && (
-        <div className="mb-3 ml-auto flex h-[min(70dvh,28rem)] max-h-[calc(100dvh-8rem)] w-[min(22rem,calc(100vw-2rem))] max-w-sm flex-col overflow-hidden rounded-xl border border-stone-200 bg-stone-50 shadow-2xl">
+        <div className="mb-3 ml-auto flex h-[min(70dvh,28rem)] max-h-[calc(100dvh-5rem)] w-[min(22rem,calc(100vw-2rem))] max-w-sm flex-col overflow-hidden rounded-xl border border-stone-200 bg-stone-50 shadow-2xl">
           <div className="bg-stone-900 text-stone-100 px-4 py-3 flex items-center justify-between">
             <div>
               <span className="font-editorial text-lg tracking-wide">LarkTribe Concierge</span>
