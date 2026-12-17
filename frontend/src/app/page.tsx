@@ -62,7 +62,7 @@ function ProductSection({
         </div>
         <Link href={href} className="lt-text-link">Shop all <span aria-hidden="true">→</span></Link>
       </div>
-      <HorizontalScrollRail railClassName="lt-rail" label={title}>
+      <HorizontalScrollRail railClassName={title === "New arrivals" ? "lt-rail lt-new-arrivals-rail" : "lt-rail"} label={title}>
         {products.slice(0, 12).map((product, index) => (
           <StitchProductCard key={product.id} product={product} priority={index < 4} />
         ))}
@@ -179,7 +179,7 @@ export default async function HomePage() {
       </section>
 
       <ProductSection
-        eyebrow="Just landed"
+        eyebrow=""
         title="New arrivals"
         href="/shop?sort=-created_at"
         products={uniqueArrivals}
