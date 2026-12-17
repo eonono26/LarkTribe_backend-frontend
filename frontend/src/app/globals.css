@@ -3621,3 +3621,12 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
 .stitch-product-card [data-sku] {
   display: none !important;
 }
+
+
+/* Hide SKU labels/values anywhere inside a storefront product card. */
+.stitch-product-card [class*="sku" i],
+.stitch-product-card [id*="sku" i],
+.stitch-product-card [data-testid*="sku" i],
+.stitch-product-card [aria-label*="sku" i] {
+  display: none !important;
+}
