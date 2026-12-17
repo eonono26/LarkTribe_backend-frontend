@@ -142,7 +142,7 @@ export default function Header() {
             {logoMode === "image" && logoUrl ? (
               <img src={logoUrl} alt="LarkTribe" className="max-h-12 max-w-[180px] max-sm:max-w-[132px] object-contain" />
             ) : (
-              <span className="font-serif text-[15px] uppercase tracking-[.18em] text-[#171717] sm:text-[18px]">LarkTribe</span>
+              <span className="font-sans text-[15px] font-black uppercase tracking-[.08em] text-[#171717] sm:text-[18px] [ -webkit-text-stroke:0.45px_currentColor ]">LarkTribe</span>
             )}
           </Link>
 
@@ -239,7 +239,7 @@ export default function Header() {
               {logoMode === "image" && logoUrl ? (
                 <img src={logoUrl} alt="LarkTribe" className="max-h-10 max-w-[160px] object-contain" />
               ) : (
-                <span className="font-serif text-base uppercase tracking-[.16em] text-[#171717]">LarkTribe</span>
+                <span className="font-sans text-base font-black uppercase tracking-[.08em] text-[#171717] [-webkit-text-stroke:0.45px_currentColor]">LarkTribe</span>
               )}
               <button aria-label="Close" onClick={() => setMenuOpen(false)}><span className="material-symbols-outlined">close</span></button>
             </div>
