@@ -131,7 +131,6 @@ export default function TheRail({ products }: { products: ProductListItem[] }) {
           </button>
         ))}
       </div>
-      <h2 className={`vs-blur-in pointer-events-none absolute bottom-[4%] left-[3vw] z-10 font-sans text-[clamp(64px,15vw,240px)] font-black leading-[.8] tracking-[-.07em] text-[#16141a] transition-opacity duration-500 ${sel ? "opacity-10" : ""}`}>The Rail</h2>
       <p className={`pointer-events-none absolute bottom-[5%] right-[3vw] z-10 hidden max-w-[240px] text-right text-[9px] uppercase leading-relaxed tracking-[.16em] text-[#1d1b18] transition-opacity duration-500 sm:block ${sel ? "opacity-0" : ""}`}>Click a piece to take it down.<br />Drag the rail to look along it.</p>
       {!sel && (
         <button type="button" onClick={openDrawer} className="absolute right-4 top-4 z-20 text-[10px] uppercase tracking-[.2em] text-[#1d1b18] sm:right-10">Bag <span className="ml-1 inline-block min-w-5 bg-[#8c1d2c] px-1.5 py-0.5 text-center text-white">{itemCount}</span></button>
