@@ -147,13 +147,6 @@ export default function Header() {
           </Link>
 
           <div className="flex items-center justify-end gap-space-md lg:gap-space-lg flex-1">
-            {!signedIn && (
-              <div className="lt-header-account-links flex items-center gap-2 sm:gap-4 text-[8px] sm:text-[10px] font-semibold uppercase tracking-[.06em] sm:tracking-[.12em]">
-                <Link href="/login" className="text-stone-700 transition hover:text-black">Sign in</Link>
-                <Link href="/register" className="text-stone-700 transition hover:text-black">Sign up</Link>
-                <Link href="/download" className="border border-stone-900 px-3 py-2 text-stone-900 transition hover:bg-stone-900 hover:text-white">Download App</Link>
-              </div>
-            )}
             <button aria-label="Search" className={btn} onClick={() => { setActiveCategory(null); setSearchOpen((v) => !v); }}>
               <span className="material-symbols-outlined text-[20px]">{searchOpen ? "close" : "search"}</span>
             </button>
