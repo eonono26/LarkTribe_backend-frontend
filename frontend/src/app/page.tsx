@@ -4,6 +4,7 @@ import HeroSlider, { type HeroSlide } from "@/components/rail/HeroSlider";
 import HomepageInteractions from "@/components/sections/HomepageInteractions";
 import StitchProductCard from "@/components/StitchProductCard";
 import StitchNewsletter from "@/components/StitchNewsletter";
+import VideoShowcase from "@/components/VideoShowcase";
 import { api, mediaUrl, type RunwayCollection } from "@/lib/api";
 import LookStage, { type Look } from "@/components/sections/LookStage";
 import TheRail from "@/components/sections/TheRail";
@@ -13,7 +14,7 @@ import ArcShowcase from "@/components/sections/ArcShowcase";
 import ClothesLine from "@/components/sections/ClothesLine";
 import TryOnStage from "@/components/sections/TryOnStage";
 import ColourSwipe from "@/components/sections/ColourSwipe";
-import type { Brand, Campaign, Department, ProductListItem } from "@/lib/types";
+import type { Brand, Campaign, Department, ProductListItem, ShowcaseVideoItem } from "@/lib/types";
 
 export const revalidate = 0;
 
@@ -71,13 +72,14 @@ function ProductSection({
 }
 
 export default async function HomePage() {
-  const [home, campaignResponse, arrivalResponse, popularResponse, brandResponse, runwayResponse] = await Promise.all([
+  const [home, campaignResponse, arrivalResponse, popularResponse, brandResponse, runwayResponse, videoResponse] = await Promise.all([
     api.homeLite().catch(() => null),
     api.campaigns().catch(() => ({ results: [] as Campaign[], count: 0 })),
     api.products({ page_size: "12", ordering: "-created_at" }).catch(() => ({ results: [] as ProductListItem[], count: 0 })),
     api.products({ page_size: "12", ordering: "-rating_avg" }).catch(() => ({ results: [] as ProductListItem[], count: 0 })),
     api.brands({ page_size: "12", ordering: "name" }).catch(() => ({ results: [] as Brand[], count: 0 })),
     api.runwayCollections().catch(() => [] as RunwayCollection[]),
+    api.showcaseVideos().catch(() => ({ results: [] as ShowcaseVideoItem[], count: 0 })),
   ]);
 
   const departments = (home?.departments || []).filter((item) => item.is_active);
@@ -95,6 +97,7 @@ export default async function HomePage() {
   let heroSlides: HeroSlide[] = liveHeroCampaigns.slice(0, 4).map((campaign) => ({
     id: `campaign-${campaign.id}`,
     image: absoluteMedia(campaign.image),
+    mediaType: /\.(mp4|webm|ogg|mov)(?:[?#].*)?$/i.test(campaign.image || "") ? "video" : "image",
     title: campaign.title,
     href: campaign.link_url || "/shop",
   }));
@@ -262,6 +265,16 @@ export default async function HomePage() {
           </div>
         </section>
       )}
+
+      <section className="lt-home-video-section lt-home-section" aria-labelledby="home-video-title">
+        <div className="lt-home-section-heading">
+          <div>
+            <p className="lt-eyebrow">Watch the latest</p>
+            <h2 id="home-video-title">Stories in motion</h2>
+          </div>
+        </div>
+        <VideoShowcase videos={videoResponse.results || []} />
+      </section>
 
       <section className="lt-home-newsletter" aria-labelledby="home-newsletter-title">
         <p className="lt-eyebrow">Notes from LarkTribe</p>
