@@ -62,7 +62,7 @@ function ProductSection({
         </div>
         <Link href={href} className="lt-text-link">Shop all <span aria-hidden="true">→</span></Link>
       </div>
-      <HorizontalScrollRail railClassName={title === "New arrivals" ? "lt-rail lt-new-arrivals-rail" : "lt-rail"} label={title}>
+      <HorizontalScrollRail railClassName={title === "New arrivals" ? "lt-rail lt-new-arrivals-rail" : "lt-rail"} label={title} autoScroll={title === "New arrivals"}>
         {products.slice(0, 12).map((product, index) => (
           <StitchProductCard key={product.id} product={product} priority={index < 4} />
         ))}
