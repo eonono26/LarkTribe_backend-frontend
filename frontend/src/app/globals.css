@@ -3222,3 +3222,15 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
 .vs-pop { animation: vs-pop .4s ease-out; }
 .vs-shake { animation: vs-shake .4s ease-out; }
 @media (prefers-reduced-motion: reduce) { .vs-pop, .vs-shake, .stitch-page .stitch-product-card, .stitch-page .stitch-product-primary { animation: none; transition: none; } }
+
+/* Experience sections: floating, scanning, drifting */
+@keyframes vs-float { 0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); } 50% { transform: translateY(-14px) rotate(calc(var(--r, 0deg) + 4deg)); } }
+@keyframes vs-drift { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+@keyframes vs-scan { 0% { clip-path: inset(0 0 100% 0); } 100% { clip-path: inset(0 0 0 0); } }
+@keyframes vs-scanline { 0% { top: 0; opacity: 1; } 90% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+@keyframes vs-sway { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
+.vs-floaty { animation: vs-float 6s ease-in-out infinite; }
+.vs-scan { animation: vs-scan .9s cubic-bezier(.4,0,.2,1) both; }
+.vs-scanline { position: absolute; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, #fff, transparent); box-shadow: 0 0 18px 4px rgba(255,255,255,.7); animation: vs-scanline .9s cubic-bezier(.4,0,.2,1) both; pointer-events: none; }
+.vs-sway { transform-origin: 50% 0; animation: vs-sway 5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .vs-floaty, .vs-scan, .vs-scanline, .vs-sway { animation: none; } }
