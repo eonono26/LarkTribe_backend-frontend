@@ -140,13 +140,14 @@ export default function StitchProductCard({
 
           <div className="stitch-product-actions">
             {showQuickView && (
-              <button type="button" onClick={() => setQuickView(true)} aria-label={`Quick view ${product.name}`}>
-                <Eye size={15} strokeWidth={1.6} /><span>Quick view</span>
+              <button type="button" className="stitch-product-action-icon" onClick={() => setQuickView(true)} aria-label={`Quick view ${product.name}`} title="Quick view">
+                <Eye size={18} strokeWidth={1.8} />
+                <span className="sr-only">Quick view</span>
               </button>
             )}
-            <button type="button" onClick={addToBag} disabled={busy || product.stock <= 0}>
-              <ShoppingBag size={15} strokeWidth={1.6} />
-              <span>{product.stock <= 0 ? "Sold out" : busy ? "Adding…" : "Quick add"}</span>
+            <button type="button" className="stitch-product-action-icon" onClick={addToBag} disabled={busy || product.stock <= 0} aria-label={product.stock <= 0 ? `${product.name} sold out` : needsOptions ? `Choose options for ${product.name}` : `Add ${product.name} to cart`} title={product.stock <= 0 ? "Sold out" : needsOptions ? "Choose options" : "Add to cart"}>
+              <ShoppingBag size={18} strokeWidth={1.8} />
+              <span className="sr-only">{product.stock <= 0 ? "Sold out" : busy ? "Adding" : "Add to cart"}</span>
             </button>
           </div>
         </div>
