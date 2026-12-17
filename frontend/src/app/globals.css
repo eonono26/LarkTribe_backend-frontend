@@ -3740,3 +3740,9 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
     flex-basis: 1.8rem;
   }
 }
+
+/* Match the announcement strip's horizontal inset to the main header. */
+.lt-announcement-inner { position: relative; padding-inline: var(--margin-x); }
+@media (max-width: 767px) {
+  .lt-announcement-inner { padding-inline: var(--margin-x); }
+}
