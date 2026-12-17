@@ -3842,19 +3842,19 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
     min-height: 2rem;
     flex-wrap: nowrap;
     justify-content: space-between;
-    gap: .45rem;
-    padding-block: .25rem;
+    gap: .35rem;
+    padding: .25rem .5rem;
   }
   .lt-announcement-offer {
-    flex: 0 1 auto;
+    flex: 1 1 auto;
+    min-width: 0;
     justify-content: flex-start;
-    gap: .28rem;
-    font-size: 7px;
-    letter-spacing: .04em;
+    gap: .2rem;
+    font-size: 6.5px;
+    letter-spacing: .015em;
   }
-  .lt-announcement-offer strong { letter-spacing: .06em; }
-  .lt-announcement-message,
-  .lt-announcement-shop { display: none; }
+  .lt-announcement-offer strong { letter-spacing: .025em; }
+  .lt-announcement-message { display: none; }
   .lt-announcement-utilities {
     position: static !important;
     display: flex;
@@ -3862,18 +3862,24 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
     justify-content: flex-end;
     gap: 0;
   }
-  .lt-topbar-account-links {
-    display: flex;
-    gap: .55rem;
-    font-size: 7px;
-    letter-spacing: .025em;
+  .lt-announcement-inner > .lt-announcement-utilities > .lt-topbar-account-links > a {
+    display: inline-flex !important;
+    visibility: visible !important;
   }
-  .lt-topbar-account-links a:last-child { padding: .22rem .3rem; }
+  .lt-topbar-account-links {
+    display: flex !important;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: .45rem;
+    font-size: 6.5px;
+    letter-spacing: 0;
+  }
+  .lt-topbar-account-links a:last-child { padding: .2rem .25rem; }
   .lt-announcement-utilities > button { display: none; }
 }
 @media (max-width: 380px) {
-  .lt-announcement-inner { gap: .25rem; }
-  .lt-announcement-offer { font-size: 6.5px; gap: .2rem; }
-  .lt-topbar-account-links { gap: .4rem; font-size: 6.5px; }
-  .lt-topbar-account-links a:last-child { padding-inline: .25rem; }
+  .lt-announcement-inner { gap: .2rem; padding-inline: .35rem; }
+  .lt-announcement-offer { font-size: 6px; gap: .15rem; }
+  .lt-topbar-account-links { gap: .35rem; font-size: 6px; }
+  .lt-topbar-account-links a:last-child { padding-inline: .2rem; }
 }
