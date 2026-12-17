@@ -162,10 +162,8 @@ export default async function HomePage() {
       <section className="lt-home-section lt-home-categories" aria-labelledby="home-categories-title">
         <div className="lt-home-section-heading">
           <div>
-            <p className="lt-eyebrow">Find your edit</p>
             <h2 id="home-categories-title">Shop by category</h2>
           </div>
-          <Link href="/categories" className="lt-text-link">All collections <span aria-hidden="true">→</span></Link>
         </div>
         <div className="lt-category-grid">
           {departmentTiles.map((tile) => (
