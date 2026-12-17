@@ -10,7 +10,6 @@ import Header from "@/components/Header";
 import TopBarOffset from "@/components/TopBarOffset";
 import Footer from "@/components/Footer";
 import BackToTop from "@/components/BackToTop";
-import MobileTabBar from "@/components/MobileTabBar";
 
 const CartDrawer = dynamic(() => import("@/components/CartDrawer"), { ssr: false });
 const MarketingScripts = dynamic(() => import("@/components/MarketingScripts"), { ssr: false });
@@ -49,7 +48,6 @@ export default function RootShell({
           <Footer />
           <BackToTop />
           <CartDrawer />
-          <MobileTabBar />
           {optionalToolsReady && (
             <>
               <MarketingScripts />
