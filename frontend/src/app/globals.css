@@ -3846,6 +3846,7 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
     gap: .65rem;
   }
   .lt-announcement-shop { display: none; }
+  .lt-announcement-utilities .lt-topbar-account-links a { display: inline-flex; }
   .lt-topbar-account-links { gap: .8rem; font-size: 8px; letter-spacing: .04em; }
   .lt-topbar-account-links a:last-child { padding: .3rem .4rem; }
   .lt-announcement-utilities > button { position: absolute; right: .65rem; top: .45rem; }
