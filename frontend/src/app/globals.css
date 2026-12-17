@@ -3236,7 +3236,7 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
 @media (prefers-reduced-motion: reduce) { .vs-floaty, .vs-scan, .vs-scanline, .vs-sway { animation: none; } }
 
 
-/* Contained Carrefour-style homepage campaign carousel */
+/* Consistent, image-fitted homepage campaign carousel */
 .lt-home-hero {
   width: calc(100% - 2 * var(--lt-gutter));
   max-width: 1800px;
@@ -3248,18 +3248,21 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
   border-radius: 12px;
   background: #f4f2ee;
 }
+.lt-home-hero-slide,
 .lt-home-hero-link {
+  width: 100%;
+  height: 100%;
   border-radius: inherit;
 }
 .lt-home-hero-link > img {
-  object-fit: contain;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
   object-position: center;
   transform: none !important;
 }
-.lt-home-hero-controls {
-  right: 1rem;
-  bottom: 1rem;
-}
+.lt-home-hero-controls { right: 1rem; bottom: 1rem; }
 .lt-home-hero-controls button {
   width: 2.35rem;
   height: 2.35rem;
@@ -3269,29 +3272,17 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
   color: #201f1d;
   box-shadow: 0 2px 10px rgba(0,0,0,.08);
 }
-.lt-home-hero-controls button:hover {
-  background: #201f1d;
-  color: #fff;
-}
+.lt-home-hero-controls button:hover { background: #201f1d; color: #fff; }
 @media (max-width: 767px) {
   .lt-home-hero {
     width: calc(100% - 1.5rem);
-    aspect-ratio: 16 / 9;
+    aspect-ratio: 16 / 5;
     min-height: 0;
     height: auto;
     margin-top: .75rem;
     border-radius: 9px;
   }
-  .lt-home-hero-link > img {
-    object-fit: contain;
-    object-position: center;
-  }
-  .lt-home-hero-controls {
-    right: .55rem;
-    bottom: .55rem;
-  }
-  .lt-home-hero-controls button {
-    width: 2rem;
-    height: 2rem;
-  }
+  .lt-home-hero-link > img { object-fit: cover; object-position: center; }
+  .lt-home-hero-controls { right: .55rem; bottom: .55rem; }
+  .lt-home-hero-controls button { width: 2rem; height: 2rem; }
 }
