@@ -29,7 +29,6 @@ export default function HomepageInteractions({ products }: { products: ProductLi
     >
       <div className="lt-home-section-heading !mb-4">
         <div>
-          <p className="lt-eyebrow">Interactive shopping</p>
           <h2 id="home-interactions-title">Shop it your way</h2>
         </div>
       </div>
