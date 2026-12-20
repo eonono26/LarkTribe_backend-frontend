@@ -210,7 +210,7 @@ export default function CheckoutPage() {
   const inputClass = "w-full bg-white border border-[#DCD9D5] px-4 py-3 text-sm outline-none focus:border-black transition placeholder:text-[#747878]";
 
   return (
-    <main className="stitch-page min-h-screen bg-white text-[#1C1B1B]">
+    <main className="stitch-page lt-checkout min-h-screen bg-white text-[#1C1B1B]">
       <div className="lt-container py-9 lg:py-14">
         <div className="mb-9 flex items-center justify-between gap-4 border-b border-[#DCD9D5] pb-5">
           <div>
@@ -377,7 +377,7 @@ export default function CheckoutPage() {
                   <div key={item.id} className="flex items-center gap-3">
                     <div className="relative h-16 w-14 shrink-0 overflow-hidden bg-[#F5F3F0]">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={mediaUrl(item.image || item.product.image_url || item.product.image) || DEFAULT_PRODUCT_IMAGE} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = DEFAULT_PRODUCT_IMAGE; }} alt={item.product.name} className="h-full w-full object-cover" />
+                      <img src={mediaUrl(item.image || item.product.image_url || item.product.image) || DEFAULT_PRODUCT_IMAGE} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = DEFAULT_PRODUCT_IMAGE; }} alt={item.product.name} className="h-full w-full object-contain p-1" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium truncate">{item.product.name}</p>
