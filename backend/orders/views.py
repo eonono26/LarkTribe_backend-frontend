@@ -551,11 +551,43 @@ class VendorOrderItemUpdateView(generics.UpdateAPIView):
         return OrderItem.objects.filter(vendor=self.request.user.vendor_profile)
 
     def patch(self, request, *args, **kwargs):
-        item = self.get_object()
         new_status = request.data.get("fulfillment_status")
-        valid = {c[0] for c in OrderItem.FulfillmentStatus.choices}
+        transitions = {
+            OrderItem.FulfillmentStatus.PENDING: {OrderItem.FulfillmentStatus.PROCESSING},
+            OrderItem.FulfillmentStatus.PROCESSING: {OrderItem.FulfillmentStatus.SHIPPED},
+            OrderItem.FulfillmentStatus.SHIPPED: {OrderItem.FulfillmentStatus.DELIVERED},
+        }
+        valid = {choice[0] for choice in OrderItem.FulfillmentStatus.choices}
         if new_status not in valid:
-            return Response({"detail": f"fulfillment_status must be one of {sorted(valid)}"}, status=status.HTTP_400_BAD_REQUEST)
-        item.fulfillment_status = new_status
-        item.save(update_fields=["fulfillment_status"])
+            return Response(
+                {"detail": f"fulfillment_status must be one of {sorted(valid)}"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        # Lock the item and its order so concurrent vendor updates cannot skip
+        # fulfillment stages or dispatch an order that has not been paid/approved.
+        with transaction.atomic():
+            item = get_object_or_404(
+                OrderItem.objects.select_for_update().select_related("order"),
+                pk=self.kwargs["pk"],
+                vendor=self.request.user.vendor_profile,
+            )
+            current = item.fulfillment_status
+            if new_status == current:
+                return Response(self.get_serializer(item).data)
+            if new_status not in transitions.get(current, set()):
+                return Response(
+                    {"detail": f"Invalid fulfillment transition: {current} → {new_status}."},
+                    status=status.HTTP_409_CONFLICT,
+                )
+            if item.order.status not in {
+                Order.Status.PAID, Order.Status.PROCESSING, Order.Status.SHIPPED,
+            }:
+                return Response(
+                    {"detail": "This order must be paid before its items can be fulfilled."},
+                    status=status.HTTP_409_CONFLICT,
+                )
+            item.fulfillment_status = new_status
+            item.save(update_fields=["fulfillment_status"])
+
         return Response(self.get_serializer(item).data)
