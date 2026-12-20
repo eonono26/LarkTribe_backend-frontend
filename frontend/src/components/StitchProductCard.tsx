@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Eye, ShoppingBag, X } from "lucide-react";
+import { Eye, X } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
 import { useLocalization } from "@/lib/localization-context";
 import { apiErrorMessage, mediaUrl } from "@/lib/api";
@@ -151,10 +151,7 @@ export default function StitchProductCard({
                 <span className="sr-only">Quick view</span>
               </button>
             )}
-            <button type="button" className="stitch-product-action-icon" onClick={addToBag} disabled={busy || product.stock <= 0} aria-label={product.stock <= 0 ? `${product.name} sold out` : needsOptions ? `Choose options for ${product.name}` : `Add ${product.name} to cart`} title={product.stock <= 0 ? "Sold out" : needsOptions ? "Choose options" : "Add to cart"}>
-              <ShoppingBag size={18} strokeWidth={1.8} />
-              <span className="sr-only">{product.stock <= 0 ? "Sold out" : busy ? "Adding" : "Add to cart"}</span>
-            </button>
+
           </div>
         </div>
 
@@ -220,7 +217,7 @@ export default function StitchProductCard({
                 {hasVariantSizes ? (
                   <div className="stitch-quick-add-sizes">
                     {sizeOptions.map(({ size, inStock }) => {
-                      const label = size.replace(/\\s*\\([^)]*(?:cm|mm|inch|inches)[^)]*\\)/gi, "").replace(/\\s*\\n\\s*/g, " ").trim();
+                      const label = size.replace(/\s*\\([^)]*(?:cm|mm|inch|inches)[^)]*\\)/gi, "").replace(/\s*\n\s*/g, " ").trim();
                       const active = selectedSize === size;
                       return (
                         <button
