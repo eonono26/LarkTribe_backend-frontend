@@ -162,6 +162,8 @@ export interface ColorGallery {
 export interface ProductVariant {
   id: number;
   size: string;
+  /** Human-readable storefront label, e.g. "3–6 MONTHS (68 CM)". */
+  display_size?: string;
   color: string;
   stock: number;
 }

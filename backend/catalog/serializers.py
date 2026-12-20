@@ -1,3 +1,5 @@
+import re
+
 from rest_framework import serializers
 from .models import Department, Category, Brand, Product, ProductImage, BrandMedia, DepartmentMedia, CategoryMedia, ProductVariant, Review, Wishlist, AgeGroup, AgeGroupMedia, SizeGuide
 from accounts.models import User
@@ -572,9 +574,16 @@ def _gallery_entry(color, imgs, request):
 
 
 class ProductVariantSerializer(serializers.ModelSerializer):
+    display_size = serializers.SerializerMethodField()
+
     class Meta:
         model = ProductVariant
-        fields = ["id", "size", "color", "stock", "sku_suffix"]
+        fields = ["id", "size", "display_size", "color", "stock", "sku_suffix"]
+
+    def get_display_size(self, obj):
+        """Human-readable storefront label; preserve garment measurements."""
+        size = " ".join((obj.size or "").strip().upper().split())
+        return re.sub(r"(?<=\d)\s*-\s*(?=\d)", "–", size)
 
 
 class SizeGuideSerializer(serializers.ModelSerializer):

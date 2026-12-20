@@ -201,7 +201,8 @@ export default function StitchProductCard({
                 {hasVariantSizes ? (
                   <div className="stitch-quick-add-sizes">
                     {sizeOptions.map(({ size, inStock }) => {
-                      const label = size.replace(/\s*\([^)]*(?:cm|mm|inch|inches)[^)]*\)/gi, "").replace(/\s*\n\s*/g, " ").trim();
+                      const variant = findVariant(variantList, selectedColor, size);
+                      const label = variant?.display_size || size;
                       const active = selectedSize === size;
                       return (
                         <button
@@ -212,7 +213,6 @@ export default function StitchProductCard({
                           className={`stitch-quick-add-size ${active ? "is-selected" : ""} ${!inStock ? "is-sold-out" : ""}`}
                           onClick={async () => {
                             setSelectedSize(size);
-                            const variant = findVariant(variantList, selectedColor, size);
                             if (!variant || !inStock || busy) return;
                             setBusy(true);
                             setError("");
