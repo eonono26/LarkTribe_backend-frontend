@@ -7,7 +7,6 @@ import { useCart } from "@/lib/cart-context";
 import { useLocalization } from "@/lib/localization-context";
 import { apiErrorMessage, mediaUrl } from "@/lib/api";
 import WishlistButton from "@/components/WishlistButton";
-import ColorSwatch from "@/components/ColorSwatch";
 import QuickViewModal from "@/components/QuickViewModal";
 import type { ProductListItem } from "@/lib/types";
 
@@ -156,25 +155,6 @@ export default function StitchProductCard({
           <Link href={`/product/${product.slug}`} className="stitch-product-name">
             {product.name}
           </Link>
-          {product.colors?.length > 0 && (
-            <div className="stitch-product-colors" role="group" aria-label={`Available colours for ${product.name}`}>
-              {product.colors.slice(0, 6).map((color) => (
-                <ColorSwatch
-                  key={color}
-                  color={color}
-                  size={17}
-                  shape="round"
-                  selected={selectedColor === color}
-                  onClick={(event) => {
-                    event.preventDefault();
-                    event.stopPropagation();
-                    setSelectedColor(color);
-                  }}
-                />
-              ))}
-              {product.colors.length > 6 && <span className="stitch-product-color-count">+{product.colors.length - 6}</span>}
-            </div>
-          )}
           <div className="stitch-product-price">
             <span>{formatPrice(product.price)}</span>
             {product.compare_at_price && Number(product.compare_at_price) > Number(product.price) && (
