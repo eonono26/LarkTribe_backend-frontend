@@ -4652,3 +4652,10 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
 .stitch-quick-add-size:hover, .stitch-quick-add-size.is-selected { border-color: #25221e; background: #25221e; color: #fff; }
 .stitch-quick-add-size:disabled, .stitch-quick-add-size.is-sold-out { opacity: .35; text-decoration: line-through; cursor: not-allowed; }
 .stitch-quick-add-error { margin-top: .55rem; color: #a32e25; font-size: .68rem; }
+
+
+/* Keep the Shop the Look block aligned with the other homepage sections.
+   Its outer container already accounts for the shared page gutter. */
+.lt-home > #lookbook.lt-container {
+  padding-inline: 0;
+}
