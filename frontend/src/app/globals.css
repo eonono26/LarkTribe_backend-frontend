@@ -4584,3 +4584,46 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
     padding-inline: var(--lt-gutter, 1rem);
   }
 }
+
+
+/* Zara-inspired product colour selectors: compact round swatches below the price. */
+.stitch-product-colors {
+  display: flex;
+  min-height: 1.45rem;
+  align-items: center;
+  gap: .55rem;
+  padding-top: .2rem;
+}
+.stitch-product-color-swatch {
+  position: relative;
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  flex: 0 0 1rem;
+  padding: 0;
+  border: 1px solid rgba(25, 24, 22, .18);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: outline-color .18s ease, transform .18s ease;
+}
+.stitch-product-color-swatch[data-pale="true"] {
+  border-color: rgba(25, 24, 22, .28);
+}
+.stitch-product-color-swatch[aria-pressed="true"] {
+  outline: 1px solid #25221e;
+  outline-offset: 3px;
+}
+.stitch-product-color-swatch:hover { transform: scale(1.08); }
+.stitch-product-color-swatch:focus-visible {
+  outline: 2px solid #25221e;
+  outline-offset: 3px;
+}
+.stitch-product-color-count {
+  color: #77736d;
+  font-size: .65rem;
+  line-height: 1;
+}
+@media (max-width: 767px) {
+  .stitch-product-colors { gap: .48rem; }
+  .stitch-product-color-swatch { width: .9rem; height: .9rem; flex-basis: .9rem; }
+}
