@@ -1,11 +1,9 @@
 "use client";
 
-import { useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { api, apiErrorMessage } from "@/lib/api";
 
-type OrderLine = { id: number; product_name: string; quantity: number; variant_label?: string };
 const reasons = [
   ["wrong_item", "Wrong item received"], ["damaged", "Damaged or defective"],
   ["size_fit", "Size or fit"], ["not_as_expected", "Not as expected"], ["other", "Other"],
@@ -21,6 +19,11 @@ export default function ReturnsPage() {
   const [details, setDetails] = useState("");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setOrderNumber(params.get("order") || "");
+    setItemId(params.get("item") || "");
+  }, []);
   const [error, setError] = useState("");
 
   async function submit(e: React.FormEvent) {
