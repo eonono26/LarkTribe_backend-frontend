@@ -51,7 +51,7 @@ export default function MyOrdersPage() {
   }, [router]);
 
   return (
-    <main className="stitch-page account-page">
+    <main className="stitch-page account-page lt-account-orders">
       <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.18em] text-neutral-500">Your account</span>
       <h1 className="mb-2 font-editorial text-3xl sm:text-4xl">Orders</h1>
       <p className="mb-6 text-sm text-neutral-500">Track your purchases from confirmation to delivery.</p>
@@ -78,7 +78,7 @@ export default function MyOrdersPage() {
             <Link
               key={o.order_number}
               href={`/orders/${o.order_number}`}
-              className="group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border border-[#E5E5E5] bg-white p-4 transition hover:border-stone-400  sm:gap-6 sm:p-5"
+              className="lt-order-history-card group grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 border border-[#E5E5E5] bg-white p-4 transition hover:border-stone-400 sm:gap-6 sm:p-5"
             >
               <div className="min-w-0">
                 <p className="break-all font-mono text-sm font-bold sm:text-base">Order {o.order_number}</p>

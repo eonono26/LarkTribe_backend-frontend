@@ -4171,3 +4171,13 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
   .lt-product-detail .order-1 { margin-inline: -.25rem; }
   .lt-product-detail .order-2 { gap: 1rem; }
 }
+
+/* Account order history — compact, readable cards on narrow screens. */
+.lt-account-orders { max-width: 86rem; }
+.lt-account-orders .lt-order-history-card { min-width: 0; border-color: #e9e6e1; }
+.lt-account-orders .lt-order-history-card > div { min-width: 0; }
+.lt-account-orders .lt-order-history-card span { white-space: nowrap; }
+@media (max-width: 420px) {
+  .lt-account-orders .lt-order-history-card { grid-template-columns: minmax(0,1fr) auto; gap: .65rem; padding: .85rem; }
+  .lt-account-orders .lt-order-history-card p { font-size: .78rem; }
+}
