@@ -129,12 +129,12 @@ export default function ShopFilters({ categories, brands, ageGroups = [], showGe
           <div className="flex items-center gap-3 py-3">
             <button
               onClick={() => setOpen(true)}
-              className="flex items-center gap-2 h-10 px-4 rounded-full border border-stone-300 hover:border-black text-[13px] font-medium transition shrink-0"
+              className="flex h-10 shrink-0 items-center gap-2 border border-stone-300 px-4 text-[12px] font-medium transition hover:border-black"
             >
               <SlidersHorizontal className="w-4 h-4" strokeWidth={1.5} />
               Filter
               {chips.length > 0 && (
-                <span className="w-5 h-5 rounded-full bg-black text-white text-[11px] flex items-center justify-center">{chips.length}</span>
+                <span className="w-5 h-5 rounded-none bg-black text-white text-[11px] flex items-center justify-center">{chips.length}</span>
               )}
             </button>
 
@@ -144,7 +144,7 @@ export default function ShopFilters({ categories, brands, ageGroups = [], showGe
                 <button
                   key={c.key}
                   onClick={() => toggle(c.key, get(c.key))}
-                  className="flex items-center gap-1.5 h-8 pl-3 pr-2 rounded-full bg-stone-100 hover:bg-stone-200 text-[12px] whitespace-nowrap transition"
+                  className="flex h-8 items-center gap-1.5 whitespace-nowrap border border-stone-200 bg-stone-50 pl-3 pr-2 text-[11px] transition hover:border-stone-400"
                 >
                   {c.label}
                   <X className="w-3 h-3" strokeWidth={2} />
@@ -247,7 +247,7 @@ export default function ShopFilters({ categories, brands, ageGroups = [], showGe
                   <button
                     key={s}
                     onClick={() => toggle("size", s)}
-                    className={`min-w-[48px] h-10 px-3 rounded-lg text-[13px] border transition ${
+                    className={`min-w-[48px] h-10 px-3 text-[12px] border transition ${
                       get("size") === s ? "bg-black text-white border-black" : "border-stone-200 text-stone-700 hover:border-black"
                     }`}
                   >
@@ -276,11 +276,11 @@ export default function ShopFilters({ categories, brands, ageGroups = [], showGe
             <button
               onClick={clearAll}
               disabled={chips.length === 0}
-              className="h-12 px-5 rounded-full border border-stone-300 text-[13px] disabled:opacity-40 hover:border-black transition"
+              className="h-12 px-5 rounded-none border border-stone-300 text-[13px] disabled:opacity-40 hover:border-black transition"
             >
               Clear all
             </button>
-            <button onClick={() => setOpen(false)} className="flex-1 h-12 rounded-full bg-black text-white text-[13px] font-medium hover:bg-stone-800 transition">
+            <button onClick={() => setOpen(false)} className="flex-1 h-12 rounded-none bg-black text-white text-[13px] font-medium hover:bg-stone-800 transition">
               {pending ? "Updating…" : `View ${totalCount} items`}
             </button>
           </div>
