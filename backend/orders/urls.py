@@ -6,7 +6,8 @@ from .views import (
 
 urlpatterns = [
     path("checkout/", CheckoutView.as_view(), name="checkout"),
-    path("mine/", MyOrdersView.as_view(), name="my-orders"),\n    path("returns/", ReturnRequestView.as_view(), name="return-requests"),
+    path("mine/", MyOrdersView.as_view(), name="my-orders"),
+    path("returns/", ReturnRequestView.as_view(), name="return-requests"),
     path("vendor-items/", VendorOrderItemsView.as_view(), name="vendor-order-items"),
     path("vendor-items/<int:pk>/", VendorOrderItemUpdateView.as_view(), name="vendor-order-item-update"),
     path("mpesa/callback/<str:token>/", MpesaCallbackView.as_view(), name="mpesa-callback"),
