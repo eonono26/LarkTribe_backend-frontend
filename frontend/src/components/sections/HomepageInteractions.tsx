@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import type { ProductListItem } from "@/lib/types";
 import FlipRack from "./FlipRack";
 import RackStage from "./RackStage";
@@ -16,63 +17,53 @@ export default function HomepageInteractions({ products }: { products: ProductLi
   );
   const spinProducts = kids.length >= 2 ? kids : pictured;
   const experiences = [
-    { id: "home-rack-stage", label: "Take one off" },
-    { id: "home-ring-runway", label: kids.length >= 2 ? "Kids' edit" : "Spin the edit" },
-    ...(pictured.length >= 3 ? [{ id: "home-store-wall", label: "Store wall" }] : []),
-    { id: "home-flip-rack", label: "Flip rack" },
+    { id: "rack", label: "Take one off", hint: "Browse the rail", content: <RackStage products={pictured} /> },
+    { id: "runway", label: kids.length >= 2 ? "Kids' edit" : "Spin the edit", hint: "Explore the edit", content: <RingRunway products={spinProducts} /> },
+    ...(pictured.length >= 3 ? [{ id: "wall", label: "Store wall", hint: "See the collection", content: <StoreWall products={pictured} /> }] : []),
+    { id: "flip", label: "Flip rack", hint: "Turn the pieces", content: <FlipRack products={pictured} /> },
   ];
+  const [active, setActive] = useState(0);
+
+  useEffect(() => {
+    if (window.location.hash.startsWith("#home-")) {
+      window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}`);
+      window.scrollTo(0, 0);
+    }
+  }, []);
 
   return (
-    <section
-      className="mx-auto w-full max-w-[1800px] px-[var(--lt-gutter)] py-[clamp(1.75rem,3vw,2.5rem)]"
-      aria-labelledby="home-interactions-title"
-    >
-      <div className="lt-home-section-heading !mb-4">
+    <section className="lt-home-interactive" aria-labelledby="home-interactions-title">
+      <div className="lt-home-interactive-heading">
         <div>
+          <p className="lt-eyebrow">Explore a different view</p>
           <h2 id="home-interactions-title">Shop it your way</h2>
         </div>
+        <span className="lt-home-interactive-count">{String(active + 1).padStart(2, "0")} / {String(experiences.length).padStart(2, "0")}</span>
       </div>
-
-      <div
-        className="mb-5 flex snap-x gap-4 overflow-x-auto pb-2 text-[10px] font-medium uppercase tracking-[.14em] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mb-6 sm:gap-6"
-        aria-label="Interactive shopping experiences"
-      >
-        {experiences.map((experience) => (
-          <a
+      <div className="lt-home-interactive-tabs" role="tablist" aria-label="Interactive shopping experiences">
+        {experiences.map((experience, index) => (
+          <button
             key={experience.id}
-            href={`#${experience.id}`}
-            className="shrink-0 snap-start border-b border-[#d7d2ca] pb-2 text-[#4c4943] transition-colors hover:border-[#201e1a] hover:text-[#201e1a]"
+            type="button"
+            role="tab"
+            id={`home-experience-tab-${experience.id}`}
+            aria-selected={active === index}
+            aria-controls={`home-experience-panel-${experience.id}`}
+            onClick={() => setActive(index)}
+            className={active === index ? "is-active" : ""}
           >
-            {experience.label}
-            <span className="ml-1" aria-hidden="true">↓</span>
-          </a>
+            <span>{experience.label}</span>
+            <span aria-hidden="true">↗</span>
+          </button>
         ))}
       </div>
-
-      <div className="space-y-7 sm:space-y-9">
-        <section id="home-rack-stage" aria-labelledby="home-rack-stage-title" className="scroll-mt-24">
-          <h3 id="home-rack-stage-title" className="mb-3 font-serif text-2xl text-[#201e1a] sm:text-3xl">Take one off</h3>
-          <RackStage products={pictured} />
-        </section>
-
-        <section id="home-ring-runway" aria-labelledby="home-ring-runway-title" className="scroll-mt-24">
-          <h3 id="home-ring-runway-title" className="mb-3 font-serif text-2xl text-[#201e1a] sm:text-3xl">
-            {kids.length >= 2 ? "Kids' edit" : "Spin the edit"}
-          </h3>
-          <RingRunway products={spinProducts} />
-        </section>
-
-        {pictured.length >= 3 && (
-          <section id="home-store-wall" aria-labelledby="home-store-wall-title" className="scroll-mt-24">
-            <h3 id="home-store-wall-title" className="mb-3 font-serif text-2xl text-[#201e1a] sm:text-3xl">Store wall</h3>
-            <StoreWall products={pictured} />
-          </section>
-        )}
-
-        <section id="home-flip-rack" aria-labelledby="home-flip-rack-title" className="scroll-mt-24">
-          <h3 id="home-flip-rack-title" className="mb-3 font-serif text-2xl text-[#201e1a] sm:text-3xl">Flip rack</h3>
-          <FlipRack products={pictured} />
-        </section>
+      <div
+        id={`home-experience-panel-${experiences[active].id}`}
+        role="tabpanel"
+        aria-labelledby={`home-experience-tab-${experiences[active].id}`}
+        className="lt-home-interactive-panel"
+      >
+        {experiences[active].content}
       </div>
     </section>
   );

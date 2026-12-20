@@ -8,12 +8,6 @@ import VideoShowcase from "@/components/VideoShowcase";
 import { api, mediaUrl, type RunwayCollection } from "@/lib/api";
 import LookStage, { type Look } from "@/components/sections/LookStage";
 import TheRail from "@/components/sections/TheRail";
-import PedestalHero from "@/components/sections/PedestalHero";
-import ColourSpotlight from "@/components/sections/ColourSpotlight";
-import ArcShowcase from "@/components/sections/ArcShowcase";
-import ClothesLine from "@/components/sections/ClothesLine";
-import TryOnStage from "@/components/sections/TryOnStage";
-import ColourSwipe from "@/components/sections/ColourSwipe";
 import type { Brand, Campaign, Department, ProductListItem, ShowcaseVideoItem } from "@/lib/types";
 
 export const revalidate = 0;
@@ -196,24 +190,6 @@ export default async function HomePage() {
             </section>
           )}
           {railProducts.length >= 3 && <TheRail products={railProducts} />}
-        </div>
-      )}
-
-      {railProducts.length >= 5 && (
-        <div id="experiences" className="lt-container lt-stack">
-          {([
-            ["Spotlight", <PedestalHero key="a" products={railProducts} />],
-            ["Pick a colour", <ColourSpotlight key="b" products={railProducts} />],
-            ["Step into it", <ArcShowcase key="c" products={railProducts} />],
-            [null, <ClothesLine key="d" products={railProducts} />],
-            ["Try it on", <TryOnStage key="e" products={railProducts} />],
-            ["Swipe to shop", <ColourSwipe key="f" products={railProducts} />],
-          ] as const).map(([title, node], index) => (
-            <section key={index} aria-label={title || "The line"}>
-              {title && <h3 className="mb-3 font-serif text-2xl text-[#201e1a] sm:text-3xl">{title}</h3>}
-              {node}
-            </section>
-          ))}
         </div>
       )}
 
