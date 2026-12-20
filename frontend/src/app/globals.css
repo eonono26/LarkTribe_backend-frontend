@@ -4221,26 +4221,6 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
 
 
 /* Homepage editorial layout: clearer section hierarchy and a single focused interactive feature. */
-.lt-home { overflow: clip; }
-.lt-home-hero {
-  position: relative;
-  width: 100%;
-  min-height: 0;
-  aspect-ratio: 16 / 6.4;
-  overflow: hidden;
-  background: #f3f1ed;
-}
-.lt-home-hero-slide,
-.lt-home-hero-link { position: absolute; inset: 0; display: block; }
-.lt-home-hero-slide img,
-.lt-home-hero-slide video {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-}
-.lt-home-hero-placeholder { display: block; width: 100%; height: 100%; background: linear-gradient(115deg,#f5f3ef,#e8e2da); }
 .lt-home .lt-home-section,
 .lt-home .lt-home-brands { width: min(100% - 2 * var(--lt-gutter, 4vw), 1720px); margin-inline: auto; }
 .lt-home .lt-home-section-heading { display: flex; align-items: end; justify-content: space-between; gap: 1rem; }
@@ -4270,7 +4250,6 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
 .lt-home .lt-home-video-section { width:min(100% - 2 * var(--lt-gutter,4vw),1720px); margin-inline:auto; }
 .lt-home .lt-home-newsletter { margin-top:clamp(1rem,2vw,2rem); }
 @media (max-width:767px) {
-  .lt-home-hero { aspect-ratio: 4 / 5; }
   .lt-home .lt-home-section,
   .lt-home .lt-home-brands,
   .lt-home .lt-home-interactive,
