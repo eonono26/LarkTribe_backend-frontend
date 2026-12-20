@@ -78,7 +78,7 @@ export default function CartPage() {
                 <li key={item.id} className="flex gap-4 border-b border-[#DCD9D5] py-6 sm:gap-6">
                   <Link href={`/product/${item.product.slug}`} className="relative aspect-[3/4] w-28 shrink-0 overflow-hidden bg-[#F5F3F0] sm:w-36">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={img ? mediaUrl(img) : DEFAULT_PRODUCT_IMAGE} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = DEFAULT_PRODUCT_IMAGE; }} alt={sentenceCase(item.product.name)} className="absolute inset-0 h-full w-full object-cover" />
+                    <img src={img ? mediaUrl(img) : DEFAULT_PRODUCT_IMAGE} onError={(event) => { event.currentTarget.onerror = null; event.currentTarget.src = DEFAULT_PRODUCT_IMAGE; }} alt={sentenceCase(item.product.name)} className="absolute inset-0 h-full w-full object-contain p-2" />
                   </Link>
                   <div className="flex-1 min-w-0 flex flex-col justify-between">
                     <div className="flex justify-between gap-3">
