@@ -201,7 +201,7 @@ export default function StitchProductCard({
                 {hasVariantSizes ? (
                   <div className="stitch-quick-add-sizes">
                     {sizeOptions.map(({ size, inStock }) => {
-                      const label = size.replace(/\s*\\([^)]*(?:cm|mm|inch|inches)[^)]*\\)/gi, "").replace(/\s*\n\s*/g, " ").trim();
+                      const label = size.replace(/\s*\([^)]*(?:cm|mm|inch|inches)[^)]*\)/gi, "").replace(/\s*\n\s*/g, " ").trim();
                       const active = selectedSize === size;
                       return (
                         <button
