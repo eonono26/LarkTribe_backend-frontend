@@ -270,7 +270,7 @@ export const api = {
   wardrobe: () => request<{ id: number; product_id: number; color: string; note: string; product: ProductListItem }[]>("/fashion-studio/wardrobe/"),
   savedLooks: () => request<{ id: number; name: string; description: string; product_ids: number[]; is_public: boolean; share_token: string; created_at: string; updated_at: string }[]>("/fashion-studio/outfits/"),
   createSavedLook: (payload: { name: string; description?: string; product_ids: number[]; is_public?: boolean }) =>
-    request<{ id: number; name: string; description: string; product_ids: number[]; is_public: boolean; share_token: string }>("/fashion-studio/outfits/", { method: "POST", body: JSON.stringify(payload) }),
+    request<{ id: number; name: string; description: string; product_ids: number[]; is_public: boolean; share_token: string; created_at: string }>("/fashion-studio/outfits/", { method: "POST", body: JSON.stringify(payload) }),
   deleteSavedLook: (id: number) => request<void>(`/fashion-studio/outfits/${id}/`, { method: "DELETE" }),
 
   // ==============================================================
