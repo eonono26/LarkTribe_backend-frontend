@@ -104,7 +104,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
   }
 
   return (
-    <main className="stitch-page min-h-screen bg-white text-[#1C1B1B]">
+    <main className="stitch-page lt-product-detail min-h-screen bg-white text-[#1C1B1B]">
       <div className="lt-container pb-24 pt-5 sm:pt-8 md:pb-16">
         <nav aria-label="Breadcrumb" className="mb-7 text-[10px] uppercase tracking-[.14em] text-[#747878]">
           <Link href="/" className="hover:text-black">Home</Link>
