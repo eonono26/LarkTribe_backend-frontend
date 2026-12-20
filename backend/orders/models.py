@@ -129,3 +129,40 @@ class Coupon(models.Model):
 
     def __str__(self):
         return self.code
+
+
+class ReturnRequest(models.Model):
+    class Status(models.TextChoices):
+        REQUESTED = "requested", "Requested"
+        APPROVED = "approved", "Approved"
+        REJECTED = "rejected", "Rejected"
+        ITEM_RECEIVED = "item_received", "Item received"
+        REFUNDED = "refunded", "Refunded"
+        EXCHANGED = "exchanged", "Exchanged"
+        CLOSED = "closed", "Closed"
+
+    class Reason(models.TextChoices):
+        WRONG_ITEM = "wrong_item", "Wrong item"
+        DAMAGED = "damaged", "Damaged or defective"
+        SIZE_FIT = "size_fit", "Size or fit"
+        NOT_AS_EXPECTED = "not_as_expected", "Not as expected"
+        OTHER = "other", "Other"
+
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name="return_requests")
+    order_item = models.ForeignKey(OrderItem, on_delete=models.PROTECT, related_name="return_requests")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name="return_requests")
+    contact_email = models.EmailField()
+    reason = models.CharField(max_length=24, choices=Reason.choices)
+    details = models.TextField(blank=True, max_length=2000)
+    quantity = models.PositiveIntegerField(default=1)
+    resolution = models.CharField(max_length=12, choices=[("refund", "Refund"), ("exchange", "Exchange")], default="refund")
+    status = models.CharField(max_length=20, choices=Status.choices, default=Status.REQUESTED)
+    admin_note = models.TextField(blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"Return {self.order.order_number} / item {self.order_item_id}"

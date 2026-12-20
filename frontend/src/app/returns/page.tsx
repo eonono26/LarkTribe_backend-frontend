@@ -1,57 +1,58 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
+import { api, apiErrorMessage } from "@/lib/api";
+
+type OrderLine = { id: number; product_name: string; quantity: number; variant_label?: string };
+const reasons = [
+  ["wrong_item", "Wrong item received"], ["damaged", "Damaged or defective"],
+  ["size_fit", "Size or fit"], ["not_as_expected", "Not as expected"], ["other", "Other"],
+];
 
 export default function ReturnsPage() {
+  const [orderNumber, setOrderNumber] = useState("");
+  const [email, setEmail] = useState("");
+  const [itemId, setItemId] = useState("");
+  const [quantity, setQuantity] = useState("1");
+  const [reason, setReason] = useState("size_fit");
+  const [resolution, setResolution] = useState<"refund" | "exchange">("refund");
+  const [details, setDetails] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault(); setBusy(true); setError(""); setMessage("");
+    try {
+      await api.createReturnRequest({
+        order_number: orderNumber.trim(), order_item: Number(itemId), email: email.trim(),
+        quantity: Number(quantity), reason, resolution, details,
+      });
+      setMessage("Your request has been submitted. Our team will review it and update its status.");
+      setDetails("");
+    } catch (err) { setError(apiErrorMessage(err, "We could not submit this request. Check the order details and try again.")); }
+    finally { setBusy(false); }
+  }
+
   return (
-    <main className="spatial-atelier page-shell py-12 lg:py-16 max-w-5xl">
-      <h1 className="font-editorial text-4xl sm:text-5xl font-semibold mb-3">Returns & refunds</h1>
-      <p className="text-sm text-neutral-500 mb-8">Last updated August 2026</p>
-
-      <div className="grid gap-5 sm:gap-6 text-sm leading-relaxed text-neutral-700 md:grid-cols-2">
-        <section className="bg-white border border-[var(--atelier-line)] rounded-2xl p-6 sm:p-7 shadow-sm">
-          <h2 className="font-display text-lg font-bold text-[var(--color-ink)] mb-2">Eligibility window</h2>
-          <p>
-            Most items purchased on LarkTribe can be returned within 7 days of delivery, provided they're unused,
-            unworn, and in their original packaging with tags attached. Perishables, personal care, and intimate
-            apparel are final sale unless the item arrived damaged or defective.
-          </p>
-        </section>
-
-        <section>
-          <h2 className="font-display text-lg font-bold text-[var(--color-ink)] mb-2">How to start a return</h2>
-          <ol className="list-decimal list-inside space-y-1.5">
-            <li>Go to <Link href="/account/orders" className="font-semibold underline">My account → Orders</Link> and find the order.</li>
-            <li>Open a support ticket referencing the order number and reason for return.</li>
-            <li>Our team or the vendor will confirm pickup or drop-off instructions.</li>
-            <li>Once the item is received and inspected, your refund is processed to your original payment method.</li>
-          </ol>
-        </section>
-
-        <section>
-          <h2 className="font-display text-lg font-bold text-[var(--color-ink)] mb-2">Refund timing</h2>
-          <p>
-            M-Pesa refunds typically land within 1–2 business days of approval. Card refunds can take 5–10 business
-            days depending on your bank. Cash on delivery orders are refunded via M-Pesa to the number on file.
-          </p>
-        </section>
-
-        <section>
-          <h2 className="font-display text-lg font-bold text-[var(--color-ink)] mb-2">Damaged or wrong items</h2>
-          <p>
-            If an item arrives damaged, defective, or different from what you ordered, contact us within 48 hours of
-            delivery with photos — we'll prioritize a replacement or full refund, including return shipping.
-          </p>
-        </section>
-
-        <div className="surface-card p-5 flex flex-wrap items-center justify-between gap-3">
-          <p className="font-semibold">Ready to start a return?</p>
-          <Link
-            href="/account/support?subject=Return%20request"
-            className="btn btn-ink"
-          >
-            Open a return request
-          </Link>
-        </div>
-      </div>
+    <main className="spatial-atelier page-shell py-12 lg:py-16 max-w-3xl">
+      <h1 className="font-editorial text-4xl sm:text-5xl font-semibold mb-3">Returns & exchanges</h1>
+      <p className="text-sm text-neutral-600 mb-8">Submit a request for a delivered order. You can request a refund or an exchange for a specific item.</p>
+      <form onSubmit={submit} className="space-y-5 border border-[var(--atelier-line)] bg-white p-5 sm:p-7">
+        <label className="block text-sm font-medium">Order number<input required value={orderNumber} onChange={e=>setOrderNumber(e.target.value)} className="mt-2 w-full border border-neutral-300 p-3" placeholder="e.g. A1B2C3D4E5"/></label>
+        <label className="block text-sm font-medium">Guest checkout email (leave blank if signed in)<input type="email" value={email} onChange={e=>setEmail(e.target.value)} className="mt-2 w-full border border-neutral-300 p-3" placeholder="Email used at checkout"/></label>
+        <label className="block text-sm font-medium">Order item ID<input required type="number" min="1" value={itemId} onChange={e=>setItemId(e.target.value)} className="mt-2 w-full border border-neutral-300 p-3" placeholder="Find this in your order details"/></label>
+        <label className="block text-sm font-medium">Quantity<input required type="number" min="1" value={quantity} onChange={e=>setQuantity(e.target.value)} className="mt-2 w-full border border-neutral-300 p-3"/></label>
+        <label className="block text-sm font-medium">Reason<select value={reason} onChange={e=>setReason(e.target.value)} className="mt-2 w-full border border-neutral-300 p-3">{reasons.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
+        <label className="block text-sm font-medium">Preferred resolution<select value={resolution} onChange={e=>setResolution(e.target.value as "refund"|"exchange")} className="mt-2 w-full border border-neutral-300 p-3"><option value="refund">Refund</option><option value="exchange">Exchange</option></select></label>
+        <label className="block text-sm font-medium">Additional details<textarea value={details} onChange={e=>setDetails(e.target.value)} maxLength={2000} rows={4} className="mt-2 w-full border border-neutral-300 p-3" placeholder="Tell us what happened and include any relevant details."/></label>
+        {error && <p role="alert" className="text-sm text-red-700">{error}</p>}
+        {message && <p role="status" className="text-sm text-green-700">{message}</p>}
+        <button disabled={busy} className="btn btn-ink disabled:opacity-50">{busy ? "Submitting…" : "Submit return request"}</button>
+      </form>
+      <p className="text-xs text-neutral-500 mt-5">Requests are available after delivery. Submission does not automatically approve a refund or trigger a payment reversal.</p>
+      <p className="mt-6 text-sm"><Link href="/account/orders" className="underline">View my orders</Link></p>
     </main>
   );
 }

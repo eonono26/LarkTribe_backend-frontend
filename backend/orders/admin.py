@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Order, OrderItem, Coupon, MpesaTransaction
+from .models import Order, OrderItem, Coupon, MpesaTransaction, ReturnRequest
 
 
 class OrderItemInline(admin.TabularInline):
@@ -32,3 +32,11 @@ class MpesaTransactionAdmin(admin.ModelAdmin):
 
 
 admin.site.register(Coupon)
+
+
+@admin.register(ReturnRequest)
+class ReturnRequestAdmin(admin.ModelAdmin):
+    list_display = ["id", "order", "order_item", "resolution", "reason", "quantity", "status", "created_at"]
+    list_filter = ["status", "resolution", "reason", "created_at"]
+    search_fields = ["order__order_number", "contact_email", "order_item__product_name"]
+    readonly_fields = ["order", "order_item", "user", "contact_email", "reason", "details", "quantity", "resolution", "created_at", "updated_at"]

@@ -10,7 +10,7 @@ from rest_framework import generics, permissions, views, status
 from rest_framework.response import Response
 from rest_framework.exceptions import ValidationError, NotFound
 from . import mpesa, stripe_payments, card_payments, paystack_payments
-from .models import Order, OrderItem, Coupon, MpesaTransaction
+from .models import Order, OrderItem, Coupon, MpesaTransaction, ReturnRequest
 from integrations.models import PaymentSettings
 from .serializers import OrderSerializer, CheckoutSerializer
 from cart.views import get_or_create_cart
@@ -523,6 +523,71 @@ class OrderDetailView(generics.RetrieveAPIView):
     permission_classes = [permissions.AllowAny]
     queryset = Order.objects.all()
     lookup_field = "order_number"
+
+
+class ReturnRequestView(views.APIView):
+    """Create and list item-level return/exchange requests for a customer order."""
+    permission_classes = [permissions.AllowAny]
+
+    def get(self, request):
+        if request.user.is_authenticated:
+            qs = ReturnRequest.objects.filter(user=request.user)
+        else:
+            return Response({"detail": "Sign in to view return requests."}, status=status.HTTP_401_UNAUTHORIZED)
+        return Response([self._serialize(obj) for obj in qs.select_related("order", "order_item")])
+
+    def post(self, request):
+        order_number = str(request.data.get("order_number", "")).strip().upper()
+        item_id = request.data.get("order_item")
+        email = str(request.data.get("email", "")).strip().lower()
+        try:
+            order = Order.objects.get(order_number=order_number)
+        except Order.DoesNotExist:
+            raise NotFound("Order not found.")
+        if order.user_id:
+            if not request.user.is_authenticated or order.user_id != request.user.id:
+                return Response({"detail": "Sign in with the account used for this order."}, status=status.HTTP_403_FORBIDDEN)
+            email = request.user.email or email
+        elif not email or email.lower() != (order.guest_email or "").lower():
+            return Response({"detail": "Enter the email address used at guest checkout."}, status=status.HTTP_403_FORBIDDEN)
+        if order.status != Order.Status.DELIVERED:
+            raise ValidationError("Returns and exchanges can be requested after the order is delivered.")
+        item = get_object_or_404(OrderItem, pk=item_id, order=order)
+        try:
+            quantity = int(request.data.get("quantity", 1))
+        except (TypeError, ValueError):
+            raise ValidationError("Quantity must be a whole number.")
+        if quantity < 1 or quantity > item.quantity:
+            raise ValidationError("Requested quantity must be between 1 and the quantity purchased.")
+        if ReturnRequest.objects.filter(order_item=item, status__in=[
+            ReturnRequest.Status.REQUESTED, ReturnRequest.Status.APPROVED,
+            ReturnRequest.Status.ITEM_RECEIVED,
+        ]).exists():
+            raise ValidationError("There is already an open return request for this item.")
+        reason = request.data.get("reason", "")
+        if reason not in ReturnRequest.Reason.values:
+            raise ValidationError({"reason": "Choose a valid return reason."})
+        resolution = request.data.get("resolution", "refund")
+        if resolution not in ("refund", "exchange"):
+            raise ValidationError({"resolution": "Choose refund or exchange."})
+        obj = ReturnRequest.objects.create(
+            order=order, order_item=item,
+            user=request.user if request.user.is_authenticated else None,
+            contact_email=email, reason=reason, details=str(request.data.get("details", ""))[:2000],
+            quantity=quantity, resolution=resolution,
+        )
+        return Response(self._serialize(obj), status=status.HTTP_201_CREATED)
+
+    @staticmethod
+    def _serialize(obj):
+        return {
+            "id": obj.id, "order_number": obj.order.order_number,
+            "order_item": obj.order_item_id, "product_name": obj.order_item.product_name,
+            "variant_label": obj.order_item.variant_label, "quantity": obj.quantity,
+            "reason": obj.reason, "details": obj.details, "resolution": obj.resolution,
+            "status": obj.status, "admin_note": obj.admin_note,
+            "created_at": obj.created_at, "updated_at": obj.updated_at,
+        }
 
 
 class VendorOrderItemsView(generics.ListAPIView):
