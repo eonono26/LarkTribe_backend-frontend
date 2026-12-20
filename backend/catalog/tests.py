@@ -164,7 +164,7 @@ class ColorGalleryTests(TestCase):
     def test_existing_product_variant_stock_fields_unchanged(self):
         data = self._detail()
         self.assertEqual(len(data["variants"]), 4)
-        self.assertEqual(set(data["variants"][0]), {"id", "size", "color", "stock", "sku_suffix"})
+        self.assertEqual(set(data["variants"][0]), {"id", "size", "display_size", "color", "stock", "sku_suffix"})
         self.assertEqual(data["available_sizes"], ["S", "M"])
         self.assertTrue(data["is_in_stock"])
 
