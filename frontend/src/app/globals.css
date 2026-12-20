@@ -3883,3 +3883,44 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
   .lt-topbar-account-links { gap: .35rem; font-size: 6px; }
   .lt-topbar-account-links a:last-child { padding-inline: .2rem; }
 }
+
+
+/* LARKTRIBE — shared premium storefront refinements */
+:root {
+  --color-ink: #171717;
+  --color-ink-soft: #303030;
+  --color-paper: #fff;
+  --color-gallery: #f5f4f1;
+  --color-mist: #f7f6f3;
+  --color-gold: #a58b72;
+  --color-sand: #e8e1d8;
+  --color-accent: #171717;
+  --color-accent-dark: #303030;
+  --color-accent-tint: #f4f1ed;
+  --color-line: #e9e6e1;
+  --radius-sm: 3px;
+  --radius-md: 5px;
+  --radius-lg: 8px;
+  --radius-pill: 999px;
+}
+.surface-card {
+  border-color: #eeece8;
+  transition: border-color .25s var(--ease-out), box-shadow .25s var(--ease-out), transform .25s var(--ease-out);
+}
+.surface-card:hover {
+  border-color: #ded9d1;
+  box-shadow: 0 8px 24px rgba(23,23,23,.07);
+}
+.p-frame { background: #f5f4f1; }
+.p-frame img { transition: transform .7s var(--ease-out), opacity .3s ease; }
+@media (hover:hover) and (min-width:1024px) {
+  .p-frame:hover img { transform: scale(1.035); }
+}
+.btn, .hb { border-radius: 2px; }
+.hchip { border-radius: 2px; }
+:focus-visible { outline: 2px solid #8d7965; outline-offset: 3px; }
+@media (max-width:767px) {
+  :root { --margin-x: 1rem; }
+  .page-shell { padding-inline: var(--margin-x); }
+  .rail { --rail-gap: .75rem; }
+}
