@@ -114,6 +114,8 @@ export interface ProductListItem {
   // True when this product comes in sizes, so grid "Quick Add" must send the
   // shopper through Quick View to pick one instead of guessing.
   needs_size?: boolean;
+  // Compact variant data used by the grid quick-add selector.
+  variants?: ProductVariant[];
   category_name: string;
   stock: number;
   status: string;

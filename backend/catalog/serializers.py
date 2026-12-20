@@ -621,6 +621,8 @@ class ProductListSerializer(serializers.ModelSerializer):
     color_images = serializers.SerializerMethodField()
     color_variant_ids = serializers.SerializerMethodField()
     needs_size = serializers.SerializerMethodField()
+    # Variant IDs, size labels and per-variant stock power inline quick-add on product grids.
+    variants = ProductVariantSerializer(many=True, read_only=True)
 
     vendor_name = serializers.SerializerMethodField()
 
@@ -685,6 +687,7 @@ class ProductListSerializer(serializers.ModelSerializer):
             "color_images",
             "color_variant_ids",
             "needs_size",
+            "variants",
 
             "vendor_name",
 

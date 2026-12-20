@@ -4627,3 +4627,28 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
   .stitch-product-colors { gap: .48rem; }
   .stitch-product-color-swatch { width: .9rem; height: .9rem; flex-basis: .9rem; }
 }
+
+
+/* Zara-style inline quick-add selector below the colour swatches. */
+.stitch-quick-add { position: relative; display: flex; justify-content: flex-end; min-height: 1.7rem; margin-top: .15rem; }
+.stitch-quick-add-trigger {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 1.65rem; height: 1.65rem; border: 1px solid #d9d5ce; border-radius: 50%;
+  color: #25221e; background: #fff; font-size: 1.15rem; line-height: 1; cursor: pointer;
+}
+.stitch-quick-add-trigger:hover { border-color: #25221e; }
+.stitch-quick-add-trigger:disabled { opacity: .35; cursor: not-allowed; }
+.stitch-quick-add-panel {
+  position: absolute; z-index: 35; right: 0; bottom: calc(100% + .45rem);
+  width: min(17rem, calc(100vw - 2rem)); padding: .85rem;
+  border: 1px solid #d9d5ce; background: #fff; box-shadow: 0 8px 28px rgba(0,0,0,.12);
+}
+.stitch-quick-add-caption { margin: 0 0 .6rem; color: #77736d; font-size: .65rem; text-transform: uppercase; letter-spacing: .06em; }
+.stitch-quick-add-sizes { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .4rem; max-height: 12rem; overflow-y: auto; }
+.stitch-quick-add-size {
+  min-height: 2.25rem; padding: .45rem .5rem; border: 1px solid #dedad3;
+  color: #25221e; background: #fff; font-size: .68rem; line-height: 1.25; text-align: center;
+}
+.stitch-quick-add-size:hover, .stitch-quick-add-size.is-selected { border-color: #25221e; background: #25221e; color: #fff; }
+.stitch-quick-add-size:disabled, .stitch-quick-add-size.is-sold-out { opacity: .35; text-decoration: line-through; cursor: not-allowed; }
+.stitch-quick-add-error { margin-top: .55rem; color: #a32e25; font-size: .68rem; }
