@@ -28,7 +28,7 @@ export default function AccountLooksPage() {
     setError("");
     try {
       const [items, saved] = await Promise.all([api.wardrobe(), api.savedLooks()]);
-      setWardrobe(items.filter((item) => item.product));
+      setWardrobe(items.filter((item) => item.product).filter((item, index, all) => all.findIndex((candidate) => candidate.product_id === item.product_id) === index));
       setLooks(saved);
     } catch {
       setError("We couldn't load your wardrobe and saved looks. Please try again.");
