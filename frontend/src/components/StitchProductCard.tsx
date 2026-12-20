@@ -82,22 +82,6 @@ export default function StitchProductCard({
     ? (/^https?:\/\//i.test(alternateImage.image) ? alternateImage.image : mediaUrl(alternateImage.image))
     : null;
 
-  async function addToBag() {
-    if (needsOptions) {
-      setQuickView(true);
-      return;
-    }
-    if (busy || product.stock <= 0) return;
-    setBusy(true);
-    setError("");
-    try {
-      await addItem(product.id, 1, variantId);
-    } catch (err) {
-      setError(apiErrorMessage(err, "Could not add this item to your bag."));
-    } finally {
-      setBusy(false);
-    }
-  }
 
   return (
     <>
