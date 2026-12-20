@@ -4181,3 +4181,40 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
   .lt-account-orders .lt-order-history-card { grid-template-columns: minmax(0,1fr) auto; gap: .65rem; padding: .85rem; }
   .lt-account-orders .lt-order-history-card p { font-size: .78rem; }
 }
+
+/* Account pages — consistent quiet borders, controls and compact mobile rhythm. */
+.lt-account-addresses,
+.lt-account-profile,
+.lt-account-wishlist { color: #171717; }
+.lt-account-addresses input,
+.lt-account-profile input,
+.lt-account-profile select,
+.lt-account-profile textarea {
+  min-width: 0;
+  border-radius: 0;
+  border-color: #e9e6e1;
+  color: #171717;
+}
+.lt-account-addresses input:focus,
+.lt-account-profile input:focus,
+.lt-account-profile select:focus,
+.lt-account-profile textarea:focus {
+  outline: 2px solid #8b735e;
+  outline-offset: 2px;
+}
+.lt-account-addresses button,
+.lt-account-profile button,
+.lt-account-wishlist a {
+  -webkit-tap-highlight-color: transparent;
+}
+.lt-account-addresses .account-address-card { border-color: #e9e6e1; }
+.lt-account-wishlist .stitch-product-card { min-width: 0; }
+.lt-account-wishlist .stitch-product-image { background: #f5f4f1; }
+@media (max-width: 640px) {
+  .lt-account-addresses,
+  .lt-account-profile,
+  .lt-account-wishlist { padding-bottom: 2rem; }
+  .lt-account-addresses h1,
+  .lt-account-wishlist h1 { letter-spacing: -.035em; }
+  .lt-account-profile .lt-container { padding-top: 1.5rem; }
+}

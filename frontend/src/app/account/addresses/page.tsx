@@ -113,7 +113,7 @@ export default function AddressesPage() {
   }
 
   return (
-    <main className="stitch-page account-page">
+    <main className="stitch-page account-page lt-account-addresses">
       <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.18em] text-neutral-500">Your account</span>
       <h1 className="mb-2 font-editorial text-3xl sm:text-4xl">Saved addresses</h1>
       <p className="mb-6 text-sm text-neutral-500">Keep delivery details ready for a faster checkout.</p>

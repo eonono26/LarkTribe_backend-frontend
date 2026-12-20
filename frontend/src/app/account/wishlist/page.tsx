@@ -36,7 +36,7 @@ export default function WishlistPage() {
   }
 
   return (
-    <main className="stitch-page min-h-screen bg-white text-[#1C1B1B]">
+    <main className="stitch-page min-h-screen bg-white text-[#1C1B1B] lt-account-wishlist">
       <div className="lt-container py-9 lg:py-14">
         <header className="mb-8 flex flex-col gap-4 border-b border-[#DCD9D5] pb-6 sm:flex-row sm:items-end sm:justify-between">
           <div>
