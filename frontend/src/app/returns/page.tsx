@@ -12,7 +12,7 @@ const reasons = [
 export default function ReturnsPage() {
   const [orderNumber, setOrderNumber] = useState("");
   const [email, setEmail] = useState("");
-  const [itemId, setItemId] = useState(searchParams.get("item") || "");
+  const [itemId, setItemId] = useState("");
   const [quantity, setQuantity] = useState("1");
   const [reason, setReason] = useState("size_fit");
   const [resolution, setResolution] = useState<"refund" | "exchange">("refund");
