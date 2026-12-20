@@ -376,6 +376,10 @@ export const api = {
   // SUPPORT
   // ==============================================================
 
+  returnRequests: () => request("/orders/returns/"),
+  createReturnRequest: (payload: { order_number: string; order_item: number; email?: string; quantity: number; reason: string; resolution: "refund" | "exchange"; details?: string }) =>
+    request("/orders/returns/", { method: "POST", body: JSON.stringify(payload) }),
+
   supportTickets: () => request<Paginated<SupportTicket> | SupportTicket[]>("/notifications/support-tickets/"),
   openSupportTicket: (subject: string, message: string, order?: number) =>
     request<SupportTicket>("/notifications/support-tickets/", { method: "POST", body: JSON.stringify({ subject, message, order }) }),
