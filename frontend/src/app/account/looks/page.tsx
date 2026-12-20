@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Bookmark, Copy, Plus, Trash2 } from "lucide-react";
@@ -39,8 +39,6 @@ export default function AccountLooksPage() {
     if (!isLoggedIn()) { router.replace("/login?next=%2Faccount%2Flooks"); return; }
     void load();
   }, [router]);
-
-  const selectedProducts = useMemo(() => wardrobe.filter((item) => selected.includes(item.product_id)), [wardrobe, selected]);
 
   async function createLook(e: React.FormEvent) {
     e.preventDefault();
