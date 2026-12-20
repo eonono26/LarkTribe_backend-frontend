@@ -4289,21 +4289,9 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
 
 /* Homepage refinement pass: tighter editorial rhythm, calmer category cards and shorter feature stages. */
 .lt-home { background:#fff; }
-.lt-home-hero { aspect-ratio: 16 / 6.1; max-height: min(66vw, 690px); }
 .lt-home .lt-home-section,
 .lt-home .lt-home-brands,
 .lt-home .lt-home-video-section { padding-block:clamp(1.8rem,3.4vw,3rem); }
-.lt-home .lt-home-categories { padding-top:clamp(1.8rem,3.2vw,2.8rem); padding-bottom:clamp(1.6rem,2.5vw,2.2rem); }
-.lt-home .lt-home-section-heading { margin-bottom:1.15rem; }
-.lt-home .lt-home-section-heading h2 { font-size:clamp(1.7rem,2.6vw,2.45rem); line-height:1.05; }
-.lt-home .lt-category-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:clamp(.55rem,1.2vw,1.1rem); }
-.lt-home .lt-category-tile { aspect-ratio:4 / 5; overflow:hidden; background:#f1efeb; }
-.lt-home .lt-category-tile img { width:100%; height:100%; display:block; object-fit:cover; object-position:center; transition:transform .65s cubic-bezier(.2,.7,.2,1); }
-.lt-home .lt-category-tile::after { inset:35% 0 0; background:linear-gradient(180deg,transparent 4%,rgba(0,0,0,.48) 100%); }
-.lt-home .lt-category-tile > span { left:clamp(.8rem,1.5vw,1.35rem); bottom:clamp(.8rem,1.5vw,1.35rem); font-size:clamp(1.25rem,2.1vw,2rem); color:#fff; }
-.lt-home .lt-category-tile-empty { display:flex; align-items:end; padding:1.1rem; background:linear-gradient(145deg,#f3f1ed,#e4dfd7); }
-.lt-home .lt-category-tile-empty::after { display:none; }
-.lt-home .lt-category-tile-empty > span { color:#28251f; }
 @media (hover:hover) {
   .lt-home .lt-category-tile:hover img { transform:scale(1.045); }
 }
@@ -4332,14 +4320,10 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
 .lt-home .lt-home-newsletter h2 { margin:.5rem auto; max-width:18ch; font-family:Georgia,serif; font-size:clamp(1.8rem,3vw,2.7rem); font-weight:400; line-height:1.05; }
 .lt-home .lt-home-newsletter > p:not(.lt-eyebrow) { margin:.6rem auto 1.2rem; max-width:42ch; color:#6b665e; font-size:.85rem; line-height:1.6; }
 @media (max-width:767px) {
-  .lt-home-hero { aspect-ratio:4 / 3; max-height:none; }
   .lt-home .lt-home-section,
   .lt-home .lt-home-brands,
   .lt-home .lt-home-video-section,
   .lt-home .lt-home-interactive { width:calc(100% - 2rem); }
-  .lt-home .lt-category-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; }
-  .lt-home .lt-category-tile { aspect-ratio:4 / 4.7; }
-  .lt-home .lt-category-tile > span { font-size:1.35rem; }
   .lt-home-interactive-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
   .lt-home-interactive-tabs button { justify-content:space-between; min-width:0; padding:.65rem .75rem; font-size:.61rem; }
   .lt-home-interactive-panel > section.lt-stage,
