@@ -4546,3 +4546,41 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
   .lt-home .lt-home-video-section > section > div { grid-template-columns: repeat(2,minmax(0,1fr)); gap: .7rem; }
   .lt-home .lt-home-newsletter { padding: 2.8rem 1rem; }
 }
+
+
+/* Shared horizontal alignment: match every content section to the site header. */
+:root {
+  --page-gutter: var(--lt-gutter, clamp(1rem, 4.4vw, 4.5rem));
+}
+.lt-site-header-inner,
+.lt-announcement-inner {
+  width: 100%;
+  max-width: 1920px;
+  margin-inline: auto;
+  padding-inline: var(--lt-gutter, clamp(1rem, 4.4vw, 4.5rem));
+  box-sizing: border-box;
+}
+.lt-home .lt-home-section,
+.lt-home .lt-home-brands,
+.lt-home .lt-home-interactive,
+.lt-home .lt-home-campaign,
+.lt-home .lt-home-video-section {
+  width: 100%;
+  max-width: 1920px;
+  margin-inline: auto;
+  padding-inline: var(--lt-gutter, clamp(1rem, 4.4vw, 4.5rem));
+  box-sizing: border-box;
+}
+.lt-home .lt-home-interactive { margin-block: clamp(1rem, 2vw, 1.8rem); }
+.lt-home .lt-home-campaign { margin-block: clamp(1.4rem, 3vw, 2.8rem); }
+@media (max-width: 767px) {
+  .lt-site-header-inner,
+  .lt-announcement-inner,
+  .lt-home .lt-home-section,
+  .lt-home .lt-home-brands,
+  .lt-home .lt-home-interactive,
+  .lt-home .lt-home-campaign,
+  .lt-home .lt-home-video-section {
+    padding-inline: var(--lt-gutter, 1rem);
+  }
+}
