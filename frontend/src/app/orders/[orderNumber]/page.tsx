@@ -186,7 +186,7 @@ export default function OrderTrackingPage() {
                   {item.variant_label && (
                     <p className="text-xs text-[var(--color-stone)] mt-0.5">{item.variant_label}</p>
                   )}
-                  <p className="text-xs text-[var(--color-stone)] mt-0.5">Qty {item.quantity}</p>
+                  <p className="text-xs text-[var(--color-stone)] mt-0.5">Qty {item.quantity} · Item #{item.id}</p>\n                  {order.status === "delivered" && <Link href={`/returns?order=${encodeURIComponent(order.order_number)}&item=${item.id}`} className="inline-block mt-2 text-[10px] uppercase tracking-widest underline underline-offset-4">Return / exchange</Link>}
                 </div>
                 <p className="text-sm text-[var(--color-ink)] shrink-0">
                   {formatPrice(parseFloat(item.unit_price) * item.quantity)}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState } from "react";\nimport { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { api, apiErrorMessage } from "@/lib/api";
 
@@ -13,7 +13,7 @@ const reasons = [
 export default function ReturnsPage() {
   const [orderNumber, setOrderNumber] = useState("");
   const [email, setEmail] = useState("");
-  const [itemId, setItemId] = useState("");
+  const [itemId, setItemId] = useState(searchParams.get("item") || "");
   const [quantity, setQuantity] = useState("1");
   const [reason, setReason] = useState("size_fit");
   const [resolution, setResolution] = useState<"refund" | "exchange">("refund");
