@@ -5,8 +5,6 @@ from .views import (
     FashionStudioConfigView, WardrobeView, WardrobeItemDetailView,
     OutfitBoardView, OutfitBoardDetailView, SharedOutfitView,
     FashionStylistView, OutfitPlannerView, OutfitPlannerItemDetailView,
-    CommunityLookView, CommunityVoteView, OutfitTryOnCreateView,
-    OutfitTryOnJobsView, OutfitTryOnJobDetailView,
 )
 
 router = DefaultRouter()
@@ -25,9 +23,6 @@ urlpatterns = [
     path("planner/<int:pk>/", OutfitPlannerItemDetailView.as_view(), name="fashion-studio-planner-detail"),
     path("community/", CommunityLookView.as_view(), name="fashion-studio-community"),
     path("community/<int:pk>/vote/", CommunityVoteView.as_view(), name="fashion-studio-community-vote"),
-    path("outfit-tryon/", OutfitTryOnCreateView.as_view(), name="fashion-studio-outfit-tryon"),
-    path("outfit-tryon/jobs/", OutfitTryOnJobsView.as_view(), name="fashion-studio-outfit-tryon-jobs"),
-    path("outfit-tryon/<int:pk>/", OutfitTryOnJobDetailView.as_view(), name="fashion-studio-outfit-tryon-detail"),
     path("runway/collections/", RunwayPublicListView.as_view(), name="runway-public-collections"),
     path("", include(router.urls)),
 ]
