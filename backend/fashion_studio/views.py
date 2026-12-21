@@ -1,21 +1,14 @@
-import base64
-import json
-import os
 import uuid
-import requests
 
 from django.utils import timezone
 from django.db import models
 from django.shortcuts import get_object_or_404
-from django.core.files.base import ContentFile
-from django.core.files.storage import default_storage
 from rest_framework import permissions, views, viewsets, parsers, status
 from rest_framework.response import Response
 from catalog.models import Product
 from catalog.serializers import ProductListSerializer
 from .models import (
     RunwayCollection, RunwayLook, WardrobeItem, OutfitBoard,
-    OutfitTryOnJob, OutfitPlannerItem, CommunityLook, CommunityVote,
 )
 from .serializers import RunwayCollectionPublicSerializer, RunwayCollectionAdminSerializer, RunwayLookAdminSerializer
 
@@ -95,7 +88,6 @@ class FashionStudioConfigView(views.APIView):
     permission_classes = [permissions.AllowAny]
 
     def get(self, request):
-        enabled = bool(os.environ.get("FASHN_API_KEY")) and os.environ.get("FASHN_AGENT_ENABLED", "false").lower() in ("1", "true", "yes")
         return Response({
             "wardrobe": True,
             "outfit_builder": True,
@@ -103,9 +95,6 @@ class FashionStudioConfigView(views.APIView):
             "fashion_lens": True,
             "weekly_planner": True,
             "style_community": True,
-            "multi_garment_ai_tryon": enabled,
-            "tryon_provider": "FASHN Agent Images" if enabled else None,
-            "max_tryon_garments": 5,
         })
 
 
@@ -311,141 +300,3 @@ class CommunityVoteView(views.APIView):
             CommunityVote.objects.create(look=look, user_id=request.user.id)
             voted = True
         return Response({"look_id": look.id, "votes": look.votes.count(), "voted": voted})
-
-
-class OutfitTryOnCreateView(views.APIView):
-    permission_classes = [permissions.IsAuthenticated]
-    parser_classes = [parsers.MultiPartParser, parsers.FormParser]
-
-    def post(self, request):
-        api_key = os.environ.get("FASHN_API_KEY", "")
-        enabled = os.environ.get("FASHN_AGENT_ENABLED", "false").lower() in ("1", "true", "yes")
-        if not api_key or not enabled:
-            return Response({"detail": "Multi-garment AI try-on is not enabled."}, status=status.HTTP_503_SERVICE_UNAVAILABLE)
-        if str(request.data.get("consent", "")).lower() not in ("true", "1", "yes"):
-            return Response({"detail": "Explicit photo consent is required."}, status=status.HTTP_400_BAD_REQUEST)
-        photo = request.FILES.get("photo")
-        if not photo:
-            return Response({"detail": "A person photo is required."}, status=status.HTTP_400_BAD_REQUEST)
-        if photo.size > 7 * 1024 * 1024:
-            return Response({"detail": "Choose an image smaller than 7 MB."}, status=status.HTTP_400_BAD_REQUEST)
-        if photo.content_type not in ("image/jpeg", "image/png", "image/webp"):
-            return Response({"detail": "Use a JPEG, PNG or WebP image."}, status=status.HTTP_400_BAD_REQUEST)
-        raw_ids = request.data.get("product_ids", [])
-        if isinstance(raw_ids, str):
-            try:
-                raw_ids = json.loads(raw_ids)
-            except ValueError:
-                return Response({"detail": "product_ids must be a JSON list."}, status=status.HTTP_400_BAD_REQUEST)
-        if not isinstance(raw_ids, list) or len(raw_ids) < 2 or len(raw_ids) > 5:
-            return Response({"detail": "Choose between 2 and 5 garments for a complete outfit."}, status=status.HTTP_400_BAD_REQUEST)
-        ids, products, found = _active_products(raw_ids)
-        if len(ids) != len(raw_ids) or found != set(ids):
-            return Response({"detail": "Every selected garment must be an active catalogue product."}, status=status.HTTP_400_BAD_REQUEST)
-        serialized = ProductListSerializer(products, many=True, context={"request": request}).data
-        garment_urls = [item.get("image_url") or item.get("image") for item in serialized]
-        if any(not url for url in garment_urls):
-            return Response({"detail": "Every selected garment needs a catalogue image before try-on."}, status=status.HTTP_400_BAD_REQUEST)
-        mime = photo.content_type or "image/jpeg"
-        person_uri = "data:" + mime + ";base64," + base64.b64encode(photo.read()).decode("ascii")
-        payload = {
-            "prompt": "Dress the person in the first image in the complete outfit made from every garment in the following images. Combine all selected clothing naturally as one coordinated outfit, preserve the person's identity, body proportions and pose, and create one realistic full-body fashion photograph.",
-            "images": [person_uri] + garment_urls,
-            "resolution": "1k",
-        }
-        try:
-            response = requests.post(
-                "https://api.fashn.ai/v1/agent/images/run",
-                headers={"Authorization": "Bearer " + api_key, "Content-Type": "application/json"},
-                json=payload,
-                timeout=45,
-            )
-            if response.status_code >= 400:
-                detail = response.json().get("error") or response.text[:500]
-                return Response({"detail": "FASHN could not start the preview: " + str(detail)}, status=status.HTTP_502_BAD_GATEWAY)
-            data = response.json()
-            run_id = data.get("id")
-            if not run_id:
-                return Response({"detail": "The try-on provider did not return a run ID."}, status=status.HTTP_502_BAD_GATEWAY)
-            job = OutfitTryOnJob.objects.create(
-                user_id=request.user.id, provider_run_id=run_id, product_ids=ids,
-                product_names=[item.get("name", "") for item in serialized],
-                status=OutfitTryOnJob.Status.PENDING,
-            )
-            return Response({"id": job.id, "status": job.status, "product_ids": ids}, status=status.HTTP_202_ACCEPTED)
-        except requests.RequestException as exc:
-            return Response({"detail": "Could not connect to the try-on provider: " + str(exc)}, status=status.HTTP_502_BAD_GATEWAY)
-
-
-class OutfitTryOnJobsView(views.APIView):
-    permission_classes = [permissions.IsAuthenticated]
-
-    def get(self, request):
-        rows = OutfitTryOnJob.objects.filter(user_id=request.user.id)[:30]
-        return Response([{
-            "id": row.id, "status": row.status, "product_ids": row.product_ids,
-            "product_names": row.product_names, "result_urls": row.result_urls,
-            "error": row.error, "credits_used": row.credits_used, "created_at": row.created_at,
-        } for row in rows])
-
-
-class OutfitTryOnJobDetailView(views.APIView):
-    permission_classes = [permissions.IsAuthenticated]
-
-    def get(self, request, pk):
-        job = get_object_or_404(OutfitTryOnJob, pk=pk, user_id=request.user.id)
-        api_key = os.environ.get("FASHN_API_KEY", "")
-        if job.status in (OutfitTryOnJob.Status.PENDING, OutfitTryOnJob.Status.PROCESSING) and api_key:
-            try:
-                response = requests.get(
-                    "https://api.fashn.ai/v1/agent/status/" + job.provider_run_id,
-                    headers={"Authorization": "Bearer " + api_key},
-                    timeout=20,
-                )
-                response.raise_for_status()
-                data = response.json()
-                provider_status = data.get("status")
-                if provider_status == "completed":
-                    predictions = data.get("predictions") or []
-                    urls = []
-                    for prediction in predictions:
-                        if prediction.get("status") == "completed":
-                            urls.extend(prediction.get("results") or [])
-                    job.provider_prediction_items = predictions
-                    # FASHN result links are temporary CDN URLs. Copy successful
-                    # outputs into LarkTribe's configured media storage so saved
-                    # previews survive provider link expiry.
-                    stored_urls = []
-                    for image_index, image_url in enumerate(urls, start=1):
-                        try:
-                            image_response = requests.get(image_url, timeout=30)
-                            image_response.raise_for_status()
-                            image_name = "fashion-studio/tryon/" + str(job.id) + "-" + str(image_index) + ".png"
-                            stored_name = default_storage.save(image_name, ContentFile(image_response.content))
-                            stored_url = default_storage.url(stored_name)
-                            if request and not stored_url.startswith("http"):
-                                stored_url = request.build_absolute_uri(stored_url)
-                            stored_urls.append(stored_url)
-                        except requests.RequestException:
-                            stored_urls.append(image_url)
-                    job.result_urls = stored_urls
-                    job.credits_used = int(data.get("credits_used") or 0)
-                    job.status = OutfitTryOnJob.Status.DONE if urls else OutfitTryOnJob.Status.FAILED
-                    if not urls:
-                        job.error = "The provider completed without returning an image."
-                    job.save(update_fields=["provider_prediction_items", "result_urls", "credits_used", "status", "error"])
-                elif provider_status == "failed":
-                    error = data.get("error") or {}
-                    job.status = OutfitTryOnJob.Status.FAILED
-                    job.error = error.get("message", "The provider could not create this preview.") if isinstance(error, dict) else str(error)
-                    job.save(update_fields=["status", "error"])
-                elif provider_status:
-                    job.status = OutfitTryOnJob.Status.PROCESSING
-                    job.save(update_fields=["status"])
-            except requests.RequestException:
-                pass
-        return Response({
-            "id": job.id, "status": job.status, "product_ids": job.product_ids,
-            "product_names": job.product_names, "result_urls": job.result_urls,
-            "error": job.error, "credits_used": job.credits_used, "created_at": job.created_at,
-        })
