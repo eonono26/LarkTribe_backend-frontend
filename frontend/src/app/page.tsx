@@ -7,7 +7,6 @@ import StitchNewsletter from "@/components/StitchNewsletter";
 import VideoShowcase from "@/components/VideoShowcase";
 import { api, mediaUrl, type RunwayCollection } from "@/lib/api";
 import LookStage, { type Look } from "@/components/sections/LookStage";
-import TheRail from "@/components/sections/TheRail";
 import type { Brand, Campaign, Department, ProductListItem, ShowcaseVideoItem } from "@/lib/types";
 
 export const revalidate = 0;
@@ -146,7 +145,6 @@ export default async function HomePage() {
   const lookbook: Look[] = (runwayResponse || []).flatMap((collection) => (collection.looks || [])
     .filter((look) => look.image_url && look.products?.length)
     .map((look) => ({ id: look.id, title: look.title, image_url: look.image_url, alt: look.alt_text || look.title, who: (/girl|women/.test(collection.category) ? "her" : /boy|men/.test(collection.category) ? "him" : "them") as Look["who"], products: look.products.slice(0, 3) }))).slice(0, 7);
-  const railProducts = interactiveProducts.filter((product) => Boolean(product.image_url || product.image || product.images?.length));
   const brandLogos = brands.filter((brand) => brand.is_active && (brand.logo_url || brand.primary_image?.file_url));
 
   return (
@@ -181,15 +179,12 @@ export default async function HomePage() {
 
       <HomepageInteractions products={interactiveProducts} />
 
-      {(lookbook.length > 0 || railProducts.length >= 3) && (
-        <div id="lookbook" className="lt-container lt-stack">
-          {lookbook.length > 0 && (
-            <section aria-labelledby="home-look-title">
-              <h3 id="home-look-title" className="mb-3 font-serif text-2xl text-[#201e1a] sm:text-3xl">Shop the look</h3>
-              <LookStage looks={lookbook} />
-            </section>
-          )}
-          {railProducts.length >= 3 && <TheRail products={railProducts} />}
+      {lookbook.length > 0 && (
+        <div id="lookbook" className="lt-home-lookbook">
+          <section aria-labelledby="home-look-title">
+            <h3 id="home-look-title" className="mb-3 font-serif text-2xl text-[#201e1a] sm:text-3xl">Shop the look</h3>
+            <LookStage looks={lookbook} />
+          </section>
         </div>
       )}
 
@@ -243,7 +238,6 @@ export default async function HomePage() {
       <section className="lt-home-video-section lt-home-section" aria-labelledby="home-video-title">
         <div className="lt-home-section-heading">
           <div>
-            <p className="lt-eyebrow">Watch the latest</p>
             <h2 id="home-video-title">Stories in motion</h2>
           </div>
         </div>
