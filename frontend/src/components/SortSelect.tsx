@@ -23,7 +23,8 @@ export default function SortSelect({ current }: { current: string }) {
     <select
       value={current}
       onChange={handleChange}
-      className="appearance-none bg-stone-100 hover:bg-stone-200 text-espresso text-xs uppercase tracking-wider py-2 pl-3 pr-6 rounded-full focus:outline-none cursor-pointer transition-colors"
+      aria-label="Sort products"
+      className="max-w-[150px] cursor-pointer appearance-none border-0 border-b border-[#DCD9D5] bg-transparent py-2 pl-1 pr-5 text-[10px] uppercase tracking-[.12em] text-[#1C1B1B] transition-colors hover:border-black focus:outline-none focus:ring-0 sm:max-w-none"
     >
       {SORT_OPTIONS.map((o) => (
         <option key={o.value} value={o.value}>
