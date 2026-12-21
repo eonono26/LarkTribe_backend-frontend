@@ -88,7 +88,6 @@ export default function TakeOffPanel({ product, onClose }: { product: ProductLis
       <button type="button" className="takeoff-back" ref={closeRef} onClick={onClose}><X size={16} strokeWidth={1.5} /> Back to the rail</button>
       <div className="takeoff-grid">
         <div className="takeoff-stage relative">
-          <div className="takeoff-hanger" aria-hidden />
           {src && /* eslint-disable-next-line @next/next/no-img-element */ <img key={`${color}-${view}`} src={src} alt={sentenceCase(product.name)} className="takeoff-img" decoding="async" style={tintStyle(tint)} />}
           <TintDefs color={tint} />
           {gallery.length > 1 && (
