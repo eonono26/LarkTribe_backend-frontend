@@ -4693,3 +4693,29 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
   border: 1px solid rgba(25, 24, 22, .2);
   border-radius: 50%;
 }
+
+
+/* Final homepage alignment and vertically stacked product utilities. */
+.lt-home .lt-home-lookbook {
+  width: 100%;
+  max-width: 1920px;
+  margin-inline: auto;
+  padding: clamp(1.5rem, 3vw, 2.5rem) var(--lt-gutter, clamp(1rem, 4.4vw, 4.5rem));
+  box-sizing: border-box;
+}
+.lt-customer-shell .stitch-product-actions {
+  top: 3.05rem;
+  right: .55rem;
+  bottom: auto;
+  left: auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: .2rem;
+}
+.lt-customer-shell .stitch-product-actions .stitch-product-action-icon {
+  width: 2rem;
+  height: 2rem;
+  min-height: 2rem;
+  flex: 0 0 2rem;
+}
