@@ -1,6 +1,7 @@
 from django.urls import path, include
 from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenRefreshView
+from .google_config import GoogleClientConfigView
 from .views import (
     RegisterView, MeView, LoginView, SocialAuthView,
     PhoneOTPRequestView, PhoneOTPVerifyView,
@@ -18,6 +19,7 @@ urlpatterns = [
     path("me/body-profile/", BodyProfileView.as_view(), name="body-profile"),
     path("me/", MeView.as_view(), name="me"),
     path("social/", SocialAuthView.as_view(), name="social-auth"),
+    path("google-config/", GoogleClientConfigView.as_view(), name="google-client-config"),
     path("phone/request-otp/", PhoneOTPRequestView.as_view(), name="phone-otp-request"),
     path("phone/verify-otp/", PhoneOTPVerifyView.as_view(), name="phone-otp-verify"),
     path("", include(router.urls)),
