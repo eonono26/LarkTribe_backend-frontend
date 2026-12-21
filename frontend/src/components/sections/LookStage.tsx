@@ -62,12 +62,21 @@ export default function LookStage({ looks }: { looks: Look[] }) {
   const [idx, setIdx] = useState(0);
   const [move, setMove] = useState(0);
   const [bagShown, setBagShown] = useState(false);
+  const [autoPaused, setAutoPaused] = useState(false);
   const zone = useRef<HTMLElement>(null);
   const bag = useRef<HTMLDivElement>(null);
   const drag = useRef<number | null>(null);
   const wheelLock = useRef(0);
   const hideBag = useRef<number | null>(null);
   useEffect(() => () => { if (hideBag.current) window.clearTimeout(hideBag.current); }, []);
+  useEffect(() => {
+    if (n < 2 || autoPaused) return;
+    const timer = window.setInterval(() => {
+      setIdx((current) => (current + 1) % n);
+      setMove((current) => current + 1);
+    }, 6500);
+    return () => window.clearInterval(timer);
+  }, [n, autoPaused]);
   if (n < 1) return null;
 
   const go = (to: number) => { setIdx(((to % n) + n) % n); setMove((m) => m + 1); };
@@ -82,6 +91,10 @@ export default function LookStage({ looks }: { looks: Look[] }) {
   return (
     <section
       ref={zone} className="vs-zone lt-stage flex flex-col bg-[#f0eff3]" aria-label="Shop the look"
+      onPointerEnter={() => setAutoPaused(true)}
+      onPointerLeave={() => setAutoPaused(false)}
+      onFocusCapture={() => setAutoPaused(true)}
+      onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setAutoPaused(false); }}
       onKeyDown={(e) => { if (e.key === "ArrowRight") go(idx + 1); if (e.key === "ArrowLeft") go(idx - 1); }}
       onWheel={(e) => { if (Math.abs(e.deltaX) > 30 && Math.abs(e.deltaX) > Math.abs(e.deltaY) && Date.now() > wheelLock.current) { wheelLock.current = Date.now() + 700; go(idx + (e.deltaX > 0 ? 1 : -1)); } }}
     >
