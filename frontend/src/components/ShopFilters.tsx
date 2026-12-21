@@ -129,10 +129,12 @@ export default function ShopFilters({ categories, brands, ageGroups = [], showGe
           <div className="flex items-center gap-3 py-3">
             <button
               onClick={() => setOpen(true)}
-              className="flex h-10 shrink-0 items-center gap-2 border border-stone-300 px-4 text-[12px] font-medium transition hover:border-black"
+              aria-expanded={open}
+              aria-haspopup="dialog"
+              className="flex h-10 shrink-0 items-center gap-2 border border-[#1C1B1B] px-4 text-[11px] font-medium uppercase tracking-[.12em] transition hover:bg-[#1C1B1B] hover:text-white"
             >
               <SlidersHorizontal className="w-4 h-4" strokeWidth={1.5} />
-              Filter
+              Filters
               {chips.length > 0 && (
                 <span className="w-5 h-5 rounded-none bg-black text-white text-[11px] flex items-center justify-center">{chips.length}</span>
               )}
@@ -150,14 +152,14 @@ export default function ShopFilters({ categories, brands, ageGroups = [], showGe
                   <X className="w-3 h-3" strokeWidth={2} />
                 </button>
               ))}
-              {chips.length > 1 && (
+              {chips.length > 0 && (
                 <button onClick={clearAll} className="text-[12px] text-stone-500 hover:text-black underline underline-offset-4 whitespace-nowrap px-1">
                   Clear all
                 </button>
               )}
             </div>
 
-            <span className={`hidden sm:block text-[12px] text-stone-500 whitespace-nowrap ${pending ? "opacity-40" : ""}`}>{totalCount} items</span>
+            <span aria-live="polite" className={`hidden md:block text-[11px] uppercase tracking-[.1em] text-[#747878] whitespace-nowrap ${pending ? "opacity-40" : ""}`}>{totalCount} items</span>
             <SortSelect current={sort} />
           </div>
 
@@ -190,10 +192,14 @@ export default function ShopFilters({ categories, brands, ageGroups = [], showGe
         <aside
           role="dialog"
           aria-label="Filters"
-          className={`absolute inset-y-0 right-0 w-full max-w-[400px] bg-white flex flex-col shadow-2xl transition-transform duration-300 ${open ? "translate-x-0" : "translate-x-full"}`}
+          aria-modal="true"
+          className={`absolute inset-y-0 right-0 flex w-full flex-col bg-white shadow-2xl transition-transform duration-300 sm:max-w-[440px] ${open ? "translate-x-0" : "translate-x-full"}`}
         >
           <div className="flex items-center justify-between px-6 h-16 border-b border-stone-100 shrink-0">
-            <h2 className="text-[15px] font-medium">Filter</h2>
+            <div>
+              <h2 className="text-[15px] font-medium tracking-wide">Filters</h2>
+              <p className="mt-1 text-[11px] text-[#747878]">{totalCount} pieces in this collection</p>
+            </div>
             <button onClick={() => setOpen(false)} aria-label="Close filters" className="p-2 -mr-2"><X className="w-5 h-5" strokeWidth={1.5} /></button>
           </div>
 
@@ -272,7 +278,8 @@ export default function ShopFilters({ categories, brands, ageGroups = [], showGe
             </Section>
           </div>
 
-          <div className="shrink-0 border-t border-stone-100 p-4 flex gap-3">
+          <div className="sticky bottom-0 shrink-0 border-t border-stone-200 bg-white p-3 pb-[max(12px,env(safe-area-inset-bottom))] sm:p-4">
+            <div className="flex gap-3">
             <button
               onClick={clearAll}
               disabled={chips.length === 0}
@@ -283,6 +290,7 @@ export default function ShopFilters({ categories, brands, ageGroups = [], showGe
             <button onClick={() => setOpen(false)} className="flex-1 h-12 rounded-none bg-black text-white text-[13px] font-medium hover:bg-stone-800 transition">
               {pending ? "Updating…" : `View ${totalCount} items`}
             </button>
+            </div>
           </div>
         </aside>
       </div>
