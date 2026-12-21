@@ -59,7 +59,6 @@ function LookItem({ product, active, bagRef, onAdded }: { product: ProductListIt
 
 /** Three models on a runway: tap a side one to bring her forward, add any piece of the look to the paper bag. */
 export default function LookStage({ looks }: { looks: Look[] }) {
-  const { itemCount, openDrawer } = useCart();
   const n = looks.length;
   const [idx, setIdx] = useState(0);
   const [move, setMove] = useState(0);
@@ -88,10 +87,6 @@ export default function LookStage({ looks }: { looks: Look[] }) {
       onWheel={(e) => { if (Math.abs(e.deltaX) > 30 && Math.abs(e.deltaX) > Math.abs(e.deltaY) && Date.now() > wheelLock.current) { wheelLock.current = Date.now() + 700; go(idx + (e.deltaX > 0 ? 1 : -1)); } }}
     >
       <FollowCursor zone={zone} />
-      <div className="flex items-center justify-between px-5 pt-5 sm:px-10">
-        
-        <button type="button" onClick={openDrawer} className="text-[10px] uppercase tracking-[.2em] text-[#1d1b18]">Bag <span className="ml-1 inline-block min-w-5 bg-[#8c1d2c] px-1.5 py-0.5 text-center text-white">{itemCount}</span></button>
-      </div>
       <div className="grid min-h-0 flex-1 md:grid-cols-[1.7fr_1fr]">
         <div
           className="relative h-[min(64svh,520px)] touch-pan-y outline-none md:h-auto md:min-h-0" tabIndex={0}
@@ -125,9 +120,7 @@ export default function LookStage({ looks }: { looks: Look[] }) {
           )}
         </div>
         <div className="px-5 pb-8 pt-2 sm:px-10 md:pr-12 md:pt-[8vh]">
-          <p className="text-[9px] uppercase leading-relaxed tracking-[.2em] text-[#1d1b18]">In this look<br />{look.products.length} piece{look.products.length > 1 ? "s" : ""} · worn by {look.who}</p>
-          <div className="mt-4 h-px bg-black/70 shadow-[0_6px_10px_rgba(0,0,0,.12)]" aria-hidden="true" />
-          <div key={look.id} className="vs-rise mt-1 grid gap-3" style={{ gridTemplateColumns: `repeat(${look.products.length}, minmax(0, 1fr))` }}>
+          <div key={look.id} className="vs-rise grid gap-3" style={{ gridTemplateColumns: `repeat(${look.products.length}, minmax(0, 1fr))` }}>
             {look.products.map((p) => <LookItem key={p.id} product={p} active bagRef={bag} onAdded={showBag} />)}
           </div>
         </div>
