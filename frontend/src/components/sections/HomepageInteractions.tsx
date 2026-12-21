@@ -35,7 +35,6 @@ export default function HomepageInteractions({ products }: { products: ProductLi
     <section className="lt-home-interactive" aria-labelledby="home-interactions-title">
       <div className="lt-home-interactive-heading">
         <div>
-          <p className="lt-eyebrow">A more hands-on way to discover</p>
           <h2 id="home-interactions-title">Shop it your way</h2>
         </div>
         <span className="lt-home-interactive-count">{String(active + 1).padStart(2, "0")} / {String(experiences.length).padStart(2, "0")}</span>
