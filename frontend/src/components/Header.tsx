@@ -177,7 +177,6 @@ export default function Header() {
         )}
         {searchOpen && (
           <div className="absolute left-0 right-0 top-full z-[51] p-3 sm:p-6" role="presentation">
-            <button type="button" aria-label="Close search" className="fixed inset-x-0 bottom-0 top-[calc(var(--bar-offset,0px)+5rem)] z-0 bg-black/45" onClick={() => setSearchOpen(false)} />
             <form onSubmit={submit} className="relative z-[1] mx-auto w-full max-w-3xl max-h-[calc(100dvh-var(--lt-header-height,4.5rem)-1.5rem)] overflow-y-auto bg-white shadow-2xl">
               <div className="sticky top-0 z-10 flex h-16 items-center gap-3 border-b border-stone-100 bg-white px-4 sm:px-6">
                 <span className="material-symbols-outlined text-[20px] text-secondary">search</span>
