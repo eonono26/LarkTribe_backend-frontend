@@ -35,12 +35,12 @@ export function useBagAdd(product: ProductListItem, enabled = true) {
   const sizes = useMemo(() => sizesForColor(variants, color), [variants, color]);
   const needsSize = sizes.length > 0;
 
-  const add = useCallback(async (): Promise<boolean> => {
+  const add = useCallback(async (sizeOverride?: string | null): Promise<boolean> => {
     if (state === "busy") return false;
-    if (needsSize && !size) { setErr("Pick a size first."); return false; }
+    if (needsSize && !(sizeOverride ?? size)) { setErr("Pick a size first."); return false; }
     setState("busy"); setErr(null);
     try {
-      const v = findVariant(variants, color, size);
+      const v = findVariant(variants, color, sizeOverride ?? size);
       await addItem(product.id, 1, v?.id ?? null, { silent: true });
       setState("added");
       return true;
