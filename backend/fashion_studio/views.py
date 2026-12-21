@@ -92,8 +92,6 @@ class FashionStudioConfigView(views.APIView):
         return Response({
             "wardrobe": True,
             "outfit_builder": True,
-            "stylist": True,
-            "fashion_lens": True,
             "weekly_planner": True,
             "style_community": True,
         })
@@ -195,34 +193,6 @@ class SharedOutfitView(views.APIView):
             "product_ids": ids,
             "products": ProductListSerializer(products, many=True, context={"request": request}).data,
             "created_at": row.created_at,
-        })
-
-
-class FashionStylistView(views.APIView):
-    permission_classes = [permissions.AllowAny]
-
-    def post(self, request):
-        queryset = Product.objects.filter(status=Product.Status.ACTIVE).select_related(
-            "vendor", "category", "category__department", "brand"
-        ).prefetch_related("images", "variants", "age_groups")
-        category = str(request.data.get("category") or "").strip()
-        gender = str(request.data.get("gender") or "").strip()
-        occasion = str(request.data.get("occasion") or "Everyday").strip()
-        if category:
-            queryset = queryset.filter(models.Q(category__name__icontains=category) | models.Q(name__icontains=category))
-        if gender in ("boys", "girls", "unisex"):
-            queryset = queryset.filter(gender__in=[gender, "unisex"])
-        max_price = request.data.get("max_price")
-        if max_price not in (None, ""):
-            try:
-                queryset = queryset.filter(price__lte=max(0, float(max_price)))
-            except (TypeError, ValueError):
-                return Response({"detail": "Enter a valid maximum price."}, status=status.HTTP_400_BAD_REQUEST)
-        products = queryset.order_by("-is_featured", "-created_at")[:24]
-        return Response({
-            "occasion": occasion,
-            "message": "A curated edit for " + (occasion or "your day") + ".",
-            "products": ProductListSerializer(products, many=True, context={"request": request}).data,
         })
 
 
