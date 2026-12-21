@@ -14,7 +14,7 @@ const TakeOffPanel = dynamic(() => import("@/components/rail/TakeOffPanel"), { s
 const norm = (deg: number) => ((deg % 360) + 540) % 360 - 180;
 
 /** Pieces ride a slow ring. Drag to spin, tap the one in front to shop it, tap a colour to try it. */
-export default function RingRunway({ products, word = "TRIBE" }: { products: ProductListItem[]; word?: string }) {
+export default function RingRunway({ products, word = "" }: { products: ProductListItem[]; word?: string }) {
   const { formatPrice } = useLocalization();
   const pieces = products.filter((p) => Boolean(leadImage(p))).slice(0, 7);
   const n = pieces.length;
@@ -66,7 +66,7 @@ export default function RingRunway({ products, word = "TRIBE" }: { products: Pro
 
   return (
     <div className="lt-stage flex flex-col justify-center bg-[radial-gradient(90%_80%_at_50%_30%,#f6efe3,#ece3d2)] px-4 pb-6 pt-4 sm:px-8">
-      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[8%] select-none text-center font-serif text-[34vw] leading-none tracking-[-.04em] text-[#b88a4a]/[.13] md:text-[24vw]">{word}</span>
+      {word && <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-[8%] select-none text-center font-serif text-[34vw] leading-none tracking-[-.04em] text-[#b88a4a]/[.13] md:text-[24vw]">{word}</span>}
       <div
         ref={stage}
         className="relative mx-auto h-[300px] w-full max-w-[1100px] cursor-grab touch-pan-y select-none active:cursor-grabbing sm:h-[330px] md:h-[360px]"
