@@ -16,6 +16,30 @@ import PaperBag from "./PaperBag";
 import FollowCursor from "./FollowCursor";
 import { flyToBag, useBagAdd } from "./useBagAdd";
 
+function RailGarment({ product, index, bagRef, onSelect, onAdded }: { product: ProductListItem; index: number; bagRef: React.RefObject<HTMLDivElement | null>; onSelect: (product: ProductListItem) => void; onAdded: () => void }) {
+  const b = useBagAdd(product);
+  const img = useRef<HTMLImageElement>(null);
+  const addFromRail = async () => {
+    if (!b.detail || b.needsSize) { onSelect(product); return; }
+    if (!(await b.add())) return;
+    flyToBag(img.current, bagRef.current, img.current?.src || leadImage(product));
+    onAdded();
+  };
+  return (
+    <button
+      type="button" role="listitem" data-cursor="ADD"
+      aria-label={`${sentenceCase(product.name)}, add to bag`}
+      onClick={() => void addFromRail()}
+      className="vs-swing-hover relative flex w-[clamp(136px,11vw,170px)] shrink-0 flex-col items-center"
+      style={{ marginTop: [0, 8, 0, 14, 0, 6, 0, 10][index % 8] }}
+    >
+      <Hanger wood className="relative z-10 -mb-2.5 h-7 w-12" />
+      <CutImg ref={img} src={leadImage(product) || ""} alt={sentenceCase(product.name)} draggable={false} loading={index < 6 ? "eager" : "lazy"} className={`h-[clamp(220px,32vh,300px)] w-full object-contain object-top mix-blend-multiply drop-shadow-[0_10px_10px_rgba(0,0,0,.14)] ${b.state === "added" ? "opacity-50" : ""}`} />
+      <span className="mt-2 text-[9px] uppercase tracking-[.14em]">{b.state === "busy" ? "Adding…" : b.state === "added" ? "Added ✓" : b.needsSize ? "Choose size" : "Add to bag"}</span>
+    </button>
+  );
+}
+
 /** One piece taken down: turn it by dragging, pick a size, drop it in the bag. */
 function Piece({ product, onClose, count, openBag }: { product: ProductListItem; onClose: () => void; count: number; openBag: () => void }) {
   const { formatPrice } = useLocalization();
@@ -101,6 +125,8 @@ export default function TheRail({ products }: { products: ProductListItem[] }) {
   const { itemCount, openDrawer } = useCart();
   const items = useMemo(() => products.filter((p) => Boolean(leadImage(p))).slice(0, 12), [products]);
   const [sel, setSel] = useState<ProductListItem | null>(null);
+  const [bagShown, setBagShown] = useState(false);
+  const bag = useRef<HTMLDivElement>(null);
   const zone = useRef<HTMLElement>(null);
   const row = useRef<HTMLDivElement>(null);
   const pan = useRef<{ x: number; left: number; moved: boolean } | null>(null);
@@ -120,18 +146,18 @@ export default function TheRail({ products }: { products: ProductListItem[] }) {
         onPointerLeave={() => { pan.current = null; }}
       >
         {items.map((p, k) => (
-          <button
-            key={p.id} role="listitem" type="button" data-cursor="VIEW" aria-label={`${sentenceCase(p.name)}, take it down`}
-            onClick={() => { if (!pan.current?.moved) setSel(p); }}
-            className="vs-swing-hover relative flex w-[clamp(136px,11vw,170px)] shrink-0 flex-col items-center"
-            style={{ marginTop: [0, 8, 0, 14, 0, 6, 0, 10][k % 8] }}
-          >
-            <Hanger wood className="relative z-10 -mb-2.5 h-7 w-12" />
-            <CutImg src={leadImage(p) || ""} alt="" draggable={false} loading={k < 6 ? "eager" : "lazy"} className="h-[clamp(220px,32vh,300px)] w-full object-contain object-top mix-blend-multiply drop-shadow-[0_10px_10px_rgba(0,0,0,.14)]" />
-          </button>
+          <RailGarment
+            key={p.id}
+            product={p}
+            index={k}
+            bagRef={bag}
+            onSelect={(product) => { if (!pan.current?.moved) setSel(product); }}
+            onAdded={() => { setBagShown(true); window.setTimeout(() => setBagShown(false), 2600); }}
+          />
         ))}
       </div>
       <p className={`pointer-events-none absolute bottom-[5%] right-[3vw] z-10 hidden max-w-[240px] text-right text-[9px] uppercase leading-relaxed tracking-[.16em] text-[#1d1b18] transition-opacity duration-500 sm:block ${sel ? "opacity-0" : ""}`}>Click a piece to take it down.<br />Drag the rail to look along it.</p>
+      <PaperBag ref={bag} shown={bagShown} className="bottom-2 left-5" />
       {!sel && (
         <button type="button" onClick={openDrawer} className="absolute right-4 top-4 z-20 text-[10px] uppercase tracking-[.2em] text-[#1d1b18] sm:right-10">Bag <span className="ml-1 inline-block min-w-5 bg-[#8c1d2c] px-1.5 py-0.5 text-center text-white">{itemCount}</span></button>
       )}
