@@ -49,7 +49,7 @@ function LookItem({ product, active, bagRef, onAdded }: { product: ProductListIt
           ))}
         </div>
       )}
-      <button type="button" data-cursor="ADD" onClick={go} disabled={state === "busy"} className="mt-2 min-h-9 bg-[#8c1d2c] px-2 text-[10px] font-medium uppercase tracking-[.16em] text-white transition hover:bg-[#6f1623] disabled:opacity-70">
+      <button type="button" data-cursor="ADD" onClick={() => void go()} disabled={state === "busy"} className="mt-2 min-h-9 bg-[#8c1d2c] px-2 text-[10px] font-medium uppercase tracking-[.16em] text-white transition hover:bg-[#6f1623] disabled:opacity-70">
         {state === "busy" ? "Adding…" : state === "added" ? "Added ✓" : "Add"}
       </button>
       {b.err && <p role="alert" className="mt-1 text-[10px] text-[#8c1d2c]">{b.err}</p>}
