@@ -37,7 +37,6 @@ export default function HomepageInteractions({ products }: { products: ProductLi
         <div>
           <h2 id="home-interactions-title">Shop it your way</h2>
         </div>
-        <span className="lt-home-interactive-count">{String(active + 1).padStart(2, "0")} / {String(experiences.length).padStart(2, "0")}</span>
       </div>
       <div className="lt-home-interactive-tabs" role="tablist" aria-label="Interactive shopping experiences">
         {experiences.map((experience, index) => (
