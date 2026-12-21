@@ -2,6 +2,7 @@
 
 import Script from "next/script";
 import { useEffect, useId, useRef, useState } from "react";
+import { API_URL } from "@/lib/config";
 
 declare global {
   interface Window {
@@ -25,8 +26,30 @@ export default function GoogleSignInButton({
 }) {
   const host = useRef<HTMLDivElement>(null);
   const [scriptReady, setScriptReady] = useState(false);
+  const [clientId, setClientId] = useState("");
+  const [configLoaded, setConfigLoaded] = useState(false);
   const id = useId().replace(/:/g, "");
-  const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID;
+
+  // Read the public OAuth client ID from Django, which already loads
+  // GOOGLE_OAUTH_CLIENT_ID from the server's configured environment file.
+  useEffect(() => {
+    let cancelled = false;
+    fetch(`${API_URL}/auth/google-config/`, { cache: "no-store" })
+      .then(async (response) => {
+        if (!response.ok) throw new Error("Google sign-in configuration is unavailable.");
+        return response.json() as Promise<{ client_id?: string }>;
+      })
+      .then((config) => {
+        if (!cancelled) setClientId(config.client_id?.trim() || "");
+      })
+      .catch(() => {
+        if (!cancelled) onError("Google sign-in is temporarily unavailable. Please try again.");
+      })
+      .finally(() => {
+        if (!cancelled) setConfigLoaded(true);
+      });
+    return () => { cancelled = true; };
+  }, [onError]);
 
   useEffect(() => {
     if (!scriptReady || !clientId || !host.current || !window.google) return;
@@ -34,6 +57,10 @@ export default function GoogleSignInButton({
     window.google.accounts.id.initialize({
       client_id: clientId,
       callback: async ({ credential }) => {
+        if (!credential) {
+          onError("Google did not return a sign-in credential. Please try again.");
+          return;
+        }
         try {
           const { auth } = await import("@/lib/auth");
           await auth.socialLogin("google", credential);
@@ -54,14 +81,16 @@ export default function GoogleSignInButton({
     });
   }, [scriptReady, clientId, onSuccess, onError]);
 
-  if (!clientId) {
-    return <p className="text-xs text-stone-500">Google sign-in needs NEXT_PUBLIC_GOOGLE_CLIENT_ID in the website environment.</p>;
+  if (configLoaded && !clientId) {
+    return <p className="text-xs text-stone-500">Google sign-in is not configured. Please contact support.</p>;
   }
 
   return (
     <>
-      <Script id={"google-identity-" + id} src="https://accounts.google.com/gsi/client" strategy="afterInteractive" onLoad={() => setScriptReady(true)} />
-      <div ref={host} className="flex min-h-11 w-full justify-center" aria-label="Continue with Google" />
+      <Script id={"google-identity-" + id} src="https://accounts.google.com/gsi/client" strategy="afterInteractive" onLoad={() => setScriptReady(true)} onError={() => onError("Could not load Google sign-in. Check your connection and try again.")} />
+      <div ref={host} className="flex min-h-11 w-full justify-center" aria-label="Continue with Google">
+        {!configLoaded && <span className="self-center text-xs text-stone-400">Loading Google sign-in…</span>}
+      </div>
     </>
   );
 }
