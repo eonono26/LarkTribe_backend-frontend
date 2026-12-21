@@ -57,7 +57,7 @@ async function ShopLanding() {
     { title: "Shoes", count: "Footwear", image: mediaForCategory(categories, /shoe|footwear|boots/, STITCH_SHOP.shoes), href: "/shop?category=shoes" },
     { title: "Bags", count: "Leather goods", image: mediaForCategory(categories, /bag|leather-goods/, STITCH_SHOP.bags), href: "/shop?category=bags" },
     { title: "Accessories", count: "Finishing pieces", image: mediaForCategory(categories, /accessor/, STITCH_SHOP.accessories), href: "/shop?category=accessories" },
-    { title: "Seasonal Sale", count: "Selected pieces", image: STITCH_SHOP.outerwear, href: "/shop?on_sale=true" },
+    { title: "Sale", count: "Selected pieces", image: STITCH_SHOP.outerwear, href: "/shop?on_sale=true" },
   ];
 
   return (
@@ -65,8 +65,8 @@ async function ShopLanding() {
       <section className="lt-container border-b border-[#DCD9D5] py-10 sm:py-14 md:py-16">
         <p className="text-[10px] uppercase tracking-[.2em] text-[#747878]">The LarkTribe Catalogue</p>
         <div className="mt-3 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
-          <h1 className="font-serif text-4xl leading-tight tracking-[-.03em] sm:text-5xl md:text-6xl">Shop Autumn / Winter</h1>
-          <p className="max-w-md text-sm leading-6 text-[#747878]">Explore our complete seasonal wardrobe across womenswear, menswear, footwear, and architectural leather goods.</p>
+          <h1 className="font-serif text-4xl leading-tight tracking-[-.03em] sm:text-5xl md:text-6xl">The Everyday Edit</h1>
+          <p className="max-w-md text-sm leading-6 text-[#747878]">Discover versatile pieces for Kenya’s changing days — from everyday essentials and workwear to occasion dressing, footwear, and accessories.</p>
         </div>
         <nav aria-label="Shop departments" className="mt-8 flex gap-6 overflow-x-auto border-t border-[#DCD9D5] pt-4">
           {["Women", "Men", "New Arrivals", "Clothing", "Shoes", "Bags", "Accessories", "Sale"].map((label) => (
@@ -77,8 +77,8 @@ async function ShopLanding() {
 
       <section className="lt-container grid grid-cols-1 gap-4 py-10 sm:grid-cols-2 md:gap-6 md:py-16">
         {[
-          { title: "Womenswear", subtitle: "Women's Fashion", description: "Dresses, tailored coats, cashmere knitwear, and silk separates.", image: departmentImage("women", STITCH_SHOP.women), href: "/shop?department=women", cta: "Explore Women" },
-          { title: "Menswear", subtitle: "Men's Fashion", description: "Overshirts, structured blazers, pleated trousers, and leather footwear.", image: departmentImage("men", STITCH_SHOP.men), href: "/shop?department=men", cta: "Explore Men" },
+          { title: "Womenswear", subtitle: "Women's Fashion", description: "Easy dresses, versatile tops, everyday denim, and polished pieces for work and weekends.", image: departmentImage("women", STITCH_SHOP.women), href: "/shop?department=women", cta: "Explore Women" },
+          { title: "Menswear", subtitle: "Men's Fashion", description: "Relaxed shirts, smart-casual staples, comfortable trousers, and versatile footwear.", image: departmentImage("men", STITCH_SHOP.men), href: "/shop?department=men", cta: "Explore Men" },
         ].map((item) => (
           <Link key={item.title} href={item.href} className="group block">
             <div className="aspect-[4/5] overflow-hidden bg-[#F5F3F0]">
@@ -133,9 +133,9 @@ async function ShopLanding() {
 
       <section className="lt-container grid grid-cols-1 gap-3 pb-14 sm:grid-cols-3 md:pb-20">
         {[
-          { eyebrow: "Featured Collection", title: "Architectural Outerwear", image: STITCH_SHOP.outerwear, href: "/shop?category=outerwear" },
-          { eyebrow: "Trending Now", title: "Cashmere & Knitwear", image: STITCH_SHOP.knitwear, href: "/shop?category=knitwear" },
-          { eyebrow: "Seasonal Campaign", title: "The Tailored Capsule", image: STITCH_SHOP.campaign, href: "/shop" },
+          { eyebrow: "The Everyday Edit", title: "Light Layers", image: STITCH_SHOP.outerwear, href: "/shop?category=outerwear" },
+          { eyebrow: "Work & Weekend", title: "Everyday Essentials", image: STITCH_SHOP.knitwear, href: "/shop?category=clothing" },
+          { eyebrow: "Made for the Moment", title: "The Occasion Edit", image: STITCH_SHOP.campaign, href: "/shop" },
         ].map((item) => (
           <Link key={item.title} href={item.href} className="group block">
             <div className="aspect-[5/4] overflow-hidden bg-[#F5F3F0]"><img src={item.image} alt={item.title} loading="lazy" className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.025]" /></div>
@@ -201,7 +201,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
     : "";
   const heading = department === "women" ? (categoryLabel ? "Women's " + categoryLabel : "Women's Clothing") : department === "men" ? (categoryLabel ? "Men's " + categoryLabel : "Men's Clothing") : [deptLabel, categoryLabel, stage ? STAGE_LABEL[stage] : null, params.gender ? GENDER_LABEL[params.gender] : null].filter(Boolean).join(" ") || "All Products";
   const breadcrumbLabel = department === "women" ? "Women's Collection" : department === "men" ? "Men's Collection" : heading;
-  const categoryDescription = department === "women" ? "Tailored outerwear, fluid silk dresses, structured blazers, and minimalist essentials crafted for the modern wardrobe." : department === "men" ? "Structured overshirts, heavyweight knitwear, sharp tailoring, and considered leather essentials." : "Explore the collection of considered silhouettes, natural fibres, and everyday essentials.";
+  const categoryDescription = department === "women" ? "Discover easy dresses, versatile tops, everyday denim, and polished pieces for work, weekends, and occasions." : department === "men" ? "Explore relaxed shirts, smart-casual staples, comfortable trousers, and versatile footwear for everyday life." : "Explore versatile clothing, footwear, and accessories selected for everyday style in Kenya.";
   const categoryBanner = absoluteMedia(currentDepartment?.primary_image?.file_url || currentDepartment?.images?.[0]?.file_url) || STITCH_CATEGORY_BANNER;
 
   function withParams(overrides: Record<string, string | undefined>) {
