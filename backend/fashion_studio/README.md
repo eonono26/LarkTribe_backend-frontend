@@ -1,55 +1,35 @@
 # LarkTribe Fashion Studio
 
-Fashion Studio is an additive app. It does not replace the catalogue, product GLB/USDZ pipeline, existing ModelViewer, showroom, checkout, or stable single-product try-on.
+Fashion Studio is a 2D-only customer experience built around live catalogue products and admin-published runway photography. It does not use product 3D models, AR scenes, GLB/USDZ assets, body scanning, or AI photo try-on.
 
 ## Deploy
 
-1. Merge the Fashion Studio changes on `master` after CI passes.
-2. Run the normal Django migration step:
+After pulling the backend changes on `master`, run the normal Django migration step:
 
-   `python manage.py migrate`
+```bash
+python manage.py migrate
+python manage.py check
+```
 
-3. Configure the production FASHN integration in the backend environment:
-
-   - `FASHN_API_KEY`: the server-side FASHN Developer API key with available API credits
-   - `FASHN_AGENT_ENABLED=true`
-   The feature is enabled only when the API key and flag are present. The API enforces explicit customer photo consent, accepts one person photo plus two to five active catalogue garments, and stores completed preview images in the configured LarkTribe media storage. FASHN Agent Images is experimental and billed per generated operation. The stable single-item try-on is not changed.
-
-4. Results are downloaded from FASHN's temporary CDN and saved under the persistent LarkTribe media directory. The webhook allows results to finish saving even when the customer leaves the page; the authenticated job-history endpoint lets them retrieve previous results.
-
-## Automatic product AR publishing
-
-Real product models are published automatically; staff do not need to recreate campaign scenes or paste model URLs.
-
-- Run `python manage.py sync_product_ar_scenes` once after deploying to publish all existing active catalogue products that already have successful GLB assets.
-- Future successful `Product3DAsset` saves automatically create or refresh the corresponding AR scene.
-- Legacy products with real `Product.model_glb_url` / `model_usdz_url` values are also included.
-- Only active products with real GLB assets are published. USDZ is passed to iOS Quick Look when available.
-- Every published scene receives a printable QR SVG at `GET /api/fashion-studio/ar/scenes/<slug>/qr.svg`. The QR opens the live Fashion Studio route and resolves the scene automatically.
-- The QR payload remains `LARKTRIBE-AR:<marker_code>`; both the camera scanner and direct QR URL resolve it.
-
-Manually curated video campaigns remain supported through **Fashion Studio → AR scenes** in Django Admin.
+The migration removes the retired multi-garment try-on job table. Existing customer wardrobe, outfit, planner, and community data remain separate from that retired feature.
 
 ## API
 
-- `GET /api/fashion-studio/config/`
-- `GET|POST /api/fashion-studio/wardrobe/`
-- `GET|POST /api/fashion-studio/outfits/`
-- `GET /api/fashion-studio/outfits/shared/<uuid>/`
-- `GET /api/fashion-studio/ar/scenes/`
-- `GET /api/fashion-studio/ar/scenes/<slug>/qr.svg`
-- `GET /api/fashion-studio/qr/resolve/?code=<payload>`
-- `POST /api/fashion-studio/stylist/`
-- `POST /api/fashion-studio/outfit-tryon/`, `GET /api/fashion-studio/outfit-tryon/jobs/`, and `GET /api/fashion-studio/outfit-tryon/<id>/`
-- `POST /api/fashion-studio/outfit-tryon/webhook/` (secret-token authenticated FASHN callback)
+- `GET /api/fashion-studio/runway/collections/` — published runway collections, looks, and linked active catalogue products.
+- `GET /api/fashion-studio/wardrobe/` and `POST /api/fashion-studio/wardrobe/` — customer's saved catalogue pieces.
+- `DELETE /api/fashion-studio/wardrobe/<id>/` — remove a saved wardrobe piece.
+- `GET /api/fashion-studio/outfits/` and `POST /api/fashion-studio/outfits/` — saved outfit combinations.
+- `GET /api/fashion-studio/outfits/shared/<uuid>/` — public shared outfit.
+- `DELETE /api/fashion-studio/outfits/<id>/` — delete an owned outfit.
+- `GET /api/fashion-studio/planner/` and `POST /api/fashion-studio/planner/` — weekly outfit planner.
+- `DELETE /api/fashion-studio/planner/<id>/` — remove a planned item.
+- `GET /api/fashion-studio/community/` and `POST /api/fashion-studio/community/` — community looks.
+- `POST /api/fashion-studio/community/<id>/vote/` — toggle a vote.
 
 ## Customer experience
 
-The Fashion Studio is a 2D-first customer experience: outfit composition, saved wardrobe, stylist recommendations, a weekly planner, community looks, image-based discovery and AI-assisted photo previews. It does not require GLB/USDZ assets or 3D body scanning. Planner entries, saved wardrobes, outfits and community looks are account-backed; guests can browse and compose before signing in.
+The website and Flutter app use the same published runway collections and active product catalogue. Customers can browse the 2D lookbook, open linked products, save wardrobe pieces and outfits, plan weekly looks, and share or vote on community looks. All product selection and checkout continue through the normal catalogue and cart flows.
 
-## Important limitations
+## Admin
 
-- FASHN Agent Images is experimental, has a six-image input limit and bills per generated operation. The multi-item route is opt-in and separate from the stable single-item try-on. See the [FASHN Agent Images API](https://docs.fashn.ai/api-reference/agent-images).
-- AI previews are visual simulations, not fit or measurement guarantees.
-- The QR-based digital fitting-room flow is software-only. A physical RFID smart mirror requires store hardware and an integration project.
-- The AR publisher only uses real product GLB/USDZ assets already generated by the catalogue 3D pipeline; it does not fabricate model assets. Physical RFID smart mirrors still require store hardware.
+Runway collections and their looks are managed from the existing admin runway workspace. A look can link to active catalogue products and optional image pin coordinates. Only published collections within their publication window are returned to shoppers.
