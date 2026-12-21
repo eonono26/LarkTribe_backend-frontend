@@ -4653,10 +4653,9 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
 .stitch-quick-add-error { margin-top: .55rem; color: #a32e25; font-size: .68rem; }
 
 
-/* Keep the Shop the Look block aligned with the other homepage sections.
-   Its outer container already accounts for the shared page gutter. */
+/* Shop the Look and the following Rail use the same gutters as every homepage section. */
 .lt-home > #lookbook.lt-container {
-  padding-inline: 0;
+  padding-inline: var(--lt-gutter);
 }
 
 
