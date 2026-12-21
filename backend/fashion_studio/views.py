@@ -9,6 +9,7 @@ from catalog.models import Product
 from catalog.serializers import ProductListSerializer
 from .models import (
     RunwayCollection, RunwayLook, WardrobeItem, OutfitBoard,
+    OutfitPlannerItem, CommunityLook, CommunityVote,
 )
 from .serializers import RunwayCollectionPublicSerializer, RunwayCollectionAdminSerializer, RunwayLookAdminSerializer
 
