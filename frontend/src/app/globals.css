@@ -4652,6 +4652,24 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
 .stitch-quick-add-size:disabled, .stitch-quick-add-size.is-sold-out { opacity: .35; text-decoration: line-through; cursor: not-allowed; }
 .stitch-quick-add-error { margin-top: .55rem; color: #a32e25; font-size: .68rem; }
 
+@media (max-width: 639px) {
+  .stitch-quick-add-panel {
+    position: fixed;
+    left: 1rem;
+    right: 1rem;
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    width: auto;
+    max-height: min(45vh, 20rem);
+    overflow-y: auto;
+    z-index: 100;
+    box-shadow: 0 12px 36px rgba(0,0,0,.2);
+  }
+  .stitch-product-card,
+  .stitch-product-meta,
+  .stitch-quick-add { min-width: 0; }
+}
+
+
 
 /* Shop the Look and the following Rail use the same gutters as every homepage section. */
 .lt-home > #lookbook.lt-container {
