@@ -80,28 +80,6 @@ class OutfitBoard(models.Model):
         ordering = ["-updated_at"]
 
 
-class OutfitTryOnJob(models.Model):
-    class Status(models.TextChoices):
-        PENDING = "pending", "Pending"
-        PROCESSING = "processing", "Processing"
-        DONE = "done", "Done"
-        FAILED = "failed", "Failed"
-
-    user_id = models.PositiveBigIntegerField(db_index=True)
-    provider_run_id = models.CharField(max_length=120, unique=True)
-    product_ids = models.JSONField(default=list)
-    product_names = models.JSONField(default=list)
-    status = models.CharField(max_length=16, choices=Status.choices, default=Status.PENDING)
-    result_urls = models.JSONField(blank=True, default=list)
-    error = models.TextField(blank=True)
-    credits_used = models.PositiveIntegerField(default=0)
-    provider_prediction_items = models.JSONField(blank=True, default=list)
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        ordering = ["-created_at"]
-
-
 class OutfitPlannerItem(models.Model):
     class Day(models.TextChoices):
         MONDAY = "Monday", "Monday"
