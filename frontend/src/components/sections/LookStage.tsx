@@ -26,8 +26,8 @@ function LookItem({ product, active, bagRef, onAdded }: { product: ProductListIt
     return () => window.clearTimeout(t);
   }, [state, reset]);
 
-  const go = async () => {
-    if (!(await b.add())) return;
+  const go = async (selectedSize?: string) => {
+    if (!(await b.add(selectedSize))) return;
     flyToBag(img.current, bagRef.current, img.current?.src || leadImage(product));
     onAdded();
   };
@@ -36,14 +36,16 @@ function LookItem({ product, active, bagRef, onAdded }: { product: ProductListIt
     <div className="flex min-w-0 flex-col">
       <div className="relative flex flex-col items-center">
         <Hanger wood className="relative z-10 -mb-2 h-6 w-10" />
-        <CutImg ref={img} src={leadImage(product) || ""} alt={sentenceCase(product.name)} draggable={false} className={`h-[clamp(120px,22vh,210px)] w-full object-contain mix-blend-multiply transition-opacity duration-500 ${state === "added" ? "opacity-0" : "opacity-100"}`} />
+        <button type="button" onClick={() => void go()} aria-label={`Add ${sentenceCase(product.name)} to bag`} className="w-full cursor-pointer">
+          <CutImg ref={img} src={leadImage(product) || ""} alt={sentenceCase(product.name)} draggable={false} className={`h-[clamp(120px,22vh,210px)] w-full object-contain mix-blend-multiply transition-opacity duration-500 ${state === "added" ? "opacity-0" : "opacity-100"}`} />
+        </button>
       </div>
       <p className="mt-3 line-clamp-2 min-h-[2.4em] text-[11px] font-semibold leading-tight text-[#1d1b18]">{sentenceCase(product.name)}</p>
       <p className="mt-1 text-[11px] tabular-nums text-[#55525a]">{formatPrice(Number(product.price))}</p>
       {b.needsSize && (
         <div className="mt-2 flex flex-wrap gap-1" role="group" aria-label="Size">
           {b.sizes.map((s) => (
-            <button key={s.size} type="button" disabled={!s.inStock} aria-pressed={b.size === s.size} onClick={() => b.setSize(s.size)} className={`min-w-6 border px-1.5 py-1 text-[9px] uppercase transition disabled:opacity-30 ${b.size === s.size ? "border-black bg-black text-white" : "border-black/30 text-black hover:border-black"}`}>{s.size}</button>
+            <button key={s.size} type="button" disabled={!s.inStock} aria-pressed={b.size === s.size} onClick={() => { b.setSize(s.size); void go(s.size); }} className={`min-w-6 border px-1.5 py-1 text-[9px] uppercase transition disabled:opacity-30 ${b.size === s.size ? "border-black bg-black text-white" : "border-black/30 text-black hover:border-black"}`}>{s.size}</button>
           ))}
         </div>
       )}
@@ -87,7 +89,7 @@ export default function LookStage({ looks }: { looks: Look[] }) {
     >
       <FollowCursor zone={zone} />
       <div className="flex items-center justify-between px-5 pt-5 sm:px-10">
-        <span className="text-[11px] font-black uppercase tracking-[.2em] text-[#1d1b18]">LarkTribe</span>
+        
         <button type="button" onClick={openDrawer} className="text-[10px] uppercase tracking-[.2em] text-[#1d1b18]">Bag <span className="ml-1 inline-block min-w-5 bg-[#8c1d2c] px-1.5 py-0.5 text-center text-white">{itemCount}</span></button>
       </div>
       <div className="grid min-h-0 flex-1 md:grid-cols-[1.7fr_1fr]">
