@@ -8,7 +8,6 @@ import { sentenceCase } from "@/lib/format";
 import type { ProductListItem } from "@/lib/types";
 import { leadImage } from "@/components/rail/media";
 import CutImg from "./CutImg";
-import Hanger from "./Hanger";
 
 const TakeOffPanel = dynamic(() => import("@/components/rail/TakeOffPanel"), { ssr: false });
 
@@ -30,13 +29,10 @@ export default function StoreWall({ products }: { products: ProductListItem[] })
 
   return (
     <div className="lt-stage flex flex-col justify-between bg-gradient-to-b from-[#f5f5f3] via-[#ecebe8] to-[#d9d8d4]">
-      <div aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[22%] bg-gradient-to-b from-[#d6d5d1] to-[#c9c8c3]" />
       <div className="relative pt-14 sm:pt-20">
-        <div aria-hidden="true" className="absolute inset-x-0 top-[calc(3.5rem+1px)] h-[2px] bg-[#2b2925] shadow-[0_8px_16px_rgba(0,0,0,.16)] sm:top-[calc(5rem+1px)]" />
-        <div ref={track} className="flex snap-x snap-mandatory gap-2 overflow-x-auto px-6 pb-12 [scrollbar-width:none] sm:gap-4 sm:px-14 [&::-webkit-scrollbar]:hidden" role="region" aria-label="Store rail" tabIndex={0}>
+        <div ref={track} className="flex snap-x snap-mandatory gap-2 overflow-x-auto px-6 pb-8 [scrollbar-width:none] sm:gap-4 sm:px-14 [&::-webkit-scrollbar]:hidden" role="region" aria-label="Store rail" tabIndex={0}>
           {list.map((p, k) => (
             <button key={p.id} type="button" onClick={() => setOpen(p)} aria-label={`${sentenceCase(p.name)}, ${formatPrice(Number(p.price))}`} className="vs-swing-hover group relative flex w-[44vw] min-w-[150px] max-w-[230px] shrink-0 snap-center flex-col items-center outline-none sm:w-[24vw]">
-              <Hanger className="-mb-2 h-8 w-12" />
               <CutImg src={leadImage(p) || ""} alt="" loading={k < 4 ? "eager" : "lazy"} draggable={false} className="aspect-[3/4] w-full object-contain mix-blend-multiply transition-transform duration-500 group-hover:scale-[1.03]" />
               <span aria-hidden="true" className="-mt-2 h-2.5 w-3/5 rounded-[50%] bg-black/15 blur-md" />
               <span className="mt-3 line-clamp-1 text-[10px] uppercase tracking-[.12em] text-[#292722]">{sentenceCase(p.name)}</span>
