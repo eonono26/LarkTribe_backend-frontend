@@ -7,7 +7,6 @@ import { sentenceCase } from "@/lib/format";
 import type { ProductListItem } from "@/lib/types";
 import { leadImage } from "@/components/rail/media";
 import CutImg from "./CutImg";
-import Hanger from "./Hanger";
 import QuickBuy from "./QuickBuy";
 
 /** One garment hangs front and centre; the rest wait on the rod. Pick one, turn it around, take it off. */
@@ -21,10 +20,8 @@ export default function RackStage({ products }: { products: ProductListItem[] })
 
   return (
     <div className="lt-stage flex flex-col justify-center bg-[radial-gradient(120%_90%_at_30%_0%,#f4f2ed,#e3e0d8)]">
-      <div aria-hidden="true" className="absolute inset-x-0 top-[14%] h-[2px] bg-[#2b2925] shadow-[0_6px_14px_rgba(0,0,0,.18)]" />
-      <div className="relative grid items-center gap-6 px-4 pb-4 pt-14 sm:px-10 md:grid-cols-[1.2fr_1fr] md:gap-10 md:pt-16 lg:px-16">
+      <div className="relative grid items-center gap-6 px-4 pb-4 pt-8 sm:px-10 md:grid-cols-[1.2fr_1fr] md:gap-10 md:pt-10 lg:px-16">
         <div key={p.id} className="vs-swing relative mx-auto flex w-full max-w-[460px] flex-col items-center">
-          <Hanger className="relative -mb-3 h-9 w-14" />
           <CutImg src={leadImage(p) || ""} alt={sentenceCase(p.name)} draggable={false} className="h-[52vw] max-h-[340px] min-h-[220px] md:max-h-[360px] w-full object-contain mix-blend-multiply" />
           <span aria-hidden="true" className="mt-1 h-3 w-2/3 rounded-[50%] bg-black/15 blur-md" />
         </div>
@@ -40,7 +37,6 @@ export default function RackStage({ products }: { products: ProductListItem[] })
         <div className="flex max-w-full items-end gap-2 overflow-x-auto px-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-4">
           {pieces.map((item, k) => (
             <button key={item.id} type="button" onClick={() => setI(k)} aria-label={sentenceCase(item.name)} aria-current={k === i} className={`vs-swing-hover flex shrink-0 flex-col items-center transition-opacity ${k === i ? "opacity-100" : "opacity-55 hover:opacity-100"}`}>
-              <Hanger className="-mb-1.5 h-5 w-8" />
               <CutImg src={leadImage(item) || ""} alt="" loading="lazy" draggable={false} className="h-16 w-12 object-contain mix-blend-multiply sm:h-20 sm:w-16" />
             </button>
           ))}
