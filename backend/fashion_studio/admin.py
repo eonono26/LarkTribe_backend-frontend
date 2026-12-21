@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import RunwayCollection, RunwayLook, WardrobeItem, OutfitBoard, OutfitTryOnJob, OutfitPlannerItem, CommunityLook, CommunityVote
+from .models import RunwayCollection, RunwayLook, WardrobeItem, OutfitBoard, OutfitPlannerItem, CommunityLook, CommunityVote
 
 
 @admin.register(RunwayCollection)
@@ -29,13 +29,6 @@ class OutfitBoardAdmin(admin.ModelAdmin):
     list_display = ("name", "user_id", "is_public", "updated_at")
     list_filter = ("is_public",)
     search_fields = ("name", "user_id")
-
-
-@admin.register(OutfitTryOnJob)
-class OutfitTryOnJobAdmin(admin.ModelAdmin):
-    list_display = ("id", "user_id", "status", "credits_used", "created_at")
-    list_filter = ("status",)
-    search_fields = ("provider_run_id", "user_id")
 
 
 @admin.register(OutfitPlannerItem)
