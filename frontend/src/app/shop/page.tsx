@@ -37,6 +37,8 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const products = productsData.results || [];
   const totalCount = productsData.count ?? products.length;
   const categories = categoriesData.results || [];
+  const navigationCategories = categories.filter((category) => category.parent === null);
+  const visibleNavigationCategories = navigationCategories.length ? navigationCategories : categories;
   const brands = brandsData.results || [];
   const ageGroups = (ageGroupsData.age_groups || []).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   const currentDepartment = department ? departmentsData.find((item: Department) => item.slug === department) : undefined;
@@ -47,9 +49,13 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   return (
     <main className="stitch-page lt-shop-reference lt-zara-shop min-h-screen bg-white text-[#1C1B1B]">
       <div className="lt-container lt-zara-catalogue mx-auto w-full max-w-[1920px] pb-16 pt-2">
+        <div className="lt-zara-shop-heading">
+          <div><span>{departmentLabel || "LarkTribe"}</span><h1>{heading === "New In" ? "New In" : `${heading} · New In`}</h1></div>
+          <span>{totalCount} items</span>
+        </div>
         <nav aria-label="Shop categories" className="lt-zara-category-nav">
-          <Link href="/shop" className={!params.category ? "is-active" : ""}>View all</Link>
-          {categories.map((category) => (
+          <Link href={department ? `/shop?department=${department}` : "/shop"} className={!params.category ? "is-active" : ""}>View all</Link>
+          {visibleNavigationCategories.map((category) => (
             <Link key={category.slug} href={`/shop?${(() => { const query = new URLSearchParams(Object.fromEntries(Object.entries(params).filter((entry): entry is [string, string] => Boolean(entry[1])))); query.set("category", category.slug); return query.toString(); })()}`} className={params.category === category.slug ? "is-active" : ""}>
               {category.name}
             </Link>
@@ -65,7 +71,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
               <p className="mt-2 text-sm text-[#747878]">Try adjusting your filters to explore more of the collection.</p>
               <Link href="/shop" className="mt-6 inline-block border-b border-black pb-1 text-[10px] uppercase tracking-[.16em]">Clear filters</Link>
             </div>
-          ) : <ShopProductGrid key={JSON.stringify(productParams)} initialProducts={products} totalCount={totalCount} productParams={productParams} view={view} />}
+          ) : <ShopProductGrid key={JSON.stringify(productParams)} initialProducts={products} totalCount={totalCount} productParams={productParams} view={view} editorialCategories={visibleNavigationCategories} />}
         </section>
       </div>
     </main>
