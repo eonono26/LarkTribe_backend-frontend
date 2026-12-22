@@ -82,8 +82,6 @@ export default function ShopFilters({ categories, brands, ageGroups = [], showGe
   const searchParams = useSearchParams();
   const [open, setOpen] = useState(false);
   const [showAllCats, setShowAllCats] = useState(false);
-  const [searchExpanded, setSearchExpanded] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
   const [pending, startTransition] = useTransition();
 
   const get = (k: string) => searchParams.get(k) || "";
@@ -130,13 +128,6 @@ export default function ShopFilters({ categories, brands, ageGroups = [], showGe
     <>
       <div className="lt-shop-filter-bar zara-catalogue-controls">
         <div className="lt-zara-toolbar-top">
-          {searchExpanded && (
-            <form className="lt-zara-search-form" onSubmit={(event) => { event.preventDefault(); const q = searchQuery.trim(); if (q) router.push(`/search?q=${encodeURIComponent(q)}`); }}>
-              <input autoFocus value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} aria-label="Search products" placeholder="Search" />
-            </form>
-          )}
-          <button type="button" className="lt-zara-search-link" onClick={() => setSearchExpanded((value) => !value)}>SEARCH</button>
-          <span aria-hidden="true">|</span>
           <button onClick={() => setOpen(true)} aria-expanded={open} aria-haspopup="dialog" className="lt-zara-filter-trigger">
             FILTER{chips.length > 0 ? <span> ({chips.length})</span> : null}
           </button>
