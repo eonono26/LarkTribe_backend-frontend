@@ -5536,3 +5536,9 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
   .lt-zara-shop .lt-zara-shop-heading { padding:.75rem .05rem .55rem; }
   .lt-zara-shop .lt-zara-editorial-look { margin-top:1.4rem; }
 }
+
+.lt-zara-shop .lt-zara-editorial-look { grid-column:span 2; align-self:start; margin-top:0; }
+.lt-zara-shop .lt-zara-editorial-look img { aspect-ratio:4/5; }
+@media(max-width:639px) {
+  .lt-zara-shop .lt-zara-editorial-look { grid-column:span 2; }
+}
