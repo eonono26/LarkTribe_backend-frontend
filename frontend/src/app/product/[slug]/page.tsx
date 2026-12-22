@@ -121,7 +121,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
           <div className="order-2 lg:col-span-5 lg:order-2 lg:sticky lg:top-28">
             <div className="flex flex-col gap-5">
               <div>
-                <h1 className="font-serif text-3xl leading-tight tracking-[-.02em] sm:text-4xl">
+                <h1 className="font-sans text-[22px] font-semibold leading-tight tracking-[-.02em] sm:text-3xl">
                   {sentenceCase(product.name)}
                 </h1>
                 {product.rating_count > 0 && (
@@ -153,7 +153,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
                       <ColorSwatch
                         key={c}
                         color={c}
-                        size={28}
+                        size={36}
                         selected={color === c}
                         soldOut={colorStock(variants, c) <= 0}
                         onClick={() => selectColor(c)}
@@ -176,22 +176,15 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
                       </button>
                     )}
                   </div>
-                  <div className="flex flex-wrap gap-2" role="group" aria-label="Size">
-                    {sizeOptions.map(({ size: s, inStock: ok }) => (
-                      <button
-                        key={s}
-                        type="button"
-                        disabled={!ok}
+                  <div className="grid grid-cols-3 gap-2" role="group" aria-label="Size">
+                    {sizeOptions.map(({ size: s, inStock: ok, stock }) => (
+                      <button key={s} type="button" disabled={!ok} aria-pressed={size === s}
                         onClick={() => { setSize(s); setQty(1); }}
-                        className={`min-w-[52px] h-11 px-3 text-center t-label transition ${
-                          size === s
-                            ? "bg-[#0B0B0B] text-white border border-[#0B0B0B]"
-                            : ok
-                            ? "border border-[#E5E5E5] text-[#0B0B0B] hover:border-[#0B0B0B]"
-                            : "border border-[#E5E5E5] text-[#C4C7C7] line-through cursor-not-allowed"
-                        }`}
-                      >
-                        {s}
+                        className={`flex min-h-[58px] flex-col items-center justify-center gap-1 border px-2 py-2 text-center transition ${size === s ? "border-[#171717] bg-white text-[#171717] ring-1 ring-[#171717]" : ok ? "border-[#dedede] bg-white text-[#171717] hover:border-[#171717]" : "border-[#e8e8e8] bg-[#f4f4f4] text-[#b8b8b8] cursor-not-allowed"}`}>
+                        <span className={`text-sm font-semibold ${!ok ? "line-through" : ""}`}>{s}</span>
+                        <span className={`text-[10px] leading-none ${!ok ? "text-[#aaa]" : stock <= 5 ? "font-medium text-[#a66a3f]" : "text-[#777]"}`}>
+                          {!ok ? "Sold out" : stock <= 5 ? `Only ${stock} left` : "Available"}
+                        </span>
                       </button>
                     ))}
                   </div>
@@ -301,7 +294,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
       </div>
 
       {/* Sticky mobile bottom bar */}
-      <div className="stitch-mobile-product-bar fixed bottom-0 left-0 z-40 flex w-full items-center justify-between border-t border-[#DCD9D5] bg-white px-4 py-3 lg:hidden sm:px-6">
+      <div className="stitch-mobile-product-bar fixed bottom-0 left-0 z-40 flex w-full items-center justify-between gap-3 border-t border-[#DCD9D5] bg-white px-4 py-3 lg:hidden sm:px-6">
         <div>
           <p className="max-w-[140px] text-[10px] uppercase tracking-[.12em] text-[#747878] line-clamp-2 sm:truncate">{product.name}</p>
           <p className="text-base font-medium tabular-nums">{new Intl.NumberFormat().format(numericPrice)}</p>
