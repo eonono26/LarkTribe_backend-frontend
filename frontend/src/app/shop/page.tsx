@@ -2,6 +2,7 @@ import Link from "next/link";
 import { api } from "@/lib/api";
 import ShopProductGrid from "@/components/ShopProductGrid";
 import ShopFilters from "@/components/ShopFilters";
+import ShopSidebar from "@/components/ShopSidebar";
 import type { Category, Brand, Department, ProductListItem, AgeGroup, AgeGroupStage } from "@/lib/types";
 
 const DEPARTMENT_LABEL: Record<string, string> = { women: "Women", men: "Men", kids: "Kids", baby: "Babies" };
@@ -54,23 +55,13 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   return (
     <main className="stitch-page lt-shop-reference lt-zara-shop min-h-screen bg-white text-[#1C1B1B]">
       <div className="lt-zara-shell page-x mx-auto w-full">
-        <aside className="lt-zara-sidebar" aria-label="Shop departments and categories">
-          <div className="lt-zara-sidebar-group">
-            <Link href={shopHref({ category: "" })} className={!params.category ? "is-active" : ""}>NEW IN</Link>
-          </div>
-          <div className="lt-zara-sidebar-group lt-zara-departments">
-            <p>DEPARTMENTS</p>
-            {departmentsData.map((item: Department) => (
-              <Link key={item.slug} href={shopHref({ department: item.slug, category: "" })} className={department === item.slug ? "is-active" : ""}>{item.name}</Link>
-            ))}
-          </div>
-          <div className="lt-zara-sidebar-group lt-zara-categories">
-            <p>{departmentLabel ? departmentLabel.toUpperCase() : "CATEGORIES"}</p>
-            {visibleNavigationCategories.map((category) => (
-              <Link key={category.slug} href={shopHref({ category: category.slug })} className={params.category === category.slug ? "is-active" : ""}>{category.name}</Link>
-            ))}
-          </div>
-        </aside>
+        <ShopSidebar
+          departments={departmentsData}
+          categories={categories}
+          activeDepartment={department}
+          activeCategory={params.category}
+          search={params}
+        />
         <div className="lt-zara-catalogue">
           <h1 className="sr-only">{departmentLabel ? `New In ${departmentLabel}` : "New In"}</h1>
           <div className="lt-zara-catalogue-toolbar">
