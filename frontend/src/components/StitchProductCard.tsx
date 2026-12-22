@@ -160,7 +160,7 @@ export default function StitchProductCard({
               {product.colors.length > 5 && <span className="text-[10px] text-[#777]">+{product.colors.length - 5}</span>}
             </div>
           )}
-          <div className="stitch-quick-add">
+          <div className={`stitch-quick-add ${quickAddOpen ? "is-open" : ""}`}>
             <button type="button" className={`stitch-quick-add-trigger ${quickAddOpen ? "is-open" : ""}`}
               aria-expanded={quickAddOpen} aria-label={`${quickAddOpen ? "Close" : "Choose options for"} ${product.name}`}
               disabled={busy || product.stock <= 0}
