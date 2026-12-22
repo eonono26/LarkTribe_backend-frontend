@@ -3,13 +3,15 @@
 import { useState } from "react";
 import { api } from "@/lib/api";
 import StitchProductCard from "@/components/StitchProductCard";
-import type { ProductListItem } from "@/lib/types";
+import type { Category, ProductListItem } from "@/lib/types";
+import { mediaUrl } from "@/lib/api";
 
-export default function ShopProductGrid({ initialProducts, totalCount, productParams, view = "3" }: {
+export default function ShopProductGrid({ initialProducts, totalCount, productParams, view = "3", editorialCategories = [] }: {
   initialProducts: ProductListItem[];
   totalCount: number;
   productParams: Record<string, string>;
   view?: string;
+  editorialCategories?: Category[];
 }) {
   const [products, setProducts] = useState(initialProducts);
   const [page, setPage] = useState(1);
@@ -36,9 +38,26 @@ export default function ShopProductGrid({ initialProducts, totalCount, productPa
   return (
     <>
       <div className={`lt-zara-product-grid lt-zara-view-${view}`}>
-        {products.map((product) => (
-          <StitchProductCard key={product.id} product={product} />
-        ))}
+        {products.map((product, index) => {
+          const editorialIndex = editorialCategories.length && index >= 4 && (index - 4) % 12 === 0
+            ? Math.floor((index - 4) / 12) % editorialCategories.length
+            : -1;
+          const editorial = editorialIndex >= 0 ? editorialCategories[editorialIndex] : null;
+          const media = editorial?.primary_image?.file_url
+            || editorial?.images?.find((item) => item.media_type === "image")?.file_url
+            || editorial?.media_files?.find((item) => item.media_type === "image")?.file_url;
+          return (
+            <div key={product.id} className="lt-zara-product-slot">
+              <StitchProductCard product={product} />
+              {media && editorial && (
+                <a className="lt-zara-editorial-look" href={`/shop?${new URLSearchParams({ ...productParams, category: editorial.slug }).toString()}`} aria-label={`Explore ${editorial.name}`}>
+                  <img src={media.startsWith("http") ? media : mediaUrl(media)} alt={editorial.name} loading="lazy" />
+                  <span>LOOK · {editorial.name}</span>
+                </a>
+              )}
+            </div>
+          );
+        })}
       </div>
       {hasMore && (
         <div className="mt-12 flex justify-center">
