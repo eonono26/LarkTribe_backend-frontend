@@ -5848,3 +5848,37 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
   .lt-zara-shop .lt-zara-department-heading > button { width:1.25rem; flex-basis:1.25rem; }
   .lt-zara-shop .lt-zara-sidebar-category-list { position:relative; min-width:9rem; padding-left:.15rem; }
 }
+
+/* Shop catalogue uses the exact New Arrivals homepage product-card styling.
+   Only the catalogue grid remains shop-specific. */
+.lt-zara-shop .stitch-product-card {
+  background: transparent;
+}
+.lt-zara-shop .stitch-product-image {
+  aspect-ratio: 3 / 4;
+  isolation: isolate;
+  background: #f4f2ee;
+}
+.lt-zara-shop .stitch-product-primary {
+  padding: .5rem;
+  object-fit: contain;
+}
+.lt-zara-shop .stitch-product-alternate {
+  object-fit: contain;
+}
+.lt-zara-shop .stitch-product-meta {
+  gap: .28rem;
+  padding: .75rem 0 0;
+  min-height: 0;
+}
+.lt-zara-shop .stitch-product-name {
+  min-height: 2.65em;
+  font-size: .79rem;
+  font-weight: 400;
+  line-height: 1.35;
+}
+.lt-zara-shop .stitch-product-price {
+  margin-top: .15rem;
+  font-size: .78rem;
+  font-weight: 500;
+}
