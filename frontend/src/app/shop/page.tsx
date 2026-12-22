@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { api } from "@/lib/api";
 import ShopProductGrid from "@/components/ShopProductGrid";
-import ShopProductTicker from "@/components/ShopProductTicker";
 import ShopFilters from "@/components/ShopFilters";
 import ShopSidebarFilters from "@/components/ShopSidebarFilters";
 import SortSelect from "@/components/SortSelect";
@@ -48,7 +47,6 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
 
   return (
     <main className="stitch-page lt-shop-reference min-h-screen bg-white text-[#1C1B1B]">
-      <ShopProductTicker products={products.slice(0, 5)} />
       <div className="lt-container pb-16 pt-3 md:pt-4">
         <div className="grid grid-cols-1 gap-x-8 lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)]">
           <aside className="hidden lg:block">
