@@ -41,21 +41,25 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const ageGroups = (ageGroupsData.age_groups || []).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   const currentDepartment = department ? departmentsData.find((item: Department) => item.slug === department) : undefined;
   const departmentLabel = currentDepartment?.name || DEPARTMENT_LABEL[department] || "";
-  const heading = department === "women" ? "Women" : department === "men" ? "Men" : stage === "baby" ? "Babies" : stage === "kids" ? "Kids" : stage === "teens" ? "Teens" : departmentLabel || "All Products";
+  const heading = department === "women" ? "Women" : department === "men" ? "Men" : stage === "baby" ? "Babies" : stage === "kids" ? "Kids" : stage === "teens" ? "Teens" : departmentLabel || "New In";
+  const view = ["1", "2", "3"].includes(params.view || "") ? params.view! : "3";
 
   return (
     <main className="stitch-page lt-shop-reference lt-zara-shop min-h-screen bg-white text-[#1C1B1B]">
-      <div className="lt-container lt-zara-catalogue mx-auto w-full max-w-[1920px] px-4 pb-16 pt-5 sm:px-6 lg:px-8 xl:px-10">
-        <header className="lt-zara-shop-heading mb-5 md:mb-6">
-          <div className="flex items-end justify-between gap-4">
-            <div>
-              <p className="mb-2 text-[9px] font-medium uppercase tracking-[.16em] text-[#777]">LarkTribe / Collection</p>
-              <h1 className="text-[25px] font-normal uppercase leading-none tracking-[-.035em] sm:text-[30px]">{heading}</h1>
-            </div>
-            <span className="pb-1 text-[10px] uppercase tracking-[.08em] text-[#666]">{totalCount.toLocaleString()} items</span>
+      <div className="lt-container lt-zara-catalogue mx-auto w-full max-w-[1920px] pb-16 pt-2">
+        <nav aria-label="Shop categories" className="lt-zara-category-nav">
+          <Link href="/shop" className={!params.category ? "is-active" : ""}>View all</Link>
+          {categories.map((category) => (
+            <Link key={category.slug} href={`/shop?${new URLSearchParams({ ...params, category: category.slug }).toString()}`} className={params.category === category.slug ? "is-active" : ""}>
+              {category.name}
+            </Link>
+          ))}
+        </nav>
+        <div className="lt-zara-catalogue-toolbar">
+          <div className="lt-zara-page-label">
+            <span>{heading}</span>
+            <span>{totalCount.toLocaleString()} items</span>
           </div>
-        </header>
-        <div className="lt-zara-catalogue-toolbar mb-4">
           <ShopFilters categories={categories} brands={brands} ageGroups={ageGroups} showGender={!isAdultDept} totalCount={totalCount} sort={sort} colors={[...new Set(products.flatMap((product) => product.colors || []))]} />
         </div>
         <section aria-label="Product listing" className="min-w-0">
@@ -65,7 +69,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
               <p className="mt-2 text-sm text-[#747878]">Try adjusting your filters to explore more of the collection.</p>
               <Link href="/shop" className="mt-6 inline-block border-b border-black pb-1 text-[10px] uppercase tracking-[.16em]">Clear filters</Link>
             </div>
-          ) : <ShopProductGrid key={JSON.stringify(productParams)} initialProducts={products} totalCount={totalCount} productParams={productParams} />}
+          ) : <ShopProductGrid key={JSON.stringify(productParams)} initialProducts={products} totalCount={totalCount} productParams={productParams} view={view} />}
         </section>
       </div>
     </main>
