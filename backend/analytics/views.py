@@ -40,7 +40,14 @@ class AdminReportsView(views.APIView):
     permission_classes = [IsAdminUser]
 
     def get(self, request):
-        days = int(request.query_params.get("days", 30))
+        try:
+            days = int(request.query_params.get("days", 30))
+        except (TypeError, ValueError):
+            from rest_framework.exceptions import ValidationError
+            raise ValidationError({"days": "Enter a whole number between 1 and 365."})
+        if not 1 <= days <= 365:
+            from rest_framework.exceptions import ValidationError
+            raise ValidationError({"days": "Choose a reporting range between 1 and 365 days."})
         since = timezone.now() - timedelta(days=days)
 
         orders_qs = Order.objects.filter(created_at__gte=since)
