@@ -6,11 +6,12 @@ import { api, mediaUrl } from "@/lib/api";
 import StitchProductCard from "@/components/StitchProductCard";
 import type { ProductListItem, Campaign } from "@/lib/types";
 
-export default function ShopProductGrid({ initialProducts, totalCount, productParams, editorialLooks = [] }: {
+export default function ShopProductGrid({ initialProducts, totalCount, productParams, editorialLooks = [], view = "3" }: {
   initialProducts: ProductListItem[];
   totalCount: number;
   productParams: Record<string, string>;
   editorialLooks?: Campaign[];
+  view?: "1" | "2" | "3";
 }) {
   const [products, setProducts] = useState(initialProducts);
   const [page, setPage] = useState(1);
@@ -47,7 +48,7 @@ export default function ShopProductGrid({ initialProducts, totalCount, productPa
 
   return (
     <>
-      <div className="lt-zara-product-grid">
+      <div className={`lt-zara-product-grid lt-zara-view-${view}`}>
         {products.map((product, index) => (
           <React.Fragment key={product.id}>
             <div className="lt-zara-product-slot">
