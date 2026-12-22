@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { api, mediaUrl } from "@/lib/api";
+import { api } from "@/lib/api";
 import ShopProductGrid from "@/components/ShopProductGrid";
 import ShopFilters from "@/components/ShopFilters";
 import GrowthChart from "@/components/rail/GrowthChart";
@@ -9,16 +9,6 @@ const GENDER_LABEL: Record<string, string> = { girls: "Girls", boys: "Boys", uni
 const DEPARTMENT_LABEL: Record<string, string> = { women: "Women", men: "Men", kids: "Kids", baby: "Babies" };
 const STAGE_LABEL: Record<string, string> = { baby: "Babies", kids: "Kids", teens: "Teens" };
 const VALID_STAGES: AgeGroupStage[] = ["baby", "kids", "teens"];
-
-const absoluteMedia = (value?: string | null) => {
-  if (!value) return null;
-  return /^https?:\/\//i.test(value) ? value : mediaUrl(value);
-};
-
-const absoluteMedia = (value?: string | null) => {
-  if (!value) return null;
-  return /^https?:\/\//i.test(value) ? value : mediaUrl(value);
-};
 
 export default async function ShopPage({ searchParams }: { searchParams: Promise<{ [key: string]: string | undefined }> }) {
   const params = await searchParams;
