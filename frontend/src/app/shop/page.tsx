@@ -129,4 +129,5 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       </div>
       {(stage === "baby" || stage === "kids") && <div className="border-t border-[#DCD9D5] py-12"><GrowthChart initialStage={stage} /></div>}
     </main>
-  );}
+  );
+}
