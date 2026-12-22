@@ -4761,3 +4761,56 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
 .lt-shop-announcement a:hover { text-decoration:underline; text-underline-offset:2px; }
 .lt-shop-announcement > div { display:flex; align-items:center; justify-content:flex-end; gap:.8rem; }
 @media (min-width:768px) { .lt-shop-announcement { grid-template-columns:1fr auto 1fr; } .lt-shop-announcement > span:nth-child(2) { display:block; text-align:center; } .lt-shop-announcement > div { gap:1rem; } }
+
+
+/* Desktop shop reference: keep the featured strip in one measured row and
+   align the filter rail and product grid to the same top edge. */
+@media (min-width: 1024px) {
+  .lt-shop-reference .lt-shop-product-ticker {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) auto;
+    gap: clamp(.8rem, 1.4vw, 1.5rem);
+    min-height: 4.5rem;
+    padding: .8rem var(--lt-gutter);
+    overflow: hidden;
+  }
+  .lt-shop-reference .lt-shop-ticker-item {
+    width: 100%;
+    min-width: 0;
+    flex: initial;
+    grid-template-columns: minmax(0, 1fr) 1.25rem;
+    column-gap: .35rem;
+  }
+  .lt-shop-reference .lt-shop-reference-search {
+    justify-self: end;
+    white-space: nowrap;
+  }
+  .lt-shop-reference .lt-container {
+    padding-top: .75rem;
+  }
+  .lt-shop-reference .stitch-product-meta {
+    position: relative;
+    min-height: 4.35rem;
+    padding-right: 1.8rem;
+  }
+  .lt-shop-reference .stitch-quick-add {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    margin: 0;
+  }
+}
+@media (min-width: 1280px) {
+  .lt-shop-reference .lt-shop-product-ticker {
+    gap: clamp(1.25rem, 2vw, 2rem);
+  }
+}
+@media (max-width: 1023px) {
+  .lt-shop-reference .lt-shop-product-ticker {
+    display: flex;
+    overflow-x: auto;
+  }
+  .lt-shop-reference .lt-shop-ticker-item {
+    flex: 0 0 12rem;
+  }
+}
