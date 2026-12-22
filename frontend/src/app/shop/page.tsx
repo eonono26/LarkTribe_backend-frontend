@@ -46,32 +46,48 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const currentDepartment = department ? departmentsData.find((item: Department) => item.slug === department) : undefined;
   const departmentLabel = currentDepartment?.name || DEPARTMENT_LABEL[department] || "";
 
+  const view = ["1", "2", "3"].includes(params.view || "") ? (params.view as "1" | "2" | "3") : "3";
+  const shopHref = (updates: Record<string, string>) => {
+    const query = new URLSearchParams(Object.fromEntries(Object.entries(params).filter((entry): entry is [string, string] => Boolean(entry[1]))));
+    Object.entries(updates).forEach(([key, value]) => value ? query.set(key, value) : query.delete(key));
+    return `/shop${query.size ? `?${query.toString()}` : ""}`;
+  };
+
   return (
     <main className="stitch-page lt-shop-reference lt-zara-shop min-h-screen bg-white text-[#1C1B1B]">
-      <div className="lt-container lt-zara-catalogue mx-auto w-full max-w-[1920px] pb-16 pt-2">
-        <div className="lt-zara-shop-heading">
-          <div><span>{departmentLabel}</span><h1>New Arrivals</h1></div>
+      <div className="lt-zara-shell page-x mx-auto w-full">
+        <aside className="lt-zara-sidebar" aria-label="Shop departments and categories">
+          <div className="lt-zara-sidebar-group">
+            <Link href={shopHref({ category: "" })} className={!params.category ? "is-active" : ""}>NEW IN</Link>
+          </div>
+          <div className="lt-zara-sidebar-group">
+            <p>DEPARTMENTS</p>
+            {departmentsData.map((item) => (
+              <Link key={item.slug} href={shopHref({ department: item.slug, category: "" })} className={department === item.slug ? "is-active" : ""}>{item.name}</Link>
+            ))}
+          </div>
+          <div className="lt-zara-sidebar-group">
+            <p>{departmentLabel ? departmentLabel.toUpperCase() : "CATEGORIES"}</p>
+            {visibleNavigationCategories.map((category) => (
+              <Link key={category.slug} href={shopHref({ category: category.slug })} className={params.category === category.slug ? "is-active" : ""}>{category.name}</Link>
+            ))}
+          </div>
+        </aside>
+        <div className="lt-zara-catalogue">
+          <h1 className="sr-only">{departmentLabel ? `New In ${departmentLabel}` : "New In"}</h1>
+          <div className="lt-zara-catalogue-toolbar">
+            <ShopFilters categories={categories} brands={brands} ageGroups={ageGroups} showGender={!isAdultDept} totalCount={totalCount} sort={sort} colors={[...new Set(products.flatMap((product) => product.colors || []))]} view={view} />
+          </div>
+          <section aria-label="Product listing" className="min-w-0">
+            {products.length === 0 ? (
+              <div className="py-24 text-center">
+                <p className="font-serif text-2xl">No pieces found</p>
+                <p className="mt-2 text-sm text-[#747878]">Try adjusting your filters to explore more of the collection.</p>
+                <Link href="/shop" className="mt-6 inline-block border-b border-black pb-1 text-[10px] uppercase tracking-[.16em]">Clear filters</Link>
+              </div>
+            ) : <ShopProductGrid key={JSON.stringify(productParams)} initialProducts={products} totalCount={totalCount} productParams={productParams} editorialLooks={editorialLooks} view={view} />}
+          </section>
         </div>
-        <nav aria-label="Shop categories" className="lt-zara-category-nav">
-          <Link href={department ? `/shop?department=${department}` : "/shop"} className={!params.category ? "is-active" : ""}>The New</Link>
-          {visibleNavigationCategories.map((category) => (
-            <Link key={category.slug} href={`/shop?${(() => { const query = new URLSearchParams(Object.fromEntries(Object.entries(params).filter((entry): entry is [string, string] => Boolean(entry[1])))); query.set("category", category.slug); return query.toString(); })()}`} className={params.category === category.slug ? "is-active" : ""}>
-              {category.name}
-            </Link>
-          ))}
-        </nav>
-        <div className="lt-zara-catalogue-toolbar">
-          <ShopFilters categories={categories} brands={brands} ageGroups={ageGroups} showGender={!isAdultDept} totalCount={totalCount} sort={sort} colors={[...new Set(products.flatMap((product) => product.colors || []))]} />
-        </div>
-        <section aria-label="Product listing" className="min-w-0">
-          {products.length === 0 ? (
-            <div className="py-24 text-center">
-              <p className="font-serif text-2xl">No pieces found</p>
-              <p className="mt-2 text-sm text-[#747878]">Try adjusting your filters to explore more of the collection.</p>
-              <Link href="/shop" className="mt-6 inline-block border-b border-black pb-1 text-[10px] uppercase tracking-[.16em]">Clear filters</Link>
-            </div>
-          ) : <ShopProductGrid key={JSON.stringify(productParams)} initialProducts={products} totalCount={totalCount} productParams={productParams} editorialLooks={editorialLooks} />}
-        </section>
       </div>
     </main>
   );
