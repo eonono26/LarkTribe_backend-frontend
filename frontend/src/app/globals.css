@@ -5820,3 +5820,31 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
   .lt-zara-shop .lt-zara-toolbar-top { min-height:2rem; }
   .lt-zara-shop .lt-zara-toolbar-bottom { min-height:1.5rem; }
 }
+
+
+/* Expandable department navigation on the shop catalogue */
+.lt-zara-shop .lt-zara-sidebar-accordions { display:flex; flex-direction:column; }
+.lt-zara-shop .lt-zara-department-heading { display:flex; align-items:center; justify-content:space-between; gap:.35rem; }
+.lt-zara-shop .lt-zara-department-heading > a { flex:1; min-width:0; }
+.lt-zara-shop .lt-zara-department-heading > button {
+  display:inline-flex; align-items:center; justify-content:center; flex:0 0 1.5rem;
+  width:1.5rem; height:1.5rem; color:#555; background:transparent; border:0; cursor:pointer;
+}
+.lt-zara-shop .lt-zara-sidebar-category-list {
+  display:flex; flex-direction:column; gap:.62rem;
+  padding:.55rem 0 .9rem .65rem;
+}
+.lt-zara-shop .lt-zara-sidebar-category-list > div > a,
+.lt-zara-shop .lt-zara-sidebar-subcategories a {
+  display:block; color:#555; font-size:.68rem; line-height:1.45; text-decoration:none;
+}
+.lt-zara-shop .lt-zara-sidebar-category-list a:hover,
+.lt-zara-shop .lt-zara-sidebar-category-list a.is-active { color:#111; text-decoration:underline; text-underline-offset:.18rem; }
+.lt-zara-shop .lt-zara-sidebar-subcategories { display:flex; flex-direction:column; gap:.5rem; padding:.5rem 0 .15rem .65rem; }
+.lt-zara-shop .lt-zara-sidebar-empty { color:#888; font-size:.65rem; }
+@media (max-width:767px) {
+  .lt-zara-shop .lt-zara-sidebar-accordions { flex-direction:row; align-items:flex-start; gap:1rem; overflow-x:auto; }
+  .lt-zara-shop .lt-zara-department-accordion { flex:0 0 auto; min-width:5.5rem; }
+  .lt-zara-shop .lt-zara-department-heading > button { width:1.25rem; flex-basis:1.25rem; }
+  .lt-zara-shop .lt-zara-sidebar-category-list { position:relative; min-width:9rem; padding-left:.15rem; }
+}
