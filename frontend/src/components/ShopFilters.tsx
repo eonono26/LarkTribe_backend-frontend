@@ -95,7 +95,11 @@ export default function ShopFilters({ categories, brands, ageGroups = [], showGe
     else p.set(key, value);
     push(p);
   }
-  function setView(view: string) {\n    const p = new URLSearchParams(searchParams.toString());\n    p.set("view", view);\n    push(p);\n  }\n  function clearAll() {
+  function setView(view: string) {
+    const p = new URLSearchParams(searchParams.toString());
+    p.set("view", view);
+    push(p);
+  }\n  function clearAll() {
     const p = new URLSearchParams(searchParams.toString());
     FILTER_KEYS.forEach((k) => p.delete(k));
     push(p);
