@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useCart } from "@/lib/cart-context";
@@ -55,6 +55,7 @@ export default function CheckoutPage() {
   const [mpesaEnabled, setMpesaEnabled] = useState(false);
   const [codEnabled, setCodEnabled] = useState(true);
   const [cardProviders, setCardProviders] = useState<string[]>([]);
+  const checkoutTracked = useRef(false);
 
   useEffect(() => {
     features.publicConfig().then((config) => {
@@ -89,6 +90,17 @@ export default function CheckoutPage() {
       api.addresses().then(r => setSavedAddresses(Array.isArray(r) ? r : r.results || [])).catch(() => {});
     }
   }, []);
+
+  useEffect(() => {
+    if (!cart?.items?.length || checkoutTracked.current) return;
+    checkoutTracked.current = true;
+    api.track("checkout_start", {
+      metadata: {
+        item_count: cart.items.reduce((sum, item) => sum + item.quantity, 0),
+        subtotal: cart.total,
+      },
+    });
+  }, [cart]);
 
   if (cartLoading) {
     return <main className="stitch-page flex min-h-[60vh] items-center justify-center bg-white"><p className="text-sm text-[var(--color-stone)]">Loading your bag…</p></main>;
@@ -190,6 +202,7 @@ export default function CheckoutPage() {
       };
       if (mode === "guest") payload.guest_email = email;
       const order = await api.checkout(payload);
+      api.track("purchase", { metadata: { order_number: order.order_number, total: order.total } });
       // The order is already committed on the server; a failed cart refresh
       // must not make the shopper think checkout failed and submit twice.
       try { await refreshCart(); } catch {}
