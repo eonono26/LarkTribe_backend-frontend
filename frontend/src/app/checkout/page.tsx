@@ -202,7 +202,6 @@ export default function CheckoutPage() {
       };
       if (mode === "guest") payload.guest_email = email;
       const order = await api.checkout(payload);
-      api.track("purchase", { metadata: { order_number: order.order_number, total: order.total } });
       // The order is already committed on the server; a failed cart refresh
       // must not make the shopper think checkout failed and submit twice.
       try { await refreshCart(); } catch {}
