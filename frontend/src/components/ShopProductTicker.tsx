@@ -1,0 +1,24 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { useCart } from "@/lib/cart-context";
+import { useLocalization } from "@/lib/localization-context";
+import type { ProductListItem } from "@/lib/types";
+
+export default function ShopProductTicker({ products }: { products: ProductListItem[] }) {
+  const { addItem } = useCart();
+  const { formatPrice } = useLocalization();
+  const [adding, setAdding] = useState<number | null>(null);
+  return <nav aria-label="Featured products" className="lt-shop-product-ticker">
+    {products.map((product) => <div className="lt-shop-ticker-item" key={product.id}>
+      <Link href={`/product/${product.slug}`} className="lt-shop-ticker-name">{product.name}</Link>
+      <span className="lt-shop-ticker-price">{formatPrice(product.price)}</span>
+      <button type="button" className="lt-shop-ticker-add" aria-label={`Add ${product.name} to bag`} disabled={adding === product.id} onClick={async () => {
+        setAdding(product.id);
+        try { await addItem(product.id, 1, null); } finally { setAdding(null); }
+      }}>{adding === product.id ? "…" : "+"}</button>
+    </div>)}
+    <Link href="/search" className="ml-auto shrink-0 border-b border-black pb-1 text-[10px] uppercase tracking-[.12em]">Search</Link>
+  </nav>;
+}
