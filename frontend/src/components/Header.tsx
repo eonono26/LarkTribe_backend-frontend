@@ -43,6 +43,7 @@ export default function Header() {
   const [wishlistCount, setWishlistCount] = useState(0);
   const [profilePictureUrl, setProfilePictureUrl] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
+  const [showShopAnnouncement, setShowShopAnnouncement] = useState(true);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -123,6 +124,17 @@ export default function Header() {
 
   return (
     <>
+      {pathname.startsWith("/shop") && showShopAnnouncement && (
+        <div className="lt-shop-announcement">
+          <span>USE CODE WELCOME10 · 5% OFF</span>
+          <span className="hidden md:block">A LITTLE SOMETHING FOR YOUR NEXT ORDER</span>
+          <div className="flex items-center gap-4">
+            {!signedIn ? <><Link href="/login">SIGN IN</Link><Link href="/register">SIGN UP</Link></> : <Link href="/account">MY ACCOUNT</Link>}
+            <span className="hidden sm:inline">DOWNLOAD APP</span>
+            <button type="button" aria-label="Dismiss announcement" onClick={() => setShowShopAnnouncement(false)} className="ml-1 text-base leading-none">×</button>
+          </div>
+        </div>
+      )}
       <header className="lt-site-header sticky top-0 left-0 right-0 w-full z-50 bg-surface-container-lowest/95 border-b border-surface-container-high" onMouseLeave={() => setActiveCategory(null)}>
         <div className="lt-site-header-inner relative h-20 w-full page-x flex items-center justify-between">
           <div className="flex items-center space-x-gutter flex-1">
