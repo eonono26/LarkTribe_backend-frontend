@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useCart } from "@/lib/cart-context";
-import { apiErrorMessage } from "@/lib/api";
+import { api, apiErrorMessage } from "@/lib/api";
 
 export default function AddToCartButton({
   productId,
@@ -43,6 +43,7 @@ export default function AddToCartButton({
           setError(null);
           try {
             await addItem(productId, quantity, variantId ?? null);
+            api.track("cart_add", { product: Number(productId), metadata: { quantity, variant_id: variantId ?? null } });
           } catch (e) {
             setError(apiErrorMessage(e, "Couldn't add this to your bag. Please try again."));
           } finally {
