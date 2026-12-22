@@ -5542,3 +5542,35 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
 @media(max-width:639px) {
   .lt-zara-shop .lt-zara-editorial-look { grid-column:span 2; }
 }
+
+
+/* Final catalogue view mapping: View 1 = two columns, View 2 = three,
+   View 3 = four on desktop. Keep mobile browsing compact and readable. */
+.lt-zara-shop .lt-zara-product-grid {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  column-gap: 1px;
+  row-gap: 2rem;
+  align-items: start;
+}
+.lt-zara-shop .lt-zara-product-grid > * { min-width: 0; max-width: 100%; }
+@media (min-width: 640px) {
+  .lt-zara-shop .lt-zara-product-grid.lt-zara-view-1 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .lt-zara-shop .lt-zara-product-grid.lt-zara-view-2 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .lt-zara-shop .lt-zara-product-grid.lt-zara-view-3 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+}
+@media (min-width: 1600px) {
+  .lt-zara-shop .lt-zara-product-grid.lt-zara-view-1 { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+  .lt-zara-shop .lt-zara-product-grid.lt-zara-view-2 { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; }
+  .lt-zara-shop .lt-zara-product-grid.lt-zara-view-3 { grid-template-columns: repeat(4, minmax(0, 1fr)) !important; }
+}
+.lt-zara-shop .stitch-product-image { aspect-ratio: 3 / 4; }
+.lt-zara-shop .stitch-product-primary,
+.lt-zara-shop .stitch-product-alternate {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.lt-zara-shop .lt-zara-editorial-look { display: none !important; }
