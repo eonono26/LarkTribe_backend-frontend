@@ -124,6 +124,12 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
                 <h1 className="font-serif text-3xl leading-tight tracking-[-.02em] sm:text-4xl">
                   {sentenceCase(product.name)}
                 </h1>
+                {product.rating_count > 0 && (
+                  <a href="#reviews" className="mt-2 inline-flex items-center gap-2 text-xs text-stone-600 underline underline-offset-4">
+                    <span aria-label={`Rated ${Number(product.rating_avg).toFixed(1)} out of 5`} className="tracking-[.12em] text-[#8A7048]">★★★★★</span>
+                    <span>{Number(product.rating_avg).toFixed(1)} ({product.rating_count} reviews)</span>
+                  </a>
+                )}
                 <div className="mt-2 flex items-baseline gap-3">
                   <PriceTag price={product.price} compareAtPrice={product.compare_at_price} size="sm" />
                 </div>
@@ -269,7 +275,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
         </div>
 
         {/* Reviews */}
-        <section className="mt-20 max-w-2xl border-t border-[#DCD9D5] pt-12">
+        <section id="reviews" className="mt-20 max-w-2xl border-t border-[#DCD9D5] pt-12">
           <h2 className="mb-6 font-serif text-2xl">Reviews</h2>
           {reviews.length > 0 ? (
             <div className="space-y-6 mb-10">
