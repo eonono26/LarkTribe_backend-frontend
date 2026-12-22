@@ -155,86 +155,73 @@ export default function StitchProductCard({
                 const selected = selectedColor?.toLowerCase() === color.toLowerCase();
                 return <button key={color} type="button" className={`h-3.5 w-3.5 rounded-full border ${selected ? "ring-1 ring-black ring-offset-2" : "border-black/10"}`}
                   style={{ background: swatchBackground(color) }} aria-label={`Select ${color} colour`} aria-pressed={selected}
-                  data-pale={isPaleColor(color) ? "true" : undefined} onClick={() => setSelectedColor(color)} />;
+                  data-pale={isPaleColor(color) ? "true" : undefined} onClick={() => { setSelectedColor(color); setSelectedSize(null); }} />;
               })}
               {product.colors.length > 5 && <span className="text-[10px] text-[#777]">+{product.colors.length - 5}</span>}
             </div>
           )}
           <div className="stitch-quick-add">
-            <button
-              type="button"
-              className="stitch-quick-add-trigger"
-              aria-expanded={quickAddOpen}
-              aria-label={`Choose options for ${product.name}`}
+            <button type="button" className={`stitch-quick-add-trigger ${quickAddOpen ? "is-open" : ""}`}
+              aria-expanded={quickAddOpen} aria-label={`${quickAddOpen ? "Close" : "Choose options for"} ${product.name}`}
               disabled={busy || product.stock <= 0}
               onClick={() => {
                 setError("");
-                if (!variantList.length && needsOptions) {
-                  setQuickView(true);
-                } else if (variantList.length > 0) {
-                  setQuickAddOpen((open) => !open);
-                } else {
-                  void addItem(product.id, 1, null).catch((err) =>
-                    setError(apiErrorMessage(err, "Could not add this item to your bag."))
-                  );
-                }
+                if (!variantList.length && needsOptions) setQuickView(true);
+                else if (variantList.length > 0) setQuickAddOpen((open) => !open);
+                else void addItem(product.id, 1, null).catch((err) => setError(apiErrorMessage(err, "Could not add this item to your bag.")));
               }}
-            >+</button>
+            >{quickAddOpen ? "×" : "+"}</button>
             {quickAddOpen && (
-              <div className="stitch-quick-add-panel" role="group" aria-label="Quick add options">
+              <div className="stitch-quick-add-panel" role="dialog" aria-label={`Quick add ${product.name}`}>
+                <div className="stitch-quick-add-panel-head">
+                  <span>Quick add</span>
+                  <button type="button" aria-label="Close quick add" onClick={() => setQuickAddOpen(false)}>×</button>
+                </div>
                 {product.colors?.length > 0 && (
-                  <p className="stitch-quick-add-caption">{selectedColor || "Choose a colour"}</p>
-                )}
-                {hasVariantSizes ? (
-                  <div className="stitch-quick-add-sizes">
-                    {sizeOptions.map(({ size, inStock }) => {
-                      const variant = findVariant(variantList, selectedColor, size);
-                      const label = variant?.display_size || size;
-                      const active = selectedSize === size;
-                      return (
-                        <button
-                          key={size}
-                          type="button"
-                          disabled={!inStock}
-                          aria-pressed={active}
-                          className={`stitch-quick-add-size ${active ? "is-selected" : ""} ${!inStock ? "is-sold-out" : ""}`}
-                          onClick={async () => {
-                            setSelectedSize(size);
-                            if (!variant || !inStock || busy) return;
-                            setBusy(true);
-                            setError("");
-                            try {
-                              await addItem(product.id, 1, variant.id);
-                              setQuickAddOpen(false);
-                            } catch (err) {
-                              setError(apiErrorMessage(err, "Could not add this size."));
-                            } finally {
-                              setBusy(false);
-                            }
-                          }}
-                        >{label || size}</button>
-                      );
-                    })}
+                  <div className="stitch-quick-add-colors">
+                    <span className="stitch-quick-add-caption">Colour: {selectedColor || "Select"}</span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {product.colors.map((color) => (
+                        <button key={color} type="button" aria-label={`Select ${color}`} aria-pressed={selectedColor?.toLowerCase() === color.toLowerCase()}
+                          className={`stitch-quick-add-color ${selectedColor?.toLowerCase() === color.toLowerCase() ? "is-selected" : ""}`}
+                          style={{ background: swatchBackground(color) }}
+                          onClick={() => { setSelectedColor(color); setSelectedSize(null); }} />
+                      ))}
+                    </div>
                   </div>
-                ) : variantList.length > 0 ? (
-                  <button
-                    type="button"
-                    className="stitch-quick-add-size"
-                    disabled={!variantList.some((v) => v.stock > 0)}
-                    onClick={async () => {
-                      const variant = variantList.find((v) => (!selectedColor || v.color.toLowerCase() === selectedColor.toLowerCase()) && v.stock > 0)
-                        || variantList.find((v) => v.stock > 0);
-                      if (!variant) return;
-                      setBusy(true);
-                      setError("");
-                      try { await addItem(product.id, 1, variant.id); setQuickAddOpen(false); }
-                      catch (err) { setError(apiErrorMessage(err, "Could not add this item.")); }
-                      finally { setBusy(false); }
-                    }}
-                  >Add to bag</button>
-                ) : (
-                  <p className="stitch-quick-add-caption">Choose options on the product page.</p>
                 )}
+                {hasVariantSizes && (
+                  <>
+                    <div className="stitch-quick-add-size-heading"><span>Select size</span><span>{sizeOptions.filter((option) => option.inStock).length} available</span></div>
+                    <div className="stitch-quick-add-sizes">
+                      {sizeOptions.map(({ size, inStock, stock }) => {
+                        const variant = findVariant(variantList, selectedColor, size);
+                        const label = variant?.display_size || size;
+                        const active = selectedSize === size;
+                        return (
+                          <button key={size} type="button" disabled={!inStock} aria-pressed={active}
+                            className={`stitch-quick-add-size ${active ? "is-selected" : ""} ${!inStock ? "is-sold-out" : ""}`}
+                            onClick={() => setSelectedSize(size)}>
+                            <span>{label || size}</span>
+                            {inStock && stock <= 5 && <small>Only {stock} left</small>}
+                            {!inStock && <small>Sold out</small>}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
+                <button type="button" className="stitch-quick-add-submit"
+                  disabled={busy || (hasVariantSizes ? !selectedSize || !findVariant(variantList, selectedColor, selectedSize) || !sizeOptions.find((option) => option.size === selectedSize)?.inStock : !variantList.some((variant) => variant.stock > 0))}
+                  onClick={async () => {
+                    const variant = hasVariantSizes ? findVariant(variantList, selectedColor, selectedSize) : variantList.find((item) => (!selectedColor || item.color.toLowerCase() === selectedColor.toLowerCase()) && item.stock > 0) || variantList.find((item) => item.stock > 0);
+                    if (!variant || variant.stock <= 0 || busy) return;
+                    setBusy(true); setError("");
+                    try { await addItem(product.id, 1, variant.id); setQuickAddOpen(false); setSelectedSize(null); }
+                    catch (err) { setError(apiErrorMessage(err, "Could not add this item to your bag.")); }
+                    finally { setBusy(false); }
+                  }}
+                >{busy ? "Adding…" : "Add to bag"}</button>
                 {error && <p className="stitch-quick-add-error" role="alert">{error}</p>}
               </div>
             )}
