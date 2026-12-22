@@ -56,10 +56,6 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
           ))}
         </nav>
         <div className="lt-zara-catalogue-toolbar">
-          <div className="lt-zara-page-label">
-            <span>{heading}</span>
-            <span>{totalCount.toLocaleString()} items</span>
-          </div>
           <ShopFilters categories={categories} brands={brands} ageGroups={ageGroups} showGender={!isAdultDept} totalCount={totalCount} sort={sort} colors={[...new Set(products.flatMap((product) => product.colors || []))]} />
         </div>
         <section aria-label="Product listing" className="min-w-0">
