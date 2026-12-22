@@ -45,17 +45,15 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const ageGroups = (ageGroupsData.age_groups || []).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   const currentDepartment = department ? departmentsData.find((item: Department) => item.slug === department) : undefined;
   const departmentLabel = currentDepartment?.name || DEPARTMENT_LABEL[department] || "";
-  const heading = department === "women" ? "Women" : department === "men" ? "Men" : stage === "baby" ? "Babies" : stage === "kids" ? "Kids" : stage === "teens" ? "Teens" : departmentLabel || "New In";
 
   return (
     <main className="stitch-page lt-shop-reference lt-zara-shop min-h-screen bg-white text-[#1C1B1B]">
       <div className="lt-container lt-zara-catalogue mx-auto w-full max-w-[1920px] pb-16 pt-2">
         <div className="lt-zara-shop-heading">
-          <div><span>{departmentLabel || "LarkTribe"}</span><h1>{heading === "New In" ? "New In" : `${heading} · New In`}</h1></div>
-          <span>{totalCount} items</span>
+          <div><span>{departmentLabel}</span><h1>New Arrivals</h1></div>
         </div>
         <nav aria-label="Shop categories" className="lt-zara-category-nav">
-          <Link href={department ? `/shop?department=${department}` : "/shop"} className={!params.category ? "is-active" : ""}>View all</Link>
+          <Link href={department ? `/shop?department=${department}` : "/shop"} className={!params.category ? "is-active" : ""}>The New</Link>
           {visibleNavigationCategories.map((category) => (
             <Link key={category.slug} href={`/shop?${(() => { const query = new URLSearchParams(Object.fromEntries(Object.entries(params).filter((entry): entry is [string, string] => Boolean(entry[1])))); query.set("category", category.slug); return query.toString(); })()}`} className={params.category === category.slug ? "is-active" : ""}>
               {category.name}
