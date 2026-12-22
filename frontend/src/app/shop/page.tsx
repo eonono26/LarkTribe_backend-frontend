@@ -47,7 +47,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const currentDepartment = department ? departmentsData.find((item: Department) => item.slug === department) : undefined;
   const departmentLabel = currentDepartment?.name || DEPARTMENT_LABEL[department] || "";
 
-  const view = params.view === "2" ? "2" : "4";
+  const view = "4" as const;
   const shopHref = (updates: Record<string, string>) => {
     const query = new URLSearchParams(Object.fromEntries(Object.entries(params).filter((entry): entry is [string, string] => Boolean(entry[1]))));
     Object.entries(updates).forEach(([key, value]) => value ? query.set(key, value) : query.delete(key));
