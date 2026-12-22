@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { api } from "@/lib/api";
 import StitchProductCard from "@/components/StitchProductCard";
@@ -17,6 +17,7 @@ export default function ShopProductGrid({ initialProducts, totalCount, productPa
   const [products, setProducts] = useState(initialProducts);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
+  const sentinelRef = useRef<HTMLDivElement | null>(null);
   const hasMore = products.length < totalCount;
 
   async function loadMore() {
@@ -33,6 +34,16 @@ export default function ShopProductGrid({ initialProducts, totalCount, productPa
       setLoading(false);
     }
   }
+
+  useEffect(() => {
+    const node = sentinelRef.current;
+    if (!node || !hasMore || loading) return;
+    const observer = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) void loadMore();
+    }, { rootMargin: "700px 0px" });
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [hasMore, loading, page]);
 
   if (products.length === 0) return null;
 
@@ -59,7 +70,7 @@ export default function ShopProductGrid({ initialProducts, totalCount, productPa
           return items;
         })}
       </div>      {hasMore && (
-        <div className="mt-12 flex justify-center">
+        <div ref={sentinelRef} className="mt-12 flex justify-center">
           <button type="button" onClick={loadMore} disabled={loading} className="min-h-11 min-w-44 border border-black px-8 text-[10px] font-medium uppercase tracking-[.18em] transition hover:bg-black hover:text-white disabled:opacity-40">
             {loading ? "Loading…" : "Load More"}
           </button>
