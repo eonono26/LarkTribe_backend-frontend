@@ -50,7 +50,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
         <nav aria-label="Shop categories" className="lt-zara-category-nav">
           <Link href="/shop" className={!params.category ? "is-active" : ""}>View all</Link>
           {categories.map((category) => (
-            <Link key={category.slug} href={`/shop?${new URLSearchParams({ ...params, category: category.slug }).toString()}`} className={params.category === category.slug ? "is-active" : ""}>
+            <Link key={category.slug} href={`/shop?${(() => { const query = new URLSearchParams(Object.fromEntries(Object.entries(params).filter((entry): entry is [string, string] => Boolean(entry[1])))); query.set("category", category.slug); return query.toString(); })()}`} className={params.category === category.slug ? "is-active" : ""}>
               {category.name}
             </Link>
           ))}
