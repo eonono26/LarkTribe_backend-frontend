@@ -252,7 +252,8 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
                   </ul>
                 </Accordion>
                 <Accordion title="Delivery & Returns">
-                  <p>Nairobi delivery in 1–3 days. M-Pesa, card, and cash on delivery. Free returns within 30 days.</p>
+                  <p>Delivery charges and available options are shown at checkout for your address. Once your order is delivered, you can request a refund or exchange through our returns process.</p>
+                  <Link href="/returns" className="inline-block underline underline-offset-4 text-[#1C1B1B]">Returns & exchanges</Link>
                 </Accordion>
                 {product.sku && <p className="pt-4 text-[11px] text-stone-400">SKU {product.sku}</p>}
               </div>
