@@ -157,7 +157,6 @@ export default function ShopFilters({ categories, brands, ageGroups = [], showGe
             </div>
           )}
 
-          </div>
         </div>
       </div>
 
