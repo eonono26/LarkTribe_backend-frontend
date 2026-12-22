@@ -312,6 +312,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
             variantId={matched?.id ?? null}
             quantity={qty}
             requiresSelection={requiresSelection}
+            fullWidth
             showError={false}
           />
           </div>
