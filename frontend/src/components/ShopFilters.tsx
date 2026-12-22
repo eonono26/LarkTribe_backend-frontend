@@ -34,7 +34,7 @@ type Props = {
   totalCount: number;
   sort: string;
   colors?: string[];
-  view?: "1" | "2" | "3";
+  view?: "2" | "4";
 };
 
 /* ---------- small building blocks ---------- */
@@ -78,12 +78,14 @@ function Row({ active, onClick, children }: { active: boolean; onClick: () => vo
 
 /* ---------- main component ---------- */
 
-export default function ShopFilters({ categories, brands, ageGroups = [], showGender = true, totalCount, sort, colors = [], view = "3" }: Props) {
+export default function ShopFilters({ categories, brands, ageGroups = [], showGender = true, totalCount, sort, colors = [], view = "4" }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [open, setOpen] = useState(false);
   const [showAllCats, setShowAllCats] = useState(false);
+  const [searchExpanded, setSearchExpanded] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
   const [pending, startTransition] = useTransition();
 
   const get = (k: string) => searchParams.get(k) || "";
@@ -128,37 +130,38 @@ export default function ShopFilters({ categories, brands, ageGroups = [], showGe
 
   return (
     <>
-      {/* Zara-style compact catalogue controls; existing filter logic remains in the drawer. */}
-      <div className="lt-shop-filter-bar sticky top-[var(--header-h,4rem)] z-30 bg-white/95 backdrop-blur border-b border-stone-200">
-        <div className="container-shell">
-          <div className="lt-zara-controls-row">
-            <div className="lt-zara-view-control" aria-label="Product grid view">
-              <span>VIEW</span>
-              {(["1", "2", "3"] as const).map((item) => {
-                const params = new URLSearchParams(searchParams.toString());
-                params.set("view", item);
-                return <button key={item} type="button" aria-pressed={view === item} onClick={() => push(params)}>{item}</button>;
-              })}
-            </div>
-            <div className="lt-zara-filter-sort">
-              <Link href="/search" className="lt-zara-search-link">SEARCH</Link>
-              <span aria-hidden="true">|</span>
-              <button onClick={() => setOpen(true)} aria-expanded={open} aria-haspopup="dialog" className="lt-zara-filter-trigger">
-                FILTER{chips.length > 0 ? <span> ({chips.length})</span> : null}
-              </button>
-              <div className="lt-zara-sort-control"><SortSelect current={sort} /></div>
-            </div>
-          </div>
-          {chips.length > 0 && (
-            <div className="lt-zara-active-filters">
-              {chips.map((c) => (
-                <button key={c.key} onClick={() => toggle(c.key, get(c.key))}>{c.label} <X className="h-3 w-3" /></button>
-              ))}
-              <button onClick={clearAll}>Clear all</button>
-            </div>
+      <div className="lt-shop-filter-bar zara-catalogue-controls">
+        <div className="lt-zara-toolbar-top">
+          {searchExpanded && (
+            <form className="lt-zara-search-form" onSubmit={(event) => { event.preventDefault(); const q = searchQuery.trim(); if (q) router.push(`/search?q=${encodeURIComponent(q)}`); }}>
+              <input autoFocus value={searchQuery} onChange={(event) => setSearchQuery(event.target.value)} aria-label="Search products" placeholder="Search" />
+            </form>
           )}
-
+          <button type="button" className="lt-zara-search-link" onClick={() => setSearchExpanded((value) => !value)}>SEARCH</button>
+          <span aria-hidden="true">|</span>
+          <button onClick={() => setOpen(true)} aria-expanded={open} aria-haspopup="dialog" className="lt-zara-filter-trigger">
+            FILTER{chips.length > 0 ? <span> ({chips.length})</span> : null}
+          </button>
         </div>
+        <div className="lt-zara-toolbar-bottom">
+          <div className="lt-zara-view-control" aria-label="Product grid view">
+            <span>VIEW</span>
+            {(["2", "4"] as const).map((item) => {
+              const params = new URLSearchParams(searchParams.toString());
+              params.set("view", item);
+              return <button key={item} type="button" aria-pressed={view === item} onClick={() => push(params)}>{item}</button>;
+            })}
+          </div>
+          <span className="lt-zara-product-count">{totalCount} products</span>
+        </div>
+        {chips.length > 0 && (
+          <div className="lt-zara-active-filters">
+            {chips.map((c) => (
+              <button key={c.key} onClick={() => toggle(c.key, get(c.key))}>{c.label} <X className="h-3 w-3" /></button>
+            ))}
+            <button onClick={clearAll}>Clear all</button>
+          </div>
+        )}
       </div>
 
       {open && (
