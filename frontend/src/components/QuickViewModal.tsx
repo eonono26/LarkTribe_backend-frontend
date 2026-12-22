@@ -127,7 +127,7 @@ export default function QuickViewModal({ slug, onClose, initialColor: initialCol
   if (typeof document === "undefined") return null;
   return createPortal(
     <div
-      className="fixed inset-0 z-[90] flex items-start sm:items-center justify-center bg-stone-950/50 p-0 sm:p-6 font-sans"
+      className="fixed inset-x-0 bottom-0 top-[var(--lt-header-height,4.5rem)] z-[40] flex items-start sm:items-center justify-center bg-stone-950/50 p-0 sm:p-6 font-sans"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
