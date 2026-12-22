@@ -95,11 +95,6 @@ export default function ShopFilters({ categories, brands, ageGroups = [], showGe
     else p.set(key, value);
     push(p);
   }
-  function setView(view: string) {
-    const p = new URLSearchParams(searchParams.toString());
-    p.set("view", view);
-    push(p);
-  }
   function clearAll() {
     const p = new URLSearchParams(searchParams.toString());
     FILTER_KEYS.forEach((k) => p.delete(k));
@@ -135,12 +130,6 @@ export default function ShopFilters({ categories, brands, ageGroups = [], showGe
       <div className="lt-shop-filter-bar sticky top-[var(--header-h,4rem)] z-30 bg-white/95 backdrop-blur border-b border-stone-200">
         <div className="container-shell">
           <div className="lt-zara-controls-row">
-            <div className="lt-zara-view-control" aria-label="Product grid layout">
-              <span>View</span>
-              {["1", "2", "3"].map((view) => (
-                <button key={view} type="button" aria-pressed={get("view") === view || (!get("view") && view === "3")} onClick={() => setView(view)}>{view}</button>
-              ))}
-            </div>
             <div className="lt-zara-filter-sort">
               <button onClick={() => setOpen(true)} aria-expanded={open} aria-haspopup="dialog" className="lt-zara-filter-trigger">
                 Filters{chips.length > 0 ? <span> ({chips.length})</span> : null}
