@@ -49,15 +49,15 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
 
   return (
     <main className="stitch-page lt-shop-reference min-h-screen bg-white text-[#1C1B1B]">
-      <ShopProductTicker products={products.slice(0, 6)} />
-      <div className="lt-container pb-16 pt-5 md:pt-7">
+      <ShopProductTicker products={products.slice(0, 5)} />
+      <div className="lt-container pb-16 pt-3 md:pt-4">
         <div className="grid grid-cols-1 gap-x-8 lg:grid-cols-[220px_minmax(0,1fr)] xl:grid-cols-[240px_minmax(0,1fr)]">
           <aside className="hidden lg:block">
             <div className="mb-5">
               <Link href="/shop" className="mb-5 inline-flex items-center gap-2 text-[11px] text-[#555] hover:text-black"><span aria-hidden="true">‹</span> Back to all</Link>
               <h1 className="text-[19px] font-semibold uppercase tracking-[.02em]">{heading}</h1>
             </div>
-            <ShopSidebarFilters categories={categories} brands={brands} ageGroups={ageGroups} showGender={!isAdultDept} colors={[...new Set(products.flatMap((product) => product.colors || []))]} />
+            <ShopSidebarFilters categories={categories} ageGroups={ageGroups} showGender={!isAdultDept} colors={[...new Set(products.flatMap((product) => product.colors || []))]} />
           </aside>
           <section aria-label="Product listing" className="min-w-0">
             <div className="mb-4 flex min-h-9 items-center justify-between">
