@@ -156,3 +156,81 @@ export default function ShopFilters({ categories, brands, ageGroups = [], showGe
               <button onClick={clearAll}>Clear all</button>
             </div>
           )}
+
+          </div>
+        </div>
+      </div>
+
+      {open && (
+        <div className="fixed inset-0 z-[80] flex justify-end" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
+          <div className="absolute inset-0 bg-black/30" />
+          <section role="dialog" aria-modal="true" aria-label="Shop filters" className="relative flex h-full w-full max-w-[440px] flex-col bg-white shadow-2xl">
+            <header className="flex items-center justify-between border-b border-stone-200 px-6 py-5">
+              <div className="flex items-center gap-3">
+                <SlidersHorizontal className="h-4 w-4" />
+                <h2 className="text-sm font-medium uppercase tracking-[0.12em]">Filters</h2>
+                <span className="text-xs text-stone-500">{totalCount} items</span>
+              </div>
+              <button type="button" onClick={() => setOpen(false)} aria-label="Close filters" className="p-2"><X className="h-5 w-5" /></button>
+            </header>
+
+            <div className="flex-1 overflow-y-auto px-6">
+              {hasQuickRow && (
+                <Section title="Department">
+                  {showGender && <div className="flex flex-wrap gap-2">{GENDERS.map((item) => <Chip key={item.value} active={get("gender") === item.value} onClick={() => toggle("gender", item.value)}>{item.label}</Chip>)}</div>}
+                  {ageGroups.length > 0 && <div className="mt-3 space-y-1">{ageGroups.map((item) => <Row key={item.slug} active={get("age_group") === item.slug} onClick={() => toggle("age_group", item.slug)}>{item.name}</Row>)}</div>}
+                </Section>
+              )}
+
+              {categories.length > 0 && (
+                <Section title="Category">
+                  <div className="space-y-1">
+                    {visibleCats.map((item) => <Row key={item.slug} active={get("category") === item.slug} onClick={() => toggle("category", item.slug)}>{item.name}</Row>)}
+                  </div>
+                  {categories.length > 8 && <button type="button" onClick={() => setShowAllCats((value) => !value)} className="mt-3 text-xs underline underline-offset-4">{showAllCats ? "Show less" : "Show all categories"}</button>}
+                </Section>
+              )}
+
+              <Section title="Price">
+                <div className="flex flex-wrap gap-2">{PRICES.map((item) => <Chip key={item.value} active={get("price_range") === item.value} onClick={() => toggle("price_range", item.value)}>{item.label}</Chip>)}</div>
+              </Section>
+
+              <Section title="Size">
+                <div className="grid grid-cols-4 gap-2">{SIZES.map((size) => <Chip key={size} active={get("size") === size} onClick={() => toggle("size", size)}>{size}</Chip>)}</div>
+              </Section>
+
+              {colors.length > 0 && (
+                <Section title="Colour">
+                  <div className="grid grid-cols-2 gap-x-4 gap-y-3">
+                    {colors.map((color) => (
+                      <button key={color} type="button" onClick={() => toggle("color", color)} className="flex items-center gap-2 text-left text-sm">
+                        <span className="h-5 w-5 shrink-0 rounded-full border border-stone-300" style={{ background: swatchBackground(color) }} />
+                        <span className={get("color") === color ? "font-semibold text-black" : "text-stone-600"}>{color}</span>
+                        {get("color") === color && <Check className="ml-auto h-3.5 w-3.5" />}
+                      </button>
+                    ))}
+                  </div>
+                </Section>
+              )}
+
+              {brands.length > 0 && (
+                <Section title="Brand">
+                  <div className="space-y-1">{brands.map((brand) => <Row key={brand.slug} active={get("brand") === brand.slug} onClick={() => toggle("brand", brand.slug)}>{brand.name}</Row>)}</div>
+                </Section>
+              )}
+
+              <Section title="Special">
+                <Row active={get("on_sale") === "true"} onClick={() => toggle("on_sale", "true")}>On sale</Row>
+              </Section>
+            </div>
+
+            <footer className="flex gap-3 border-t border-stone-200 px-6 py-4">
+              <button type="button" onClick={clearAll} disabled={pending} className="h-12 flex-1 border border-stone-300 text-xs uppercase tracking-wider disabled:opacity-50">Clear all</button>
+              <button type="button" onClick={() => setOpen(false)} className="h-12 flex-[2] bg-black text-white text-xs uppercase tracking-wider">Show {totalCount} items</button>
+            </footer>
+          </section>
+        </div>
+      )}
+    </>
+  );
+}
