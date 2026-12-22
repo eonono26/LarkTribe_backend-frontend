@@ -121,23 +121,27 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
           <div className="order-2 lg:col-span-5 lg:order-2 lg:sticky lg:top-28">
             <div className="flex flex-col gap-5">
               <div>
-                <h1 className="font-sans text-[22px] font-semibold leading-tight tracking-[-.02em] sm:text-3xl">
-                  {sentenceCase(product.name)}
-                </h1>
+                <div className="flex items-start justify-between gap-4">
+                  <h1 className="max-w-[68%] font-sans text-[22px] font-semibold leading-tight tracking-[-.02em] sm:text-3xl">
+                    {sentenceCase(product.name)}
+                  </h1>
+                  <div className="shrink-0 text-right">
+                    <PriceTag price={product.price} compareAtPrice={product.compare_at_price} size="sm" />
+                  </div>
+                </div>
+                {product.materials || product.care_instructions ? (
+                  <p className="mt-1 text-xs text-stone-500">
+                    {[product.materials, product.care_instructions].filter(Boolean).join(" · ")}
+                  </p>
+                ) : null}
                 {product.rating_count > 0 && (
                   <a href="#reviews" className="mt-2 inline-flex items-center gap-2 text-xs text-stone-600 underline underline-offset-4">
                     <span aria-label={`Rated ${Number(product.rating_avg).toFixed(1)} out of 5`} className="tracking-[.12em] text-[#8A7048]">★★★★★</span>
                     <span>{Number(product.rating_avg).toFixed(1)} ({product.rating_count} reviews)</span>
                   </a>
                 )}
-                <div className="mt-2 flex items-baseline gap-3">
-                  <PriceTag price={product.price} compareAtPrice={product.compare_at_price} size="sm" />
-                </div>
                 {product.brand && (
-                  <Link
-                    href={`/brand/${product.brand.id}`}
-                    className="text-xs text-stone-500 hover:text-black mt-1 inline-block"
-                  >
+                  <Link href={`/brand/${product.brand.id}`} className="mt-1 inline-block text-xs text-stone-500 hover:text-black">
                     {product.brand.name}
                   </Link>
                 )}
