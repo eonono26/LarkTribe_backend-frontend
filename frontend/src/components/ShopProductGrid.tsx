@@ -1,18 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import StitchProductCard from "@/components/StitchProductCard";
-import type { Category, ProductListItem } from "@/lib/types";
-import { mediaUrl } from "@/lib/api";
+import type { ProductListItem } from "@/lib/types";
 
-export default function ShopProductGrid({ initialProducts, totalCount, productParams, view = "3", editorialCategories = [] }: {
+export default function ShopProductGrid({ initialProducts, totalCount, productParams, view = "3" }: {
   initialProducts: ProductListItem[];
   totalCount: number;
   productParams: Record<string, string>;
   view?: string;
-  editorialCategories?: Category[];
 }) {
   const [products, setProducts] = useState(initialProducts);
   const [page, setPage] = useState(1);
@@ -20,7 +17,7 @@ export default function ShopProductGrid({ initialProducts, totalCount, productPa
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   const hasMore = products.length < totalCount;
 
-  async function loadMore() {
+  const loadMore = useCallback(async () => {
     if (loading || !hasMore) return;
     setLoading(true);
     try {
@@ -33,7 +30,7 @@ export default function ShopProductGrid({ initialProducts, totalCount, productPa
     } finally {
       setLoading(false);
     }
-  }
+  }, [loading, hasMore, page, productParams]);
 
   useEffect(() => {
     const node = sentinelRef.current;
@@ -43,33 +40,20 @@ export default function ShopProductGrid({ initialProducts, totalCount, productPa
     }, { rootMargin: "700px 0px" });
     observer.observe(node);
     return () => observer.disconnect();
-  }, [hasMore, loading, page]);
+  }, [hasMore, loading, loadMore]);
 
   if (products.length === 0) return null;
 
   return (
     <>
       <div className={`lt-zara-product-grid lt-zara-view-${view}`}>
-        {products.flatMap((product, index) => {
-          const editorialIndex = editorialCategories.length && index >= 4 && (index - 4) % 12 === 0
-            ? Math.floor((index - 4) / 12) % editorialCategories.length
-            : -1;
-          const editorial = editorialIndex >= 0 ? editorialCategories[editorialIndex] : null;
-          const media = editorial?.primary_image?.file_url
-            || editorial?.images?.find((item) => item.media_type === "image")?.file_url
-            || editorial?.media_files?.find((item) => item.media_type === "image")?.file_url;
-          const items = [<div key={product.id} className="lt-zara-product-slot"><StitchProductCard product={product} /></div>];
-          if (media && editorial) {
-            items.push(
-              <Link key={`look-${editorial.id}-${index}`} className="lt-zara-editorial-look" href={`/shop?${new URLSearchParams({ ...productParams, category: editorial.slug }).toString()}`} aria-label={`Explore ${editorial.name}`}>
-                <img src={media.startsWith("http") ? media : mediaUrl(media)} alt={editorial.name} loading="lazy" />
-                <span>LOOK · {editorial.name}</span>
-              </Link>
-            );
-          }
-          return items;
-        })}
-      </div>      {hasMore && (
+        {products.map((product) => (
+          <div key={product.id} className="lt-zara-product-slot">
+            <StitchProductCard product={product} />
+          </div>
+        ))}
+      </div>
+      {hasMore && (
         <div ref={sentinelRef} className="mt-12 flex justify-center">
           <button type="button" onClick={loadMore} disabled={loading} className="min-h-11 min-w-44 border border-black px-8 text-[10px] font-medium uppercase tracking-[.18em] transition hover:bg-black hover:text-white disabled:opacity-40">
             {loading ? "Loading…" : "Load More"}
