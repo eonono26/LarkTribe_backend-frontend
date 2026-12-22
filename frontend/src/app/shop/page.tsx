@@ -60,7 +60,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
           </div>
           <div className="lt-zara-sidebar-group lt-zara-departments">
             <p>DEPARTMENTS</p>
-            {departmentsData.map((item) => (
+            {departmentsData.map((item: Department) => (
               <Link key={item.slug} href={shopHref({ department: item.slug, category: "" })} className={department === item.slug ? "is-active" : ""}>{item.name}</Link>
             ))}
           </div>
