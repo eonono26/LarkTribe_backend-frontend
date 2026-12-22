@@ -3,7 +3,7 @@
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useTransition, useState } from "react";
 import { Plus, Minus } from "lucide-react";
-import type { AgeGroup, Brand, Category } from "@/lib/types";
+import type { AgeGroup, Category } from "@/lib/types";
 
 const PRICE_OPTIONS = [
   ["0-999", "Under KSh 1,000"],
@@ -23,8 +23,8 @@ function FilterGroup({ title, children, defaultOpen = true }: { title: string; c
   </section>;
 }
 
-export default function ShopSidebarFilters({ categories, brands, ageGroups, showGender, colors }: {
-  categories: Category[]; brands: Brand[]; ageGroups: AgeGroup[]; showGender: boolean; colors: string[];
+export default function ShopSidebarFilters({ categories, ageGroups, showGender, colors }: {
+  categories: Category[]; ageGroups: AgeGroup[]; showGender: boolean; colors: string[];
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -60,8 +60,5 @@ export default function ShopSidebarFilters({ categories, brands, ageGroups, show
     <FilterGroup title="Price" defaultOpen={false}>
       {PRICE_OPTIONS.map(([value, label]) => check("price_range", value, label))}
     </FilterGroup>
-    {brands.length > 0 && <FilterGroup title="Brand" defaultOpen={false}>
-      {brands.map((item) => check("brand", item.slug, item.name))}
-    </FilterGroup>}
   </div>;
 }
