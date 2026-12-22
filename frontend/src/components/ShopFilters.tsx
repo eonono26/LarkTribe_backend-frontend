@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import { SlidersHorizontal, X, Plus, Minus, Check } from "lucide-react";
 import type { Category, Brand, AgeGroup } from "@/lib/types";
 import SortSelect from "@/components/SortSelect";
@@ -33,6 +34,7 @@ type Props = {
   totalCount: number;
   sort: string;
   colors?: string[];
+  view?: "1" | "2" | "3";
 };
 
 /* ---------- small building blocks ---------- */
@@ -76,7 +78,7 @@ function Row({ active, onClick, children }: { active: boolean; onClick: () => vo
 
 /* ---------- main component ---------- */
 
-export default function ShopFilters({ categories, brands, ageGroups = [], showGender = true, totalCount, sort, colors = [] }: Props) {
+export default function ShopFilters({ categories, brands, ageGroups = [], showGender = true, totalCount, sort, colors = [], view = "3" }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -130,11 +132,21 @@ export default function ShopFilters({ categories, brands, ageGroups = [], showGe
       <div className="lt-shop-filter-bar sticky top-[var(--header-h,4rem)] z-30 bg-white/95 backdrop-blur border-b border-stone-200">
         <div className="container-shell">
           <div className="lt-zara-controls-row">
+            <div className="lt-zara-view-control" aria-label="Product grid view">
+              <span>VIEW</span>
+              {(["1", "2", "3"] as const).map((item) => {
+                const params = new URLSearchParams(searchParams.toString());
+                params.set("view", item);
+                return <button key={item} type="button" aria-pressed={view === item} onClick={() => push(params)}>{item}</button>;
+              })}
+            </div>
             <div className="lt-zara-filter-sort">
+              <Link href="/search" className="lt-zara-search-link">SEARCH</Link>
+              <span aria-hidden="true">|</span>
               <button onClick={() => setOpen(true)} aria-expanded={open} aria-haspopup="dialog" className="lt-zara-filter-trigger">
-                Filters{chips.length > 0 ? <span> ({chips.length})</span> : null}
+                FILTER{chips.length > 0 ? <span> ({chips.length})</span> : null}
               </button>
-              <SortSelect current={sort} />
+              <div className="lt-zara-sort-control"><SortSelect current={sort} /></div>
             </div>
           </div>
           {chips.length > 0 && (
