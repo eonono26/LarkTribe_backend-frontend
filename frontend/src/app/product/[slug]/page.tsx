@@ -299,8 +299,9 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
           <p className="max-w-[140px] text-[10px] uppercase tracking-[.12em] text-[#747878] line-clamp-2 sm:truncate">{product.name}</p>
           <p className="text-base font-medium tabular-nums">{new Intl.NumberFormat().format(numericPrice)}</p>
         </div>
-        <div className="flex items-center gap-2">
-
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center border border-[#dedede]"><WishlistButton productId={product.id} size={21} /></div>
+          <div className="min-w-0 flex-1">
           <AddToCartButton
             productId={product.id}
             inStock={inStock}
@@ -309,6 +310,7 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
             requiresSelection={requiresSelection}
             showError={false}
           />
+          </div>
         </div>
       </div>
 
