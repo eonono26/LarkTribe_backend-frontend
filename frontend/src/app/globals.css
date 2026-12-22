@@ -4814,3 +4814,23 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
     flex: 0 0 12rem;
   }
 }
+
+
+.lt-shop-reference aside > div:first-child h1 {
+  font-family: Inter, Arial, sans-serif !important;
+  font-size: 1.05rem !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  letter-spacing: .02em !important;
+}
+.lt-shop-reference section[aria-label="Product listing"] > div:first-child select {
+  min-height: 0 !important;
+  height: 2rem;
+  border-radius: 0 !important;
+  padding-top: .25rem;
+  padding-bottom: .25rem;
+}
+.lt-shop-reference .lt-shop-reference-search {
+  justify-self: end;
+  white-space: nowrap;
+}
