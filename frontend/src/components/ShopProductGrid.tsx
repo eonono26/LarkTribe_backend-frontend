@@ -1,15 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { api } from "@/lib/api";
 import StitchProductCard from "@/components/StitchProductCard";
-import type { ProductListItem } from "@/lib/types";
+import type { ProductListItem, Campaign } from "@/lib/types";
+import { mediaUrl } from "@/lib/api";
 
-export default function ShopProductGrid({ initialProducts, totalCount, productParams, view = "3" }: {
+export default function ShopProductGrid({ initialProducts, totalCount, productParams, editorialLooks = [] }: {
   initialProducts: ProductListItem[];
   totalCount: number;
   productParams: Record<string, string>;
-  view?: string;
+  editorialLooks?: Campaign[];
 }) {
   const [products, setProducts] = useState(initialProducts);
   const [page, setPage] = useState(1);
@@ -46,11 +48,25 @@ export default function ShopProductGrid({ initialProducts, totalCount, productPa
 
   return (
     <>
-      <div className={`lt-zara-product-grid lt-zara-view-${view}`}>
-        {products.map((product) => (
-          <div key={product.id} className="lt-zara-product-slot">
-            <StitchProductCard product={product} />
-          </div>
+      <div className="lt-zara-product-grid">
+        {products.map((product, index) => (
+          <React.Fragment key={product.id}>
+            <div className="lt-zara-product-slot">
+              <StitchProductCard product={product} />
+            </div>
+            {index === 6 && editorialLooks[0] && (
+              <Link href={editorialLooks[0].link_url || "/shop"} className="lt-zara-editorial-look" aria-label={editorialLooks[0].title || "Shop the look"}>
+                <img src={editorialLooks[0].image ? (/^https?:\/\//i.test(editorialLooks[0].image) ? editorialLooks[0].image : mediaUrl(editorialLooks[0].image)) : ""} alt={editorialLooks[0].title || "LarkTribe editorial look"} loading="lazy" />
+                <span>LOOK</span>
+              </Link>
+            )}
+            {index === 15 && editorialLooks[1] && (
+              <Link href={editorialLooks[1].link_url || "/shop"} className="lt-zara-editorial-look" aria-label={editorialLooks[1].title || "Shop the look"}>
+                <img src={editorialLooks[1].image ? (/^https?:\/\//i.test(editorialLooks[1].image) ? editorialLooks[1].image : mediaUrl(editorialLooks[1].image)) : ""} alt={editorialLooks[1].title || "LarkTribe editorial look"} loading="lazy" />
+                <span>LOOK</span>
+              </Link>
+            )}
+          </React.Fragment>
         ))}
       </div>
       {hasMore && (
