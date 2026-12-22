@@ -5503,3 +5503,36 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
   .lt-zara-shop .lt-zara-category-nav { gap:.9rem; }
   .lt-zara-shop .stitch-product-meta { padding-right:1.5rem; }
 }
+
+
+/* Zara New Arrivals catalogue: editorial imagery woven into the product stream. */
+.lt-zara-shop .lt-zara-shop-heading {
+  display:flex; align-items:flex-end; justify-content:space-between;
+  padding:.85rem .15rem .7rem; color:#222;
+  font:400 .62rem/1.25 Arial,Helvetica,sans-serif;
+  text-transform:uppercase; letter-spacing:.035em;
+}
+.lt-zara-shop .lt-zara-shop-heading h1 {
+  margin:.2rem 0 0; font:400 .8rem/1.2 Arial,Helvetica,sans-serif;
+  letter-spacing:.035em; text-transform:uppercase;
+}
+.lt-zara-shop .lt-zara-shop-heading > span { color:#777; }
+.lt-zara-shop .lt-zara-category-nav { min-height:2.35rem; gap:1.35rem; overflow-x:auto; }
+.lt-zara-shop .lt-zara-category-nav a { flex:0 0 auto; }
+.lt-zara-shop .lt-zara-product-slot { min-width:0; display:flex; flex-direction:column; }
+.lt-zara-shop .lt-zara-editorial-look {
+  display:block; position:relative; margin-top:2.1rem; overflow:hidden;
+  background:#f1f1f1; color:#111; text-decoration:none;
+}
+.lt-zara-shop .lt-zara-editorial-look img {
+  display:block; width:100%; aspect-ratio:3/4; object-fit:cover;
+}
+.lt-zara-shop .lt-zara-editorial-look span {
+  display:block; padding:.55rem .05rem 0;
+  font:400 .62rem/1.25 Arial,Helvetica,sans-serif;
+  letter-spacing:.035em; text-transform:uppercase;
+}
+@media(max-width:639px) {
+  .lt-zara-shop .lt-zara-shop-heading { padding:.75rem .05rem .55rem; }
+  .lt-zara-shop .lt-zara-editorial-look { margin-top:1.4rem; }
+}
