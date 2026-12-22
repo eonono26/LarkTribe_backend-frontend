@@ -5702,3 +5702,121 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
   .lt-zara-shop .lt-zara-filter-trigger,
   .lt-zara-shop .lt-zara-search-link { font-size: .58rem; }
 }
+
+
+/* Screenshot-matched Zara New In catalogue: fixed left category rail, compact right toolbar, four-column product rhythm. */
+.lt-zara-shop .lt-zara-shell {
+  display: grid;
+  grid-template-columns: 9.1rem minmax(0, 1fr);
+  gap: clamp(1.5rem, 2.4vw, 2.8rem);
+  max-width: 1920px;
+  padding-top: .65rem;
+  padding-bottom: 4rem;
+}
+.lt-zara-shop .lt-zara-sidebar {
+  position: sticky;
+  top: calc(var(--header-h, 4.5rem) + .75rem);
+  align-self: start;
+  max-height: calc(100vh - var(--header-h, 4.5rem) - 1.5rem);
+  overflow-y: auto;
+  padding: 2.1rem 0 1.5rem;
+  scrollbar-width: none;
+}
+.lt-zara-shop .lt-zara-sidebar::-webkit-scrollbar { display:none; }
+.lt-zara-shop .lt-zara-sidebar-group {
+  display:flex; flex-direction:column; align-items:flex-start;
+  gap:.22rem; margin:0 0 1.45rem;
+}
+.lt-zara-shop .lt-zara-sidebar-group p {
+  margin:0 0 .35rem; color:#111;
+  font:700 .78rem/1.2 Arial,Helvetica,sans-serif;
+  letter-spacing:0; text-transform:uppercase;
+}
+.lt-zara-shop .lt-zara-sidebar-group a {
+  color:#171717; text-decoration:none;
+  font:600 .61rem/1.35 Arial,Helvetica,sans-serif;
+  letter-spacing:.005em; text-transform:uppercase;
+}
+.lt-zara-shop .lt-zara-sidebar-group a:hover,
+.lt-zara-shop .lt-zara-sidebar-group a.is-active { color:#777; }
+.lt-zara-shop .lt-zara-sidebar-group.lt-zara-departments { margin-bottom:1.15rem; }
+.lt-zara-shop .lt-zara-sidebar-group.lt-zara-categories { gap:.28rem; }
+.lt-zara-shop .lt-zara-sidebar-group:first-child a { font-size:1.05rem; font-weight:700; margin-bottom:.55rem; }
+.lt-zara-shop .lt-zara-catalogue { min-width:0; padding-top:.25rem; }
+.lt-zara-shop .lt-zara-catalogue-toolbar { margin:0 0 1.25rem; }
+.lt-zara-shop .zara-catalogue-controls { position:relative; z-index:4; border:0; background:#fff; }
+.lt-zara-shop .lt-zara-toolbar-top {
+  display:flex; justify-content:flex-end; align-items:center; gap:.45rem;
+  min-height:2.25rem; color:#111;
+}
+.lt-zara-shop .lt-zara-toolbar-bottom {
+  display:flex; justify-content:flex-end; align-items:center; gap:.65rem;
+  min-height:1.55rem; color:#111;
+}
+.lt-zara-shop .lt-zara-toolbar-top button,
+.lt-zara-shop .lt-zara-toolbar-top > span,
+.lt-zara-shop .lt-zara-toolbar-bottom,
+.lt-zara-shop .lt-zara-view-control span,
+.lt-zara-shop .lt-zara-view-control button {
+  font:600 .63rem/1.2 Arial,Helvetica,sans-serif;
+  letter-spacing:.035em; text-transform:uppercase;
+}
+.lt-zara-shop .lt-zara-search-link,
+.lt-zara-shop .lt-zara-filter-trigger { padding:0; border:0; background:transparent; color:#111; }
+.lt-zara-shop .lt-zara-search-form { width:min(12rem,28vw); }
+.lt-zara-shop .lt-zara-search-form input {
+  width:100%; height:1.5rem; padding:0 .2rem;
+  border:0; border-bottom:1px solid #111; border-radius:0;
+  outline:0; font:400 .68rem Arial,Helvetica,sans-serif;
+}
+.lt-zara-shop .lt-zara-view-control { display:flex; align-items:center; gap:.55rem; }
+.lt-zara-shop .lt-zara-view-control span,
+.lt-zara-shop .lt-zara-product-count { color:#111; }
+.lt-zara-shop .lt-zara-view-control button { padding:0 .05rem; color:#111; }
+.lt-zara-shop .lt-zara-view-control button[aria-pressed="true"] { text-decoration:underline; text-underline-offset:.2rem; }
+.lt-zara-shop .lt-zara-product-count { margin-left:.2rem; white-space:nowrap; }
+.lt-zara-shop .lt-zara-sort-control { display:none; }
+.lt-zara-shop .lt-zara-product-grid {
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr)) !important;
+  column-gap:1.05rem;
+  row-gap:2.4rem;
+  align-items:start;
+}
+.lt-zara-shop .lt-zara-product-grid.lt-zara-view-2 { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+.lt-zara-shop .lt-zara-product-grid.lt-zara-view-4 { grid-template-columns:repeat(4,minmax(0,1fr)) !important; }
+.lt-zara-shop .lt-zara-product-slot { min-width:0; width:100%; }
+.lt-zara-shop .stitch-product-image { aspect-ratio:3/4; background:#f4f4f4; }
+.lt-zara-shop .stitch-product-primary,
+.lt-zara-shop .stitch-product-alternate { width:100%; height:100%; object-fit:cover; }
+.lt-zara-shop .stitch-product-meta { padding:.5rem 0 0; min-height:0; }
+.lt-zara-shop .stitch-product-name { font-size:.62rem; font-weight:400; line-height:1.25; }
+.lt-zara-shop .stitch-product-price { font-size:.63rem; }
+@media (max-width:1023px) {
+  .lt-zara-shop .lt-zara-shell { grid-template-columns:7.5rem minmax(0,1fr); gap:1.25rem; }
+  .lt-zara-shop .lt-zara-product-grid { grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:1.2rem .65rem; }
+  .lt-zara-shop .lt-zara-product-grid.lt-zara-view-2 { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  .lt-zara-shop .lt-zara-product-grid.lt-zara-view-4 { grid-template-columns:repeat(3,minmax(0,1fr)) !important; }
+}
+@media (max-width:767px) {
+  .lt-zara-shop .lt-zara-shell { display:block; padding-top:.45rem; }
+  .lt-zara-shop .lt-zara-sidebar {
+    position:static; max-height:none; overflow:visible;
+    display:flex; flex-direction:column; padding:.35rem 0 .65rem;
+  }
+  .lt-zara-shop .lt-zara-sidebar-group { display:none; }
+  .lt-zara-shop .lt-zara-sidebar-group:first-child,
+  .lt-zara-shop .lt-zara-sidebar-group.lt-zara-departments {
+    display:flex; flex-direction:row; align-items:center; flex-wrap:nowrap;
+    overflow-x:auto; white-space:nowrap; gap:1rem; margin:0 0 .45rem; padding:0;
+  }
+  .lt-zara-shop .lt-zara-sidebar-group:first-child a { margin:0; font-size:.8rem; }
+  .lt-zara-shop .lt-zara-sidebar-group.lt-zara-departments p { display:none; }
+  .lt-zara-shop .lt-zara-sidebar-group.lt-zara-departments a { font-size:.62rem; }
+  .lt-zara-shop .lt-zara-catalogue { padding-top:0; }
+  .lt-zara-shop .lt-zara-product-grid,
+  .lt-zara-shop .lt-zara-product-grid.lt-zara-view-4 { grid-template-columns:repeat(2,minmax(0,1fr)) !important; gap:1.5rem .55rem; }
+  .lt-zara-shop .lt-zara-product-grid.lt-zara-view-2 { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  .lt-zara-shop .lt-zara-toolbar-top { min-height:2rem; }
+  .lt-zara-shop .lt-zara-toolbar-bottom { min-height:1.5rem; }
+}
