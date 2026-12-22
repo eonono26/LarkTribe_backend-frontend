@@ -2,7 +2,7 @@ import Link from "next/link";
 import { api } from "@/lib/api";
 import ShopProductGrid from "@/components/ShopProductGrid";
 import ShopFilters from "@/components/ShopFilters";
-import type { Category, Brand, Department, ProductListItem, AgeGroup, AgeGroupStage } from "@/lib/types";
+import type { Category, Brand, Department, ProductListItem, AgeGroup, AgeGroupStage, Campaign } from "@/lib/types";
 
 const DEPARTMENT_LABEL: Record<string, string> = { women: "Women", men: "Men", kids: "Kids", baby: "Babies" };
 const VALID_STAGES: AgeGroupStage[] = ["baby", "kids", "teens"];
@@ -26,15 +26,17 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   if (stage) facetParams.stage = stage;
 
   const isAdultDept = department === "men" || department === "women";
-  const [productsData, categoriesData, brandsData, ageGroupsData, departmentsData] = await Promise.all([
+  const [productsData, categoriesData, brandsData, ageGroupsData, departmentsData, campaignsData] = await Promise.all([
     api.products(productParams).catch(() => ({ results: [] as ProductListItem[], count: 0 })),
     api.categories(facetParams).catch(() => ({ results: [] as Category[], count: 0 })),
     api.brands(facetParams).catch(() => ({ results: [] as Brand[], count: 0 })),
     stage ? api.ageGroupsByStage(stage).catch(() => ({ stage, age_groups: [] as AgeGroup[], count: 0 })) : Promise.resolve({ stage: "", age_groups: [] as AgeGroup[], count: 0 }),
     api.departments().catch(() => [] as Department[]),
+    api.campaigns().catch(() => ({ results: [] as Campaign[], count: 0, next: null, previous: null })),
   ]);
 
   const products = productsData.results || [];
+  const editorialLooks = (campaignsData.results || []).filter((campaign) => campaign.active && campaign.is_live && campaign.image && ["shop_look", "shop-look", "look"].includes(campaign.placement.toLowerCase())).slice(0, 2);
   const totalCount = productsData.count ?? products.length;
   const categories = categoriesData.results || [];
   const navigationCategories = categories.filter((category) => category.parent === null);
@@ -44,7 +46,6 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const currentDepartment = department ? departmentsData.find((item: Department) => item.slug === department) : undefined;
   const departmentLabel = currentDepartment?.name || DEPARTMENT_LABEL[department] || "";
   const heading = department === "women" ? "Women" : department === "men" ? "Men" : stage === "baby" ? "Babies" : stage === "kids" ? "Kids" : stage === "teens" ? "Teens" : departmentLabel || "New In";
-  const view = ["1", "2", "3"].includes(params.view || "") ? params.view! : "3";
 
   return (
     <main className="stitch-page lt-shop-reference lt-zara-shop min-h-screen bg-white text-[#1C1B1B]">
@@ -71,7 +72,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
               <p className="mt-2 text-sm text-[#747878]">Try adjusting your filters to explore more of the collection.</p>
               <Link href="/shop" className="mt-6 inline-block border-b border-black pb-1 text-[10px] uppercase tracking-[.16em]">Clear filters</Link>
             </div>
-          ) : <ShopProductGrid key={JSON.stringify(productParams)} initialProducts={products} totalCount={totalCount} productParams={productParams} view={view} />}
+          ) : <ShopProductGrid key={JSON.stringify(productParams)} initialProducts={products} totalCount={totalCount} productParams={productParams} editorialLooks={editorialLooks} />}
         </section>
       </div>
     </main>
