@@ -71,7 +71,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
               <p className="mt-2 text-sm text-[#747878]">Try adjusting your filters to explore more of the collection.</p>
               <Link href="/shop" className="mt-6 inline-block border-b border-black pb-1 text-[10px] uppercase tracking-[.16em]">Clear filters</Link>
             </div>
-          ) : <ShopProductGrid key={JSON.stringify(productParams)} initialProducts={products} totalCount={totalCount} productParams={productParams} view={view} editorialCategories={visibleNavigationCategories} />}
+          ) : <ShopProductGrid key={JSON.stringify(productParams)} initialProducts={products} totalCount={totalCount} productParams={productParams} view={view} />}
         </section>
       </div>
     </main>
