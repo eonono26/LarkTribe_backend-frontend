@@ -134,12 +134,7 @@ export default function ShopFilters({ categories, brands, ageGroups = [], showGe
         </div>
         <div className="lt-zara-toolbar-bottom">
           <div className="lt-zara-view-control" aria-label="Product grid view">
-            <span>VIEW</span>
-            {(["2", "4"] as const).map((item) => {
-              const params = new URLSearchParams(searchParams.toString());
-              params.set("view", item);
-              return <button key={item} type="button" aria-pressed={view === item} onClick={() => push(params)}>{item}</button>;
-            })}
+            <span>VIEW 4</span>
           </div>
           <span className="lt-zara-product-count">{totalCount} products</span>
         </div>
