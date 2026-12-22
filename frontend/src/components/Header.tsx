@@ -44,6 +44,7 @@ export default function Header() {
   const [profilePictureUrl, setProfilePictureUrl] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
   const [showShopAnnouncement, setShowShopAnnouncement] = useState(true);
+  const [shopTopBar, setShopTopBar] = useState<Awaited<ReturnType<typeof api.topBar>> | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -54,6 +55,12 @@ export default function Header() {
         setLogoMode(config.logo_mode === "image" ? "image" : "text");
       }
     }).catch(() => {});
+    return () => { cancelled = true; };
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    api.topBar().then((data) => { if (!cancelled) setShopTopBar(data); }).catch(() => {});
     return () => { cancelled = true; };
   }, []);
 
@@ -121,13 +128,17 @@ export default function Header() {
   };
   const badge = "absolute -top-1.5 -right-2 bg-primary text-on-primary font-label-sm text-[9px] w-4 h-4 rounded-full flex items-center justify-center leading-none";
   const btn = "text-on-surface hover:text-primary transition-colors flex items-center justify-center";
+  const shopCoupon = shopTopBar?.coupon;
+  const shopOfferText = shopCoupon
+    ? `USE CODE ${shopCoupon.code} · ${shopCoupon.percent_off ? `${shopCoupon.percent_off}% OFF` : "SPECIAL OFFER"}`
+    : shopTopBar?.strip?.title || shopTopBar?.strip?.description || "";
 
   return (
     <>
-      {pathname.startsWith("/shop") && showShopAnnouncement && (
+      {pathname.startsWith("/shop") && showShopAnnouncement && shopOfferText && (
         <div className="lt-shop-announcement">
-          <span>USE CODE WELCOME10 · 5% OFF</span>
-          <span className="hidden md:block">A LITTLE SOMETHING FOR YOUR NEXT ORDER</span>
+          <span>{shopOfferText}</span>
+          <span className="hidden md:block">{shopTopBar?.strip?.description || shopTopBar?.strip?.title || "A LITTLE SOMETHING FOR YOUR NEXT ORDER"}</span>
           <div className="flex items-center gap-4">
             {!signedIn ? <><Link href="/login">SIGN IN</Link><Link href="/register">SIGN UP</Link></> : <Link href="/account">MY ACCOUNT</Link>}
             <span className="hidden sm:inline">DOWNLOAD APP</span>
