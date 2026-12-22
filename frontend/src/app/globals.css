@@ -5574,3 +5574,42 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
   object-fit: cover;
 }
 .lt-zara-shop .lt-zara-editorial-look { display: none !important; }
+
+/* Zara New Arrivals product stream: editorial tiles come only from live,
+   explicitly designated shop-look campaigns. */
+.lt-zara-shop .lt-zara-product-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 1px;
+  align-items: start;
+}
+@media (min-width: 640px) {
+  .lt-zara-shop .lt-zara-product-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (min-width: 1024px) {
+  .lt-zara-shop .lt-zara-product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+@media (min-width: 1600px) {
+  .lt-zara-shop .lt-zara-product-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+.lt-zara-shop .lt-zara-editorial-look {
+  display: block !important;
+  min-width: 0;
+  grid-column: span 2;
+  align-self: start;
+  overflow: hidden;
+  color: #171717;
+  text-decoration: none;
+}
+.lt-zara-shop .lt-zara-editorial-look img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+.lt-zara-shop .lt-zara-editorial-look span {
+  display: block;
+  padding-top: .55rem;
+  font: 400 .62rem/1.2 Arial, Helvetica, sans-serif;
+  letter-spacing: .04em;
+}
