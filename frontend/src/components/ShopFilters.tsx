@@ -2,10 +2,8 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
-import Link from "next/link";
 import { SlidersHorizontal, X, Plus, Minus, Check } from "lucide-react";
 import type { Category, Brand, AgeGroup } from "@/lib/types";
-import SortSelect from "@/components/SortSelect";
 import { swatchBackground } from "@/lib/colors";
 
 const GENDERS = [
