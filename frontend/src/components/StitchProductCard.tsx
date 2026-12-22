@@ -8,6 +8,7 @@ import { useLocalization } from "@/lib/localization-context";
 import { apiErrorMessage, mediaUrl } from "@/lib/api";
 import WishlistButton from "@/components/WishlistButton";
 import { findVariant, sizesForColor } from "@/lib/variants";
+import { isPaleColor, swatchBackground } from "@/lib/colors";
 import QuickViewModal from "@/components/QuickViewModal";
 import type { ProductListItem } from "@/lib/types";
 
@@ -148,6 +149,17 @@ export default function StitchProductCard({
               <span className="stitch-product-compare">{formatPrice(product.compare_at_price)}</span>
             )}
           </div>
+          {product.colors?.length > 0 && (
+            <div className="stitch-product-colors mt-2 flex min-h-4 items-center gap-1.5" role="group" aria-label={`Available colours for ${product.name}`}>
+              {product.colors.slice(0, 5).map((color) => {
+                const selected = selectedColor?.toLowerCase() === color.toLowerCase();
+                return <button key={color} type="button" className={`h-3.5 w-3.5 rounded-full border ${selected ? "ring-1 ring-black ring-offset-2" : "border-black/10"}`}
+                  style={{ background: swatchBackground(color) }} aria-label={`Select ${color} colour`} aria-pressed={selected}
+                  data-pale={isPaleColor(color) ? "true" : undefined} onClick={() => setSelectedColor(color)} />;
+              })}
+              {product.colors.length > 5 && <span className="text-[10px] text-[#777]">+{product.colors.length - 5}</span>}
+            </div>
+          )}
           <div className="stitch-quick-add">
             <button
               type="button"
