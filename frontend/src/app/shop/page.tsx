@@ -2,7 +2,7 @@ import Link from "next/link";
 import { api } from "@/lib/api";
 import ShopProductGrid from "@/components/ShopProductGrid";
 import ShopFilters from "@/components/ShopFilters";
-import type { Category, Brand, Department, ProductListItem, AgeGroup, AgeGroupStage, Campaign } from "@/lib/types";
+import type { Category, Brand, Department, ProductListItem, AgeGroup, AgeGroupStage } from "@/lib/types";
 
 const DEPARTMENT_LABEL: Record<string, string> = { women: "Women", men: "Men", kids: "Kids", baby: "Babies" };
 const VALID_STAGES: AgeGroupStage[] = ["baby", "kids", "teens"];
@@ -26,17 +26,15 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   if (stage) facetParams.stage = stage;
 
   const isAdultDept = department === "men" || department === "women";
-  const [productsData, categoriesData, brandsData, ageGroupsData, departmentsData, campaignsData] = await Promise.all([
+  const [productsData, categoriesData, brandsData, ageGroupsData, departmentsData] = await Promise.all([
     api.products(productParams).catch(() => ({ results: [] as ProductListItem[], count: 0 })),
     api.categories(facetParams).catch(() => ({ results: [] as Category[], count: 0 })),
     api.brands(facetParams).catch(() => ({ results: [] as Brand[], count: 0 })),
     stage ? api.ageGroupsByStage(stage).catch(() => ({ stage, age_groups: [] as AgeGroup[], count: 0 })) : Promise.resolve({ stage: "", age_groups: [] as AgeGroup[], count: 0 }),
     api.departments().catch(() => [] as Department[]),
-    api.campaigns().catch(() => ({ results: [] as Campaign[], count: 0, next: null, previous: null })),
   ]);
 
   const products = productsData.results || [];
-  const editorialLooks = (campaignsData.results || []).filter((campaign) => campaign.active && campaign.is_live && campaign.image && ["shop_look", "shop-look", "look"].includes(campaign.placement.toLowerCase())).slice(0, 2);
   const totalCount = productsData.count ?? products.length;
   const categories = categoriesData.results || [];
   const navigationCategories = categories.filter((category) => category.parent === null);
@@ -46,7 +44,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const currentDepartment = department ? departmentsData.find((item: Department) => item.slug === department) : undefined;
   const departmentLabel = currentDepartment?.name || DEPARTMENT_LABEL[department] || "";
 
-  const view = ["1", "2", "3"].includes(params.view || "") ? (params.view as "1" | "2" | "3") : "3";
+  const view = params.view === "2" ? "2" : "4";
   const shopHref = (updates: Record<string, string>) => {
     const query = new URLSearchParams(Object.fromEntries(Object.entries(params).filter((entry): entry is [string, string] => Boolean(entry[1]))));
     Object.entries(updates).forEach(([key, value]) => value ? query.set(key, value) : query.delete(key));
@@ -60,13 +58,13 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
           <div className="lt-zara-sidebar-group">
             <Link href={shopHref({ category: "" })} className={!params.category ? "is-active" : ""}>NEW IN</Link>
           </div>
-          <div className="lt-zara-sidebar-group">
+          <div className="lt-zara-sidebar-group lt-zara-departments">
             <p>DEPARTMENTS</p>
             {departmentsData.map((item) => (
               <Link key={item.slug} href={shopHref({ department: item.slug, category: "" })} className={department === item.slug ? "is-active" : ""}>{item.name}</Link>
             ))}
           </div>
-          <div className="lt-zara-sidebar-group">
+          <div className="lt-zara-sidebar-group lt-zara-categories">
             <p>{departmentLabel ? departmentLabel.toUpperCase() : "CATEGORIES"}</p>
             {visibleNavigationCategories.map((category) => (
               <Link key={category.slug} href={shopHref({ category: category.slug })} className={params.category === category.slug ? "is-active" : ""}>{category.name}</Link>
@@ -85,7 +83,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
                 <p className="mt-2 text-sm text-[#747878]">Try adjusting your filters to explore more of the collection.</p>
                 <Link href="/shop" className="mt-6 inline-block border-b border-black pb-1 text-[10px] uppercase tracking-[.16em]">Clear filters</Link>
               </div>
-            ) : <ShopProductGrid key={JSON.stringify(productParams)} initialProducts={products} totalCount={totalCount} productParams={productParams} editorialLooks={editorialLooks} view={view} />}
+            ) : <ShopProductGrid key={JSON.stringify(productParams)} initialProducts={products} totalCount={totalCount} productParams={productParams} view={view} />}
           </section>
         </div>
       </div>
