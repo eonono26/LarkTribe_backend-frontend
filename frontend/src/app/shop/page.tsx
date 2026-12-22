@@ -27,17 +27,19 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   if (stage) facetParams.stage = stage;
 
   const isAdultDept = department === "men" || department === "women";
-  const [productsData, categoriesData, brandsData, ageGroupsData, departmentsData] = await Promise.all([
+  const [productsData, categoriesData, brandsData, ageGroupsData, departmentsData, categoryTreeData] = await Promise.all([
     api.products(productParams).catch(() => ({ results: [] as ProductListItem[], count: 0 })),
     api.categories(facetParams).catch(() => ({ results: [] as Category[], count: 0 })),
     api.brands(facetParams).catch(() => ({ results: [] as Brand[], count: 0 })),
     stage ? api.ageGroupsByStage(stage).catch(() => ({ stage, age_groups: [] as AgeGroup[], count: 0 })) : Promise.resolve({ stage: "", age_groups: [] as AgeGroup[], count: 0 }),
     api.departments().catch(() => [] as Department[]),
+    api.categoryTree().catch(() => [] as (Department & { categories: Category[] })[]),
   ]);
 
   const products = productsData.results || [];
   const totalCount = productsData.count ?? products.length;
   const categories = categoriesData.results || [];
+  const sidebarCategories = categoryTreeData.length ? categoryTreeData.flatMap((group) => group.categories || []) : categories;
   const navigationCategories = categories.filter((category) => category.parent === null);
   const visibleNavigationCategories = navigationCategories.length ? navigationCategories : categories;
   const brands = brandsData.results || [];
@@ -57,7 +59,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
       <div className="lt-zara-shell page-x mx-auto w-full">
         <ShopSidebar
           departments={departmentsData}
-          categories={categories}
+          categories={sidebarCategories}
           activeDepartment={department}
           activeCategory={params.category}
           search={params}
