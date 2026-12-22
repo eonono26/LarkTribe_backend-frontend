@@ -56,6 +56,7 @@ export default function CheckoutPage() {
   const [codEnabled, setCodEnabled] = useState(true);
   const [cardProviders, setCardProviders] = useState<string[]>([]);
   const checkoutTracked = useRef(false);
+  const checkoutFinished = useRef(false);
 
   useEffect(() => {
     features.publicConfig().then((config) => {
@@ -100,6 +101,14 @@ export default function CheckoutPage() {
         subtotal: cart.total,
       },
     });
+    const abandon = () => {
+      if (!checkoutFinished.current) api.track("checkout_abandon");
+    };
+    window.addEventListener("pagehide", abandon);
+    return () => {
+      window.removeEventListener("pagehide", abandon);
+      abandon();
+    };
   }, [cart]);
 
   if (cartLoading) {
@@ -202,6 +211,7 @@ export default function CheckoutPage() {
       };
       if (mode === "guest") payload.guest_email = email;
       const order = await api.checkout(payload);
+      checkoutFinished.current = true;
       // The order is already committed on the server; a failed cart refresh
       // must not make the shopper think checkout failed and submit twice.
       try { await refreshCart(); } catch {}
