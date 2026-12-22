@@ -11,6 +11,7 @@ class Campaign(models.Model):
         HOMEPAGE_BANNER = "homepage_banner", "Homepage banner"
         CATEGORY_BANNER = "category_banner", "Category banner"
         INTERACTIVE_BANNER = "interactive_banner", "Interactive homepage banner"
+        SHOP_LOOK = "shop_look", "Shop editorial look"
         EMAIL = "email", "Email blast"
         PUSH = "push", "Push notification"
 
