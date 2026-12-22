@@ -4873,3 +4873,6 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
   .lt-zara-shop .stitch-product-name { font-size: .61rem; }
   .lt-zara-shop .stitch-product-price { font-size: .65rem; }
 }
+
+/* Keep the quick-add selector anchored to its own product card at every breakpoint. */
+.lt-zara-shop .stitch-product-meta { position: relative; }
