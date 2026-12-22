@@ -5,7 +5,7 @@ import ShopProductTicker from "@/components/ShopProductTicker";
 import ShopFilters from "@/components/ShopFilters";
 import ShopSidebarFilters from "@/components/ShopSidebarFilters";
 import SortSelect from "@/components/SortSelect";
-import type { Category, Brand, Department, ProductListItem, AgeGroup, AgeGroupStage } from "@/lib/types";
+import type { Category, Department, ProductListItem, AgeGroup, AgeGroupStage } from "@/lib/types";
 
 const GENDER_LABEL: Record<string, string> = { girls: "Girls", boys: "Boys", unisex: "Unisex" };
 const DEPARTMENT_LABEL: Record<string, string> = { women: "Women", men: "Men", kids: "Kids", baby: "Babies" };
@@ -30,10 +30,9 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   if (stage) facetParams.stage = stage;
 
   const isAdultDept = department === "men" || department === "women";
-  const [productsData, categoriesData, brandsData, ageGroupsData, departmentsData] = await Promise.all([
+  const [productsData, categoriesData, ageGroupsData, departmentsData] = await Promise.all([
     api.products(productParams).catch(() => ({ results: [] as ProductListItem[], count: 0 })),
     api.categories(facetParams).catch(() => ({ results: [] as Category[], count: 0 })),
-    api.brands(facetParams).catch(() => ({ results: [] as Brand[], count: 0 })),
     stage ? api.ageGroupsByStage(stage).catch(() => ({ stage, age_groups: [] as AgeGroup[], count: 0 })) : Promise.resolve({ stage: "", age_groups: [] as AgeGroup[], count: 0 }),
     api.departments().catch(() => [] as Department[]),
   ]);
@@ -41,7 +40,6 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const products = productsData.results || [];
   const totalCount = productsData.count ?? products.length;
   const categories = categoriesData.results || [];
-  const brands = brandsData.results || [];
   const ageGroups = (ageGroupsData.age_groups || []).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   const currentDepartment = department ? departmentsData.find((item: Department) => item.slug === department) : undefined;
   const departmentLabel = currentDepartment?.name || DEPARTMENT_LABEL[department] || "";
