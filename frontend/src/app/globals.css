@@ -5849,36 +5849,130 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
   .lt-zara-shop .lt-zara-sidebar-category-list { position:relative; min-width:9rem; padding-left:.15rem; }
 }
 
-/* Shop catalogue uses the exact New Arrivals homepage product-card styling.
-   Only the catalogue grid remains shop-specific. */
+/* Match the complete homepage New Arrivals card treatment on /shop.
+   The catalogue grid/columns stay shop-specific; card visuals and controls do not. */
 .lt-zara-shop .stitch-product-card {
+  height: 100%;
+  min-width: 0;
+  overflow: visible;
   background: transparent;
+  transition: transform .35s cubic-bezier(.2,.7,.2,1);
 }
+.lt-zara-shop .stitch-product-card:hover { transform: translateY(-3px); }
 .lt-zara-shop .stitch-product-image {
+  position: relative;
+  width: 100%;
   aspect-ratio: 3 / 4;
   isolation: isolate;
+  overflow: hidden;
   background: #f4f2ee;
 }
-.lt-zara-shop .stitch-product-primary {
+.lt-zara-shop .stitch-product-image > a:first-child {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  display: block;
+  overflow: hidden;
+}
+.lt-zara-shop .stitch-product-primary,
+.lt-zara-shop .stitch-product-alternate {
+  width: 100%;
+  height: 100%;
   padding: .5rem;
   object-fit: contain;
+  object-position: center;
+  transition: transform .6s cubic-bezier(.2,.7,.2,1), opacity .3s;
 }
-.lt-zara-shop .stitch-product-alternate {
-  object-fit: contain;
+.lt-zara-shop .stitch-product-card:hover .stitch-product-primary { transform: scale(1.035); }
+.lt-zara-shop .stitch-product-card:hover .stitch-product-alternate,
+.lt-zara-shop .stitch-product-card:focus-within .stitch-product-alternate { opacity: 1; }
+.lt-zara-shop .stitch-product-card:hover .stitch-product-primary,
+.lt-zara-shop .stitch-product-card:focus-within .stitch-product-primary { opacity: 0; }
+.lt-zara-shop .stitch-product-wishlist {
+  top: .55rem;
+  right: .55rem;
+  width: 2.25rem;
+  height: 2.25rem;
+  border: 1px solid rgba(35,32,28,.12);
+  border-radius: 50%;
+  background: rgba(255,255,255,.92);
 }
 .lt-zara-shop .stitch-product-meta {
+  position: relative;
+  display: flex;
+  min-height: 5.75rem;
+  flex: 1 1 auto;
+  flex-direction: column;
   gap: .28rem;
   padding: .75rem 0 0;
-  min-height: 0;
 }
 .lt-zara-shop .stitch-product-name {
-  min-height: 2.65em;
+  min-height: 2.6em;
+  color: #272421;
+  font-family: inherit;
   font-size: .79rem;
   font-weight: 400;
   line-height: 1.35;
+  letter-spacing: normal;
+  text-transform: none;
 }
 .lt-zara-shop .stitch-product-price {
+  display: flex;
+  align-items: baseline;
+  gap: .5rem;
   margin-top: .15rem;
+  color: #201f1d;
   font-size: .78rem;
   font-weight: 500;
+}
+.lt-zara-shop .stitch-product-colors {
+  min-height: 1.4rem;
+  gap: .5rem;
+  padding-top: .15rem;
+}
+.lt-zara-shop .stitch-product-actions {
+  display: grid;
+  opacity: 0;
+  transform: translateY(.35rem);
+}
+.lt-zara-shop .stitch-product-card:hover .stitch-product-actions,
+.lt-zara-shop .stitch-product-card:focus-within .stitch-product-actions {
+  opacity: 1;
+  transform: translateY(0);
+}
+.lt-zara-shop .stitch-quick-add {
+  position: relative;
+  right: auto;
+  bottom: auto;
+  display: flex;
+  min-height: 1.8rem;
+  justify-content: flex-end;
+  margin-top: .2rem;
+}
+.lt-zara-shop .stitch-quick-add-trigger {
+  width: 1.8rem;
+  height: 1.8rem;
+  border: 1px solid #d5d2cd;
+  border-radius: 50%;
+  background: #fff;
+  font-size: 1.25rem;
+}
+.lt-zara-shop .stitch-quick-add-panel {
+  right: 0;
+  bottom: calc(100% + .55rem);
+  border: 1px solid #e5e2dd;
+  box-shadow: 0 12px 34px rgba(0,0,0,.14);
+}
+@media (max-width: 767px) {
+  .lt-zara-shop .stitch-product-name { font-size: .72rem; }
+  .lt-zara-shop .stitch-product-actions { opacity: 1; transform: none; }
+  .lt-zara-shop .stitch-product-actions button {
+    min-height: 2.25rem;
+    gap: .3rem;
+    font-size: .52rem;
+    letter-spacing: .04em;
+  }
+}
+@media (hover: none) {
+  .lt-zara-shop .stitch-product-actions { opacity: 1; transform: none; }
 }
