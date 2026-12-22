@@ -1,7 +1,8 @@
 "use client";
 
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useTransition } from "react";
+import { useTransition, useState } from "react";
+import { Plus, Minus } from "lucide-react";
 import type { AgeGroup, Brand, Category } from "@/lib/types";
 
 const PRICE_OPTIONS = [
@@ -11,17 +12,19 @@ const PRICE_OPTIONS = [
   ["3000-4999", "KSh 3,000 – 4,999"],
   ["5000-", "KSh 5,000+"],
 ] as const;
-const SIZE_OPTIONS = ["XS", "S", "M", "L", "XL", "2T", "3T", "4T"];
 
-function FilterGroup({ title, children }: { title: string; children: React.ReactNode }) {
-  return <section className="border-b border-[#e8e6e3] py-5">
-    <h3 className="mb-3 text-[11px] font-medium uppercase tracking-[.12em] text-[#222]">{title}</h3>
-    <div className="space-y-2">{children}</div>
+function FilterGroup({ title, children, defaultOpen = true }: { title: string; children: React.ReactNode; defaultOpen?: boolean }) {
+  const [open, setOpen] = useState(defaultOpen);
+  return <section className="lt-shop-filter-group">
+    <button type="button" className="lt-shop-filter-heading" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+      <span>{title}</span>{open ? <Minus size={13} strokeWidth={1.5} /> : <Plus size={13} strokeWidth={1.5} />}
+    </button>
+    {open && <div className="lt-shop-filter-options">{children}</div>}
   </section>;
 }
 
-export default function ShopSidebarFilters({ categories, brands, ageGroups, showGender }: {
-  categories: Category[]; brands: Brand[]; ageGroups: AgeGroup[]; showGender: boolean;
+export default function ShopSidebarFilters({ categories, brands, ageGroups, showGender, colors }: {
+  categories: Category[]; brands: Brand[]; ageGroups: AgeGroup[]; showGender: boolean; colors: string[];
 }) {
   const router = useRouter();
   const pathname = usePathname();
@@ -34,36 +37,31 @@ export default function ShopSidebarFilters({ categories, brands, ageGroups, show
     next.delete("page");
     startTransition(() => router.push(`${pathname}?${next.toString()}`, { scroll: false }));
   }
-  const CheckRow = ({ name, value, label }: { name: string; value: string; label: string }) => (
-    <label className="flex cursor-pointer items-center gap-2.5 text-[12px] text-[#555] hover:text-black">
-      <input type="checkbox" checked={selected(name, value)} onChange={() => toggle(name, value)} className="h-3.5 w-3.5 accent-black" />
-      <span>{label}</span>
-    </label>
-  );
-  return <aside aria-label="Shop filters" className={pending ? "opacity-60" : ""}>
-    {ageGroups.length > 0 && <FilterGroup title="Age">
-      {ageGroups.map((item) => <CheckRow key={item.slug} name="age_group" value={item.slug} label={item.name} />)}
+  const check = (key: string, value: string, label: string) => <label key={value} className="lt-shop-filter-row">
+    <input type="checkbox" checked={selected(key, value)} onChange={() => toggle(key, value)} />
+    <span>{label}</span>
+  </label>;
+  return <div aria-label="Shop filters" className={pending ? "opacity-60" : ""}>
+    {ageGroups.length > 0 && <FilterGroup title="Age (months)">
+      {ageGroups.map((item) => <label key={item.slug} className="lt-shop-filter-row">
+        <input type="radio" name="age_group" checked={selected("age_group", item.slug)} onChange={() => toggle("age_group", item.slug)} />
+        <span>{item.name}</span>
+      </label>)}
     </FilterGroup>}
     {showGender && <FilterGroup title="Gender">
-      {["Girls", "Boys", "Unisex"].map((label) => <CheckRow key={label} name="gender" value={label.toLowerCase()} label={label} />)}
+      {["Girls", "Boys", "Unisex"].map((label) => check("gender", label.toLowerCase(), label))}
     </FilterGroup>}
     {categories.length > 0 && <FilterGroup title="Product type">
-      {categories.map((item) => <CheckRow key={item.slug} name="category" value={item.slug} label={item.name} />)}
+      {categories.map((item) => check("category", item.slug, item.name))}
     </FilterGroup>}
-    <FilterGroup title="Price">
-      {PRICE_OPTIONS.map(([value, label]) => <CheckRow key={value} name="price_range" value={value} label={label} />)}
-    </FilterGroup>
-    <FilterGroup title="Size">
-      <div className="flex flex-wrap gap-2">{SIZE_OPTIONS.map((size) =>
-        <button key={size} type="button" aria-pressed={selected("size", size)} onClick={() => toggle("size", size)}
-          className={`h-8 min-w-9 border px-2 text-[11px] ${selected("size", size) ? "border-black bg-black text-white" : "border-[#dedbd7] text-[#444] hover:border-black"}`}>{size}</button>
-      )}</div>
-    </FilterGroup>
-    {brands.length > 0 && <FilterGroup title="Brand">
-      {brands.map((item) => <CheckRow key={item.slug} name="brand" value={item.slug} label={item.name} />)}
+    {colors.length > 0 && <FilterGroup title="Colour" defaultOpen={false}>
+      <div className="lt-shop-filter-colors">{colors.map((color) => <button key={color} type="button" aria-label={`Filter by ${color}`} aria-pressed={selected("color", color)} onClick={() => toggle("color", color)} title={color} className={selected("color", color) ? "is-selected" : ""}><span style={{ background: color.toLowerCase() }} /></button>)}</div>
     </FilterGroup>}
-    <FilterGroup title="Offers">
-      <CheckRow name="on_sale" value="true" label="Sale items" />
+    <FilterGroup title="Price" defaultOpen={false}>
+      {PRICE_OPTIONS.map(([value, label]) => check("price_range", value, label))}
     </FilterGroup>
-  </aside>;
+    {brands.length > 0 && <FilterGroup title="Brand" defaultOpen={false}>
+      {brands.map((item) => check("brand", item.slug, item.name))}
+    </FilterGroup>}
+  </div>;
 }
