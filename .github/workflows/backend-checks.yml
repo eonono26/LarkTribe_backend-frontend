@@ -2,7 +2,7 @@ name: Backend AR and catalog checks
 
 on:
   push:
-    branches: [master]
+    branches: [main, master]
     paths:
       - "backend/**"
       - ".github/workflows/backend-checks.yml"
@@ -36,4 +36,4 @@ jobs:
       - name: Verify migrations
         run: python manage.py makemigrations --check --dry-run
       - name: Catalog tests
-        run: python manage.py test catalog fashion_studio
+        run: python manage.py test analytics catalog fashion_studio
