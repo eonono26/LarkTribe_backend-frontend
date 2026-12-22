@@ -5,6 +5,7 @@ import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { SlidersHorizontal, X, Plus, Minus, Check } from "lucide-react";
 import type { Category, Brand, AgeGroup } from "@/lib/types";
 import SortSelect from "@/components/SortSelect";
+import { swatchBackground } from "@/lib/colors";
 
 const GENDERS = [
   { value: "girls", label: "Girls" },
@@ -22,7 +23,7 @@ const PRICES = [
 
 const SIZES = ["2T", "3T", "4T", "XS", "S", "M", "L", "XL"];
 
-const FILTER_KEYS = ["gender", "age_group", "category", "price_range", "size", "brand", "on_sale"];
+const FILTER_KEYS = ["gender", "age_group", "category", "price_range", "size", "brand", "on_sale", "color"];
 
 type Props = {
   categories: Category[];
@@ -31,6 +32,7 @@ type Props = {
   showGender?: boolean;
   totalCount: number;
   sort: string;
+  colors?: string[];
 };
 
 /* ---------- small building blocks ---------- */
@@ -74,7 +76,7 @@ function Row({ active, onClick, children }: { active: boolean; onClick: () => vo
 
 /* ---------- main component ---------- */
 
-export default function ShopFilters({ categories, brands, ageGroups = [], showGender = true, totalCount, sort }: Props) {
+export default function ShopFilters({ categories, brands, ageGroups = [], showGender = true, totalCount, sort, colors = [] }: Props) {
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -117,6 +119,7 @@ export default function ShopFilters({ categories, brands, ageGroups = [], showGe
   if (get("size")) chips.push({ key: "size", label: `Size ${get("size")}` });
   if (get("brand")) chips.push({ key: "brand", label: brands.find((b) => b.slug === get("brand"))?.name || get("brand") });
   if (get("on_sale")) chips.push({ key: "on_sale", label: "On sale" });
+  if (get("color")) chips.push({ key: "color", label: get("color") });
 
   const visibleCats = showAllCats ? categories : categories.slice(0, 8);
   const hasQuickRow = showGender || ageGroups.length > 0;
@@ -262,6 +265,19 @@ export default function ShopFilters({ categories, brands, ageGroups = [], showGe
                 ))}
               </div>
             </Section>
+
+            {colors.length > 0 && (
+              <Section title="Colour" defaultOpen={false}>
+                <div className="flex flex-wrap gap-3">
+                  {colors.map((color) => (
+                    <button key={color} type="button" aria-label={`Filter by ${color}`} aria-pressed={get("color").toLowerCase() === color.toLowerCase()} title={color}
+                      onClick={() => toggle("color", color)}
+                      className={`h-6 w-6 rounded-full border border-black/15 ${get("color").toLowerCase() === color.toLowerCase() ? "outline outline-1 outline-offset-2 outline-black" : ""}`}
+                      style={{ background: swatchBackground(color) }} />
+                  ))}
+                </div>
+              </Section>
+            )}
 
             <Section title="Brand" defaultOpen={false}>
               {brands.length === 0 ? (
