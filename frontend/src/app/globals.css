@@ -5455,7 +5455,7 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
 .lt-zara-shop .lt-zara-view-control { gap:.65rem; }
 .lt-zara-shop .lt-zara-view-control span,
 .lt-zara-shop .lt-zara-filter-trigger { font-size:.62rem; letter-spacing:.025em; }
-.lt-zara-shop .lt-zara-filter-sort select { display:none; }
+.lt-zara-shop .lt-zara-filter-sort select { display:block; width:auto; max-width:7rem; }
 .lt-zara-shop .lt-zara-product-grid {
   column-gap: 1px;
   row-gap: 2.1rem;
