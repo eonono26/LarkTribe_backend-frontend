@@ -4719,3 +4719,37 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
   min-height: 2rem;
   flex: 0 0 2rem;
 }
+
+
+/* Shop listing aligned to the saved minimalist baby-store reference. */
+.lt-shop-reference .lt-shop-product-ticker { display:flex; gap:clamp(1.25rem,3vw,3.5rem); align-items:center; min-height:5.25rem; overflow-x:auto; padding:1rem var(--lt-gutter); border-bottom:1px solid #e8e6e2; scrollbar-width:none; }
+.lt-shop-reference .lt-shop-product-ticker::-webkit-scrollbar { display:none; }
+.lt-shop-reference .lt-shop-ticker-item { flex:0 0 clamp(10rem,17vw,17rem); min-width:0; display:grid; grid-template-columns:minmax(0,1fr) 1.5rem; align-items:center; column-gap:.7rem; }
+.lt-shop-reference .lt-shop-ticker-name { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; font-size:.68rem; line-height:1.3; text-transform:uppercase; }
+.lt-shop-reference .lt-shop-ticker-price { grid-column:1; margin-top:.2rem; font-size:.68rem; }
+.lt-shop-reference .lt-shop-ticker-add { grid-column:2; grid-row:1 / span 2; display:grid; place-items:center; width:1.5rem; height:1.5rem; font-size:1.1rem; }
+.lt-shop-reference .lt-shop-filter-group { border-bottom:1px solid #e8e6e2; }
+.lt-shop-reference .lt-shop-filter-heading { display:flex; width:100%; align-items:center; justify-content:space-between; padding:.85rem 0; text-align:left; font-size:.69rem; font-weight:500; text-transform:uppercase; letter-spacing:.025em; }
+.lt-shop-reference .lt-shop-filter-options { display:grid; gap:.5rem; padding:0 0 1rem; }
+.lt-shop-reference .lt-shop-filter-row { display:flex; align-items:center; gap:.6rem; min-height:1.25rem; color:#4c4a47; font-size:.7rem; cursor:pointer; }
+.lt-shop-reference .lt-shop-filter-row input { width:1rem; height:1rem; margin:0; accent-color:#111; }
+.lt-shop-reference .lt-shop-filter-colors { display:flex; flex-wrap:wrap; gap:.55rem; }
+.lt-shop-reference .lt-shop-filter-colors button { width:1.25rem; height:1.25rem; display:grid; place-items:center; border:1px solid transparent; border-radius:50%; }
+.lt-shop-reference .lt-shop-filter-colors button.is-selected { border-color:#111; }
+.lt-shop-reference .lt-shop-filter-colors button span { width:.85rem; height:.85rem; border:1px solid rgba(0,0,0,.12); border-radius:50%; }
+.lt-shop-reference .stitch-product-image { aspect-ratio: 3 / 4; background:#f5f3f1; }
+.lt-shop-reference .stitch-product-primary { padding:.65rem; object-fit:contain; }
+.lt-shop-reference .stitch-product-wishlist { top:.45rem; right:.45rem; width:1.8rem; height:1.8rem; border:0; background:transparent; }
+.lt-shop-reference .stitch-product-meta { padding-top:.55rem; }
+.lt-shop-reference .stitch-product-name { min-height:1.25em; font-size:.68rem; line-height:1.3; text-transform:uppercase; -webkit-line-clamp:1; }
+.lt-shop-reference .stitch-product-price { margin-top:.15rem; font-size:.69rem; }
+.lt-shop-reference .stitch-product-colors { margin-top:.15rem; gap:.45rem; }
+.lt-shop-reference .stitch-quick-add { display:flex; justify-content:flex-end; margin-top:-1.35rem; }
+.lt-shop-reference .stitch-quick-add-trigger { width:1.5rem; height:1.5rem; font-size:1.1rem; }
+@media (max-width: 1023px) {
+  .lt-shop-reference .lt-shop-product-ticker { min-height:4.25rem; }
+}
+@media (max-width: 767px) {
+  .lt-shop-reference .lt-shop-product-ticker { padding-inline:1rem; }
+  .lt-shop-reference .lt-shop-ticker-item { flex-basis:12rem; }
+}
