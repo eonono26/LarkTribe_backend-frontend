@@ -127,14 +127,14 @@ export default function QuickViewModal({ slug, onClose, initialColor: initialCol
   if (typeof document === "undefined") return null;
   return createPortal(
     <div
-      className="fixed inset-x-0 bottom-0 top-[var(--lt-header-height,4.5rem)] z-[40] flex items-start sm:items-center justify-center bg-stone-950/50 p-0 sm:p-6 font-sans"
+      className="fixed inset-0 z-[40] flex items-start sm:items-center justify-center bg-stone-950/50 p-0 sm:p-6 font-sans"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
     >
       <div
         ref={modalContentRef}
-        className="relative z-[91] bg-white w-full sm:max-w-5xl h-full sm:h-auto sm:max-h-[90vh] overflow-y-auto overscroll-contain"
+        className="relative z-[41] bg-white w-full sm:max-w-4xl h-full sm:h-auto sm:max-h-[88vh] overflow-y-auto overscroll-contain"
         onClick={(e) => e.stopPropagation()}
       >
         <button
