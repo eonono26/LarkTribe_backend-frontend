@@ -450,6 +450,7 @@ export const api = {
     if (typeof window === "undefined") return;
     fetch(`${API_URL}/analytics/track/`, {
       method: "POST",
+      keepalive: true,
       headers: { "Content-Type": "application/json", ...(getToken() ? { Authorization: `Bearer ${getToken()}` } : {}) },
       body: JSON.stringify({ event_type, session_key: sessionKey(), ...extra }),
     }).catch(() => {});
