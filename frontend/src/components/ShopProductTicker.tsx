@@ -20,6 +20,6 @@ export default function ShopProductTicker({ products }: { products: ProductListI
         try { await addItem(product.id, 1, product.colors?.length ? product.color_variant_ids?.[product.colors[0]] ?? null : null); } finally { setAdding(null); }
       }}>{adding === product.id ? "…" : "+"}</button>
     </div>)}
-    <Link href="/search" className="ml-auto shrink-0 border-b border-black pb-1 text-[10px] uppercase tracking-[.12em]">Search</Link>
+    <Link href="/search" className="lt-shop-reference-search ml-auto shrink-0 border-b border-black pb-1 text-[10px] uppercase tracking-[.12em]">Search</Link>
   </nav>;
 }
