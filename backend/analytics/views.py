@@ -1,4 +1,4 @@
-from django.db.models import Sum, Count
+from django.db.models import Sum, F
 from django.utils import timezone
 from datetime import timedelta
 from rest_framework import generics, permissions, views
@@ -46,10 +46,11 @@ class AdminReportsView(views.APIView):
         orders_qs = Order.objects.filter(created_at__gte=since)
         revenue = orders_qs.exclude(status__in=["cancelled", "pending_payment"]).aggregate(total=Sum("total"))["total"] or 0
 
+        completed_orders = orders_qs.exclude(status__in=["cancelled", "pending_payment"])
         top_products = (
-            OrderItem.objects.filter(order__created_at__gte=since)
+            OrderItem.objects.filter(order__in=completed_orders)
             .values("product__id", "product__name")
-            .annotate(units_sold=Sum("quantity"), revenue=Sum("unit_price"))
+            .annotate(units_sold=Sum("quantity"), revenue=Sum(F("unit_price") * F("quantity")))
             .order_by("-units_sold")[:10]
         )
 
@@ -58,12 +59,12 @@ class AdminReportsView(views.APIView):
             "add_to_cart": BehaviorEvent.objects.filter(event_type="cart_add", created_at__gte=since).count(),
             "checkout_started": BehaviorEvent.objects.filter(event_type="checkout_start", created_at__gte=since).count(),
             "checkout_abandoned": BehaviorEvent.objects.filter(event_type="checkout_abandon", created_at__gte=since).count(),
-            "purchases": orders_qs.count(),
+            "purchases": completed_orders.count(),
         }
 
         return Response({
             "range_days": days,
-            "orders": orders_qs.count(),
+            "orders": completed_orders.count(),
             "revenue": revenue,
             "new_users": User.objects.filter(date_joined__gte=since).count(),
             "active_vendors": Vendor.objects.filter(status="approved").count(),
