@@ -5,7 +5,6 @@ import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { X, Plus, Minus, Check, SlidersHorizontal, ChevronDown } from "lucide-react";
 import type { Category, Brand, AgeGroup } from "@/lib/types";
 import { swatchBackground } from "@/lib/colors";
-import { useShopView, type GridView } from "@/components/ShopView";
 
 const GENDERS = [{ value: "girls", label: "Girls" }, { value: "boys", label: "Boys" }, { value: "unisex", label: "Unisex" }];
 const PRICES = [
@@ -56,7 +55,6 @@ function FilterCheck({ active, onClick, children }: { active: boolean; onClick: 
 }
 
 export default function ShopFilters({ categories, brands, ageGroups = [], showGender = true, totalCount, sort, colors = [], sizes = [], materials = [], sidebar, children }: Props) {
-  const { view, setView } = useShopView();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -155,7 +153,6 @@ export default function ShopFilters({ categories, brands, ageGroups = [], showGe
       <div className="lt-plp-toolbar">
         <span className="lt-plp-product-count">{totalCount} products</span>
         <label className="lt-plp-sort"><span>Sort by</span><select value={sort} onChange={(event) => setValue("sort", event.target.value)}>{SORTS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
-        <div className="lt-plp-controls"><div className="lt-plp-views" role="group" aria-label="Product grid view"><span>View</span>{([2,4,6] as GridView[]).map((option,index) => <button key={option} type="button" aria-pressed={view === option} aria-label={["Large images","Standard grid","Images only"][index]} onClick={() => setView(option)}>{index+1}</button>)}</div></div>
         {chips.length > 0 && <div className="lt-plp-active">{chips.map((chip) => <button key={chip.key} type="button" onClick={() => { const p = new URLSearchParams(searchParams.toString()); p.delete(chip.key); push(p); }}>{chip.label}<X size={12} /></button>)}<button type="button" onClick={clearAll}>Clear all</button></div>}
       </div>
       {children}
