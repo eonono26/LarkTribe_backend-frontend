@@ -159,6 +159,15 @@ export default async function HomePage() {
     <main className="lt-home stitch-page">
       <HeroSlider slides={heroSlides} interval={6000} />
 
+      <ProductSection
+        eyebrow=""
+        title="New arrivals"
+        href="/shop?sort=-created_at"
+        products={uniqueArrivals}
+      />
+
+      <HomepageInteractions products={interactiveProducts} />
+
       {categorySections.map((section) => (
         <section key={section.id} className="lt-home-section lt-home-categories" aria-label={section.title}>
           <div className="lt-home-section-heading">
@@ -176,15 +185,6 @@ export default async function HomePage() {
           </div>
         </section>
       ))}
-
-      <ProductSection
-        eyebrow=""
-        title="New arrivals"
-        href="/shop?sort=-created_at"
-        products={uniqueArrivals}
-      />
-
-      <HomepageInteractions products={interactiveProducts} />
 
       {lookbook.length > 0 && (
         <div id="lookbook" className="lt-home-lookbook">
