@@ -79,6 +79,11 @@ export default async function HomePage() {
   ]);
 
   const departments = (home?.departments || []).filter((item) => item.is_active);
+  const departmentTiles = departments.map((department) => ({
+    label: department.name,
+    href: departmentHref(department),
+    image: departmentImage(department),
+  }));
   const campaigns = campaignResponse.results || [];
   const arrivals = arrivalResponse.results?.length ? arrivalResponse.results : home?.new_arrivals || [];
   const popular = popularResponse.results || [];
@@ -168,6 +173,25 @@ export default async function HomePage() {
   return (
     <main className="lt-home stitch-page">
       <HeroSlider slides={heroSlides} interval={6000} />
+
+      <section className="lt-home-section lt-home-categories" aria-labelledby="home-categories-title">
+        <div className="lt-home-section-heading">
+          <div>
+            <h2 id="home-categories-title">Shop by category</h2>
+          </div>
+        </div>
+        <div className="lt-category-grid">
+          {departmentTiles.map((tile) => (
+            <Link key={tile.label} href={tile.href} className={`lt-category-tile${tile.image ? "" : " lt-category-tile-empty"}`}>
+              {tile.image && (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={tile.image} alt="" loading="lazy" decoding="async" />
+              )}
+              <span>{tile.label}<span aria-hidden="true"> ↗</span></span>
+            </Link>
+          ))}
+        </div>
+      </section>
 
       <ProductSection
         eyebrow=""
