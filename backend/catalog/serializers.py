@@ -164,9 +164,14 @@ class CategoryChildSerializer(serializers.ModelSerializer):
     the child category directly via its own id/slug.
     """
 
+    product_count = serializers.SerializerMethodField()
+
     class Meta:
         model = Category
-        fields = ["id", "name", "slug"]
+        fields = ["id", "name", "slug", "product_count"]
+
+    def get_product_count(self, obj):
+        return getattr(obj, "_product_count", 0)
 
 
 # ============================================================
