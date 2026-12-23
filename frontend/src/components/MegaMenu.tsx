@@ -64,27 +64,10 @@ export function buildTree(
 /* Desktop panel                                                       */
 /* ------------------------------------------------------------------ */
 
-function DesktopNode({ node, depth, onNavigate }: { node: MenuNode; depth: number; onNavigate: () => void }) {
-  return (
-    <div className="w-full">
-      <Link
-        href={node.href}
-        onClick={onNavigate}
-        style={{ paddingLeft: 12 + depth * 18 }}
-        className={`block w-full py-1.5 text-sm transition-colors hover:text-black hover:underline underline-offset-4 focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-4 ${depth === 0 ? "font-semibold text-stone-900" : "text-stone-600"}`}
-      >
-        {node.label}
-      </Link>
-      {node.children.map((child) => (
-        <DesktopNode key={child.id} node={child} depth={depth + 1} onNavigate={onNavigate} />
-      ))}
-    </div>
-  );
-}
+const LINK = "block py-[5px] text-base leading-6 text-black underline-offset-4 hover:underline";
 
 export function MegaPanel({
   label,
-  href,
   data,
   onNavigate,
 }: {
@@ -94,16 +77,24 @@ export function MegaPanel({
   onNavigate: () => void;
 }) {
   return (
-    <div className="w-full bg-white px-6 py-5 md:px-10">
-      <nav aria-label={`${label} categories`} className="mx-auto flex max-h-[70vh] max-w-[1480px] flex-col items-start gap-y-1 overflow-y-auto">
-        <Link href={href} onClick={onNavigate} className="mb-2 text-xs font-semibold uppercase tracking-wider text-stone-500 hover:text-black">
-          Shop all {label}
-        </Link>
-        {data.nodes.map((node) => (
-          <DesktopNode key={node.id} node={node} depth={0} onNavigate={onNavigate} />
-        ))}
-      </nav>
-    </div>
+    <nav aria-label={`${label} categories`} className="flex max-h-[75vh] w-full flex-wrap items-start gap-x-16 gap-y-8 overflow-y-auto bg-white px-10 pb-8 pt-2">
+      {data.nodes.map((group) => (
+        <div key={group.id} className="min-w-[11rem]">
+          <Link href={group.href} onClick={onNavigate} className={`${LINK} font-semibold`}>
+            {group.label}
+          </Link>
+          <ul className={group.children.length > 11 ? "columns-2 gap-x-10" : ""}>
+            {group.children.map((item) => (
+              <li key={item.href} className="break-inside-avoid">
+                <Link href={item.href} onClick={onNavigate} className={LINK}>
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </nav>
   );
 }
 

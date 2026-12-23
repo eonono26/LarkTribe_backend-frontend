@@ -76,17 +76,34 @@ export default function Header() {
 
   useEffect(() => {
     let cancelled = false;
-    api.categoryTree().then((departments) => {
+    Promise.all([
+      api.categoryTree(),
+      api.ageGroupsByStage("baby").then((r) => r.age_groups).catch(() => []),
+      api.ageGroupsByStage("kids").then((r) => r.age_groups).catch(() => []),
+    ]).then(([departments, babyAges, kidsAges]) => {
       if (cancelled) return;
-      const make = (scope: string, departmentSlug: string): MenuData => {
-        const department = departments.find((item) => item.slug?.toLowerCase() === departmentSlug);
-        return { nodes: buildTree(scope, department?.categories ?? []), quick: [] };
+      const tree = (scope: string, departmentSlug: string) =>
+        buildTree(scope, departments.find((item) => item.slug?.toLowerCase() === departmentSlug)?.categories ?? []);
+      // Everything listed comes from the admin: categories and age groups.
+      const young = (stage: "baby" | "kids", prefix: string, ages: typeof babyAges): MenuData => {
+        const sorted = [...ages].sort((x, y) => (x.order ?? 0) - (y.order ?? 0));
+        const genders = (["girls", "boys"] as const).map((gender, index) => {
+          const href = `/shop?stage=${stage}&gender=${gender}`;
+          return {
+            id: -(index + 1),
+            label: `${prefix} ${gender === "girls" ? "Girls" : "Boys"}`,
+            href,
+            children: sorted.map((age) => ({ id: age.id, label: age.name, href: `${href}&age_group=${age.slug}`, children: [] })),
+          };
+        });
+        const types = tree(`department=${stage}`, stage);
+        return { nodes: [...genders, ...types], quick: [] };
       };
       setMenuData({
-        baby: make("stage=baby", "baby"),
-        kids: make("stage=kids", "kids"),
-        women: make("department=women", "women"),
-        men: make("department=men", "men"),
+        baby: young("baby", "Baby", babyAges),
+        kids: young("kids", "Kids", kidsAges),
+        women: { nodes: tree("department=women", "women"), quick: [] },
+        men: { nodes: tree("department=men", "men"), quick: [] },
       });
     }).catch(() => { /* keep the primary category links usable if menu data is unavailable */ });
     return () => { cancelled = true; };
@@ -165,7 +182,7 @@ export default function Header() {
           </div>
         </div>
         {activeCategory && menuData[activeCategory] && (
-          <div className="absolute left-0 right-0 top-full bg-white border-b border-stone-200 shadow-xl" onMouseEnter={() => setActiveCategory(activeCategory)} onMouseLeave={() => setActiveCategory(null)}>
+          <div className="absolute left-0 right-0 top-full bg-white" onMouseEnter={() => setActiveCategory(activeCategory)} onMouseLeave={() => setActiveCategory(null)}>
             <MegaPanel
               label={NAV_LINKS.find((item) => "key" in item && item.key === activeCategory)?.label ?? activeCategory}
               href={NAV_LINKS.find((item) => "key" in item && item.key === activeCategory)?.href ?? "/shop"}
