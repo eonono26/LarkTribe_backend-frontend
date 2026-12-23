@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useLocalization } from "@/lib/localization-context";
 import { sentenceCase } from "@/lib/format";
@@ -20,10 +21,10 @@ function LookItem({ product }: { product: ProductListItem }) {
   };
   return (
     <article className="min-w-0 border-b border-black/10 pb-4">
-      <a href={`/product/${product.slug}`} className="block aspect-[4/5] overflow-hidden bg-white">
+      <Link href={`/product/${product.slug}`} className="block aspect-[4/5] overflow-hidden bg-white">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={product.image_url || product.image || product.images?.[0]?.image || ""} alt={sentenceCase(product.name)} loading="lazy" className="h-full w-full object-contain" />
-      </a>
+      </Link>
       <p className="mt-3 line-clamp-2 min-h-[2.5em] text-[11px] uppercase leading-snug">{sentenceCase(product.name)}</p>
       <p className="mt-1 text-xs tabular-nums">{formatPrice(Number(product.price))}</p>
       {bag.needsSize && (
@@ -38,7 +39,7 @@ function LookItem({ product }: { product: ProductListItem }) {
         </div>
       )}
       <button type="button" onClick={() => void add(bag.needsSize ? bag.size || undefined : undefined)}
-        disabled={bag.state === "busy" || (bag.needsSize && !bag.size)}
+        disabled={!bag.detail || bag.state === "busy" || (bag.needsSize && !bag.size)}
         className="mt-3 min-h-9 w-full bg-black px-3 text-[10px] uppercase tracking-[.15em] text-white disabled:opacity-40">
         {bag.state === "busy" ? "Adding…" : bag.state === "added" || message ? "Added ✓" : "Add to bag"}
       </button>
