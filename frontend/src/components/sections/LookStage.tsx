@@ -1,140 +1,80 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useLocalization } from "@/lib/localization-context";
 import { sentenceCase } from "@/lib/format";
 import type { ProductListItem } from "@/lib/types";
-import { abs, leadImage } from "@/components/rail/media";
-import CutImg from "./CutImg";
-import Hanger from "./Hanger";
-import PaperBag from "./PaperBag";
-import FollowCursor from "./FollowCursor";
-import { flyToBag, useBagAdd } from "./useBagAdd";
+import { useBagAdd } from "./useBagAdd";
 
 export type Look = { id: number; title: string; image_url: string; alt: string; who: "her" | "him" | "them"; products: ProductListItem[] };
 
-function LookItem({ product, active, bagRef, onAdded }: { product: ProductListItem; active: boolean; bagRef: React.RefObject<HTMLDivElement | null>; onAdded: () => void }) {
+function LookItem({ product }: { product: ProductListItem }) {
   const { formatPrice } = useLocalization();
-  const b = useBagAdd(product, active);
-  const img = useRef<HTMLImageElement>(null);
-  const { state, reset } = b;
-  useEffect(() => {
-    if (state !== "added") return;
-    const t = window.setTimeout(reset, 3000);
-    return () => window.clearTimeout(t);
-  }, [state, reset]);
-
-  const go = async (selectedSize?: string) => {
-    if (!(await b.add(selectedSize))) return;
-    flyToBag(img.current, bagRef.current, img.current?.src || leadImage(product));
-    onAdded();
+  const bag = useBagAdd(product, true);
+  const [message, setMessage] = useState("");
+  const add = async (size?: string) => {
+    setMessage("");
+    const added = await bag.add(size);
+    if (added) setMessage("Added to bag");
   };
-
   return (
-    <div className="flex min-w-0 flex-col">
-      <div className="relative flex flex-col items-center">
-        <Hanger wood className="relative z-10 -mb-2 h-6 w-10" />
-        <button type="button" onClick={() => void go()} aria-label={`Add ${sentenceCase(product.name)} to bag`} className="w-full cursor-pointer">
-          <CutImg ref={img} src={leadImage(product) || ""} alt={sentenceCase(product.name)} draggable={false} className={`h-[clamp(120px,22vh,210px)] w-full object-contain mix-blend-multiply transition-opacity duration-500 ${state === "added" ? "opacity-0" : "opacity-100"}`} />
-        </button>
-      </div>
-      <p className="mt-3 line-clamp-2 min-h-[2.4em] text-[11px] font-semibold leading-tight text-[#1d1b18]">{sentenceCase(product.name)}</p>
-      <p className="mt-1 text-[11px] tabular-nums text-[#55525a]">{formatPrice(Number(product.price))}</p>
-      {b.needsSize && (
-        <div className="mt-2 flex flex-wrap gap-1" role="group" aria-label="Size">
-          {b.sizes.map((s) => (
-            <button key={s.size} type="button" disabled={!s.inStock} aria-pressed={b.size === s.size} onClick={() => { b.setSize(s.size); void go(s.size); }} className={`min-w-6 border px-1.5 py-1 text-[9px] uppercase transition disabled:opacity-30 ${b.size === s.size ? "border-black bg-black text-white" : "border-black/30 text-black hover:border-black"}`}>{s.size}</button>
+    <article className="min-w-0 border-b border-black/10 pb-4">
+      <a href={`/product/${product.slug}`} className="block aspect-[4/5] overflow-hidden bg-white">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={product.image_url || product.image || product.images?.[0]?.image || ""} alt={sentenceCase(product.name)} loading="lazy" className="h-full w-full object-contain" />
+      </a>
+      <p className="mt-3 line-clamp-2 min-h-[2.5em] text-[11px] uppercase leading-snug">{sentenceCase(product.name)}</p>
+      <p className="mt-1 text-xs tabular-nums">{formatPrice(Number(product.price))}</p>
+      {bag.needsSize && (
+        <div className="mt-2 flex flex-wrap gap-1" role="group" aria-label={`Sizes for ${product.name}`}>
+          {bag.sizes.map((size) => (
+            <button key={size.size} type="button" disabled={!size.inStock} aria-pressed={bag.size === size.size}
+              onClick={() => bag.setSize(size.size)}
+              className={`min-w-7 border px-2 py-1 text-[10px] ${bag.size === size.size ? "border-black bg-black text-white" : "border-black/25"} disabled:opacity-30`}>
+              {size.size}
+            </button>
           ))}
         </div>
       )}
-      <button type="button" data-cursor="ADD" onClick={() => void go()} disabled={state === "busy"} className="mt-2 min-h-9 bg-[#8c1d2c] px-2 text-[10px] font-medium uppercase tracking-[.16em] text-white transition hover:bg-[#6f1623] disabled:opacity-70">
-        {state === "busy" ? "Adding…" : state === "added" ? "Added ✓" : "Add"}
+      <button type="button" onClick={() => void add(bag.needsSize ? bag.size || undefined : undefined)}
+        disabled={bag.state === "busy" || (bag.needsSize && !bag.size)}
+        className="mt-3 min-h-9 w-full bg-black px-3 text-[10px] uppercase tracking-[.15em] text-white disabled:opacity-40">
+        {bag.state === "busy" ? "Adding…" : bag.state === "added" || message ? "Added ✓" : "Add to bag"}
       </button>
-      {b.err && <p role="alert" className="mt-1 text-[10px] text-[#8c1d2c]">{b.err}</p>}
-    </div>
+      {bag.err && <p role="alert" className="mt-2 text-[10px] text-red-700">{bag.err}</p>}
+    </article>
   );
 }
 
-/** Three models on a runway: tap a side one to bring her forward, add any piece of the look to the paper bag. */
+/** A single editorial look with shoppable products; no duplicated or blurred model layers. */
 export default function LookStage({ looks }: { looks: Look[] }) {
-  const n = looks.length;
-  const [idx, setIdx] = useState(0);
-  const [move, setMove] = useState(0);
-  const [bagShown, setBagShown] = useState(false);
-  const [autoPaused, setAutoPaused] = useState(false);
-  const zone = useRef<HTMLElement>(null);
-  const bag = useRef<HTMLDivElement>(null);
-  const drag = useRef<number | null>(null);
-  const wheelLock = useRef(0);
-  const hideBag = useRef<number | null>(null);
-  useEffect(() => () => { if (hideBag.current) window.clearTimeout(hideBag.current); }, []);
+  const [index, setIndex] = useState(0);
   useEffect(() => {
-    if (n < 2 || autoPaused) return;
-    const timer = window.setInterval(() => {
-      setIdx((current) => (current + 1) % n);
-      setMove((current) => current + 1);
-    }, 6500);
+    if (looks.length < 2) return;
+    const timer = window.setInterval(() => setIndex((current) => (current + 1) % looks.length), 7000);
     return () => window.clearInterval(timer);
-  }, [n, autoPaused]);
-  if (n < 1) return null;
-
-  const go = (to: number) => { setIdx(((to % n) + n) % n); setMove((m) => m + 1); };
-  const look = looks[idx];
-  const half = Math.floor(n / 2);
-  const showBag = () => {
-    setBagShown(true);
-    if (hideBag.current) window.clearTimeout(hideBag.current);
-    hideBag.current = window.setTimeout(() => setBagShown(false), 3600);
-  };
-
+  }, [looks.length]);
+  if (!looks.length) return null;
+  const look = looks[index];
+  const move = (direction: number) => setIndex((current) => (current + direction + looks.length) % looks.length);
   return (
-    <section
-      ref={zone} className="vs-zone lt-stage flex flex-col bg-[#f0eff3]" aria-label="Shop the look"
-      onPointerEnter={() => setAutoPaused(true)}
-      onPointerLeave={() => setAutoPaused(false)}
-      onFocusCapture={() => setAutoPaused(true)}
-      onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setAutoPaused(false); }}
-      onKeyDown={(e) => { if (e.key === "ArrowRight") go(idx + 1); if (e.key === "ArrowLeft") go(idx - 1); }}
-      onWheel={(e) => { if (Math.abs(e.deltaX) > 30 && Math.abs(e.deltaX) > Math.abs(e.deltaY) && Date.now() > wheelLock.current) { wheelLock.current = Date.now() + 700; go(idx + (e.deltaX > 0 ? 1 : -1)); } }}
-    >
-      <FollowCursor zone={zone} />
-      <div className="grid min-h-0 flex-1 md:grid-cols-[1.7fr_1fr]">
-        <div
-          className="relative h-[min(64svh,520px)] touch-pan-y outline-none md:h-auto md:min-h-0" tabIndex={0}
-          onPointerDown={(e) => { drag.current = e.clientX; }}
-          onPointerUp={(e) => { if (drag.current !== null) { const dx = e.clientX - drag.current; if (Math.abs(dx) > 60) go(idx + (dx < 0 ? 1 : -1)); } drag.current = null; }}
-        >
-          {looks.map((l, k) => {
-            let rel = (((k - idx + n + half) % n) + n) % n - half;
-            if (n === 2 && rel === -1) rel = 1;
-            const visible = Math.abs(rel) <= 1;
-            const center = rel === 0;
-            return (
-              <button
-                key={l.id} type="button" data-cursor={center ? undefined : "VIEW"} tabIndex={center ? -1 : 0}
-                aria-label={center ? l.alt : `Show ${l.title}`} aria-hidden={!visible}
-                onClick={() => !center && go(k)}
-                className="absolute bottom-0 origin-bottom transition-[left,height,opacity] duration-[900ms] ease-[cubic-bezier(.2,.7,.2,1)]"
-                style={{ left: `${center ? 36 : rel < 0 ? 9 : 66}%`, height: center ? "92%" : "56%", opacity: visible ? 1 : 0, transform: "translateX(-50%)", zIndex: center ? 3 : 1, pointerEvents: visible ? "auto" : "none" }}
-              >
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img key={`${l.id}-${move}`} src={abs(l.image_url) || ""} alt="" draggable={false} className={`h-full w-auto max-w-none object-contain object-bottom mix-blend-multiply ${center ? "vs-blur-in" : ""}`} />
-              </button>
-            );
-          })}
-          <PaperBag ref={bag} shown={bagShown} className="bottom-3 left-[36%] -translate-x-1/2" />
-          {n > 1 && (
-            <div className="absolute bottom-4 left-4 z-10 flex gap-2">
-              <button type="button" aria-label="Previous look" onClick={() => go(idx - 1)} className="grid h-9 w-9 place-items-center rounded-full border border-black/25 bg-white/80"><ChevronLeft size={16} /></button>
-              <button type="button" aria-label="Next look" onClick={() => go(idx + 1)} className="grid h-9 w-9 place-items-center rounded-full border border-black/25 bg-white/80"><ChevronRight size={16} /></button>
-            </div>
-          )}
-        </div>
-        <div className="px-5 pb-8 pt-2 sm:px-10 md:pr-12 md:pt-[8vh]">
-          <div key={look.id} className="vs-rise grid gap-3" style={{ gridTemplateColumns: `repeat(${look.products.length}, minmax(0, 1fr))` }}>
-            {look.products.map((p) => <LookItem key={p.id} product={p} active bagRef={bag} onAdded={showBag} />)}
+    <section className="grid min-w-0 gap-5 bg-[#f4f2ee] p-4 sm:p-6 lg:grid-cols-[1.15fr_1fr] lg:gap-8 lg:p-8" aria-label="Shop the look">
+      <div className="relative flex min-h-[20rem] items-center justify-center overflow-hidden bg-[#f8f7f4] sm:min-h-[28rem]">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={look.image_url} alt={look.alt || look.title} className="absolute inset-0 h-full w-full object-contain" />
+        {looks.length > 1 && (
+          <div className="absolute bottom-3 left-3 flex gap-2">
+            <button type="button" aria-label="Previous look" onClick={() => move(-1)} className="grid h-9 w-9 place-items-center rounded-full bg-white/90"><ChevronLeft size={17} /></button>
+            <button type="button" aria-label="Next look" onClick={() => move(1)} className="grid h-9 w-9 place-items-center rounded-full bg-white/90"><ChevronRight size={17} /></button>
           </div>
+        )}
+        <span className="absolute bottom-4 right-4 bg-white/90 px-3 py-1 text-[9px] uppercase tracking-[.16em]">{look.title}</span>
+      </div>
+      <div className="flex min-w-0 flex-col justify-center">
+        <p className="mb-4 text-[10px] uppercase tracking-[.2em] text-[#777]">Shop the look</p>
+        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+          {look.products.slice(0,3).map((product) => <LookItem key={product.id} product={product} />)}
         </div>
       </div>
     </section>
