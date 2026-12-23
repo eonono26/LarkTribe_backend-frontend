@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
-import { SlidersHorizontal, X, Plus, Minus, Check } from "lucide-react";
+import { X, Plus, Minus, Check } from "lucide-react";
 import type { Category, Brand, AgeGroup } from "@/lib/types";
 import { swatchBackground } from "@/lib/colors";
 import { useShopView, type GridView } from "@/components/ShopView";
@@ -33,6 +33,7 @@ type Props = {
   totalCount: number;
   sort: string;
   colors?: string[];
+  sidebar?: React.ReactNode;
   children?: React.ReactNode;
 };
 
@@ -77,7 +78,7 @@ function Row({ active, onClick, children }: { active: boolean; onClick: () => vo
 
 /* ---------- main component ---------- */
 
-export default function ShopFilters({ categories, brands, ageGroups = [], showGender = true, totalCount, sort, colors = [], children }: Props) {
+export default function ShopFilters({ categories, brands, ageGroups = [], showGender = true, totalCount, sort, colors = [], sidebar, children }: Props) {
   const { view, setView } = useShopView();
   const router = useRouter();
   const pathname = usePathname();
@@ -109,118 +110,63 @@ export default function ShopFilters({ categories, brands, ageGroups = [], showGe
     document.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    return () => { document.removeEventListener("keydown", onKey); document.body.style.overflow = prev; };
-  }, [open]);
-
-  /* active chips */
-  const chips: { key: string; label: string }[] = [];
-  if (get("gender")) chips.push({ key: "gender", label: GENDERS.find((g) => g.value === get("gender"))?.label || get("gender") });
-  if (get("age_group")) chips.push({ key: "age_group", label: ageGroups.find((a) => a.slug === get("age_group"))?.name || get("age_group") });
-  if (get("category")) chips.push({ key: "category", label: categories.find((c) => c.slug === get("category"))?.name || get("category") });
-  if (get("price_range")) chips.push({ key: "price_range", label: PRICES.find((p) => p.value === get("price_range"))?.label || get("price_range") });
-  if (get("size")) chips.push({ key: "size", label: `Size ${get("size")}` });
-  if (get("brand")) chips.push({ key: "brand", label: brands.find((b) => b.slug === get("brand"))?.name || get("brand") });
-  if (get("on_sale")) chips.push({ key: "on_sale", label: "On sale" });
-  if (get("color")) chips.push({ key: "color", label: get("color") });
-
-  const visibleCats = showAllCats ? categories : categories.slice(0, 8);
-  const hasQuickRow = showGender || ageGroups.length > 0;
-
-  return (
-    <>
-      <div className="lt-plp-toolbar">
-        {children}
-        <div className="lt-plp-controls">
-          <div className="lt-plp-views" role="group" aria-label="Product grid view">
-            <span>View</span>
-            {([2, 4, 6] as GridView[]).map((option, index) => (
-              <button key={option} type="button" aria-pressed={view === option} aria-label={["Large images", "Standard grid", "Images only"][index]} onClick={() => setView(option)}>{index + 1}</button>
-            ))}
-          </div>
-          <button type="button" onClick={() => setOpen(true)} aria-expanded={open} aria-haspopup="dialog">
-            Filters{chips.length > 0 ? ` (${chips.length})` : ""}
-          </button>
+    return (
+    <div className="lt-plp-layout">
+      <aside className="lt-plp-sidebar" aria-label="Shop categories and filters">
+        {sidebar}
+        <div className="lt-plp-filter-heading">
+          <span>Filter</span>
+          {chips.length > 0 && <button type="button" onClick={clearAll}>Clear all</button>}
         </div>
-        {chips.length > 0 && (
-          <div className="lt-plp-active">
-            {chips.map((c) => (
-              <button key={c.key} type="button" onClick={() => toggle(c.key, get(c.key))}>{c.label} <X className="h-3 w-3" /></button>
-            ))}
-            <button type="button" onClick={clearAll}>Clear all</button>
-          </div>
+        {hasQuickRow && (
+          <Section title="Department" defaultOpen>
+            {showGender && <div className="flex flex-wrap gap-2">{GENDERS.map((item) => <Chip key={item.value} active={get("gender") === item.value} onClick={() => toggle("gender", item.value)}>{item.label}</Chip>)}</div>}
+            {ageGroups.length > 0 && <div className="mt-3 space-y-1">{ageGroups.map((item) => <Row key={item.slug} active={get("age_group") === item.slug} onClick={() => toggle("age_group", item.slug)}>{item.name}</Row>)}</div>}
+          </Section>
         )}
-      </div>
-
-      {open && (
-        <div className="fixed inset-0 z-[80] flex justify-end" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setOpen(false); }}>
-          <div className="absolute inset-0 bg-black/30" />
-          <section role="dialog" aria-modal="true" aria-label="Shop filters" className="relative flex h-full w-full max-w-[440px] flex-col bg-white shadow-2xl">
-            <header className="flex items-center justify-between border-b border-stone-200 px-6 py-5">
-              <div className="flex items-center gap-3">
-                <SlidersHorizontal className="h-4 w-4" />
-                <h2 className="text-sm font-medium uppercase tracking-[0.12em]">Filters</h2>
-                <span className="text-xs text-stone-500">{totalCount} items</span>
-              </div>
-              <button type="button" onClick={() => setOpen(false)} aria-label="Close filters" className="p-2"><X className="h-5 w-5" /></button>
-            </header>
-
-            <div className="flex-1 overflow-y-auto px-6">
-              {hasQuickRow && (
-                <Section title="Department">
-                  {showGender && <div className="flex flex-wrap gap-2">{GENDERS.map((item) => <Chip key={item.value} active={get("gender") === item.value} onClick={() => toggle("gender", item.value)}>{item.label}</Chip>)}</div>}
-                  {ageGroups.length > 0 && <div className="mt-3 space-y-1">{ageGroups.map((item) => <Row key={item.slug} active={get("age_group") === item.slug} onClick={() => toggle("age_group", item.slug)}>{item.name}</Row>)}</div>}
-                </Section>
-              )}
-
-              {categories.length > 0 && (
-                <Section title="Category">
-                  <div className="space-y-1">
-                    {visibleCats.map((item) => <Row key={item.slug} active={get("category") === item.slug} onClick={() => toggle("category", item.slug)}>{item.name}</Row>)}
-                  </div>
-                  {categories.length > 8 && <button type="button" onClick={() => setShowAllCats((value) => !value)} className="mt-3 text-xs underline underline-offset-4">{showAllCats ? "Show less" : "Show all categories"}</button>}
-                </Section>
-              )}
-
-              <Section title="Price">
-                <div className="flex flex-wrap gap-2">{PRICES.map((item) => <Chip key={item.value} active={get("price_range") === item.value} onClick={() => toggle("price_range", item.value)}>{item.label}</Chip>)}</div>
-              </Section>
-
-              <Section title="Size">
-                <div className="grid grid-cols-4 gap-2">{SIZES.map((size) => <Chip key={size} active={get("size") === size} onClick={() => toggle("size", size)}>{size}</Chip>)}</div>
-              </Section>
-
-              {colors.length > 0 && (
-                <Section title="Colour">
-                  <div className="grid grid-cols-2 gap-x-4 gap-y-3">
-                    {colors.map((color) => (
-                      <button key={color} type="button" onClick={() => toggle("color", color)} className="flex items-center gap-2 text-left text-sm">
-                        <span className="h-5 w-5 shrink-0 rounded-full border border-stone-300" style={{ background: swatchBackground(color) }} />
-                        <span className={get("color") === color ? "font-semibold text-black" : "text-stone-600"}>{color}</span>
-                        {get("color") === color && <Check className="ml-auto h-3.5 w-3.5" />}
-                      </button>
-                    ))}
-                  </div>
-                </Section>
-              )}
-
-              {brands.length > 0 && (
-                <Section title="Brand">
-                  <div className="space-y-1">{brands.map((brand) => <Row key={brand.slug} active={get("brand") === brand.slug} onClick={() => toggle("brand", brand.slug)}>{brand.name}</Row>)}</div>
-                </Section>
-              )}
-
-              <Section title="Special">
-                <Row active={get("on_sale") === "true"} onClick={() => toggle("on_sale", "true")}>On sale</Row>
-              </Section>
+        {categories.length > 0 && (
+          <Section title="Category" defaultOpen>
+            <div className="space-y-1">{visibleCats.map((item) => <Row key={item.slug} active={get("category") === item.slug} onClick={() => toggle("category", item.slug)}>{item.name}</Row>)}</div>
+            {categories.length > 8 && <button type="button" onClick={() => setShowAllCats((value) => !value)} className="mt-3 text-xs underline underline-offset-4">{showAllCats ? "Show less" : "Show all categories"}</button>}
+          </Section>
+        )}
+        <Section title="Price" defaultOpen={false}>
+          <div className="flex flex-col gap-1">{PRICES.map((item) => <Row key={item.value} active={get("price_range") === item.value} onClick={() => toggle("price_range", item.value)}>{item.label}</Row>)}</div>
+        </Section>
+        <Section title="Size" defaultOpen={false}>
+          <div className="grid grid-cols-4 gap-1.5">{SIZES.map((size) => <Chip key={size} active={get("size") === size} onClick={() => toggle("size", size)}>{size}</Chip>)}</div>
+        </Section>
+        {colors.length > 0 && (
+          <Section title="Colour" defaultOpen={false}>
+            <div className="grid grid-cols-2 gap-x-3 gap-y-2">
+              {colors.map((color) => <button key={color} type="button" onClick={() => toggle("color", color)} className="flex items-center gap-2 text-left text-xs"><span className="h-4 w-4 shrink-0 rounded-full border border-stone-300" style={{ background: swatchBackground(color) }} /><span className={get("color") === color ? "font-semibold text-black" : "text-stone-600"}>{color}</span>{get("color") === color && <Check className="ml-auto h-3.5 w-3.5" />}</button>)}
             </div>
-
-            <footer className="flex gap-3 border-t border-stone-200 px-6 py-4">
-              <button type="button" onClick={clearAll} disabled={pending} className="h-12 flex-1 border border-stone-300 text-xs uppercase tracking-wider disabled:opacity-50">Clear all</button>
-              <button type="button" onClick={() => setOpen(false)} className="h-12 flex-[2] bg-black text-white text-xs uppercase tracking-wider">Show {totalCount} items</button>
-            </footer>
-          </section>
+          </Section>
+        )}
+        {brands.length > 0 && (
+          <Section title="Brand" defaultOpen={false}>
+            <div className="space-y-1">{brands.map((brand) => <Row key={brand.slug} active={get("brand") === brand.slug} onClick={() => toggle("brand", brand.slug)}>{brand.name}</Row>)}</div>
+          </Section>
+        )}
+        <Section title="Special" defaultOpen={false}>
+          <Row active={get("on_sale") === "true"} onClick={() => toggle("on_sale", "true")}>On sale</Row>
+        </Section>
+      </aside>
+      <div className="lt-plp-catalogue">
+        <div className="lt-plp-toolbar">
+          <div className="lt-plp-product-count">{totalCount} products</div>
+          <div className="lt-plp-controls">
+            <div className="lt-plp-views" role="group" aria-label="Product grid view">
+              <span>View</span>
+              {([2, 4, 6] as GridView[]).map((option, index) => (
+                <button key={option} type="button" aria-pressed={view === option} aria-label={["Large images", "Standard grid", "Images only"][index]} onClick={() => setView(option)}>{index + 1}</button>
+              ))}
+            </div>
+          </div>
+          {chips.length > 0 && <div className="lt-plp-active">{chips.map((chip) => <button key={chip.key} type="button" onClick={() => toggle(chip.key, get(chip.key))}>{chip.label} <X className="h-3 w-3" /></button>)}<button type="button" onClick={clearAll}>Clear all</button></div>}
         </div>
-      )}
-    </>
+        {children}
+      </div>
+    </div>
   );
 }
