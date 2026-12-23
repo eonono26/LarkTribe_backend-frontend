@@ -888,7 +888,7 @@ class CategoryViewSet(
                     distinct=True,
                 ),
             )
-            .filter(_product_count__gt=0)
+            .filter(_category_count__gt=0)
             .prefetch_related("media_files")
         )
 
@@ -939,7 +939,10 @@ class CategoryViewSet(
 
             root_categories = [
                 category for category in category_rows
-                if category.parent_id is None and effective_counts[category.pk] > 0
+                if category.parent_id is None and (
+                    effective_counts[category.pk] > 0
+                    or any(media.media_type == CategoryMedia.MediaType.IMAGE for media in category.media_files.all())
+                )
             ]
 
             department_data = DepartmentSerializer(
