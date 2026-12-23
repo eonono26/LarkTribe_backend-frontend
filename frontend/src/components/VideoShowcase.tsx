@@ -92,7 +92,7 @@ function VideoTile({ item }: { item: ShowcaseVideoItem }) {
 }
 
 export default function VideoShowcase({ videos }: { videos: ShowcaseVideoItem[] }) {
-  const items = videos.filter((item) => item.active && item.video_url).slice(0, 12);
+  const items = videos.filter((item) => item.active && item.video_url && (item.thumbnail_url || item.thumbnail)).slice(0, 12);
   if (items.length === 0) return null;
 
   return (
