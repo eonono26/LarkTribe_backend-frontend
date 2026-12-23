@@ -213,6 +213,10 @@ export const api = {
     return request<Paginated<ProductListItem>>(`/catalog/age-groups/${id}/products/${qs ? `?${qs}` : ""}`);
   },
 
+  productFacets: (params: Record<string, string> = {}) => {
+    const qs = new URLSearchParams(params).toString();
+    return request<{ sizes: string[]; colors: string[]; materials: string[] }>(`/catalog/products/facets/${qs ? `?${qs}` : ""}`, { cache: "no-store" });
+  },
   products: (params: Record<string, string> = {}) => {
     const qs = new URLSearchParams(params).toString();
     return request<Paginated<ProductListItem>>(`/catalog/products/${qs ? `?${qs}` : ""}`, { cache: "no-store" });
