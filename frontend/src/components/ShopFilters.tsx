@@ -138,7 +138,17 @@ export default function ShopFilters({ categories, brands, ageGroups = [], showGe
         {materials.length > 0 && <FilterGroup title="Material"><div className="space-y-1">{materials.map((material) => <FilterCheck key={material} active={get("material") === material} onClick={() => toggle("material", material)}>{material}</FilterCheck>)}</div></FilterGroup>}
         <FilterGroup title="Customer rating"><div className="space-y-1">{[4, 3, 2, 1].map((rating) => <FilterCheck key={rating} active={get("rating_min") === String(rating)} onClick={() => toggle("rating_min", String(rating))}><span className="text-amber-600">{"★".repeat(rating)}{"☆".repeat(5-rating)}</span> & up</FilterCheck>)}</div></FilterGroup>
         <FilterGroup title="Availability"><FilterCheck active={get("in_stock") === "true"} onClick={() => toggle("in_stock", "true")}>In stock</FilterCheck></FilterGroup>
-        <FilterGroup title="Special offers"><div className="space-y-1"><FilterCheck active={get("on_sale") === "true"} onClick={() => toggle("on_sale", "true")}>On sale</FilterCheck>{[10,20,30,50].map((discount) => <FilterCheck key={discount} active={get("min_discount") === String(discount)} onClick={() => toggle("min_discount", String(discount))}>{discount}% off or more</FilterCheck>)}<FilterCheck active={get("is_featured") === "true"} onClick={() => toggle("is_featured", "true")}>Featured products</FilterCheck></div></FilterGroup>}
+        <FilterGroup title="Special offers">
+          <div className="space-y-1">
+            <FilterCheck active={get("on_sale") === "true"} onClick={() => toggle("on_sale", "true")}>On sale</FilterCheck>
+            {[10, 20, 30, 50].map((discount) => (
+              <FilterCheck key={discount} active={get("min_discount") === String(discount)} onClick={() => toggle("min_discount", String(discount))}>
+                {discount}% off or more
+              </FilterCheck>
+            ))}
+            <FilterCheck active={get("is_featured") === "true"} onClick={() => toggle("is_featured", "true")}>Featured products</FilterCheck>
+          </div>
+        </FilterGroup>
       </div>
     </aside>
     <div className="lt-plp-catalogue">
