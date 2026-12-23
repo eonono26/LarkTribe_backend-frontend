@@ -144,6 +144,23 @@ class ProductFilter(filters.FilterSet):
         field_name="brand__slug"
     )
 
+    color = filters.CharFilter(method="filter_color")
+    material = filters.CharFilter(method="filter_material")
+
+    # --------------------------------------------------------
+    # COLOUR AND MATERIAL
+    # --------------------------------------------------------
+
+    def filter_color(self, queryset, name, value):
+        if not value:
+            return queryset
+        return queryset.filter(variants__color__iexact=value.strip()).distinct()
+
+    def filter_material(self, queryset, name, value):
+        if not value:
+            return queryset
+        return queryset.filter(materials__icontains=value.strip())
+
     # --------------------------------------------------------
     # GENDER
     # --------------------------------------------------------
@@ -240,6 +257,8 @@ class ProductFilter(filters.FilterSet):
 
             # Brand
             "brand",
+            "color",
+            "material",
 
             # Gender
             "gender",
