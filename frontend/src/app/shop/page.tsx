@@ -53,17 +53,16 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
     <main className="lt-plp page-x">
       <h1 className="sr-only">{departmentLabel ? `New In ${departmentLabel}` : "New In"}</h1>
       <ShopViewProvider>
-        <ShopFilters categories={categories} brands={brands} ageGroups={ageGroups} showGender={!isAdultDept} totalCount={totalCount} sort={sort} colors={[...new Set(products.flatMap((product) => product.colors || []))]}>
-          <ShopCategoryStrip departments={departmentsData} categories={sidebarCategories} activeDepartment={department} activeCategory={params.category} search={params} />
+        <ShopFilters categories={categories} brands={brands} ageGroups={ageGroups} showGender={!isAdultDept} totalCount={totalCount} sort={sort} colors={[...new Set(products.flatMap((product) => product.colors || []))]} sidebar={<ShopCategoryStrip departments={departmentsData} categories={sidebarCategories} activeDepartment={department} activeCategory={params.category} search={params} />}>
+          <section aria-label="Product listing" className="min-w-0 pb-16">
+            {products.length === 0 ? (
+              <div className="py-24 text-center text-xs uppercase">
+                <p>No products found</p>
+                <Link href="/shop" className="mt-6 inline-block underline underline-offset-4">Clear filters</Link>
+              </div>
+            ) : <ShopProductGrid key={JSON.stringify(productParams)} initialProducts={products} totalCount={totalCount} productParams={productParams} />}
+          </section>
         </ShopFilters>
-        <section aria-label="Product listing" className="min-w-0 pb-16">
-          {products.length === 0 ? (
-            <div className="py-24 text-center text-xs uppercase">
-              <p>No products found</p>
-              <Link href="/shop" className="mt-6 inline-block underline underline-offset-4">Clear filters</Link>
-            </div>
-          ) : <ShopProductGrid key={JSON.stringify(productParams)} initialProducts={products} totalCount={totalCount} productParams={productParams} />}
-        </section>
       </ShopViewProvider>
     </main>
   );
