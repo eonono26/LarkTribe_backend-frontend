@@ -10,7 +10,7 @@ const COLS = [
   { title: "Client service", links: [
     { label: "Delivery", href: "/delivery" }, { label: "Returns", href: "/returns" },
     { label: "FAQ", href: "/faq" }, { label: "Contact", href: "/contact" } ] },
-  { title: "The maison", links: [
+  { title: "About LarkTribe", links: [
     { label: "About", href: "/about" }, { label: "Our collections", href: "/categories" },
     { label: "Brands", href: "/brands" }, { label: "Get the app", href: "/download" } ] },
 ] as const;
