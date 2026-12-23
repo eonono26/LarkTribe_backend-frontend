@@ -13,6 +13,8 @@ const VALID_STAGES: AgeGroupStage[] = ["baby", "kids", "teens"];
 export default async function ShopPage({ searchParams }: { searchParams: Promise<{ [key: string]: string | undefined }> }) {
   const params = await searchParams;
   const stage = VALID_STAGES.includes(params.stage as AgeGroupStage) ? (params.stage as AgeGroupStage) : undefined;
+  // Baby and Kids pages always offer the age filter, including category pages.
+  const ageStage = stage || (params.department === "baby" || params.department === "kids" ? params.department : undefined);
   const sort = params.sort || "-updated_at";
   const department = params.department || "";
   const productParams: Record<string, string> = { ordering: sort, page_size: "24" };
@@ -33,7 +35,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
     api.products(productParams).catch(() => ({ results: [] as ProductListItem[], count: 0 })),
     api.categories(facetParams).catch(() => ({ results: [] as Category[], count: 0 })),
     api.brands(facetParams).catch(() => ({ results: [] as Brand[], count: 0 })),
-    stage ? api.ageGroupsByStage(stage).catch(() => ({ stage, age_groups: [] as AgeGroup[], count: 0 })) : Promise.resolve({ stage: "", age_groups: [] as AgeGroup[], count: 0 }),
+    ageStage ? api.ageGroupsByStage(ageStage).catch(() => ({ stage: ageStage, age_groups: [] as AgeGroup[], count: 0 })) : Promise.resolve({ stage: "", age_groups: [] as AgeGroup[], count: 0 }),
     api.departments().catch(() => [] as Department[]),
     api.categoryTree().catch(() => [] as (Department & { categories: Category[] })[]),
   ]);

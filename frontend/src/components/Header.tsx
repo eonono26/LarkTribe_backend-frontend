@@ -70,29 +70,25 @@ export default function Header() {
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([
-      api.categoryTree(),
-      api.ageGroupsByStage("baby").then((r) => r.age_groups).catch(() => []),
-      api.ageGroupsByStage("kids").then((r) => r.age_groups).catch(() => []),
-    ]).then(([departments, babyAges, kidsAges]) => {
+    api.categoryTree().then((departments) => {
       if (cancelled) return;
       const data: Record<string, MenuData> = {};
       for (const department of departments) {
         const slug = department.slug;
         const nodes = buildTree(`department=${slug}`, department.categories ?? []);
         if (slug === "baby" || slug === "kids") {
-          // One flat list, as in the reference: "Baby Girls 0-3 Months (56-62 cm)".
+          // Girls, Boys, then product types ("Baby Pyjamas"). Age is a filter on the shop page.
           const prefix = slug === "baby" ? "Baby" : "Kids";
-          const ages = [...(slug === "baby" ? babyAges : kidsAges)].sort((x, y) => (x.order ?? 0) - (y.order ?? 0));
-          const lines = (["girls", "boys"] as const).flatMap((gender) => {
-            const name = `${prefix} ${gender === "girls" ? "Girls" : "Boys"}`;
-            const href = `/shop?stage=${slug}&gender=${gender}`;
-            const entries = ages.length
-              ? ages.map((age) => ({ label: `${name} ${age.name}`, href: `${href}&age_group=${age.slug}` }))
-              : [{ label: name, href }];
-            return entries.map((entry) => ({ ...entry, id: 0, children: [] }));
-          });
-          data[slug] = { nodes: [...lines.map((line, i) => ({ ...line, id: -(i + 1) })), ...nodes.map((n) => ({ ...n, children: [] }))], quick: [] };
+          const genders = (["girls", "boys"] as const).map((gender, i) => ({
+            id: -(i + 1),
+            label: `${prefix} ${gender === "girls" ? "Girls" : "Boys"}`,
+            href: `/shop?stage=${slug}&gender=${gender}`,
+            children: [],
+          }));
+          const types = nodes
+            .map((n) => ({ ...n, label: n.label.startsWith(`${prefix} `) ? n.label : `${prefix} ${n.label}`, children: [] }))
+            .filter((n) => !genders.some((g) => g.label === n.label));
+          data[slug] = { nodes: [...genders, ...types], quick: [] };
         } else if (nodes.length) {
           data[slug] = { nodes: nodes.map((n) => ({ ...n, children: [] })), quick: [] };
         }
