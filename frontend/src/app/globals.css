@@ -5976,3 +5976,12 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
 @media (hover: none) {
   .lt-zara-shop .stitch-product-actions { opacity: 1; transform: none; }
 }
+
+
+/* Compact homepage newsletter — keep the signup visible without a tall promo block. */
+.lt-home .lt-home-newsletter { margin-top:1rem; padding:1.65rem 1rem 1.8rem; }
+.lt-home .lt-home-newsletter h2 { max-width:none; margin:.3rem auto; font-size:clamp(1.35rem,2vw,1.8rem); line-height:1.12; }
+.lt-home .lt-home-newsletter > p:not(.lt-eyebrow) { margin:.35rem auto .65rem; font-size:.75rem; line-height:1.45; }
+.lt-home .lt-home-newsletter .stitch-newsletter { margin-top:.45rem; max-width:27rem; }
+.lt-home .lt-home-newsletter .stitch-newsletter input { padding-block:.55rem; }
+@media(max-width:767px) { .lt-home .lt-home-newsletter { padding:1.35rem 1rem 1.5rem; } }
