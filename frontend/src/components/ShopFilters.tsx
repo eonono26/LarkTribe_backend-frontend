@@ -5,6 +5,7 @@ import { useRouter, usePathname, useSearchParams } from "next/navigation";
 import { SlidersHorizontal, X, Plus, Minus, Check } from "lucide-react";
 import type { Category, Brand, AgeGroup } from "@/lib/types";
 import { swatchBackground } from "@/lib/colors";
+import { useShopView, type GridView } from "@/components/ShopView";
 
 const GENDERS = [
   { value: "girls", label: "Girls" },
@@ -32,7 +33,7 @@ type Props = {
   totalCount: number;
   sort: string;
   colors?: string[];
-  view?: "2" | "4";
+  children?: React.ReactNode;
 };
 
 /* ---------- small building blocks ---------- */
@@ -76,7 +77,8 @@ function Row({ active, onClick, children }: { active: boolean; onClick: () => vo
 
 /* ---------- main component ---------- */
 
-export default function ShopFilters({ categories, brands, ageGroups = [], showGender = true, totalCount, sort, colors = [], view = "4" }: Props) {
+export default function ShopFilters({ categories, brands, ageGroups = [], showGender = true, totalCount, sort, colors = [], children }: Props) {
+  const { view, setView } = useShopView();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -126,24 +128,25 @@ export default function ShopFilters({ categories, brands, ageGroups = [], showGe
 
   return (
     <>
-      <div className="lt-shop-filter-bar zara-catalogue-controls">
-        <div className="lt-zara-toolbar-top">
-          <button onClick={() => setOpen(true)} aria-expanded={open} aria-haspopup="dialog" className="lt-zara-filter-trigger">
-            FILTER{chips.length > 0 ? <span> ({chips.length})</span> : null}
+      <div className="lt-plp-toolbar">
+        {children}
+        <div className="lt-plp-controls">
+          <div className="lt-plp-views" role="group" aria-label="Product grid view">
+            <span>View</span>
+            {([2, 4, 6] as GridView[]).map((option, index) => (
+              <button key={option} type="button" aria-pressed={view === option} aria-label={["Large images", "Standard grid", "Images only"][index]} onClick={() => setView(option)}>{index + 1}</button>
+            ))}
+          </div>
+          <button type="button" onClick={() => setOpen(true)} aria-expanded={open} aria-haspopup="dialog">
+            Filters{chips.length > 0 ? ` (${chips.length})` : ""}
           </button>
         </div>
-        <div className="lt-zara-toolbar-bottom">
-          <div className="lt-zara-view-control" aria-label="Product grid view">
-            <span>VIEW 4</span>
-          </div>
-          <span className="lt-zara-product-count">{totalCount} products</span>
-        </div>
         {chips.length > 0 && (
-          <div className="lt-zara-active-filters">
+          <div className="lt-plp-active">
             {chips.map((c) => (
-              <button key={c.key} onClick={() => toggle(c.key, get(c.key))}>{c.label} <X className="h-3 w-3" /></button>
+              <button key={c.key} type="button" onClick={() => toggle(c.key, get(c.key))}>{c.label} <X className="h-3 w-3" /></button>
             ))}
-            <button onClick={clearAll}>Clear all</button>
+            <button type="button" onClick={clearAll}>Clear all</button>
           </div>
         )}
       </div>

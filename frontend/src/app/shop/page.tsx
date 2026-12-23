@@ -2,7 +2,9 @@ import Link from "next/link";
 import { api } from "@/lib/api";
 import ShopProductGrid from "@/components/ShopProductGrid";
 import ShopFilters from "@/components/ShopFilters";
-import ShopSidebar from "@/components/ShopSidebar";
+import ShopCategoryStrip from "@/components/ShopCategoryStrip";
+import ShopViewProvider from "@/components/ShopView";
+import "./shop.css";
 import type { Category, Brand, Department, ProductListItem, AgeGroup, AgeGroupStage } from "@/lib/types";
 
 const DEPARTMENT_LABEL: Record<string, string> = { women: "Women", men: "Men", kids: "Kids", baby: "Babies" };
@@ -40,46 +42,27 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const totalCount = productsData.count ?? products.length;
   const categories = categoriesData.results || [];
   const sidebarCategories = categoryTreeData.length ? categoryTreeData.flatMap((group) => group.categories || []) : categories;
-  const navigationCategories = categories.filter((category) => category.parent === null);
-  const visibleNavigationCategories = navigationCategories.length ? navigationCategories : categories;
   const brands = brandsData.results || [];
   const ageGroups = (ageGroupsData.age_groups || []).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
   const currentDepartment = department ? departmentsData.find((item: Department) => item.slug === department) : undefined;
   const departmentLabel = currentDepartment?.name || DEPARTMENT_LABEL[department] || "";
 
-  const view = "4" as const;
-  const shopHref = (updates: Record<string, string>) => {
-    const query = new URLSearchParams(Object.fromEntries(Object.entries(params).filter((entry): entry is [string, string] => Boolean(entry[1]))));
-    Object.entries(updates).forEach(([key, value]) => value ? query.set(key, value) : query.delete(key));
-    return `/shop${query.size ? `?${query.toString()}` : ""}`;
-  };
-
   return (
-    <main className="stitch-page lt-shop-reference lt-zara-shop min-h-screen bg-white text-[#1C1B1B]">
-      <div className="lt-zara-shell page-x mx-auto w-full">
-        <ShopSidebar
-          departments={departmentsData}
-          categories={sidebarCategories}
-          activeDepartment={department}
-          activeCategory={params.category}
-          search={params}
-        />
-        <div className="lt-zara-catalogue">
-          <h1 className="sr-only">{departmentLabel ? `New In ${departmentLabel}` : "New In"}</h1>
-          <div className="lt-zara-catalogue-toolbar">
-            <ShopFilters categories={categories} brands={brands} ageGroups={ageGroups} showGender={!isAdultDept} totalCount={totalCount} sort={sort} colors={[...new Set(products.flatMap((product) => product.colors || []))]} view={view} />
-          </div>
-          <section aria-label="Product listing" className="min-w-0">
-            {products.length === 0 ? (
-              <div className="py-24 text-center">
-                <p className="font-serif text-2xl">No pieces found</p>
-                <p className="mt-2 text-sm text-[#747878]">Try adjusting your filters to explore more of the collection.</p>
-                <Link href="/shop" className="mt-6 inline-block border-b border-black pb-1 text-[10px] uppercase tracking-[.16em]">Clear filters</Link>
-              </div>
-            ) : <ShopProductGrid key={JSON.stringify(productParams)} initialProducts={products} totalCount={totalCount} productParams={productParams} view={view} />}
-          </section>
-        </div>
-      </div>
+    <main className="lt-plp">
+      <h1 className="sr-only">{departmentLabel ? `New In ${departmentLabel}` : "New In"}</h1>
+      <ShopViewProvider>
+        <ShopFilters categories={categories} brands={brands} ageGroups={ageGroups} showGender={!isAdultDept} totalCount={totalCount} sort={sort} colors={[...new Set(products.flatMap((product) => product.colors || []))]}>
+          <ShopCategoryStrip departments={departmentsData} categories={sidebarCategories} activeDepartment={department} activeCategory={params.category} search={params} />
+        </ShopFilters>
+        <section aria-label="Product listing" className="min-w-0 pb-16">
+          {products.length === 0 ? (
+            <div className="py-24 text-center text-xs uppercase">
+              <p>No products found</p>
+              <Link href="/shop" className="mt-6 inline-block underline underline-offset-4">Clear filters</Link>
+            </div>
+          ) : <ShopProductGrid key={JSON.stringify(productParams)} initialProducts={products} totalCount={totalCount} productParams={productParams} />}
+        </section>
+      </ShopViewProvider>
     </main>
   );
 }

@@ -3,14 +3,15 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import StitchProductCard from "@/components/StitchProductCard";
+import { useShopView } from "@/components/ShopView";
 import type { ProductListItem } from "@/lib/types";
 
-export default function ShopProductGrid({ initialProducts, totalCount, productParams, view = "4" }: {
+export default function ShopProductGrid({ initialProducts, totalCount, productParams }: {
   initialProducts: ProductListItem[];
   totalCount: number;
   productParams: Record<string, string>;
-  view?: "2" | "4";
 }) {
+  const { view } = useShopView();
   const [products, setProducts] = useState(initialProducts);
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(false);
@@ -46,11 +47,9 @@ export default function ShopProductGrid({ initialProducts, totalCount, productPa
 
   return (
     <>
-      <div className={`lt-zara-product-grid lt-zara-view-${view}`}>
+      <div className="lt-plp-grid" data-view={view}>
         {products.map((product) => (
-          <div key={product.id} className="lt-zara-product-slot">
-            <StitchProductCard product={product} />
-          </div>
+          <StitchProductCard key={product.id} product={product} />
         ))}
       </div>
       {hasMore && (
