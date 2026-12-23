@@ -5985,3 +5985,26 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
 .lt-home .lt-home-newsletter .stitch-newsletter { margin-top:.45rem; max-width:27rem; }
 .lt-home .lt-home-newsletter .stitch-newsletter input { padding-block:.55rem; }
 @media(max-width:767px) { .lt-home .lt-home-newsletter { padding:1.35rem 1rem 1.5rem; } }
+
+
+/* Featured Baby/Kids category cards: two large tiles per row at every viewport. */
+.lt-home .lt-featured-family-categories .lt-category-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  grid-auto-flow: row !important;
+  gap: clamp(1rem, 2vw, 2rem) !important;
+  overflow: visible !important;
+  padding: 0 !important;
+}
+.lt-home .lt-featured-family-categories .lt-category-grid > * {
+  width: auto !important;
+  min-width: 0 !important;
+  flex: initial !important;
+  scroll-snap-align: none !important;
+}
+.lt-home .lt-featured-family-categories .lt-category-tile {
+  aspect-ratio: 4 / 4.7;
+}
+@media (min-width: 1200px) {
+  .lt-home .lt-featured-family-categories .lt-category-grid { gap: 2rem !important; }
+}
