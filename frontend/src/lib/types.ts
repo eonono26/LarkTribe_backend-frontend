@@ -105,6 +105,7 @@ export interface ProductListItem {
   // that have at least one color-tagged ProductImage. A color present in
   // `colors` but missing from `color_images` has no dedicated photo yet —
   // fall back to `image`/`image_url` for it.
+  materials?: string;
   colors: string[];
   color_images: Record<string, string>;
   // color -> a representative ProductVariant id for that color (preferring
