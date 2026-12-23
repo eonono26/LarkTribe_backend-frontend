@@ -52,7 +52,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const departmentLabel = currentDepartment?.name || DEPARTMENT_LABEL[department] || "";
 
   return (
-    <main className="lt-plp page-x">
+    <main className="lt-plp stitch-page page-x">
       <h1 className="sr-only">{departmentLabel ? `New In ${departmentLabel}` : "New In"}</h1>
       <ShopViewProvider>
         <ShopFilters categories={categories} brands={brands} ageGroups={ageGroups} showGender={!isAdultDept} totalCount={totalCount} sort={sort} colors={filterFacets.colors} sizes={filterFacets.sizes} materials={filterFacets.materials} sidebar={<ShopCategoryStrip departments={departmentsData} categories={sidebarCategories} activeDepartment={department} activeCategory={params.category} search={params} />}>
