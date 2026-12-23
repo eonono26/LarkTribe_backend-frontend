@@ -134,22 +134,32 @@ export default async function HomePage() {
       all.findIndex((candidate) => candidate.id === product.id) === index
     )
     .slice(0, 16);
-  const categorySections = categoryTree
+  const featuredCategoryOrder = ["baby girl", "baby boy", "kids girl", "kids girls", "kids boy", "kids boys"];
+  const featuredCategoryTiles = categoryTree
     .filter((department) => department.is_active)
-    .map((department) => ({
-      id: department.id,
-      title: `Explore ${department.name}`,
-      href: `/shop?department=${encodeURIComponent(department.slug)}`,
-      tiles: (department.categories || [])
-        .map((category) => ({
-          id: category.id,
-          label: category.name,
-          href: `/shop?department=${encodeURIComponent(department.slug)}&category=${encodeURIComponent(category.slug)}`,
-          image: categoryImage(category),
-        }))
-        .filter((tile) => Boolean(tile.image)),
-    }))
-    .filter((section) => section.tiles.length > 0);
+    .flatMap((department) =>
+      (department.categories || []).map((category) => ({
+        id: category.id,
+        label: category.name,
+        normalizedName: category.name.trim().toLowerCase().replace(/\\s+/g, " "),
+        href: `/shop?department=${encodeURIComponent(department.slug)}&category=${encodeURIComponent(category.slug)}`,
+        image: categoryImage(category),
+      }))
+    )
+    .filter((tile) =>
+      ["baby girl", "baby boy", "kids girl", "kids girls", "kids boy", "kids boys"].includes(tile.normalizedName)
+      && Boolean(tile.image)
+    )
+    .sort((left, right) => featuredCategoryOrder.indexOf(left.normalizedName) - featuredCategoryOrder.indexOf(right.normalizedName))
+    .filter((tile, index, all) => all.findIndex((item) => item.normalizedName === tile.normalizedName) === index);
+  const categorySections = featuredCategoryTiles.length
+    ? [{
+        id: "featured-family-categories",
+        title: "Shop by category",
+        href: "/shop",
+        tiles: featuredCategoryTiles,
+      }]
+    : [];
   const lookbook: Look[] = (runwayResponse || []).flatMap((collection) => (collection.looks || [])
     .filter((look) => look.image_url && look.products?.length)
     .map((look) => ({ id: look.id, title: look.title, image_url: look.image_url, alt: look.alt_text || look.title, who: (/girl|women/.test(collection.category) ? "her" : /boy|men/.test(collection.category) ? "him" : "them") as Look["who"], products: look.products.slice(0, 3) }))).slice(0, 7);
