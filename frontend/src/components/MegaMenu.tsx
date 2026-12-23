@@ -104,7 +104,7 @@ export function MegaPanel({
 }) {
   const [openId, setOpenId] = useState<number | null>(null);
   return (
-    <nav aria-label={`${label} categories`} className="max-h-[75vh] w-full overflow-y-auto bg-white px-10 pb-8 pt-1">
+    <nav aria-label={`${label} categories`} className="page-x mx-auto max-h-[75vh] w-full max-w-[1800px] overflow-y-auto bg-white pb-8 pt-1">
       <ul>
         {data.nodes.map((item) =>
           // A category with subcategories opens downwards; one without is a plain link.
