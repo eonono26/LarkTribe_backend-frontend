@@ -78,15 +78,20 @@ export function MegaPanel({
 }) {
   return (
     <nav aria-label={`${label} categories`} className="max-h-[75vh] w-full overflow-y-auto bg-white px-10 pb-8 pt-1">
-      <ul>
-        {data.nodes.map((item) => (
-          <li key={item.href}>
-            <Link href={item.href} onClick={onNavigate} className={`${LINK} w-fit`}>
-              {item.label}
-            </Link>
-          </li>
+      <div className="flex flex-wrap items-start gap-x-20">
+        {/* Departments with groups get one plain list per group; others a single list. */}
+        {(data.nodes.some((n) => n.children.length) ? data.nodes.map((n) => [n, ...n.children]) : [data.nodes]).map((list) => (
+          <ul key={list[0]?.href}>
+            {list.map((item) => (
+              <li key={item.href}>
+                <Link href={item.href} onClick={onNavigate} className={`${LINK} w-fit`}>
+                  {item.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         ))}
-      </ul>
+      </div>
     </nav>
   );
 }

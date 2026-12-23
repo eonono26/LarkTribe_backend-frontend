@@ -77,18 +77,15 @@ export default function Header() {
         const slug = department.slug;
         const nodes = buildTree(`department=${slug}`, department.categories ?? []);
         if (slug === "baby" || slug === "kids") {
-          // Girls, Boys, then product types ("Baby Pyjamas"). Age is a filter on the shop page.
-          const prefix = slug === "baby" ? "Baby" : "Kids";
-          const genders = (["girls", "boys"] as const).map((gender, i) => ({
+          // "Baby Boy", then "Baby Boy Pyjamas" etc. below it; the same for girls.
+          const names = slug === "baby" ? { boys: "Baby Boy", girls: "Baby Girl" } : { boys: "Kids Boys", girls: "Kids Girls" };
+          const groups = (["boys", "girls"] as const).map((gender, i) => ({
             id: -(i + 1),
-            label: `${prefix} ${gender === "girls" ? "Girls" : "Boys"}`,
-            href: `/shop?stage=${slug}&gender=${gender}`,
-            children: [],
+            label: names[gender],
+            href: `/shop?department=${slug}&gender=${gender}`,
+            children: nodes.map((n) => ({ ...n, label: `${names[gender]} ${n.label}`, href: `${n.href}&gender=${gender}`, children: [] })),
           }));
-          const types = nodes
-            .map((n) => ({ ...n, label: n.label.startsWith(`${prefix} `) ? n.label : `${prefix} ${n.label}`, children: [] }))
-            .filter((n) => !genders.some((g) => g.label === n.label));
-          data[slug] = { nodes: [...genders, ...types], quick: [] };
+          data[slug] = { nodes: groups, quick: [] };
         } else if (nodes.length) {
           data[slug] = { nodes: nodes.map((n) => ({ ...n, children: [] })), quick: [] };
         }
