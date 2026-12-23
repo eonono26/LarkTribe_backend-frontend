@@ -659,6 +659,8 @@ class ProductListSerializer(serializers.ModelSerializer):
         read_only=True
     )
 
+    materials = serializers.CharField(read_only=True)
+
     price_display = serializers.SerializerMethodField()
 
     gender_display = serializers.CharField(
@@ -681,6 +683,7 @@ class ProductListSerializer(serializers.ModelSerializer):
             "slug",
 
             "price",
+            "materials",
             "price_display",
             "compare_at_price",
             "discount_percent",
