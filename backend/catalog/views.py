@@ -1006,6 +1006,38 @@ class ProductViewSet(
         "-updated_at"
     ]
 
+    @action(detail=False, methods=["get"], url_path="facets")
+    def facets(self, request):
+        """Return complete filter choices for the current catalogue context."""
+        queryset = Product.objects.filter(status=Product.Status.ACTIVE)
+        department = request.query_params.get("department")
+        gender = request.query_params.get("gender")
+        age = request.query_params.get("age") or request.query_params.get("age_group")
+        stage = request.query_params.get("stage")
+        category = request.query_params.get("category")
+
+        if department:
+            queryset = queryset.filter(category__department__slug=department)
+        if gender:
+            queryset = queryset.filter(gender=gender)
+        if age:
+            queryset = queryset.filter(age_groups__slug=age)
+        if stage:
+            queryset = queryset.filter(age_groups__stage=stage)
+        if category:
+            queryset = queryset.filter(category_id__in=category_subtree_ids(category))
+
+        queryset = queryset.distinct()
+        sizes = queryset.filter(variants__stock__gt=0).exclude(variants__size="").values_list("variants__size", flat=True).distinct()
+        colors = queryset.exclude(variants__color="").values_list("variants__color", flat=True).distinct()
+        materials = queryset.exclude(materials="").values_list("materials", flat=True).distinct()
+
+        return Response({
+            "sizes": sorted(set(sizes), key=str.casefold),
+            "colors": sorted(set(colors), key=str.casefold),
+            "materials": sorted(set(materials), key=str.casefold),
+        })
+
     def get_queryset(self):
 
         queryset = (
