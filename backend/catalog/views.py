@@ -901,7 +901,7 @@ class CategoryViewSet(
             category_rows = list(
                 Category.objects
                 .filter(department=department, is_active=True)
-                .select_related("parent")
+                .select_related("department", "parent")
                 .prefetch_related("media_files")
                 .annotate(
                     _direct_product_count=Count(
