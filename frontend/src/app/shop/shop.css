@@ -86,3 +86,5 @@
   .lt-plp-sidebar > div.border-b > button { padding:.65rem 0; }
   .lt-plp-catalogue > .lt-plp-toolbar { min-height:2.2rem; padding:.2rem 0 .65rem; margin-bottom:.8rem; }
 }
+
+.lt-plp.page-x { padding-inline:var(--lt-gutter,clamp(1rem,4.4vw,4.5rem)); }
