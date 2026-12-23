@@ -7,7 +7,7 @@ import StitchNewsletter from "@/components/StitchNewsletter";
 import VideoShowcase from "@/components/VideoShowcase";
 import { api, mediaUrl, type RunwayCollection } from "@/lib/api";
 import LookStage, { type Look } from "@/components/sections/LookStage";
-import type { Brand, Campaign, Department, ProductListItem, ShowcaseVideoItem } from "@/lib/types";
+import type { Brand, Campaign, Category, Department, ProductListItem, ShowcaseVideoItem } from "@/lib/types";
 
 export const revalidate = 0;
 
@@ -21,11 +21,9 @@ function departmentImage(department: Department) {
   return absoluteMedia(media?.file_url || media?.file);
 }
 
-function departmentHref(department: Department) {
-  const slug = department.slug.toLowerCase();
-  if (slug.includes("baby")) return "/shop?stage=baby";
-  if (slug.includes("kid") || slug.includes("child")) return "/shop?stage=kids";
-  return `/shop?department=${encodeURIComponent(department.slug)}`;
+function categoryImage(category: Category) {
+  const media = category.primary_image || category.images?.find((item) => item.media_type === "image") || category.media_files?.find((item) => item.media_type === "image");
+  return absoluteMedia(media?.file_url || media?.file);
 }
 
 function productImage(product?: ProductListItem) {
@@ -65,8 +63,9 @@ function ProductSection({
 }
 
 export default async function HomePage() {
-  const [home, campaignResponse, arrivalResponse, popularResponse, brandResponse, runwayResponse, videoResponse] = await Promise.all([
+  const [home, categoryTree, campaignResponse, arrivalResponse, popularResponse, brandResponse, runwayResponse, videoResponse] = await Promise.all([
     api.homeLite().catch(() => null),
+    api.categoryTree().catch(() => [] as (Department & { categories: Category[] })[]),
     api.campaigns().catch(() => ({ results: [] as Campaign[], count: 0 })),
     api.products({ page_size: "12", ordering: "-created_at" }).catch(() => ({ results: [] as ProductListItem[], count: 0 })),
     api.products({ page_size: "12", ordering: "-rating_avg" }).catch(() => ({ results: [] as ProductListItem[], count: 0 })),
@@ -131,13 +130,22 @@ export default async function HomePage() {
       all.findIndex((candidate) => candidate.id === product.id) === index
     )
     .slice(0, 16);
-  const departmentTiles = departments
-    .filter((department) => department.is_active !== false)
+  const categorySections = categoryTree
+    .filter((department) => department.is_active)
     .map((department) => ({
-      label: department.name,
-      href: `/shop?department=${department.slug}`,
-      image: departmentImage(department),
-    }));
+      id: department.id,
+      title: `Explore ${department.name}`,
+      href: `/shop?department=${encodeURIComponent(department.slug)}`,
+      tiles: (department.categories || [])
+        .map((category) => ({
+          id: category.id,
+          label: category.name,
+          href: `/shop?department=${encodeURIComponent(department.slug)}&category=${encodeURIComponent(category.slug)}`,
+          image: categoryImage(category),
+        }))
+        .filter((tile) => Boolean(tile.image)),
+    }))
+    .filter((section) => section.tiles.length > 0);
   const lookbook: Look[] = (runwayResponse || []).flatMap((collection) => (collection.looks || [])
     .filter((look) => look.image_url && look.products?.length)
     .map((look) => ({ id: look.id, title: look.title, image_url: look.image_url, alt: look.alt_text || look.title, who: (/girl|women/.test(collection.category) ? "her" : /boy|men/.test(collection.category) ? "him" : "them") as Look["who"], products: look.products.slice(0, 3) }))).slice(0, 7);
@@ -147,24 +155,23 @@ export default async function HomePage() {
     <main className="lt-home stitch-page">
       <HeroSlider slides={heroSlides} interval={6000} />
 
-      <section className="lt-home-section lt-home-categories" aria-labelledby="home-categories-title">
-        <div className="lt-home-section-heading">
-          <div>
-            <h2 id="home-categories-title">Shop by category</h2>
+      {categorySections.map((section) => (
+        <section key={section.id} className="lt-home-section lt-home-categories" aria-label={section.title}>
+          <div className="lt-home-section-heading">
+            <div><h2>{section.title}</h2></div>
+            <Link href={section.href} className="lt-text-link">Shop all <span aria-hidden="true">→</span></Link>
           </div>
-        </div>
-        <div className="lt-category-grid">
-          {departmentTiles.map((tile) => (
-            <Link key={tile.label} href={tile.href} className={`lt-category-tile${tile.image ? "" : " lt-category-tile-empty"}`}>
-              {tile.image && (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={tile.image} alt="" loading="lazy" decoding="async" />
-              )}
-              <span>{tile.label}<span aria-hidden="true"> ↗</span></span>
-            </Link>
-          ))}
-        </div>
-      </section>
+          <div className="lt-category-grid">
+            {section.tiles.map((tile) => (
+              <Link key={tile.id} href={tile.href} className="lt-category-tile">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={tile.image!} alt={tile.label} loading="lazy" decoding="async" />
+                <span>{tile.label}<span aria-hidden="true"> ↗</span></span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      ))}
 
       <ProductSection
         eyebrow=""
