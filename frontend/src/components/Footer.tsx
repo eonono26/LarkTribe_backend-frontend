@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { features } from "@/lib/features-api";
-import { api, apiErrorMessage } from "@/lib/api";
 
 const COLS = [
   { title: "Client service", links: [
@@ -15,27 +14,6 @@ const COLS = [
     { label: "Brands", href: "/brands" }, { label: "Get the app", href: "/download" } ] },
 ] as const;
 
-function Newsletter() {
-  const [email, setEmail] = useState("");
-  const [state, setState] = useState<"idle" | "busy" | "done" | "error">("idle");
-  const [msg, setMsg] = useState("");
-  async function submit(e: React.FormEvent) {
-    e.preventDefault();
-    setState("busy");
-    try { await api.subscribeNewsletter(email.trim()); setState("done"); setMsg("You're subscribed."); setEmail(""); }
-    catch (err) { setState("error"); setMsg(apiErrorMessage(err, "Couldn't subscribe. Try again.")); }
-  }
-  return (
-    <form onSubmit={submit} className="mt-4 max-w-sm">
-      <div className="flex border-b border-[var(--color-ink)]">
-        <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="Your email" aria-label="Email address"
-          className="flex-1 bg-transparent py-3 outline-none t-body placeholder:text-[var(--color-stone)]" />
-        <button type="submit" disabled={state === "busy"} className="t-label px-2 hover:opacity-60 disabled:opacity-40">Join</button>
-      </div>
-      {msg && <p role="status" className="t-small text-[var(--color-stone)] mt-3">{msg}</p>}
-    </form>
-  );
-}
 
 export default function Footer() {
   const pathname = usePathname() || "/";
@@ -63,7 +41,6 @@ export default function Footer() {
             )}
           </Link>
           <p className="t-body text-[var(--color-stone)] mt-4 max-w-sm">Thoughtful pieces for every generation. Discover a more considered way to dress.</p>
-          <Newsletter />
           {social && Object.values(social).some(Boolean) && (
             <nav aria-label="Social media" className="mt-5 flex flex-wrap gap-4">
               {social.instagram && <a href={social.instagram} target="_blank" rel="noopener noreferrer" className="t-label-sm hover:underline">Instagram</a>}
