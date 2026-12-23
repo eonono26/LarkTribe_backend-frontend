@@ -189,7 +189,7 @@ export const api = {
     return request<Paginated<Category>>(`/catalog/categories/${qs ? `?${qs}` : ""}`);
   },
   // Full category tree grouped by department — Kids -> Baby -> Dresses/Tops/...
-  categoryTree: () => request<(Category["department"] & { categories: Category[] })[]>(`/catalog/categories/tree/`),
+  categoryTree: () => request<(Department & { categories: Category[] })[]>(`/catalog/categories/tree/`),
   categorySubcategories: (id: number | string) =>
     request<{ parent: Category; subcategories: Category[]; count: number }>(`/catalog/categories/${id}/subcategories/`),
   categoryProducts: (id: number | string, params: Record<string, string> = {}) => {
