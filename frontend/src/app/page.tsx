@@ -203,11 +203,7 @@ export default async function HomePage() {
       <HomepageInteractions products={interactiveProducts} />
 
       {categorySections.map((section) => (
-        <section key={section.id} className="lt-home-section lt-home-categories" aria-label={section.title}>
-          <div className="lt-home-section-heading">
-            <div><h2>{section.title}</h2></div>
-            <Link href={section.href} className="lt-text-link">Shop all <span aria-hidden="true">→</span></Link>
-          </div>
+        <section key={section.id} className="lt-home-section lt-home-categories lt-featured-family-categories" aria-label={section.title}>
           <div className="lt-category-grid">
             {section.tiles.map((tile) => (
               <Link key={tile.id} href={tile.href} className="lt-category-tile">
