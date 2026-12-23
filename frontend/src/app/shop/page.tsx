@@ -28,16 +28,18 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   if (department) facetParams.department = department;
   if (params.gender) facetParams.gender = params.gender;
   if (params.age_group) facetParams.age_group = params.age_group;
+  if (params.category) facetParams.category = params.category;
   if (stage) facetParams.stage = stage;
 
   const isAdultDept = department === "men" || department === "women";
-  const [productsData, categoriesData, brandsData, ageGroupsData, departmentsData, categoryTreeData] = await Promise.all([
+  const [productsData, categoriesData, brandsData, ageGroupsData, departmentsData, categoryTreeData, filterFacets] = await Promise.all([
     api.products(productParams).catch(() => ({ results: [] as ProductListItem[], count: 0 })),
     api.categories(facetParams).catch(() => ({ results: [] as Category[], count: 0 })),
     api.brands(facetParams).catch(() => ({ results: [] as Brand[], count: 0 })),
     ageStage ? api.ageGroupsByStage(ageStage).catch(() => ({ stage: ageStage, age_groups: [] as AgeGroup[], count: 0 })) : Promise.resolve({ stage: "", age_groups: [] as AgeGroup[], count: 0 }),
     api.departments().catch(() => [] as Department[]),
     api.categoryTree().catch(() => [] as (Department & { categories: Category[] })[]),
+    api.productFacets(facetParams).catch(() => ({ sizes: [] as string[], colors: [] as string[], materials: [] as string[] })),
   ]);
 
   const products = productsData.results || [];
@@ -53,7 +55,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
     <main className="lt-plp page-x">
       <h1 className="sr-only">{departmentLabel ? `New In ${departmentLabel}` : "New In"}</h1>
       <ShopViewProvider>
-        <ShopFilters categories={categories} brands={brands} ageGroups={ageGroups} showGender={!isAdultDept} totalCount={totalCount} sort={sort} colors={[...new Set(products.flatMap((product) => product.colors || []))]} sizes={[...new Set(products.flatMap((product) => (product.variants || []).map((variant) => variant.size).filter(Boolean)))]} materials={[...new Set(products.map((product) => product.materials || "").filter(Boolean))]} sidebar={<ShopCategoryStrip departments={departmentsData} categories={sidebarCategories} activeDepartment={department} activeCategory={params.category} search={params} />}>
+        <ShopFilters categories={categories} brands={brands} ageGroups={ageGroups} showGender={!isAdultDept} totalCount={totalCount} sort={sort} colors={filterFacets.colors} sizes={filterFacets.sizes} materials={filterFacets.materials} sidebar={<ShopCategoryStrip departments={departmentsData} categories={sidebarCategories} activeDepartment={department} activeCategory={params.category} search={params} />}>
           <section aria-label="Product listing" className="min-w-0 pb-16">
             {products.length === 0 ? (
               <div className="py-24 text-center text-xs uppercase">
