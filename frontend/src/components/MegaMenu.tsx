@@ -51,7 +51,9 @@ export function buildTree(
     id: category.id,
     label: category.name,
     href: hrefFor(category),
-    children: (childMap.get(category.id) ?? []).sort(byOrder).map(makeNode),
+    // The tree endpoint nests subcategories under their parent.
+    children: (childMap.get(category.id)?.sort(byOrder) // nested children already arrive in admin order
+      ?? (category as Category & { children?: Category[] }).children ?? []).map(makeNode),
   });
 
   return active
@@ -66,7 +68,7 @@ export function buildTree(
 
 const LINK = "block py-[5px] text-base leading-6 text-black underline-offset-4 hover:underline";
 
-/** "Baby Boy >" opens downwards to "Baby Boy Pyjamas" etc. */
+/** A parent category ">" opens downwards to its subcategories. */
 function DesktopGroup({ group, open, onOpen, onNavigate }: { group: MenuNode; open: boolean; onOpen: () => void; onNavigate: () => void }) {
   const Arrow = open ? ChevronDown : ChevronRight;
   return (
@@ -105,8 +107,8 @@ export function MegaPanel({
     <nav aria-label={`${label} categories`} className="max-h-[75vh] w-full overflow-y-auto bg-white px-10 pb-8 pt-1">
       <ul>
         {data.nodes.map((item) =>
-          // Only Babies and Kids have groups (negative ids); other departments are a plain list.
-          item.id < 0 ? (
+          // A category with subcategories opens downwards; one without is a plain link.
+          item.children.length ? (
             <DesktopGroup key={item.id} group={item} open={openId === item.id} onOpen={() => setOpenId(item.id)} onNavigate={onNavigate} />
           ) : (
             <li key={item.href}>
@@ -128,45 +130,21 @@ export function MegaPanel({
 function MobileNode({ node, depth, onNavigate }: { node: MenuNode; depth: number; onNavigate: () => void }) {
   const [open, setOpen] = useState(false);
   const pad = { paddingLeft: 20 + depth * 16 };
-  if (node.children.length === 0) {
+  if (!node.children.length) {
     return (
-      <Link href={node.href} onClick={onNavigate} style={pad} className="block pr-5 py-2.5 text-[15px] text-stone-700">
+      <Link href={node.href} onClick={onNavigate} style={pad} className="block py-2.5 pr-5 text-[15px] text-stone-700">
         {node.label}
       </Link>
     );
   }
-  if (node.id < 0) {
-    const Arrow = open ? ChevronDown : ChevronRight;
-    return (
-      <div>
-        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} style={pad} className="flex w-full items-center gap-2 py-2.5 pr-5 text-[15px] text-stone-700">
-          {node.label}
-          <Arrow className="h-4 w-4" />
-        </button>
-        {open && node.children.map((c) => <MobileNode key={c.href} node={c} depth={depth + 1} onNavigate={onNavigate} />)}
-      </div>
-    );
-  }
+  const Arrow = open ? ChevronDown : ChevronRight;
   return (
     <div>
-      <div className="flex items-center justify-between pr-5" style={pad}>
-        <Link href={node.href} onClick={onNavigate} className="flex-1 py-2.5 text-[15px] text-stone-700">
-          {node.label}
-        </Link>
-        <button aria-label={`Expand ${node.label}`} onClick={() => setOpen(!open)} className="p-2 -mr-2">
-          <ChevronDown className={`w-4 h-4 text-stone-400 transition ${open ? "rotate-180" : ""}`} />
-        </button>
-      </div>
-      {open && (
-        <div>
-          <Link href={node.href} onClick={onNavigate} style={{ paddingLeft: 20 + (depth + 1) * 16 }} className="block pr-5 py-2 text-[13px] text-stone-400">
-            All {node.label}
-          </Link>
-          {node.children.map((c) => (
-            <MobileNode key={c.id} node={c} depth={depth + 1} onNavigate={onNavigate} />
-          ))}
-        </div>
-      )}
+      <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} style={pad} className="flex w-full items-center gap-2 py-2.5 pr-5 text-[15px] text-stone-700">
+        {node.label}
+        <Arrow className="h-4 w-4" />
+      </button>
+      {open && node.children.map((c) => <MobileNode key={c.id} node={c} depth={depth + 1} onNavigate={onNavigate} />)}
     </div>
   );
 }

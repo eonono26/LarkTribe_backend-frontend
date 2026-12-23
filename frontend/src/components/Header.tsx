@@ -76,24 +76,8 @@ export default function Header() {
       for (const department of departments) {
         const slug = department.slug;
         const nodes = buildTree(`department=${slug}`, department.categories ?? []);
-        if (slug === "baby" || slug === "kids") {
-          // Product types only (e.g. Pyjamas): skip group headings, age ranges and gender names.
-          const leaves = (list: typeof nodes): typeof nodes => list.flatMap((n) => (n.children.length ? leaves(n.children) : [n]));
-          const types = leaves(nodes).filter(
-            (n, i, all) => !/month|yrs|years|^(boys?|girls?|unisex)$/i.test(n.label) && all.findIndex((o) => o.label === n.label) === i,
-          );
-          // "Baby Boy", then "Baby Boy Pyjamas" etc. below it; the same for girls.
-          const names = slug === "baby" ? { boys: "Baby Boy", girls: "Baby Girl" } : { boys: "Kids Boys", girls: "Kids Girls" };
-          const groups = (["boys", "girls"] as const).map((gender, i) => ({
-            id: -(i + 1),
-            label: names[gender],
-            href: `/shop?department=${slug}&gender=${gender}`,
-            children: types.map((n) => ({ ...n, label: `${names[gender]} ${n.label}`, href: `${n.href}&gender=${gender}`, children: [] })),
-          }));
-          data[slug] = { nodes: groups, quick: [] };
-        } else if (nodes.length) {
-          data[slug] = { nodes: nodes.map((n) => ({ ...n, children: [] })), quick: [] };
-        }
+        // Menu = the admin's categories and subcategories, names exactly as typed.
+        if (nodes.length) data[slug] = { nodes, quick: [] };
       }
       setDepartmentLinks(departments.map((d) => ({ href: `/shop?department=${d.slug}`, label: d.name, key: d.slug })));
       setMenuData(data);
