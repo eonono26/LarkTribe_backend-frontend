@@ -2,16 +2,12 @@
 
 import { useState, useTransition } from "react";
 import { useRouter, usePathname, useSearchParams } from "next/navigation";
-import { X, Plus, Minus, Check } from "lucide-react";
+import { X, Plus, Minus, Check, SlidersHorizontal, ChevronDown } from "lucide-react";
 import type { Category, Brand, AgeGroup } from "@/lib/types";
 import { swatchBackground } from "@/lib/colors";
 import { useShopView, type GridView } from "@/components/ShopView";
 
-const GENDERS = [
-  { value: "girls", label: "Girls" },
-  { value: "boys", label: "Boys" },
-  { value: "unisex", label: "Unisex" },
-];
+const GENDERS = [{ value: "girls", label: "Girls" }, { value: "boys", label: "Boys" }, { value: "unisex", label: "Unisex" }];
 const PRICES = [
   { value: "0-999", label: "Under KSh 1,000" },
   { value: "1000-1999", label: "KSh 1,000 – 1,999" },
@@ -19,8 +15,15 @@ const PRICES = [
   { value: "3000-4999", label: "KSh 3,000 – 4,999" },
   { value: "5000-", label: "KSh 5,000 and above" },
 ];
-const SIZES = ["2T", "3T", "4T", "XS", "S", "M", "L", "XL"];
-const FILTER_KEYS = ["gender", "age_group", "category", "price_range", "size", "brand", "on_sale", "color"];
+const SORTS = [
+  { value: "-updated_at", label: "Recommended" },
+  { value: "-created_at", label: "Newest arrivals" },
+  { value: "price", label: "Price: low to high" },
+  { value: "-price", label: "Price: high to low" },
+  { value: "-rating_avg", label: "Top rated" },
+  { value: "-discount_percentage", label: "Biggest discount" },
+];
+const FILTER_KEYS = ["gender", "age_group", "category", "price_range", "price_min", "price_max", "size", "brand", "on_sale", "color", "material", "rating_min", "in_stock", "min_discount", "is_featured"];
 
 type Props = {
   categories: Category[];
@@ -28,45 +31,44 @@ type Props = {
   ageGroups?: AgeGroup[];
   showGender?: boolean;
   totalCount: number;
+  sort: string;
   colors?: string[];
+  sizes?: string[];
+  materials?: string[];
   sidebar?: React.ReactNode;
   children?: React.ReactNode;
 };
 
-function Section({ title, defaultOpen = false, children }: { title: string; defaultOpen?: boolean; children: React.ReactNode }) {
+function FilterGroup({ title, children, defaultOpen = false }: { title: string; children: React.ReactNode; defaultOpen?: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
-  return (
-    <div className="border-b border-stone-100">
-      <button type="button" onClick={() => setOpen(!open)} className="w-full flex items-center justify-between py-4 text-left">
-        <span className="t-label">{title}</span>
-        {open ? <Minus className="w-4 h-4 text-stone-400" strokeWidth={1.5} /> : <Plus className="w-4 h-4 text-stone-400" strokeWidth={1.5} />}
-      </button>
-      {open && <div className="pb-5">{children}</div>}
-    </div>
-  );
-}
-function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
-  return <button type="button" onClick={onClick} className={`px-3 h-8 rounded-none text-[11px] tracking-wide whitespace-nowrap shrink-0 border transition ${active ? "bg-[#0B0B0B] text-white border-[#0B0B0B]" : "bg-white text-[#1A1A1A] border-[#E5E5E5] hover:border-[#0B0B0B]"}`}>{children}</button>;
-}
-function Row({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button type="button" onClick={onClick} className="w-full flex items-center gap-2.5 py-1.5 text-left group">
-      <span className={`w-3.5 h-3.5 rounded-[2px] border flex items-center justify-center shrink-0 ${active ? "bg-black border-black" : "border-stone-300 group-hover:border-black"}`}>{active && <Check className="w-3 h-3 text-white" strokeWidth={2.5} />}</span>
-      <span className={`text-[12px] ${active ? "text-black" : "text-stone-600 group-hover:text-black"}`}>{children}</span>
+  return <section className="lt-filter-group">
+    <button type="button" className="lt-filter-group-title" aria-expanded={open} onClick={() => setOpen((value) => !value)}>
+      <span>{title}</span>{open ? <Minus size={14} strokeWidth={1.5} /> : <Plus size={14} strokeWidth={1.5} />}
     </button>
-  );
+    {open && <div className="lt-filter-group-content">{children}</div>}
+  </section>;
+}
+function FilterCheck({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+  return <button type="button" onClick={onClick} className="lt-filter-check">
+    <span className={active ? "lt-filter-checkbox is-checked" : "lt-filter-checkbox"}>{active && <Check size={11} strokeWidth={2.5} />}</span>
+    <span>{children}</span>
+  </button>;
 }
 
-export default function ShopFilters({ categories, brands, ageGroups = [], showGender = true, totalCount, colors = [], sidebar, children }: Props) {
+export default function ShopFilters({ categories, brands, ageGroups = [], showGender = true, totalCount, sort, colors = [], sizes = [], materials = [], sidebar, children }: Props) {
   const { view, setView } = useShopView();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const [showAllCats, setShowAllCats] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [priceMin, setPriceMin] = useState(searchParams.get("price_min") || "");
+  const [priceMax, setPriceMax] = useState(searchParams.get("price_max") || "");
   const [, startTransition] = useTransition();
   const get = (key: string) => searchParams.get(key) || "";
+  const activeCount = FILTER_KEYS.filter((key) => get(key)).length;
 
   function push(params: URLSearchParams) {
+    params.delete("page");
     startTransition(() => router.push(`${pathname}?${params.toString()}`, { scroll: false }));
   }
   function toggle(key: string, value: string) {
@@ -75,53 +77,78 @@ export default function ShopFilters({ categories, brands, ageGroups = [], showGe
     else params.set(key, value);
     push(params);
   }
+  function setValue(key: string, value: string) {
+    const params = new URLSearchParams(searchParams.toString());
+    if (value) params.set(key, value); else params.delete(key);
+    push(params);
+  }
   function clearAll() {
     const params = new URLSearchParams(searchParams.toString());
     FILTER_KEYS.forEach((key) => params.delete(key));
+    setPriceMin(""); setPriceMax("");
+    push(params);
+  }
+  function applyPrice() {
+    const params = new URLSearchParams(searchParams.toString());
+    params.delete("price_range");
+    if (priceMin.trim()) params.set("price_min", priceMin.trim()); else params.delete("price_min");
+    if (priceMax.trim()) params.set("price_max", priceMax.trim()); else params.delete("price_max");
     push(params);
   }
 
   const chips: { key: string; label: string }[] = [];
-  if (get("gender")) chips.push({ key: "gender", label: GENDERS.find((item) => item.value === get("gender"))?.label || get("gender") });
-  if (get("age_group")) chips.push({ key: "age_group", label: ageGroups.find((item) => item.slug === get("age_group"))?.name || get("age_group") });
-  if (get("category")) chips.push({ key: "category", label: categories.find((item) => item.slug === get("category"))?.name || get("category") });
-  if (get("price_range")) chips.push({ key: "price_range", label: PRICES.find((item) => item.value === get("price_range"))?.label || get("price_range") });
-  if (get("size")) chips.push({ key: "size", label: `Size ${get("size")}` });
-  if (get("brand")) chips.push({ key: "brand", label: brands.find((item) => item.slug === get("brand"))?.name || get("brand") });
-  if (get("on_sale")) chips.push({ key: "on_sale", label: "On sale" });
-  if (get("color")) chips.push({ key: "color", label: get("color") });
-  const visibleCats = showAllCats ? categories : categories.slice(0, 8);
-  const hasQuickRow = showGender || ageGroups.length > 0;
+  const addChip = (key: string, label: string) => { if (get(key)) chips.push({ key, label }); };
+  addChip("gender", GENDERS.find((item) => item.value === get("gender"))?.label || get("gender"));
+  addChip("age_group", ageGroups.find((item) => item.slug === get("age_group"))?.name || get("age_group"));
+  addChip("category", categories.find((item) => item.slug === get("category"))?.name || get("category"));
+  addChip("size", `Size ${get("size")}`);
+  addChip("color", get("color"));
+  addChip("brand", brands.find((item) => item.slug === get("brand"))?.name || get("brand"));
+  addChip("material", get("material"));
+  addChip("price_range", PRICES.find((item) => item.value === get("price_range"))?.label || get("price_range"));
+  addChip("price_min", `Min KSh ${get("price_min")}`);
+  addChip("price_max", `Max KSh ${get("price_max")}`);
+  addChip("rating_min", `${get("rating_min")}★ & up`);
+  addChip("in_stock", "In stock");
+  addChip("on_sale", "On sale");
+  addChip("min_discount", `${get("min_discount")}% off or more`);
+  addChip("is_featured", "Featured");
 
-  return (
-    <div className="lt-plp-layout">
-      <aside className="lt-plp-sidebar" aria-label="Shop categories and filters">
-        {sidebar}
-        <div className="lt-plp-filter-heading"><span>Filter</span>{chips.length > 0 && <button type="button" onClick={clearAll}>Clear all</button>}</div>
-        {hasQuickRow && <Section title="Department" defaultOpen>
-          {showGender && <div className="flex flex-wrap gap-2">{GENDERS.map((item) => <Chip key={item.value} active={get("gender") === item.value} onClick={() => toggle("gender", item.value)}>{item.label}</Chip>)}</div>}
-          {ageGroups.length > 0 && <div className="mt-3 space-y-1">{ageGroups.map((item) => <Row key={item.slug} active={get("age_group") === item.slug} onClick={() => toggle("age_group", item.slug)}>{item.name}</Row>)}</div>}
-        </Section>}
-        {categories.length > 0 && <Section title="Category" defaultOpen>
-          <div className="space-y-1">{visibleCats.map((item) => <Row key={item.slug} active={get("category") === item.slug} onClick={() => toggle("category", item.slug)}>{item.name}</Row>)}</div>
-          {categories.length > 8 && <button type="button" onClick={() => setShowAllCats((value) => !value)} className="mt-3 text-xs underline underline-offset-4">{showAllCats ? "Show less" : "Show all categories"}</button>}
-        </Section>}
-        <Section title="Price"><div className="space-y-1">{PRICES.map((item) => <Row key={item.value} active={get("price_range") === item.value} onClick={() => toggle("price_range", item.value)}>{item.label}</Row>)}</div></Section>
-        <Section title="Size"><div className="grid grid-cols-4 gap-1.5">{SIZES.map((size) => <Chip key={size} active={get("size") === size} onClick={() => toggle("size", size)}>{size}</Chip>)}</div></Section>
-        {colors.length > 0 && <Section title="Colour"><div className="grid grid-cols-2 gap-x-3 gap-y-2">{colors.map((color) => <button key={color} type="button" onClick={() => toggle("color", color)} className="flex items-center gap-2 text-left text-xs"><span className="h-4 w-4 shrink-0 rounded-full border border-stone-300" style={{ background: swatchBackground(color) }} /><span className={get("color") === color ? "font-semibold text-black" : "text-stone-600"}>{color}</span>{get("color") === color && <Check className="ml-auto h-3.5 w-3.5" />}</button>)}</div></Section>}
-        {brands.length > 0 && <Section title="Brand"><div className="space-y-1">{brands.map((brand) => <Row key={brand.slug} active={get("brand") === brand.slug} onClick={() => toggle("brand", brand.slug)}>{brand.name}</Row>)}</div></Section>}
-        <Section title="Special"><Row active={get("on_sale") === "true"} onClick={() => toggle("on_sale", "true")}>On sale</Row></Section>
-      </aside>
-      <div className="lt-plp-catalogue">
-        <div className="lt-plp-toolbar">
-          <span className="lt-plp-product-count">{totalCount} products</span>
-          <div className="lt-plp-controls"><div className="lt-plp-views" role="group" aria-label="Product grid view">
-            <span>View</span>{([2, 4, 6] as GridView[]).map((option, index) => <button key={option} type="button" aria-pressed={view === option} aria-label={["Large images", "Standard grid", "Images only"][index]} onClick={() => setView(option)}>{index + 1}</button>)}
-          </div></div>
-          {chips.length > 0 && <div className="lt-plp-active">{chips.map((chip) => <button key={chip.key} type="button" onClick={() => toggle(chip.key, get(chip.key))}>{chip.label} <X className="h-3 w-3" /></button>)}<button type="button" onClick={clearAll}>Clear all</button></div>}
-        </div>
-        {children}
+  return <div className="lt-plp-layout">
+    <aside className="lt-plp-sidebar" aria-label="Shop categories and filters">
+      {sidebar}
+      <div className="lt-filter-mobile-bar">
+        <button type="button" onClick={() => setMobileOpen((value) => !value)} aria-expanded={mobileOpen}>
+          <SlidersHorizontal size={15} /> Filters {activeCount > 0 && <span className="lt-filter-count">{activeCount}</span>} <ChevronDown size={14} className={mobileOpen ? "rotate-180" : ""} />
+        </button>
+        {activeCount > 0 && <button type="button" onClick={clearAll}>Clear all</button>}
       </div>
+      <div className={`lt-plp-filter-groups ${mobileOpen ? "is-open" : ""}`}>
+        <div className="lt-plp-filter-heading"><span>Filter by</span>{activeCount > 0 && <button type="button" onClick={clearAll}>Clear all</button>}</div>
+        {showGender && <FilterGroup title="Gender" defaultOpen><div className="space-y-1">{GENDERS.map((item) => <FilterCheck key={item.value} active={get("gender") === item.value} onClick={() => toggle("gender", item.value)}>{item.label}</FilterCheck>)}</div></FilterGroup>}
+        {ageGroups.length > 0 && <FilterGroup title="Age range"><div className="space-y-1">{ageGroups.map((item) => <FilterCheck key={item.slug} active={get("age_group") === item.slug} onClick={() => toggle("age_group", item.slug)}>{item.name}</FilterCheck>)}</div></FilterGroup>}
+        {categories.length > 0 && <FilterGroup title="Category" defaultOpen><div className="space-y-1">{categories.map((item) => <FilterCheck key={item.slug} active={get("category") === item.slug} onClick={() => toggle("category", item.slug)}>{item.name}</FilterCheck>)}</div></FilterGroup>}
+        {sizes.length > 0 && <FilterGroup title="Size"><div className="lt-filter-size-grid">{sizes.map((size) => <button type="button" key={size} aria-pressed={get("size") === size} className={get("size") === size ? "is-selected" : ""} onClick={() => toggle("size", size)}>{size}</button>)}</div></FilterGroup>}
+        {colors.length > 0 && <FilterGroup title="Colour"><div className="lt-filter-colour-grid">{colors.map((color) => <button type="button" key={color} aria-pressed={get("color") === color} onClick={() => toggle("color", color)} title={color} className={get("color") === color ? "is-selected" : ""}><span style={{ background: swatchBackground(color) }} /><span>{color}</span></button>)}</div></FilterGroup>}
+        <FilterGroup title="Price" defaultOpen>
+          <div className="space-y-1.5">{PRICES.map((item) => <FilterCheck key={item.value} active={get("price_range") === item.value} onClick={() => { setPriceMin(""); setPriceMax(""); toggle("price_range", item.value); }}>{item.label}</FilterCheck>)}</div>
+          <div className="lt-filter-custom-price"><label><span>Min (KSh)</span><input inputMode="numeric" type="number" min="0" value={priceMin} onChange={(event) => setPriceMin(event.target.value)} placeholder="0" /></label><label><span>Max (KSh)</span><input inputMode="numeric" type="number" min="0" value={priceMax} onChange={(event) => setPriceMax(event.target.value)} placeholder="Any" /></label><button type="button" onClick={applyPrice}>Apply</button></div>
+        </FilterGroup>
+        {brands.length > 0 && <FilterGroup title="Brand"><div className="space-y-1">{brands.map((brand) => <FilterCheck key={brand.slug} active={get("brand") === brand.slug} onClick={() => toggle("brand", brand.slug)}>{brand.name}</FilterCheck>)}</div></FilterGroup>}
+        {materials.length > 0 && <FilterGroup title="Material"><div className="space-y-1">{materials.map((material) => <FilterCheck key={material} active={get("material") === material} onClick={() => toggle("material", material)}>{material}</FilterCheck>)}</div></FilterGroup>}
+        <FilterGroup title="Customer rating"><div className="space-y-1">{[4, 3, 2, 1].map((rating) => <FilterCheck key={rating} active={get("rating_min") === String(rating)} onClick={() => toggle("rating_min", String(rating))}><span className="text-amber-600">{"★".repeat(rating)}{"☆".repeat(5-rating)}</span> & up</FilterCheck>)}</div></FilterGroup>
+        <FilterGroup title="Availability"><FilterCheck active={get("in_stock") === "true"} onClick={() => toggle("in_stock", "true")}>In stock</FilterCheck></FilterGroup>
+        <FilterGroup title="Special offers"><div className="space-y-1"><FilterCheck active={get("on_sale") === "true"} onClick={() => toggle("on_sale", "true")}>On sale</FilterCheck>{[10,20,30,50].map((discount) => <FilterCheck key={discount} active={get("min_discount") === String(discount)} onClick={() => toggle("min_discount", String(discount))}>{discount}% off or more</FilterCheck>)}<FilterCheck active={get("is_featured") === "true"} onClick={() => toggle("is_featured", "true")}>Featured products</FilterCheck></div></FilterGroup>}
+      </div>
+    </aside>
+    <div className="lt-plp-catalogue">
+      <div className="lt-plp-toolbar">
+        <span className="lt-plp-product-count">{totalCount} products</span>
+        <label className="lt-plp-sort"><span>Sort by</span><select value={sort} onChange={(event) => setValue("sort", event.target.value)}>{SORTS.map((item) => <option key={item.value} value={item.value}>{item.label}</option>)}</select></label>
+        <div className="lt-plp-controls"><div className="lt-plp-views" role="group" aria-label="Product grid view"><span>View</span>{([2,4,6] as GridView[]).map((option,index) => <button key={option} type="button" aria-pressed={view === option} aria-label={["Large images","Standard grid","Images only"][index]} onClick={() => setView(option)}>{index+1}</button>)}</div></div>
+        {chips.length > 0 && <div className="lt-plp-active">{chips.map((chip) => <button key={chip.key} type="button" onClick={() => { const p = new URLSearchParams(searchParams.toString()); p.delete(chip.key); push(p); }}>{chip.label}<X size={12} /></button>)}<button type="button" onClick={clearAll}>Clear all</button></div>}
+      </div>
+      {children}
     </div>
-  );
+  </div>;
 }
