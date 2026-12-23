@@ -131,17 +131,13 @@ export default async function HomePage() {
       all.findIndex((candidate) => candidate.id === product.id) === index
     )
     .slice(0, 16);
-  const departmentTiles = [
-    { label: "Babies", href: "/shop?stage=baby", match: /bab(?:y|ies)|infant/i },
-    { label: "Kids", href: "/shop?stage=kids", match: /kid|child/i },
-    { label: "Women", href: "/shop?department=women", match: /\bwomen\b|\bwoman\b/i },
-    { label: "Men", href: "/shop?department=men", match: /\bmen\b|\bmenswear\b/i },
-  ].map((tile) => {
-    const department = departments.find((item) =>
-      tile.match.test(`${item.slug} ${item.name}`)
-    );
-    return { ...tile, image: department ? departmentImage(department) : null };
-  });
+  const departmentTiles = departments
+    .filter((department) => department.is_active !== false)
+    .map((department) => ({
+      label: department.name,
+      href: `/shop?department=${department.slug}`,
+      image: departmentImage(department),
+    }));
   const lookbook: Look[] = (runwayResponse || []).flatMap((collection) => (collection.looks || [])
     .filter((look) => look.image_url && look.products?.length)
     .map((look) => ({ id: look.id, title: look.title, image_url: look.image_url, alt: look.alt_text || look.title, who: (/girl|women/.test(collection.category) ? "her" : /boy|men/.test(collection.category) ? "him" : "them") as Look["who"], products: look.products.slice(0, 3) }))).slice(0, 7);

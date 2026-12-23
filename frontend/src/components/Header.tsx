@@ -10,7 +10,6 @@ import { API_BASE_URL } from "@/lib/config";
 import { features } from "@/lib/features-api";
 import { buildTree, MegaPanel, MobileMenuBody, type MenuData } from "@/components/MegaMenu";
 
-/** Category order is fixed by the brief: Babies, Kids, Women, Men. */
 function getSearchSuggestionImage(item: { image?: string | null; image_url?: string | null }): string | null {
   const source = item.image_url || item.image;
   if (!source) return null;
@@ -18,14 +17,6 @@ function getSearchSuggestionImage(item: { image?: string | null; image_url?: str
   if (source.startsWith("//")) return `${typeof window !== "undefined" ? window.location.protocol : "https:"}${source}`;
   return `${API_BASE_URL}/${source.replace(/^\/+/, "")}`;
 }
-
-const NAV_LINKS = [
-  { href: "/shop?stage=baby", label: "Babies", key: "baby" },
-  { href: "/shop?stage=kids", label: "Kids", key: "kids" },
-  { href: "/shop?department=women", label: "Women", key: "women" },
-  { href: "/shop?department=men", label: "Men", key: "men" },
-  { href: "/shop", label: "New In" },
-] as const;
 
 export default function Header() {
   const router = useRouter();
@@ -43,6 +34,9 @@ export default function Header() {
   const [wishlistCount, setWishlistCount] = useState(0);
   const [profilePictureUrl, setProfilePictureUrl] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
+  // Departments, their order and names all come from the admin.
+  const [departmentLinks, setDepartmentLinks] = useState<{ href: string; label: string; key: string }[]>([]);
+  const navLinks = [...departmentLinks, { href: "/shop", label: "New In", key: "" }];
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -82,29 +76,28 @@ export default function Header() {
       api.ageGroupsByStage("kids").then((r) => r.age_groups).catch(() => []),
     ]).then(([departments, babyAges, kidsAges]) => {
       if (cancelled) return;
-      const tree = (scope: string, departmentSlug: string) =>
-        buildTree(scope, departments.find((item) => item.slug?.toLowerCase() === departmentSlug)?.categories ?? []);
-      // Everything listed comes from the admin: categories and age groups.
-      const young = (stage: "baby" | "kids", prefix: string, ages: typeof babyAges): MenuData => {
-        const sorted = [...ages].sort((x, y) => (x.order ?? 0) - (y.order ?? 0));
-        const genders = (["girls", "boys"] as const).map((gender, index) => {
-          const href = `/shop?stage=${stage}&gender=${gender}`;
-          return {
-            id: -(index + 1),
-            label: `${prefix} ${gender === "girls" ? "Girls" : "Boys"}`,
-            href,
-            children: sorted.map((age) => ({ id: age.id, label: age.name, href: `${href}&age_group=${age.slug}`, children: [] })),
-          };
-        });
-        const types = tree(`department=${stage}`, stage);
-        return { nodes: [...genders, ...types], quick: [] };
-      };
-      setMenuData({
-        baby: young("baby", "Baby", babyAges),
-        kids: young("kids", "Kids", kidsAges),
-        women: { nodes: tree("department=women", "women"), quick: [] },
-        men: { nodes: tree("department=men", "men"), quick: [] },
-      });
+      const data: Record<string, MenuData> = {};
+      for (const department of departments) {
+        const slug = department.slug;
+        const nodes = buildTree(`department=${slug}`, department.categories ?? []);
+        if (slug === "baby" || slug === "kids") {
+          const ages = [...(slug === "baby" ? babyAges : kidsAges)].sort((x, y) => (x.order ?? 0) - (y.order ?? 0));
+          const genders = (["girls", "boys"] as const).map((gender, index) => {
+            const href = `/shop?stage=${slug}&gender=${gender}`;
+            return {
+              id: -(index + 1),
+              label: `${department.name} ${gender === "girls" ? "Girls" : "Boys"}`,
+              href,
+              children: ages.map((age) => ({ id: age.id, label: age.name, href: `${href}&age_group=${age.slug}`, children: [] })),
+            };
+          });
+          data[slug] = { nodes: [...genders, ...nodes], quick: [] };
+        } else if (nodes.length) {
+          data[slug] = { nodes, quick: [] };
+        }
+      }
+      setDepartmentLinks(departments.map((d) => ({ href: `/shop?department=${d.slug}`, label: d.name, key: d.slug })));
+      setMenuData(data);
     }).catch(() => { /* keep the primary category links usable if menu data is unavailable */ });
     return () => { cancelled = true; };
   }, []);
@@ -142,10 +135,10 @@ export default function Header() {
       <header className="lt-site-header sticky top-0 left-0 right-0 w-full z-50 bg-surface-container-lowest/95 border-b border-surface-container-high" onMouseLeave={() => setActiveCategory(null)}>
         <div className="lt-site-header-inner relative h-20 w-full page-x flex items-center justify-between">
           <div className="flex items-center space-x-gutter flex-1">
-            <nav className="hidden lg:flex items-center gap-space-lg" aria-label="Categories">
-              {NAV_LINKS.map((l) => (
-                <div key={l.label} onMouseEnter={() => setActiveCategory("key" in l ? l.key : null)}>
-                  <Link href={l.href} onFocus={() => setActiveCategory("key" in l ? l.key : null)} className={`font-label-md text-label-md uppercase transition-colors py-2 ${activeCategory === ("key" in l ? l.key : null) ? "text-primary" : "text-on-surface-variant hover:text-primary"}`}>{l.label}</Link>
+            <nav className="hidden lg:flex flex-wrap items-center gap-x-space-lg" aria-label="Categories">
+              {navLinks.map((l) => (
+                <div key={l.label} onMouseEnter={() => setActiveCategory(l.key || null)}>
+                  <Link href={l.href} onFocus={() => setActiveCategory(l.key || null)} className={`font-label-md text-label-md uppercase transition-colors py-2 ${activeCategory === (l.key || null) ? "text-primary" : "text-on-surface-variant hover:text-primary"}`}>{l.label}</Link>
                 </div>
               ))}
             </nav>
@@ -184,8 +177,8 @@ export default function Header() {
         {activeCategory && menuData[activeCategory] && (
           <div className="absolute left-0 right-0 top-full bg-white" onMouseEnter={() => setActiveCategory(activeCategory)} onMouseLeave={() => setActiveCategory(null)}>
             <MegaPanel
-              label={NAV_LINKS.find((item) => "key" in item && item.key === activeCategory)?.label ?? activeCategory}
-              href={NAV_LINKS.find((item) => "key" in item && item.key === activeCategory)?.href ?? "/shop"}
+              label={navLinks.find((item) => item.key === activeCategory)?.label ?? activeCategory}
+              href={navLinks.find((item) => item.key === activeCategory)?.href ?? "/shop"}
               data={menuData[activeCategory]}
               onNavigate={() => setActiveCategory(null)}
             />
@@ -259,8 +252,8 @@ export default function Header() {
               <button aria-label="Close" onClick={() => setMenuOpen(false)}><span className="material-symbols-outlined">close</span></button>
             </div>
             <nav className="px-margin-mobile py-space-lg flex flex-col gap-space-md flex-1">
-              {NAV_LINKS.map((l) => (
-                "key" in l ? (
+              {navLinks.map((l) => (
+                l.key ? (
                   <details key={l.label} className="border-b border-stone-100 pb-2">
                     <summary className="cursor-pointer list-none font-headline-lg-mobile text-headline-lg-mobile text-primary">{l.label}</summary>
                     {menuData[l.key] && <MobileMenuBody data={menuData[l.key]} href={l.href} label={l.label} onNavigate={() => setMenuOpen(false)} />}
