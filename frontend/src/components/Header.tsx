@@ -77,13 +77,18 @@ export default function Header() {
         const slug = department.slug;
         const nodes = buildTree(`department=${slug}`, department.categories ?? []);
         if (slug === "baby" || slug === "kids") {
+          // Product types only (e.g. Pyjamas): skip group headings, age ranges and gender names.
+          const leaves = (list: typeof nodes): typeof nodes => list.flatMap((n) => (n.children.length ? leaves(n.children) : [n]));
+          const types = leaves(nodes).filter(
+            (n, i, all) => !/month|yrs|years|^(boys?|girls?|unisex)$/i.test(n.label) && all.findIndex((o) => o.label === n.label) === i,
+          );
           // "Baby Boy", then "Baby Boy Pyjamas" etc. below it; the same for girls.
           const names = slug === "baby" ? { boys: "Baby Boy", girls: "Baby Girl" } : { boys: "Kids Boys", girls: "Kids Girls" };
           const groups = (["boys", "girls"] as const).map((gender, i) => ({
             id: -(i + 1),
             label: names[gender],
             href: `/shop?department=${slug}&gender=${gender}`,
-            children: nodes.map((n) => ({ ...n, label: `${names[gender]} ${n.label}`, href: `${n.href}&gender=${gender}`, children: [] })),
+            children: types.map((n) => ({ ...n, label: `${names[gender]} ${n.label}`, href: `${n.href}&gender=${gender}`, children: [] })),
           }));
           data[slug] = { nodes: groups, quick: [] };
         } else if (nodes.length) {
@@ -171,6 +176,7 @@ export default function Header() {
         {activeCategory && menuData[activeCategory] && (
           <div className="absolute left-0 right-0 top-full bg-white" onMouseEnter={() => setActiveCategory(activeCategory)} onMouseLeave={() => setActiveCategory(null)}>
             <MegaPanel
+              key={activeCategory}
               label={navLinks.find((item) => item.key === activeCategory)?.label ?? activeCategory}
               href={navLinks.find((item) => item.key === activeCategory)?.href ?? "/shop"}
               data={menuData[activeCategory]}

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, ChevronRight } from "lucide-react";
 import type { Category } from "@/lib/types";
 
 /* ------------------------------------------------------------------ */
@@ -66,6 +66,30 @@ export function buildTree(
 
 const LINK = "block py-[5px] text-base leading-6 text-black underline-offset-4 hover:underline";
 
+/** "Baby Boy >" opens downwards to "Baby Boy Pyjamas" etc. */
+function DesktopGroup({ group, open, onOpen, onNavigate }: { group: MenuNode; open: boolean; onOpen: () => void; onNavigate: () => void }) {
+  const Arrow = open ? ChevronDown : ChevronRight;
+  return (
+    <li onMouseEnter={onOpen}>
+      <button type="button" aria-expanded={open} onClick={onOpen} onFocus={onOpen} className={`${LINK} flex items-center gap-2`}>
+        {group.label}
+        <Arrow className="h-4 w-4" />
+      </button>
+      {open && (
+        <ul>
+          {group.children.map((item) => (
+            <li key={item.href}>
+              <Link href={item.href} onClick={onNavigate} className={`${LINK} w-fit`}>
+                {item.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+}
+
 export function MegaPanel({
   label,
   data,
@@ -76,22 +100,23 @@ export function MegaPanel({
   data: MenuData;
   onNavigate: () => void;
 }) {
+  const [openId, setOpenId] = useState<number | null>(null);
   return (
     <nav aria-label={`${label} categories`} className="max-h-[75vh] w-full overflow-y-auto bg-white px-10 pb-8 pt-1">
-      <div className="flex flex-wrap items-start gap-x-20">
-        {/* Departments with groups get one plain list per group; others a single list. */}
-        {(data.nodes.some((n) => n.children.length) ? data.nodes.map((n) => [n, ...n.children]) : [data.nodes]).map((list) => (
-          <ul key={list[0]?.href}>
-            {list.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} onClick={onNavigate} className={`${LINK} w-fit`}>
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        ))}
-      </div>
+      <ul>
+        {data.nodes.map((item) =>
+          // Only Babies and Kids have groups (negative ids); other departments are a plain list.
+          item.id < 0 ? (
+            <DesktopGroup key={item.id} group={item} open={openId === item.id} onOpen={() => setOpenId(item.id)} onNavigate={onNavigate} />
+          ) : (
+            <li key={item.href}>
+              <Link href={item.href} onClick={onNavigate} className={`${LINK} w-fit`}>
+                {item.label}
+              </Link>
+            </li>
+          ),
+        )}
+      </ul>
     </nav>
   );
 }
@@ -108,6 +133,18 @@ function MobileNode({ node, depth, onNavigate }: { node: MenuNode; depth: number
       <Link href={node.href} onClick={onNavigate} style={pad} className="block pr-5 py-2.5 text-[15px] text-stone-700">
         {node.label}
       </Link>
+    );
+  }
+  if (node.id < 0) {
+    const Arrow = open ? ChevronDown : ChevronRight;
+    return (
+      <div>
+        <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} style={pad} className="flex w-full items-center gap-2 py-2.5 pr-5 text-[15px] text-stone-700">
+          {node.label}
+          <Arrow className="h-4 w-4" />
+        </button>
+        {open && node.children.map((c) => <MobileNode key={c.href} node={c} depth={depth + 1} onNavigate={onNavigate} />)}
+      </div>
     );
   }
   return (
