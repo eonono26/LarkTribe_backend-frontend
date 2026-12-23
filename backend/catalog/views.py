@@ -880,52 +880,78 @@ class CategoryViewSet(
         departments = (
             Department.objects
             .filter(is_active=True)
-            .prefetch_related(
-                "media_files"
+            .annotate(
+                _category_count=Count("categories", filter=Q(categories__is_active=True), distinct=True),
+                _product_count=Count(
+                    "categories__products",
+                    filter=Q(categories__is_active=True, categories__products__status=Product.Status.ACTIVE),
+                    distinct=True,
+                ),
             )
+            .filter(_product_count__gt=0)
+            .prefetch_related("media_files")
         )
 
         result = []
 
         for department in departments:
-
-            root_categories = (
+            # Count active products on each category, then roll those counts
+            # up through every ancestor. Parent categories stay visible when
+            # a descendant has products; empty branches disappear entirely.
+            category_rows = list(
                 Category.objects
-                .filter(
-                    department=department,
-                    parent__isnull=True,
-                    is_active=True,
+                .filter(department=department, is_active=True)
+                .select_related("parent")
+                .prefetch_related("media_files")
+                .annotate(
+                    _direct_product_count=Count(
+                        "products",
+                        filter=Q(products__status=Product.Status.ACTIVE),
+                        distinct=True,
+                    )
                 )
-                .select_related(
-                    "department"
-                )
-                .prefetch_related(
-                    "children",
-                    "media_files",
-                )
-                .order_by("order")
+                .order_by("order", "pk")
             )
+            by_id = {category.pk: category for category in category_rows}
+            product_counts = {
+                category.pk: category._direct_product_count
+                for category in category_rows
+            }
+            effective_counts = dict(product_counts)
+
+            for category in category_rows:
+                ancestor_id = category.parent_id
+                while ancestor_id in by_id:
+                    effective_counts[ancestor_id] += product_counts[category.pk]
+                    ancestor_id = by_id[ancestor_id].parent_id
+
+            children_by_parent = {}
+            for category in category_rows:
+                category._product_count = effective_counts[category.pk]
+                if category.parent_id:
+                    children_by_parent.setdefault(category.parent_id, []).append(category)
+
+            for category in category_rows:
+                category._active_kids = [
+                    child for child in children_by_parent.get(category.pk, [])
+                    if effective_counts[child.pk] > 0
+                ]
+
+            root_categories = [
+                category for category in category_rows
+                if category.parent_id is None and effective_counts[category.pk] > 0
+            ]
 
             department_data = DepartmentSerializer(
                 department,
-                context={
-                    "request": request
-                }
+                context={"request": request},
             ).data
-
-            department_data["categories"] = (
-                CategorySerializer(
-                    root_categories,
-                    many=True,
-                    context={
-                        "request": request
-                    },
-                ).data
-            )
-
-            result.append(
-                department_data
-            )
+            department_data["categories"] = CategorySerializer(
+                root_categories,
+                many=True,
+                context={"request": request},
+            ).data
+            result.append(department_data)
 
         return Response(result)
 
