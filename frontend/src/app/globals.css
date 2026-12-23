@@ -6008,3 +6008,10 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
 @media (min-width: 1200px) {
   .lt-home .lt-featured-family-categories .lt-category-grid { gap: 2rem !important; }
 }
+
+
+/* Keep the homepage category heading close to its image tiles. */
+.lt-home-categories.lt-home-section {
+  padding-top: clamp(1.5rem, 2.5vw, 2.5rem);
+  padding-bottom: clamp(1rem, 1.8vw, 1.75rem);
+}
