@@ -27,7 +27,7 @@
 /* Card */
 .lt-plp .lt-plp-grid .stitch-product-card { position: relative; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .lt-plp .lt-plp-grid .stitch-product-card:has(.stitch-quick-add.is-open) { z-index: 20; }
-.lt-plp .lt-plp-grid .stitch-product-image { aspect-ratio: 2 / 3; border-radius: 0; background: #f4f3f1; }
+.lt-plp .lt-plp-grid .stitch-product-image { aspect-ratio: 2 / 3; border-radius: 0; background: #fff; }
 .lt-plp .lt-plp-grid .stitch-product-image img { object-fit: contain; }
 .lt-plp .lt-plp-grid .stitch-product-actions { display: none; }
 .lt-plp .lt-plp-grid .stitch-product-wishlist { top: .5rem; right: .5rem; border: 0; background: transparent; box-shadow: none; }
