@@ -16,6 +16,10 @@ function absoluteMedia(value?: string | null) {
   return /^https?:\/\//i.test(value) ? value : mediaUrl(value);
 }
 
+function departmentHref(department: Department) {
+  return `/shop?department=${encodeURIComponent(department.slug)}`;
+}
+
 function departmentImage(department: Department) {
   const media = department.primary_image || department.images?.[0];
   return absoluteMedia(media?.file_url || media?.file);
