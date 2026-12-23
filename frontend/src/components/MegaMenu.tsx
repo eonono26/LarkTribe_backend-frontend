@@ -77,23 +77,16 @@ export function MegaPanel({
   onNavigate: () => void;
 }) {
   return (
-    <nav aria-label={`${label} categories`} className="flex max-h-[75vh] w-full flex-wrap items-start gap-x-16 gap-y-8 overflow-y-auto bg-white px-10 pb-8 pt-2">
-      {data.nodes.map((group) => (
-        <div key={group.id} className="min-w-[11rem]">
-          <Link href={group.href} onClick={onNavigate} className={`${LINK} font-semibold`}>
-            {group.label}
-          </Link>
-          <ul className={group.children.length > 11 ? "columns-2 gap-x-10" : ""}>
-            {group.children.map((item) => (
-              <li key={item.href} className="break-inside-avoid">
-                <Link href={item.href} onClick={onNavigate} className={LINK}>
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+    <nav aria-label={`${label} categories`} className="max-h-[75vh] w-full overflow-y-auto bg-white px-10 pb-8 pt-1">
+      <ul>
+        {data.nodes.map((item) => (
+          <li key={item.href}>
+            <Link href={item.href} onClick={onNavigate} className={`${LINK} w-fit`}>
+              {item.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
     </nav>
   );
 }

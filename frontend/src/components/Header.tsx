@@ -36,7 +36,7 @@ export default function Header() {
   const [mounted, setMounted] = useState(false);
   // Departments, their order and names all come from the admin.
   const [departmentLinks, setDepartmentLinks] = useState<{ href: string; label: string; key: string }[]>([]);
-  const navLinks = [...departmentLinks, { href: "/shop", label: "New In", key: "" }];
+  const navLinks = [{ href: "/", label: "Home", key: "" }, ...departmentLinks];
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -81,19 +81,20 @@ export default function Header() {
         const slug = department.slug;
         const nodes = buildTree(`department=${slug}`, department.categories ?? []);
         if (slug === "baby" || slug === "kids") {
+          // One flat list, as in the reference: "Baby Girls 0-3 Months (56-62 cm)".
+          const prefix = slug === "baby" ? "Baby" : "Kids";
           const ages = [...(slug === "baby" ? babyAges : kidsAges)].sort((x, y) => (x.order ?? 0) - (y.order ?? 0));
-          const genders = (["girls", "boys"] as const).map((gender, index) => {
+          const lines = (["girls", "boys"] as const).flatMap((gender) => {
+            const name = `${prefix} ${gender === "girls" ? "Girls" : "Boys"}`;
             const href = `/shop?stage=${slug}&gender=${gender}`;
-            return {
-              id: -(index + 1),
-              label: `${department.name} ${gender === "girls" ? "Girls" : "Boys"}`,
-              href,
-              children: ages.map((age) => ({ id: age.id, label: age.name, href: `${href}&age_group=${age.slug}`, children: [] })),
-            };
+            const entries = ages.length
+              ? ages.map((age) => ({ label: `${name} ${age.name}`, href: `${href}&age_group=${age.slug}` }))
+              : [{ label: name, href }];
+            return entries.map((entry) => ({ ...entry, id: 0, children: [] }));
           });
-          data[slug] = { nodes: [...genders, ...nodes], quick: [] };
+          data[slug] = { nodes: [...lines.map((line, i) => ({ ...line, id: -(i + 1) })), ...nodes.map((n) => ({ ...n, children: [] }))], quick: [] };
         } else if (nodes.length) {
-          data[slug] = { nodes, quick: [] };
+          data[slug] = { nodes: nodes.map((n) => ({ ...n, children: [] })), quick: [] };
         }
       }
       setDepartmentLinks(departments.map((d) => ({ href: `/shop?department=${d.slug}`, label: d.name, key: d.slug })));
@@ -134,11 +135,11 @@ export default function Header() {
     <>
       <header className="lt-site-header sticky top-0 left-0 right-0 w-full z-50 bg-surface-container-lowest/95 border-b border-surface-container-high" onMouseLeave={() => setActiveCategory(null)}>
         <div className="lt-site-header-inner relative h-20 w-full page-x flex items-center justify-between">
-          <div className="flex items-center space-x-gutter flex-1">
+          <div className="flex items-center space-x-gutter flex-1 lg:order-2 lg:justify-center">
             <nav className="hidden lg:flex flex-wrap items-center gap-x-space-lg" aria-label="Categories">
               {navLinks.map((l) => (
                 <div key={l.label} onMouseEnter={() => setActiveCategory(l.key || null)}>
-                  <Link href={l.href} onFocus={() => setActiveCategory(l.key || null)} className={`font-label-md text-label-md uppercase transition-colors py-2 ${activeCategory === (l.key || null) ? "text-primary" : "text-on-surface-variant hover:text-primary"}`}>{l.label}</Link>
+                  <Link href={l.href} onFocus={() => setActiveCategory(l.key || null)} className={`text-base transition-colors py-2 ${activeCategory === (l.key || null) ? "text-black" : "text-stone-600 hover:text-black"}`}>{l.label}</Link>
                 </div>
               ))}
             </nav>
@@ -147,7 +148,7 @@ export default function Header() {
             </button>
           </div>
 
-          <Link href="/" aria-label="LarkTribe home" className="flex items-center justify-center gap-space-xs max-sm:absolute max-sm:left-[4.5rem] max-sm:translate-x-0 max-sm:mr-0 max-sm:max-w-[132px]">
+          <Link href="/" aria-label="LarkTribe home" className="flex items-center justify-center lg:order-1 lg:flex-1 lg:justify-start gap-space-xs max-sm:absolute max-sm:left-[4.5rem] max-sm:translate-x-0 max-sm:mr-0 max-sm:max-w-[132px]">
             {logoMode === "image" && logoUrl ? (
               <img src={logoUrl} alt="LarkTribe" className="max-h-12 max-w-[180px] max-sm:max-w-[132px] object-contain" />
             ) : (
@@ -155,11 +156,11 @@ export default function Header() {
             )}
           </Link>
 
-          <div className="flex items-center justify-end gap-space-md lg:gap-space-lg flex-1">
+          <div className="flex items-center justify-end gap-space-md lg:gap-space-lg flex-1 lg:order-3">
             <button aria-label="Search" className={btn} onClick={() => { setActiveCategory(null); setSearchOpen((v) => !v); }}>
               <span className="material-symbols-outlined text-[20px]">{searchOpen ? "close" : "search"}</span>
             </button>
-            <Link href="/account/wishlist" aria-label="Wishlist" className={`relative hidden sm:flex ${btn}`}>
+            <Link href="/account/wishlist" aria-label="Wishlist" className={`relative hidden sm:flex lg:hidden ${btn}`}>
               <span className="material-symbols-outlined text-[20px]">favorite</span>
               {mounted && wishlistCount > 0 && <span className={badge}>{wishlistCount > 99 ? "99+" : wishlistCount}</span>}
             </Link>
