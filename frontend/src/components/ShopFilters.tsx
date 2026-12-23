@@ -28,7 +28,6 @@ type Props = {
   ageGroups?: AgeGroup[];
   showGender?: boolean;
   totalCount: number;
-  sort: string;
   colors?: string[];
   sidebar?: React.ReactNode;
   children?: React.ReactNode;
@@ -58,7 +57,7 @@ function Row({ active, onClick, children }: { active: boolean; onClick: () => vo
   );
 }
 
-export default function ShopFilters({ categories, brands, ageGroups = [], showGender = true, totalCount, sort: _sort, colors = [], sidebar, children }: Props) {
+export default function ShopFilters({ categories, brands, ageGroups = [], showGender = true, totalCount, colors = [], sidebar, children }: Props) {
   const { view, setView } = useShopView();
   const router = useRouter();
   const pathname = usePathname();
