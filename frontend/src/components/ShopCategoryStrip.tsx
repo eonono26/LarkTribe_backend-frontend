@@ -18,7 +18,7 @@ export default function ShopCategoryStrip({ departments, categories, activeDepar
   };
 
   const inDepartment = categories
-    .filter((c) => c.is_active && typeof c.department === "object" && c.department?.slug === activeDepartment)
+    .filter((c) => c.is_active && c.product_count > 0 && typeof c.department === "object" && c.department?.slug === activeDepartment)
     .sort((a, b) => a.order - b.order)
     // Two catalogue categories can share a name; show the first only.
     .filter((c, i, all) => all.findIndex((other) => other.name === c.name) === i);
@@ -30,7 +30,7 @@ export default function ShopCategoryStrip({ departments, categories, activeDepar
       ]
     : [
         { key: "new", label: "New in", href: href({ department: "", category: "", stage: "" }), active: !activeCategory },
-        ...departments.filter((d) => d.is_active).sort((a, b) => a.order - b.order)
+        ...departments.filter((d) => d.is_active && d.product_count > 0).sort((a, b) => a.order - b.order)
           .map((d) => ({ key: d.slug, label: d.name, href: href({ department: d.slug, category: "", stage: "" }), active: false })),
       ];
 
