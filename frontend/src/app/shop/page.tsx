@@ -18,7 +18,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
   const sort = params.sort || "-updated_at";
   const department = params.department || "";
   const productParams: Record<string, string> = { ordering: sort, page_size: "24" };
-  for (const key of ["gender", "age_group", "price_range", "size", "category", "brand", "on_sale", "color"]) {
+  for (const key of ["gender", "age_group", "price_range", "price_min", "price_max", "size", "category", "brand", "on_sale", "color", "material", "rating_min", "in_stock", "min_discount", "is_featured"]) {
     if (params[key]) productParams[key] = params[key]!;
   }
   if (department) productParams.department = department;
@@ -53,7 +53,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Promise
     <main className="lt-plp page-x">
       <h1 className="sr-only">{departmentLabel ? `New In ${departmentLabel}` : "New In"}</h1>
       <ShopViewProvider>
-        <ShopFilters categories={categories} brands={brands} ageGroups={ageGroups} showGender={!isAdultDept} totalCount={totalCount} colors={[...new Set(products.flatMap((product) => product.colors || []))]} sidebar={<ShopCategoryStrip departments={departmentsData} categories={sidebarCategories} activeDepartment={department} activeCategory={params.category} search={params} />}>
+        <ShopFilters categories={categories} brands={brands} ageGroups={ageGroups} showGender={!isAdultDept} totalCount={totalCount} sort={sort} colors={[...new Set(products.flatMap((product) => product.colors || []))]} sizes={[...new Set(products.flatMap((product) => (product.variants || []).map((variant) => variant.size).filter(Boolean)))]} materials={[...new Set(products.map((product) => product.materials || "").filter(Boolean))]} sidebar={<ShopCategoryStrip departments={departmentsData} categories={sidebarCategories} activeDepartment={department} activeCategory={params.category} search={params} />}>
           <section aria-label="Product listing" className="min-w-0 pb-16">
             {products.length === 0 ? (
               <div className="py-24 text-center text-xs uppercase">
