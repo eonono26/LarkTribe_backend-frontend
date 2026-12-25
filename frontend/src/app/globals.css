@@ -6481,3 +6481,63 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
   box-shadow: none !important;
   outline: 0 !important;
 }
+
+
+/* Restore product-card quick-view eye and quick-add plus controls. */
+.stitch-product-card .stitch-product-image { position: relative; }
+.stitch-product-card .stitch-product-actions {
+  display: flex !important;
+  position: absolute !important;
+  z-index: 6;
+  top: .55rem;
+  right: .55rem;
+  bottom: auto;
+  left: auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: .35rem;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity .18s ease, visibility .18s ease;
+}
+.stitch-product-card:hover .stitch-product-actions,
+.stitch-product-card:focus-within .stitch-product-actions {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+.stitch-product-card .stitch-product-action-icon {
+  display: grid !important;
+  place-items: center;
+  width: 2.15rem;
+  height: 2.15rem;
+  min-height: 2.15rem;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255,255,255,.94);
+  color: #171717;
+  box-shadow: 0 1px 5px rgba(0,0,0,.12);
+}
+.stitch-product-card .stitch-quick-add {
+  display: block !important;
+}
+.stitch-product-card .stitch-quick-add-trigger {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255,255,255,.96);
+  color: #171717;
+  box-shadow: 0 1px 5px rgba(0,0,0,.12);
+}
+@media (hover: none) {
+  .stitch-product-card .stitch-product-actions {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+  }
+}
