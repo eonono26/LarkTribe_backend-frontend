@@ -192,7 +192,7 @@ export default function StitchProductCard({
                 className="stitch-quick-add-panel stitch-quick-add-panel-portal"
                 role="dialog"
                 aria-label={`Quick add ${product.name}`}
-                style={{ position: "fixed", left: quickAddPosition.left, bottom: quickAddPosition.bottom, right: "auto" }}
+                style={{ position: "fixed", left: quickAddPosition.left, bottom: quickAddPosition.bottom, right: "auto", zIndex: 1000, maxHeight: "calc(100dvh - 24px)", overflowY: "auto" }}
               >
                 <div className="stitch-quick-add-panel-head">
                   <span>Quick add</span>
