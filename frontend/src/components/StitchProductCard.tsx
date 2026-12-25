@@ -184,7 +184,6 @@ export default function StitchProductCard({
                 className="stitch-quick-add-panel"
                 role="dialog"
                 aria-label={`Quick add ${product.name}`}
-                style={{ position: "static", width: "100%", maxHeight: "none", overflowY: "visible", marginTop: "0.5rem" }}
               >
                 <div className="stitch-quick-add-panel-head">
                   <span>Quick add</span>
