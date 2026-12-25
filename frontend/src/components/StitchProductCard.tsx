@@ -181,7 +181,7 @@ export default function StitchProductCard({
             >{quickAddOpen ? "×" : "+"}</button>
             {quickAddOpen && (
               <div
-                className="stitch-quick-add-panel stitch-quick-add-panel-portal"
+                className="stitch-quick-add-panel"
                 role="dialog"
                 aria-label={`Quick add ${product.name}`}
                 style={{ position: "static", width: "100%", maxHeight: "none", overflowY: "visible", marginTop: "0.5rem" }}
@@ -236,8 +236,7 @@ export default function StitchProductCard({
                   }}
                 >{busy ? "Adding…" : "Add to bag"}</button>
                 {error && <p className="stitch-quick-add-error" role="alert">{error}</p>}
-              </div>,
-              document.body
+              </div>
             )}
           </div>
           {error && <p role="alert" className="mt-1 text-xs text-[#9f3026]">{error}</p>}
