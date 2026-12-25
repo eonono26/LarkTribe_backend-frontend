@@ -4,6 +4,13 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
+import { useCart } from "@/lib/cart-context";
+import { AUTH_CHANGED_EVENT, auth, isLoggedIn } from "@/lib/auth";
+import { api } from "@/lib/api";
+import { API_BASE_URL } from "@/lib/config";
+import { features } from "@/lib/features-api";
+import { buildTree, MegaPanel, MobileMenuBody, type MenuData } from "@/components/MegaMenu";
+
 function seasonalGreeting(date: Date) {
   const month = date.getMonth();
   const day = date.getDate();
@@ -12,12 +19,6 @@ function seasonalGreeting(date: Date) {
   return null;
 }
 
-import { useCart } from "@/lib/cart-context";
-import { AUTH_CHANGED_EVENT, auth, isLoggedIn } from "@/lib/auth";
-import { api } from "@/lib/api";
-import { API_BASE_URL } from "@/lib/config";
-import { features } from "@/lib/features-api";
-import { buildTree, MegaPanel, MobileMenuBody, type MenuData } from "@/components/MegaMenu";
 
 function getSearchSuggestionImage(item: { image?: string | null; image_url?: string | null }): string | null {
   const source = item.image_url || item.image;
