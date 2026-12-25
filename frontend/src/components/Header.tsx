@@ -2,14 +2,15 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useCart } from "@/lib/cart-context";
 import { AUTH_CHANGED_EVENT, auth, isLoggedIn } from "@/lib/auth";
 import { api } from "@/lib/api";
 import { API_BASE_URL } from "@/lib/config";
 import { features } from "@/lib/features-api";
-import { buildTree, MegaPanel, MobileMenuBody, type MenuData } from "@/components/MegaMenu";
+import { buildTree, MobileMenuBody, type MenuData } from "@/components/MegaMenu";
+import SideMenu from "@/components/SideMenu";
 
 function seasonalGreeting(date: Date) {
   const month = date.getMonth();
@@ -37,6 +38,7 @@ export default function Header() {
   const [query, setQuery] = useState("");
   const [suggestions, setSuggestions] = useState<Awaited<ReturnType<typeof api.smartSearch>>["results"]>([]);
   const [activeCategory, setActiveCategory] = useState<string | null>(null);
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
   const [menuData, setMenuData] = useState<Record<string, MenuData>>({});
   const [signedIn, setSignedIn] = useState(false);
   const [logoUrl, setLogoUrl] = useState("");
@@ -49,6 +51,7 @@ export default function Header() {
   const [departmentLinks, setDepartmentLinks] = useState<{ href: string; label: string; key: string }[]>([]);
   const navLinks = [...departmentLinks, { href: "/shop", label: "New In", key: "" }];
   const inputRef = useRef<HTMLInputElement>(null);
+  const closeSideMenu = useCallback(() => setActiveCategory(null), []);
 
   useEffect(() => {
     const updateSeasonalMark = () => setSeasonalMark(seasonalGreeting(new Date()));
@@ -133,13 +136,13 @@ export default function Header() {
   const btn = "text-on-surface hover:text-primary transition-colors flex items-center justify-center";
   return (
     <>
-      <header className="lt-site-header sticky top-0 left-0 right-0 w-full z-50 bg-surface-container-lowest/95 border-b border-surface-container-high" onMouseLeave={() => setActiveCategory(null)}>
+      <header className="lt-site-header sticky top-0 left-0 right-0 w-full z-50 bg-surface-container-lowest/95 border-b border-surface-container-high">
         <div className="lt-site-header-inner relative h-20 w-full page-x flex items-center justify-between">
           <div className="flex items-center space-x-gutter flex-1">
             <nav className="hidden lg:flex flex-wrap items-center gap-x-space-lg" aria-label="Categories">
               {navLinks.map((l) => (
-                <div key={l.label} onMouseEnter={() => setActiveCategory(l.key || null)}>
-                  <Link href={l.href} onFocus={() => setActiveCategory(l.key || null)} className={`font-label-md text-label-md uppercase transition-colors py-2 ${activeCategory === (l.key || null) ? "text-primary" : "text-on-surface-variant hover:text-primary"}`}>{l.label}</Link>
+                <div key={l.label} onMouseEnter={() => { setKeyboardOpen(false); setSearchOpen(false); setActiveCategory(l.key || null); }}>
+                  <Link href={l.href} onClick={() => setActiveCategory(null)} onKeyDown={(e) => { if (l.key && e.key === "ArrowDown") { e.preventDefault(); setKeyboardOpen(true); setActiveCategory(l.key); } }} className={`font-label-md text-label-md uppercase transition-colors py-2 ${activeCategory === (l.key || null) ? "text-primary" : "text-on-surface-variant hover:text-primary"}`}>{l.label}</Link>
                 </div>
               ))}
             </nav>
@@ -189,17 +192,6 @@ export default function Header() {
             </Link>
           </div>
         </div>
-        {activeCategory && menuData[activeCategory] && (
-          <div className="absolute left-0 right-0 top-full bg-white" onMouseEnter={() => setActiveCategory(activeCategory)} onMouseLeave={() => setActiveCategory(null)}>
-            <MegaPanel
-              key={activeCategory}
-              label={navLinks.find((item) => item.key === activeCategory)?.label ?? activeCategory}
-              href={navLinks.find((item) => item.key === activeCategory)?.href ?? "/shop"}
-              data={menuData[activeCategory]}
-              onNavigate={() => setActiveCategory(null)}
-            />
-          </div>
-        )}
         {searchOpen && (
           <div className="absolute left-0 right-0 top-full z-[51] p-3 sm:p-6" role="presentation">
             <form onSubmit={submit} className="relative z-[1] mx-auto w-full max-w-3xl max-h-[calc(100dvh-var(--lt-header-height,4.5rem)-1.5rem)] overflow-y-auto bg-white shadow-2xl">
@@ -255,6 +247,16 @@ export default function Header() {
           </div>
         )}
       </header>
+      {activeCategory && (
+        <SideMenu
+          departments={departmentLinks}
+          data={menuData}
+          active={activeCategory}
+          focusOnOpen={keyboardOpen}
+          onSelect={setActiveCategory}
+          onClose={closeSideMenu}
+        />
+      )}
       {menuOpen && (
         <div className="fixed inset-0 z-[60] lg:hidden" role="dialog" aria-modal="true">
           <button aria-label="Close menu" className="absolute inset-0 bg-primary/40" onClick={() => setMenuOpen(false)} />
