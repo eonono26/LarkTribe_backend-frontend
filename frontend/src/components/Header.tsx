@@ -51,6 +51,7 @@ export default function Header() {
   const [departmentLinks, setDepartmentLinks] = useState<{ href: string; label: string; key: string }[]>([]);
   const navLinks = [...departmentLinks, { href: "/shop", label: "New In", key: "" }];
   const inputRef = useRef<HTMLInputElement>(null);
+  const headerRef = useRef<HTMLElement>(null);
   const closeSideMenu = useCallback(() => setActiveCategory(null), []);
 
   useEffect(() => {
@@ -136,7 +137,7 @@ export default function Header() {
   const btn = "text-on-surface hover:text-primary transition-colors flex items-center justify-center";
   return (
     <>
-      <header className="lt-site-header sticky top-0 left-0 right-0 w-full z-50 bg-surface-container-lowest/95 border-b border-surface-container-high">
+      <header ref={headerRef} className="lt-site-header sticky top-0 left-0 right-0 w-full z-50 bg-surface-container-lowest/95 border-b border-surface-container-high">
         <div className="lt-site-header-inner relative h-20 w-full page-x flex items-center justify-between">
           <div className="flex items-center space-x-gutter flex-1">
             <nav className="hidden lg:flex flex-wrap items-center gap-x-space-lg" aria-label="Categories">
@@ -151,7 +152,7 @@ export default function Header() {
             </button>
           </div>
 
-          <Link href="/" aria-label="LarkTribe home" className={`lt-seasonal-logo flex items-center justify-center gap-space-xs max-sm:absolute max-sm:left-1/2 max-sm:-translate-x-1/2 max-sm:mr-0 max-sm:max-w-[116px] ${seasonalMark ? `is-${seasonalMark}` : ""}`}>
+          <Link href="/" aria-label="LarkTribe home" onMouseEnter={closeSideMenu} className={`lt-seasonal-logo flex items-center justify-center gap-space-xs max-sm:absolute max-sm:left-1/2 max-sm:-translate-x-1/2 max-sm:mr-0 max-sm:max-w-[116px] ${seasonalMark ? `is-${seasonalMark}` : ""}`}>
             <span className="lt-seasonal-logo-art">
               {logoMode === "image" && logoUrl ? (
                 <img src={logoUrl} alt="LarkTribe" className="max-h-12 max-w-[180px] max-sm:max-w-[132px] object-contain" />
@@ -173,7 +174,7 @@ export default function Header() {
             {seasonalMark && <span className="lt-seasonal-logo-greeting">{seasonalMark === "christmas" ? "Merry Christmas" : "Happy New Year"}</span>}
           </Link>
 
-          <div className="flex flex-1 items-center justify-end gap-2 sm:gap-space-md lg:gap-space-lg min-w-0">
+          <div onMouseEnter={closeSideMenu} className="flex flex-1 items-center justify-end gap-2 sm:gap-space-md lg:gap-space-lg min-w-0">
             <button aria-label="Search" className={btn} onClick={() => { setActiveCategory(null); setSearchOpen((v) => !v); }}>
               <span className="material-symbols-outlined text-[20px]">{searchOpen ? "close" : "search"}</span>
             </button>
@@ -253,7 +254,7 @@ export default function Header() {
           data={menuData}
           active={activeCategory}
           focusOnOpen={keyboardOpen}
-          onSelect={setActiveCategory}
+          headerRef={headerRef}
           onClose={closeSideMenu}
         />
       )}
