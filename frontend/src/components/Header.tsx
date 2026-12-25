@@ -148,7 +148,7 @@ export default function Header() {
             </button>
           </div>
 
-          <Link href="/" aria-label="LarkTribe home" className={`lt-seasonal-logo flex items-center justify-center gap-space-xs max-sm:absolute max-sm:left-[4.5rem] max-sm:translate-x-0 max-sm:mr-0 max-sm:max-w-[132px] ${seasonalMark ? `is-${seasonalMark}` : ""}`}>
+          <Link href="/" aria-label="LarkTribe home" className={`lt-seasonal-logo flex items-center justify-center gap-space-xs max-sm:absolute max-sm:left-1/2 max-sm:-translate-x-1/2 max-sm:mr-0 max-sm:max-w-[116px] ${seasonalMark ? `is-${seasonalMark}` : ""}`}>
             <span className="lt-seasonal-logo-art">
               {logoMode === "image" && logoUrl ? (
                 <img src={logoUrl} alt="LarkTribe" className="max-h-12 max-w-[180px] max-sm:max-w-[132px] object-contain" />
@@ -170,7 +170,7 @@ export default function Header() {
             {seasonalMark && <span className="lt-seasonal-logo-greeting">{seasonalMark === "christmas" ? "Merry Christmas" : "Happy New Year"}</span>}
           </Link>
 
-          <div className="flex items-center justify-end gap-space-md lg:gap-space-lg flex-1">
+          <div className="flex flex-1 items-center justify-end gap-2 sm:gap-space-md lg:gap-space-lg min-w-0">
             <button aria-label="Search" className={btn} onClick={() => { setActiveCategory(null); setSearchOpen((v) => !v); }}>
               <span className="material-symbols-outlined text-[20px]">{searchOpen ? "close" : "search"}</span>
             </button>
@@ -182,7 +182,7 @@ export default function Header() {
               <span className="material-symbols-outlined text-[20px]">shopping_bag</span>
               {mounted && itemCount > 0 && <span className={badge}>{itemCount > 99 ? "99+" : itemCount}</span>}
             </button>
-            <Link href={signedIn ? "/account" : "/login"} aria-label="Account" className="w-8 h-8 rounded-full bg-primary overflow-hidden flex items-center justify-center ml-space-xs">
+            <Link href={signedIn ? "/account" : "/login"} aria-label="Account" className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-primary overflow-hidden flex shrink-0 items-center justify-center ml-0 sm:ml-space-xs">
               {signedIn && profilePictureUrl ? (
                 <img key={profilePictureUrl} src={profilePictureUrl} alt="Your profile" className="h-full w-full object-cover" />
               ) : <span className="material-symbols-outlined text-on-primary text-[18px]">person</span>}
