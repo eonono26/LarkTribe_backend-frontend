@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Eye, X } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
@@ -59,7 +58,6 @@ export default function StitchProductCard({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [quickAddOpen, setQuickAddOpen] = useState(false);
-  const [quickAddPosition, setQuickAddPosition] = useState<{ left: number; bottom: number } | null>(null);
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
 
   const sourceImage = productImage(product);
@@ -173,13 +171,7 @@ export default function StitchProductCard({
                 } else if (variantList.length > 0) {
                   if (quickAddOpen) {
                     setQuickAddOpen(false);
-                    setQuickAddPosition(null);
                   } else {
-                    const rect = event.currentTarget.getBoundingClientRect();
-                    const panelWidth = Math.min(304, window.innerWidth - 24);
-                    const left = Math.max(12, Math.min(rect.right - panelWidth, window.innerWidth - panelWidth - 12));
-                    const bottom = Math.max(12, window.innerHeight - rect.top + 8);
-                    setQuickAddPosition({ left, bottom });
                     setQuickAddOpen(true);
                   }
                 } else {
@@ -187,12 +179,12 @@ export default function StitchProductCard({
                 }
               }}
             >{quickAddOpen ? "×" : "+"}</button>
-            {quickAddOpen && quickAddPosition && typeof document !== "undefined" && createPortal(
+            {quickAddOpen && (
               <div
                 className="stitch-quick-add-panel stitch-quick-add-panel-portal"
                 role="dialog"
                 aria-label={`Quick add ${product.name}`}
-                style={{ position: "fixed", left: quickAddPosition.left, bottom: quickAddPosition.bottom, right: "auto", zIndex: 1000, maxHeight: "calc(100dvh - 24px)", overflowY: "auto" }}
+                style={{ position: "static", width: "100%", maxHeight: "none", overflowY: "visible", marginTop: "0.5rem" }}
               >
                 <div className="stitch-quick-add-panel-head">
                   <span>Quick add</span>
