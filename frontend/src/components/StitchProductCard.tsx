@@ -113,9 +113,7 @@ export default function StitchProductCard({
                 className="stitch-product-alternate absolute inset-0 h-full w-full object-cover opacity-0 transition-opacity duration-300"
               />
             )}
-            {alternateSource && !failedImageUrls.includes(alternateSource) && (
-              <span className="stitch-product-hover-label">{product.name}</span>
-            )}
+
           </Link>
 
           {product.discount_percent > 0 && (
