@@ -6074,6 +6074,84 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
   .lt-seasonal-logo-greeting { font-size: .47rem; letter-spacing: .045em; }
 }
 
+/* Illustrated seasonal logo treatment: floating balloons, strings and festive confetti. */
+.lt-seasonal-logo { overflow:visible; }
+.lt-seasonal-logo-art { isolation:isolate; }
+.lt-seasonal-logo-scene {
+  position:absolute;
+  inset:-1.12rem -1.45rem -.12rem;
+  z-index:2;
+  pointer-events:none;
+}
+.lt-seasonal-balloon {
+  position:absolute;
+  display:block;
+  width:.72rem;
+  height:.9rem;
+  border-radius:52% 52% 48% 48%;
+  background:radial-gradient(circle at 32% 24%,rgba(255,255,255,.95) 0 8%,transparent 25%),linear-gradient(135deg,#f7a2a2,#c51e36 72%);
+  box-shadow:inset -2px -2px 3px rgba(0,0,0,.12),0 2px 5px rgba(0,0,0,.12);
+  animation:lt-balloon-float 3s ease-in-out infinite;
+}
+.lt-seasonal-balloon::before {
+  content:"";
+  position:absolute;
+  left:calc(50% - .09rem);
+  bottom:-.12rem;
+  width:0;
+  height:0;
+  border-left:.09rem solid transparent;
+  border-right:.09rem solid transparent;
+  border-top:.13rem solid #bd2638;
+}
+.lt-seasonal-balloon::after {
+  content:"";
+  position:absolute;
+  left:50%;
+  top:100%;
+  width:1px;
+  height:.7rem;
+  background:rgba(100,80,70,.7);
+  transform:rotate(7deg);
+  transform-origin:top;
+}
+.lt-seasonal-balloon.balloon-left { left:.05rem; top:.08rem; transform:rotate(-12deg); }
+.lt-seasonal-balloon.balloon-right { right:.02rem; top:.02rem; background:radial-gradient(circle at 32% 24%,#fff 0 8%,transparent 25%),linear-gradient(135deg,#a6d6ae,#176b42 72%); animation-delay:.7s; }
+.lt-seasonal-balloon.balloon-right::before { border-top-color:#176b42; }
+.lt-seasonal-balloon.balloon-top { left:50%; top:-.18rem; width:.56rem; height:.72rem; background:radial-gradient(circle at 32% 24%,#fff 0 8%,transparent 25%),linear-gradient(135deg,#ffe39a,#c18a25 72%); animation-delay:1.2s; }
+.lt-seasonal-balloon.balloon-top::before { border-top-color:#c18a25; }
+.lt-seasonal-confetti { position:absolute; color:#b88a36; font-size:.62rem; line-height:1; animation:lt-confetti-twinkle 2s ease-in-out infinite; }
+.lt-seasonal-confetti.confetti-one { left:20%; top:-.28rem; }
+.lt-seasonal-confetti.confetti-two { right:20%; top:-.32rem; animation-delay:.5s; }
+.lt-seasonal-confetti.confetti-three { left:50%; bottom:.05rem; animation-delay:1s; }
+.lt-seasonal-holly { position:absolute; left:50%; top:-.5rem; color:#267344; font-size:.72rem; transform:translateX(-50%) rotate(-20deg); }
+.lt-seasonal-logo.is-new-year .lt-seasonal-balloon {
+  background:radial-gradient(circle at 32% 24%,#fff 0 8%,transparent 25%),linear-gradient(135deg,#ffdb83,#c78c25 72%);
+}
+.lt-seasonal-logo.is-new-year .lt-seasonal-balloon.balloon-right {
+  background:radial-gradient(circle at 32% 24%,#fff 0 8%,transparent 25%),linear-gradient(135deg,#f5a1a1,#bd3345 72%);
+}
+.lt-seasonal-logo.is-new-year .lt-seasonal-balloon.balloon-top {
+  background:radial-gradient(circle at 32% 24%,#fff 0 8%,transparent 25%),linear-gradient(135deg,#c5a7ef,#7250ae 72%);
+}
+@keyframes lt-balloon-float {
+  0%,100% { translate:0 0; rotate:-4deg; }
+  50% { translate:0 -4px; rotate:5deg; }
+}
+@keyframes lt-confetti-twinkle {
+  0%,100% { opacity:.45; transform:scale(.8) rotate(-10deg); }
+  50% { opacity:1; transform:scale(1.18) rotate(12deg); }
+}
+@media (prefers-reduced-motion:reduce) {
+  .lt-seasonal-balloon,.lt-seasonal-confetti { animation:none; }
+}
+@media (max-width:639px) {
+  .lt-seasonal-logo-scene { inset:-.92rem -1.08rem -.1rem; }
+  .lt-seasonal-balloon { width:.58rem; height:.74rem; }
+  .lt-seasonal-balloon::after { height:.52rem; }
+  .lt-seasonal-balloon.balloon-top { width:.46rem; height:.6rem; }
+}
+
 /* Quick add overlays its own product card without changing card/grid height. */
 .stitch-quick-add { position:relative; z-index:2; width:100%; }
 .stitch-quick-add.is-open { z-index:30; }
