@@ -6435,3 +6435,17 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
   display: inline-block;
   margin-left: .1rem;
 }
+
+
+/* Full-bleed product sections use the same soft neutral tone as New Arrivals product tiles. */
+.lt-home > .lt-home-section {
+  width: 100% !important;
+  max-width: none !important;
+  margin-inline: 0 !important;
+  padding-inline: max(var(--lt-home-gutter), calc((100% - var(--lt-home-width)) / 2)) !important;
+  background: #f7f6f3 !important;
+}
+.lt-home > .lt-home-section .stitch-product-card,
+.lt-home > .lt-home-section .stitch-product-image {
+  background-color: #f7f6f3 !important;
+}
