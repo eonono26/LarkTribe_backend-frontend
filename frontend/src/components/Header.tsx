@@ -155,7 +155,17 @@ export default function Header() {
               ) : (
                 <span className="font-sans text-[15px] font-black uppercase tracking-[.08em] text-[#171717] sm:text-[18px] [-webkit-text-stroke:0.45px_currentColor]">LarkTribe</span>
               )}
-              {seasonalMark && <span className="lt-seasonal-logo-decoration" aria-hidden="true">{seasonalMark === "christmas" ? "✦ ❄ ✦" : "✦ ✨ ✦"}</span>}
+              {seasonalMark && (
+                <span className={`lt-seasonal-logo-scene ${seasonalMark}`} aria-hidden="true">
+                  <span className="lt-seasonal-balloon balloon-left" />
+                  <span className="lt-seasonal-balloon balloon-right" />
+                  <span className="lt-seasonal-balloon balloon-top" />
+                  <span className="lt-seasonal-confetti confetti-one">✦</span>
+                  <span className="lt-seasonal-confetti confetti-two">✧</span>
+                  <span className="lt-seasonal-confetti confetti-three">•</span>
+                  {seasonalMark === "christmas" && <span className="lt-seasonal-holly">❧</span>}
+                </span>
+              )}
             </span>
             {seasonalMark && <span className="lt-seasonal-logo-greeting">{seasonalMark === "christmas" ? "Merry Christmas" : "Happy New Year"}</span>}
           </Link>
