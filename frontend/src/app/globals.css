@@ -6454,3 +6454,30 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
 .lt-home > .lt-home-section .stitch-product-image {
   background-color: #f7f6f3 !important;
 }
+
+
+/* Product swatches: inset from the card edge and use one clean outline only. */
+.stitch-product-card .stitch-product-colors {
+  box-sizing: border-box;
+  padding-inline: .45rem !important;
+  margin-left: 0 !important;
+  justify-content: flex-start !important;
+  overflow: visible !important;
+}
+.stitch-product-card .stitch-product-colors button {
+  box-sizing: border-box;
+  border: 1px solid rgba(0,0,0,.28) !important;
+  outline: 0 !important;
+  box-shadow: none !important;
+  --tw-ring-offset-width: 0px !important;
+  --tw-ring-offset-shadow: 0 0 #0000 !important;
+  --tw-ring-shadow: 0 0 #0000 !important;
+}
+.stitch-product-card .stitch-product-colors button[aria-pressed="true"] {
+  border-color: #111 !important;
+}
+.stitch-product-card .stitch-product-colors button::before,
+.stitch-product-card .stitch-product-colors button::after {
+  box-shadow: none !important;
+  outline: 0 !important;
+}
