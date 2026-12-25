@@ -108,7 +108,7 @@ export default function SideMenu({
             <span className="material-symbols-outlined text-[24px]">close</span>
           </button>
         </div>
-        <ul className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-8 pb-10 pt-2">
+        <ul className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-[var(--margin-x)] pb-10 pt-2">
           {nodes.map(renderNode)}
           <li onMouseEnter={() => setOpenId(null)}>
             <Link href={current.href} onClick={onClose} className={`${ITEM} text-[#171717]`}>
