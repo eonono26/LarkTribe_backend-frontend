@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { Eye, X } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
@@ -58,6 +59,7 @@ export default function StitchProductCard({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [quickAddOpen, setQuickAddOpen] = useState(false);
+  const [quickAddPosition, setQuickAddPosition] = useState<{ left: number; bottom: number } | null>(null);
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
 
   const sourceImage = productImage(product);
@@ -164,15 +166,34 @@ export default function StitchProductCard({
             <button type="button" className={`stitch-quick-add-trigger ${quickAddOpen ? "is-open" : ""}`}
               aria-expanded={quickAddOpen} aria-label={`${quickAddOpen ? "Close" : "Choose options for"} ${product.name}`}
               disabled={busy || product.stock <= 0}
-              onClick={() => {
+              onClick={(event) => {
                 setError("");
-                if (!variantList.length && needsOptions) setQuickView(true);
-                else if (variantList.length > 0) setQuickAddOpen((open) => !open);
-                else void addItem(product.id, 1, null).catch((err) => setError(apiErrorMessage(err, "Could not add this item to your bag.")));
+                if (!variantList.length && needsOptions) {
+                  setQuickView(true);
+                } else if (variantList.length > 0) {
+                  if (quickAddOpen) {
+                    setQuickAddOpen(false);
+                    setQuickAddPosition(null);
+                  } else {
+                    const rect = event.currentTarget.getBoundingClientRect();
+                    const panelWidth = Math.min(304, window.innerWidth - 24);
+                    const left = Math.max(12, Math.min(rect.right - panelWidth, window.innerWidth - panelWidth - 12));
+                    const bottom = Math.max(12, window.innerHeight - rect.top + 8);
+                    setQuickAddPosition({ left, bottom });
+                    setQuickAddOpen(true);
+                  }
+                } else {
+                  void addItem(product.id, 1, null).catch((err) => setError(apiErrorMessage(err, "Could not add this item to your bag.")));
+                }
               }}
             >{quickAddOpen ? "×" : "+"}</button>
-            {quickAddOpen && (
-              <div className="stitch-quick-add-panel" role="dialog" aria-label={`Quick add ${product.name}`}>
+            {quickAddOpen && quickAddPosition && typeof document !== "undefined" && createPortal(
+              <div
+                className="stitch-quick-add-panel stitch-quick-add-panel-portal"
+                role="dialog"
+                aria-label={`Quick add ${product.name}`}
+                style={{ position: "fixed", left: quickAddPosition.left, bottom: quickAddPosition.bottom, right: "auto" }}
+              >
                 <div className="stitch-quick-add-panel-head">
                   <span>Quick add</span>
                   <button type="button" aria-label="Close quick add" onClick={() => setQuickAddOpen(false)}>×</button>
@@ -223,7 +244,8 @@ export default function StitchProductCard({
                   }}
                 >{busy ? "Adding…" : "Add to bag"}</button>
                 {error && <p className="stitch-quick-add-error" role="alert">{error}</p>}
-              </div>
+              </div>,
+              document.body
             )}
           </div>
           {error && <p role="alert" className="mt-1 text-xs text-[#9f3026]">{error}</p>}
