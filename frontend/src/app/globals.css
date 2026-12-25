@@ -6015,3 +6015,70 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
   padding-top: clamp(1.5rem, 2.5vw, 2.5rem);
   padding-bottom: clamp(1rem, 1.8vw, 1.75rem);
 }
+
+
+/* Seasonal LarkTribe wordmark: understated animated holiday details, date-driven in Header. */
+.lt-seasonal-logo {
+  position: relative;
+  flex-direction: column;
+  gap: .12rem;
+  line-height: 1;
+}
+.lt-seasonal-logo-art {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 1.45rem;
+}
+.lt-seasonal-logo-decoration {
+  position: absolute;
+  inset: -.72rem -1rem auto;
+  color: #a33b32;
+  font-size: .68rem;
+  letter-spacing: .28em;
+  white-space: nowrap;
+  text-align: center;
+  animation: lt-seasonal-sparkle 2.4s ease-in-out infinite;
+  pointer-events: none;
+}
+.lt-seasonal-logo-greeting {
+  display: block;
+  color: #8d342e;
+  font-family: Georgia, serif;
+  font-size: .58rem;
+  font-weight: 500;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  animation: lt-seasonal-greeting 3.2s ease-in-out infinite;
+}
+.lt-seasonal-logo.is-new-year .lt-seasonal-logo-decoration,
+.lt-seasonal-logo.is-new-year .lt-seasonal-logo-greeting {
+  color: #9a7440;
+}
+@keyframes lt-seasonal-sparkle {
+  0%, 100% { opacity: .58; transform: translateY(1px) scale(.96); }
+  50% { opacity: 1; transform: translateY(-2px) scale(1.05); }
+}
+@keyframes lt-seasonal-greeting {
+  0%, 100% { opacity: .78; }
+  50% { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lt-seasonal-logo-decoration,
+  .lt-seasonal-logo-greeting { animation: none; }
+}
+@media (max-width: 639px) {
+  .lt-seasonal-logo-decoration { font-size: .58rem; inset-block-start: -.58rem; }
+  .lt-seasonal-logo-greeting { font-size: .47rem; letter-spacing: .045em; }
+}
+
+/* Quick add is an in-card disclosure, not a viewport-level floating popover. */
+.stitch-quick-add-panel[style*="position: static"] {
+  position: static !important;
+  display: block;
+  width: 100% !important;
+  margin-top: .5rem;
+  box-shadow: 0 5px 18px rgba(0,0,0,.08);
+}
