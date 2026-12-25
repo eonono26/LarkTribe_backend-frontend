@@ -127,6 +127,9 @@ export default function StitchProductCard({
             ) : (
               <WishlistButton productId={product.id} size={17} />
             )}
+          </div>
+
+          <div className="stitch-product-actions">
             {showQuickView && (
               <button type="button" className="stitch-product-action-icon" onClick={() => setQuickView(true)} aria-label={`Quick view ${product.name}`} title="Quick view">
                 <Eye size={18} strokeWidth={1.8} />
