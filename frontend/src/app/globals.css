@@ -6177,3 +6177,81 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
 .stitch-quick-add-submit { margin-top:.6rem; }
 .stitch-product-card { overflow:visible; }
 
+
+
+/* Mobile header: reserve three non-overlapping zones for menu, centered brand and actions. */
+@media (max-width: 767px) {
+  .lt-site-header-inner {
+    display:grid !important;
+    grid-template-columns:minmax(2.25rem,1fr) auto minmax(0,1fr);
+    align-items:center;
+    column-gap:.35rem;
+    height:5rem;
+    padding-inline:1rem;
+  }
+  .lt-site-header-inner > div:first-child {
+    grid-column:1;
+    grid-row:1;
+    display:flex;
+    min-width:0;
+    width:auto;
+    flex:initial;
+    justify-self:start;
+  }
+  .lt-site-header-inner > div:first-child > button {
+    display:flex;
+    width:2.25rem;
+    min-width:2.25rem;
+    justify-content:flex-start;
+  }
+  .lt-site-header-inner > .lt-seasonal-logo {
+    position:relative !important;
+    grid-column:2;
+    grid-row:1;
+    left:auto !important;
+    right:auto !important;
+    top:auto !important;
+    transform:none !important;
+    justify-self:center;
+    width:max-content;
+    max-width:7.4rem;
+    min-width:0;
+    margin:0 !important;
+    white-space:nowrap;
+  }
+  .lt-site-header-inner > .lt-seasonal-logo .lt-seasonal-logo-art > img {
+    max-width:7.2rem;
+  }
+  .lt-site-header-inner > div:last-of-type {
+    grid-column:3;
+    grid-row:1;
+    display:flex;
+    width:auto;
+    min-width:0;
+    flex:initial;
+    justify-self:end;
+    align-items:center;
+    justify-content:flex-end;
+    gap:.35rem !important;
+  }
+  .lt-site-header-inner > div:last-of-type > button,
+  .lt-site-header-inner > div:last-of-type > a {
+    flex:0 0 auto;
+    margin:0 !important;
+    padding:.3rem;
+  }
+  .lt-site-header-inner > div:last-of-type > a[aria-label="Account"] {
+    width:1.75rem;
+    height:1.75rem;
+    padding:0;
+  }
+  .lt-seasonal-logo-scene { inset:-.9rem -1rem -.08rem; }
+  .lt-seasonal-logo-greeting { font-size:.46rem; }
+}
+@media (max-width: 390px) {
+  .lt-site-header-inner { padding-inline:.7rem; column-gap:.2rem; }
+  .lt-site-header-inner > .lt-seasonal-logo { max-width:6.8rem; }
+  .lt-site-header-inner > div:last-of-type { gap:.15rem !important; }
+  .lt-site-header-inner > div:last-of-type > button,
+  .lt-site-header-inner > div:last-of-type > a { padding:.2rem; }
+}
