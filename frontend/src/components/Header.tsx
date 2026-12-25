@@ -3,6 +3,15 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
+
+function seasonalGreeting(date: Date) {
+  const month = date.getMonth();
+  const day = date.getDate();
+  if (month === 11 && day >= 24 && day <= 26) return "christmas" as const;
+  if ((month === 11 && day >= 31) || (month === 0 && day <= 2)) return "new-year" as const;
+  return null;
+}
+
 import { useCart } from "@/lib/cart-context";
 import { AUTH_CHANGED_EVENT, auth, isLoggedIn } from "@/lib/auth";
 import { api } from "@/lib/api";
@@ -34,10 +43,18 @@ export default function Header() {
   const [wishlistCount, setWishlistCount] = useState(0);
   const [profilePictureUrl, setProfilePictureUrl] = useState<string | null>(null);
   const [mounted, setMounted] = useState(false);
+  const [seasonalMark, setSeasonalMark] = useState<"christmas" | "new-year" | null>(null);
   // Departments, their order and names all come from the admin.
   const [departmentLinks, setDepartmentLinks] = useState<{ href: string; label: string; key: string }[]>([]);
   const navLinks = [...departmentLinks, { href: "/shop", label: "New In", key: "" }];
   const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    const updateSeasonalMark = () => setSeasonalMark(seasonalGreeting(new Date()));
+    updateSeasonalMark();
+    const timer = window.setInterval(updateSeasonalMark, 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -130,12 +147,16 @@ export default function Header() {
             </button>
           </div>
 
-          <Link href="/" aria-label="LarkTribe home" className="flex items-center justify-center gap-space-xs max-sm:absolute max-sm:left-[4.5rem] max-sm:translate-x-0 max-sm:mr-0 max-sm:max-w-[132px]">
-            {logoMode === "image" && logoUrl ? (
-              <img src={logoUrl} alt="LarkTribe" className="max-h-12 max-w-[180px] max-sm:max-w-[132px] object-contain" />
-            ) : (
-              <span className="font-sans text-[15px] font-black uppercase tracking-[.08em] text-[#171717] sm:text-[18px] [-webkit-text-stroke:0.45px_currentColor]">LarkTribe</span>
-            )}
+          <Link href="/" aria-label="LarkTribe home" className={`lt-seasonal-logo flex items-center justify-center gap-space-xs max-sm:absolute max-sm:left-[4.5rem] max-sm:translate-x-0 max-sm:mr-0 max-sm:max-w-[132px] ${seasonalMark ? `is-${seasonalMark}` : ""}`}>
+            <span className="lt-seasonal-logo-art">
+              {logoMode === "image" && logoUrl ? (
+                <img src={logoUrl} alt="LarkTribe" className="max-h-12 max-w-[180px] max-sm:max-w-[132px] object-contain" />
+              ) : (
+                <span className="font-sans text-[15px] font-black uppercase tracking-[.08em] text-[#171717] sm:text-[18px] [-webkit-text-stroke:0.45px_currentColor]">LarkTribe</span>
+              )}
+              {seasonalMark && <span className="lt-seasonal-logo-decoration" aria-hidden="true">{seasonalMark === "christmas" ? "✦ ❄ ✦" : "✦ ✨ ✦"}</span>}
+            </span>
+            {seasonalMark && <span className="lt-seasonal-logo-greeting">{seasonalMark === "christmas" ? "Merry Christmas" : "Happy New Year"}</span>}
           </Link>
 
           <div className="flex items-center justify-end gap-space-md lg:gap-space-lg flex-1">
