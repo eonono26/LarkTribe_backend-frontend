@@ -5,6 +5,14 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { features } from "@/lib/features-api";
 
+function seasonalGreeting(date: Date) {
+  const month = date.getMonth();
+  const day = date.getDate();
+  if (month === 11 && day >= 24 && day <= 26) return "christmas" as const;
+  if ((month === 11 && day >= 31) || (month === 0 && day <= 2)) return "new-year" as const;
+  return null;
+}
+
 const COLS = [
   { title: "Client service", links: [
     { label: "Delivery", href: "/delivery" }, { label: "Returns", href: "/returns" },
@@ -20,6 +28,13 @@ export default function Footer() {
   const [social, setSocial] = useState<{ instagram: string; facebook: string; tiktok: string } | null>(null);
   const [logoUrl, setLogoUrl] = useState("");
   const [logoMode, setLogoMode] = useState<"text" | "image">("text");
+  const [seasonalMark, setSeasonalMark] = useState<"christmas" | "new-year" | null>(null);
+  useEffect(() => {
+    const updateSeasonalMark = () => setSeasonalMark(seasonalGreeting(new Date()));
+    updateSeasonalMark();
+    const timer = window.setInterval(updateSeasonalMark, 60_000);
+    return () => window.clearInterval(timer);
+  }, []);
   useEffect(() => {
     features.publicConfig().then((config) => {
       setSocial(config.social);
@@ -33,12 +48,26 @@ export default function Footer() {
     <footer className="lt-footer border-t hair bg-white pb-20 lg:pb-0">
       <div className="lt-footer-main page-x py-10 md:py-14 grid gap-8 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
-          <Link href="/" aria-label="LarkTribe home" className="inline-flex min-h-10 items-center">
-            {logoMode === "image" && logoUrl ? (
-              <img src={logoUrl} alt="LarkTribe" className="max-h-12 max-w-[190px] object-contain" />
-            ) : (
-              <span className="font-serif text-xl uppercase tracking-[.16em] text-[#171717]">LarkTribe</span>
-            )}
+          <Link href="/" aria-label="LarkTribe home" className={`lt-seasonal-logo inline-flex min-h-10 items-center ${seasonalMark ? `is-${seasonalMark}` : ""}`}>
+            <span className="lt-seasonal-logo-art">
+              {logoMode === "image" && logoUrl ? (
+                <img src={logoUrl} alt="LarkTribe" className="max-h-12 max-w-[190px] object-contain" />
+              ) : (
+                <span className="font-serif text-xl uppercase tracking-[.16em] text-[#171717]">LarkTribe</span>
+              )}
+              {seasonalMark && (
+                <span className={`lt-seasonal-logo-scene ${seasonalMark}`} aria-hidden="true">
+                  <span className="lt-seasonal-balloon balloon-left" />
+                  <span className="lt-seasonal-balloon balloon-right" />
+                  <span className="lt-seasonal-balloon balloon-top" />
+                  <span className="lt-seasonal-confetti confetti-one">✦</span>
+                  <span className="lt-seasonal-confetti confetti-two">✧</span>
+                  <span className="lt-seasonal-confetti confetti-three">•</span>
+                  {seasonalMark === "christmas" && <span className="lt-seasonal-holly">❧</span>}
+                </span>
+              )}
+            </span>
+            {seasonalMark && <span className="lt-seasonal-logo-greeting">{seasonalMark === "christmas" ? "Merry Christmas" : "Happy New Year"}</span>}
           </Link>
           <p className="t-body text-[var(--color-stone)] mt-4 max-w-sm">Thoughtful pieces for every generation. Discover a more considered way to dress.</p>
           {social && Object.values(social).some(Boolean) && (
