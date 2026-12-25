@@ -33,7 +33,9 @@ export default function SideMenu({
   const [top, setTop] = useState(0);
   const current = departments.find((d) => d.key === active);
   const nodes = data[active]?.nodes ?? [];
-  const previewNode = preview ?? nodes.find((node) => node.imageUrl) ?? nodes[0] ?? null;
+  const firstImageNode = (node: MenuNode): MenuNode | null => node.imageUrl ? node : node.children.map(firstImageNode).find(Boolean) ?? null;
+  const previewNode = preview ?? nodes.map(firstImageNode).find(Boolean) ?? nodes[0] ?? null;
+  const showPreviewFor = (node: MenuNode) => setPreview(firstImageNode(node) ?? node);
 
   const stay = () => window.clearTimeout(timer.current);
   const leave = () => {
@@ -73,7 +75,7 @@ export default function SideMenu({
 
   const renderNode = (node: MenuNode) =>
     node.children.length ? (
-      <li key={node.id} onMouseEnter={() => { setOpenId(node.id); setPreview(node); }}>
+      <li key={node.id} onMouseEnter={() => { setOpenId(node.id); showPreviewFor(node); }}>
         <button type="button" aria-expanded={openId === node.id} onClick={() => setOpenId(node.id)} className={`${ITEM} ${tone(node.label)}`}>
           {node.label}
         </button>
@@ -90,7 +92,7 @@ export default function SideMenu({
         )}
       </li>
     ) : (
-      <li key={node.id} onMouseEnter={() => { setOpenId(null); setPreview(node); }}>
+      <li key={node.id} onMouseEnter={() => { setOpenId(null); showPreviewFor(node); }}>
         <Link href={node.href} onFocus={() => setPreview(node)} onClick={onClose} className={`${ITEM} ${tone(node.label)}`}>
           {node.label}
         </Link>
