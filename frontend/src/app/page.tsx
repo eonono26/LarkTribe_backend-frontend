@@ -49,7 +49,7 @@ function ProductSection({
   if (!products.length) return null;
 
   return (
-    <section className="lt-home-section" aria-label={title}>
+    <section className={`lt-home-section${title === "New arrivals" ? " lt-home-new-arrivals" : ""}`} aria-label={title}>
       <div className="lt-home-section-heading">
         <div>
           {eyebrow && <p className="lt-eyebrow">{eyebrow}</p>}
