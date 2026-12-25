@@ -6388,3 +6388,50 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
 @media (hover: none) {
   .stitch-product-card .stitch-product-hover-label { display: none; }
 }
+
+
+/* Product-card follow-up: keep hover image clean and expose every colour swatch. */
+.stitch-product-card .stitch-product-hover-label { display: none !important; }
+.stitch-product-card .stitch-product-meta {
+  width: 100%;
+  min-width: 0;
+  overflow: visible !important;
+  align-items: stretch;
+}
+.stitch-product-card .stitch-product-colors {
+  display: flex !important;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  min-height: 1.25rem;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start !important;
+  gap: .4rem;
+  margin: .3rem 0 0 !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.stitch-product-card .stitch-product-colors button {
+  display: inline-flex !important;
+  position: relative;
+  flex: 0 0 .9rem;
+  width: .9rem !important;
+  min-width: .9rem;
+  height: .9rem !important;
+  min-height: .9rem;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 1px solid rgba(0,0,0,.22);
+  border-radius: 0 !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.stitch-product-card .stitch-product-colors > span {
+  flex: 0 0 auto;
+  display: inline-block;
+  margin-left: .1rem;
+}
