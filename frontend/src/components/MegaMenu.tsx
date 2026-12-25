@@ -14,6 +14,8 @@ export type MenuNode = {
   label: string;
   href: string;
   children: MenuNode[];
+  imageUrl?: string;
+  imageAlt?: string;
 };
 
 export type QuickGroup = {
@@ -51,6 +53,8 @@ export function buildTree(
     id: category.id,
     label: category.name,
     href: hrefFor(category),
+    imageUrl: category.primary_image?.file_url ?? category.images?.[0]?.file_url ?? category.media_files?.find((media) => media.media_type === "image")?.file_url,
+    imageAlt: category.primary_image?.alt_text || category.name,
     // The tree endpoint nests subcategories under their parent.
     children: (childMap.get(category.id)?.sort(byOrder) // nested children already arrive in admin order
       ?? (category as Category & { children?: Category[] }).children ?? []).map(makeNode),
