@@ -27,11 +27,13 @@ export default function SideMenu({
   onClose: () => void;
 }) {
   const [openId, setOpenId] = useState<number | null>(null);
+  const [preview, setPreview] = useState<MenuNode | null>(null);
   const timer = useRef<number | undefined>(undefined);
   const closeRef = useRef<HTMLButtonElement>(null);
   const [top, setTop] = useState(0);
   const current = departments.find((d) => d.key === active);
   const nodes = data[active]?.nodes ?? [];
+  const previewNode = preview ?? nodes.find((node) => node.imageUrl) ?? nodes[0] ?? null;
 
   const stay = () => window.clearTimeout(timer.current);
   const leave = () => {
@@ -52,7 +54,11 @@ export default function SideMenu({
   }, [headerRef]);
 
   // Moving to another department cancels a pending close.
-  useEffect(() => window.clearTimeout(timer.current), [active]);
+  useEffect(() => {
+    window.clearTimeout(timer.current);
+    setPreview(null);
+    setOpenId(null);
+  }, [active]);
 
   useEffect(() => {
     if (focusOnOpen) closeRef.current?.focus();
@@ -67,7 +73,7 @@ export default function SideMenu({
 
   const renderNode = (node: MenuNode) =>
     node.children.length ? (
-      <li key={node.id} onMouseEnter={() => setOpenId(node.id)}>
+      <li key={node.id} onMouseEnter={() => { setOpenId(node.id); setPreview(node); }}>
         <button type="button" aria-expanded={openId === node.id} onClick={() => setOpenId(node.id)} className={`${ITEM} ${tone(node.label)}`}>
           {node.label}
         </button>
@@ -84,8 +90,8 @@ export default function SideMenu({
         )}
       </li>
     ) : (
-      <li key={node.id} onMouseEnter={() => setOpenId(null)}>
-        <Link href={node.href} onClick={onClose} className={`${ITEM} ${tone(node.label)}`}>
+      <li key={node.id} onMouseEnter={() => { setOpenId(null); setPreview(node); }}>
+        <Link href={node.href} onFocus={() => setPreview(node)} onClick={onClose} className={`${ITEM} ${tone(node.label)}`}>
           {node.label}
         </Link>
       </li>
@@ -98,24 +104,46 @@ export default function SideMenu({
       <style>{`@keyframes lt-side-in{from{transform:translateX(-100%)}to{transform:none}}@media (prefers-reduced-motion:no-preference){.lt-side-in{animation:lt-side-in .28s ease-out}}`}</style>
       <div className="absolute inset-0 bg-black/20" aria-hidden="true" onMouseEnter={leave} onMouseLeave={stay} onClick={onClose} />
       <aside
-        className="lt-side-in absolute inset-y-0 left-0 flex w-[416px] flex-col bg-white"
+        className="lt-side-in absolute inset-y-0 left-0 flex w-[min(860px,92vw)] flex-row bg-white shadow-2xl"
         aria-label={`${current.label} menu`}
         onMouseEnter={stay}
         onMouseLeave={leave}
       >
-        <div className="flex justify-end px-6 pt-3">
-          <button ref={closeRef} type="button" aria-label="Close menu" onClick={onClose} className="flex h-9 w-9 items-center justify-center text-[#171717]">
-            <span className="material-symbols-outlined text-[24px]">close</span>
-          </button>
+        <section className="flex w-[42%] min-w-[260px] max-w-[360px] flex-col bg-white">
+          <div className="flex justify-end px-6 pt-3">
+            <button ref={closeRef} type="button" aria-label="Close menu" onClick={onClose} className="flex h-9 w-9 items-center justify-center text-[#171717]">
+              <span className="material-symbols-outlined text-[24px]">close</span>
+            </button>
+          </div>
+          <ul className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-[var(--margin-x)] pb-10 pt-2">
+            {nodes.map(renderNode)}
+            <li onMouseEnter={() => { setOpenId(null); setPreview(null); }}>
+              <Link href={current.href} onClick={onClose} className={`${ITEM} text-[#171717]`}>
+                View all
+              </Link>
+            </li>
+          </ul>
+        </section>
+        <div className="relative hidden min-w-0 flex-1 bg-[#f5f3ef] md:block" aria-live="polite">
+          {previewNode?.imageUrl ? (
+            <>
+              <img
+                key={previewNode.id}
+                src={previewNode.imageUrl}
+                alt={previewNode.imageAlt || previewNode.label}
+                className="absolute inset-0 h-full w-full object-cover"
+              />
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/55 to-transparent px-8 pb-8 pt-20">
+                <p className="text-[11px] font-medium uppercase tracking-[.18em] text-white/80">{current.label}</p>
+                <p className="mt-1 font-serif text-3xl text-white">{previewNode.label}</p>
+              </div>
+            </>
+          ) : (
+            <div className="flex h-full items-end p-8">
+              <p className="font-serif text-3xl text-[#777]">{current.label}</p>
+            </div>
+          )}
         </div>
-        <ul className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-[var(--margin-x)] pb-10 pt-2">
-          {nodes.map(renderNode)}
-          <li onMouseEnter={() => setOpenId(null)}>
-            <Link href={current.href} onClick={onClose} className={`${ITEM} text-[#171717]`}>
-              View all
-            </Link>
-          </li>
-        </ul>
       </aside>
     </div>,
     document.body,
