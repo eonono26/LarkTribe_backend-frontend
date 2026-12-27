@@ -220,7 +220,7 @@ export default async function HomePage() {
                     playsInline
                     preload="auto"
                     aria-label={tile.label}
-                    onClick={(event) => event.stopPropagation()}
+                    
                     className="h-full w-full object-cover"
                   />
                 ) : (
