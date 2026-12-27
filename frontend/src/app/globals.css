@@ -6547,13 +6547,13 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
 }
 
 
-/* Give New Arrivals its own cool blue-grey backdrop, distinct from the warm page body. */
+/* New Arrivals blends into the same white background as the page body. */
 .lt-home > .lt-home-section.lt-home-new-arrivals {
-  background: #e9eef2 !important;
+  background: var(--color-paper, #fff) !important;
 }
 .lt-home > .lt-home-section.lt-home-new-arrivals .stitch-product-card,
 .lt-home > .lt-home-section.lt-home-new-arrivals .stitch-product-image {
-  background-color: #e9eef2 !important;
+  background-color: var(--color-paper, #fff) !important;
 }
 
 
