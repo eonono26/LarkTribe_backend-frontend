@@ -50,7 +50,7 @@ type Row = { id: number; name: string; slug: string; is_active: boolean; media: 
 export type ManagerConfig<R extends Row> = {
   title: string;
   subtitle: string;
-  noun: string; // "department"
+  noun: string;
   fields: FieldDef[];
   defaults: Record<string, any>;
   api: {
@@ -62,13 +62,9 @@ export type ManagerConfig<R extends Row> = {
     deleteMedia: (id: number, mid: number) => Promise<MediaItem[]>;
     setPrimaryMedia: (id: number, mid: number) => Promise<MediaItem[]>;
   };
-  /** Extra table columns shown between the name and the counts. */
   extraColumns?: Column<R>[];
-  /** Optional list filter rendered in the toolbar, sent as a query param. */
   filter?: { param: string; label: string; options: (lookups: Lookups | null) => { value: string | number; label: string }[] };
-  /** Convert a row into form values. */
   toForm: (r: R) => Record<string, any>;
-  /** Optional file input sent with the form (e.g. brand logo). */
   fileField?: { name: string; label: string };
   lookups?: () => Promise<Lookups>;
 };
@@ -169,7 +165,8 @@ export function CatalogManager<R extends Row>({ config }: { config: ManagerConfi
 
 function EditDialog<R extends Row>({ config, lookups, row, onClose }: { config: ManagerConfig<R>; lookups: Lookups | null; row: R | null; onClose: (changed: boolean) => void }) {
   const toast = useToast();
-  const fileRef = useRef<HTMLInputElement>(null);
+  const imageRef = useRef<HTMLInputElement>(null);
+  const videoRef = useRef<HTMLInputElement>(null);
   const [form, setForm] = useState<Record<string, any>>(row ? config.toForm(row) : config.defaults);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
@@ -222,17 +219,24 @@ function EditDialog<R extends Row>({ config, lookups, row, onClose }: { config: 
     } finally { setSaving(false); }
   };
 
-  const upload = async (files: FileList | null) => {
+  const upload = async (files: FileList | null, expected: 'image' | 'video') => {
     if (!files?.length) return;
-    const list = Array.from(files);
-    if (list.some((f) => f.size > 5 * 1024 * 1024)) { toast.error('Images must be 5 MB or smaller.'); return; }
-    if (!rowId) { setPending((p) => [...p, ...list]); return; }
+    const selected = Array.from(files);
+    const invalidType = selected.find((f) => expected === 'video' ? !f.type.startsWith('video/') : !f.type.startsWith('image/'));
+    if (invalidType) { toast.error(`Please select ${expected} files only.`); return; }
+    const maxSize = expected === 'image' ? 5 * 1024 * 1024 : 100 * 1024 * 1024;
+    if (selected.some((f) => f.size > maxSize)) { toast.error(expected === 'image' ? 'Images must be 5 MB or smaller.' : 'Videos must be 100 MB or smaller.'); return; }
+    if (!rowId) { setPending((p) => [...p, ...selected]); return; }
     setMediaBusy(true);
     try {
       let m = media;
-      for (let i = 0; i < list.length; i += 1) m = await config.api.addMedia(rowId, list[i], false); // eslint-disable-line no-await-in-loop
+      for (let i = 0; i < selected.length; i += 1) m = await config.api.addMedia(rowId, selected[i], false); // eslint-disable-line no-await-in-loop
       setMedia(m); setChanged(true);
-    } catch (e) { toast.error(errorMessage(e)); } finally { setMediaBusy(false); if (fileRef.current) fileRef.current.value = ''; }
+    } catch (e) { toast.error(errorMessage(e)); } finally {
+      setMediaBusy(false);
+      if (expected === 'video' && videoRef.current) videoRef.current.value = '';
+      if (expected === 'image' && imageRef.current) imageRef.current.value = '';
+    }
   };
 
   const mediaAct = async (fn: () => Promise<MediaItem[]>) => {
@@ -289,14 +293,18 @@ function EditDialog<R extends Row>({ config, lookups, row, onClose }: { config: 
           </Box>
         )}
 
-        <Typography variant="subtitle2" sx={{ mt: 3, mb: 1.5 }}>Images</Typography>
-        <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
+        <Typography variant="subtitle2" sx={{ mt: 3, mb: 0.5 }}>Images & videos</Typography>
+        <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1.5 }}>
+          Add category photos (up to 5 MB) or videos (MP4, WebM or MOV, up to 100 MB). Use the star to choose the main image.
+        </Typography>
+        <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap', alignItems: 'center' }}>
           {media.map((m) => (
             <Box key={m.id} sx={{ position: 'relative', width: 96, height: 96, borderRadius: 1.5, overflow: 'hidden', border: (t) => `1px solid ${t.vars.palette.divider}` }}>
               {m.file && (m.media_type === 'video'
-                ? <Box component="video" src={m.file} sx={{ width: 1, height: 1, objectFit: 'cover' }} />
-                : <Box component="img" src={m.file} alt="" sx={{ width: 1, height: 1, objectFit: 'cover' }} />)}
-              {m.is_primary && <Label color="primary" sx={{ position: 'absolute', bottom: 4, left: 4 }}>Main</Label>}
+                ? <Box component="video" src={m.file} muted sx={{ width: 1, height: 1, objectFit: 'cover' }} />
+                : <Box component="img" src={m.file} alt={m.alt_text || ''} sx={{ width: 1, height: 1, objectFit: 'cover' }} />)}
+              {m.media_type === 'video' && <Label sx={{ position: 'absolute', bottom: 4, left: 4 }}>VIDEO</Label>}
+              {m.is_primary && <Label color="primary" sx={{ position: 'absolute', bottom: 4, right: 4 }}>Main</Label>}
               <Box sx={{ position: 'absolute', top: 2, right: 2, display: 'flex', flexDirection: 'column' }}>
                 {!m.is_primary && <IconButton size="small" title="Make main" disabled={mediaBusy} sx={{ bgcolor: 'background.paper', mb: 0.25 }} onClick={() => mediaAct(() => config.api.setPrimaryMedia(rowId!, m.id))}><Iconify icon="solar:star-bold" width={16} /></IconButton>}
                 <IconButton size="small" title="Remove" disabled={mediaBusy} sx={{ bgcolor: 'background.paper', color: 'error.main' }} onClick={() => mediaAct(() => config.api.deleteMedia(rowId!, m.id))}><Iconify icon="solar:trash-bin-trash-bold" width={16} /></IconButton>
@@ -305,17 +313,26 @@ function EditDialog<R extends Row>({ config, lookups, row, onClose }: { config: 
           ))}
           {pending.map((f, i) => (
             <Box key={i} sx={{ position: 'relative', width: 96, height: 96, borderRadius: 1.5, overflow: 'hidden', border: (t) => `1px dashed ${t.vars.palette.divider}` }}>
-              <Box component="img" src={URL.createObjectURL(f)} alt="" sx={{ width: 1, height: 1, objectFit: 'cover', opacity: 0.8 }} />
+              {f.type.startsWith('video/')
+                ? <Box component="video" src={URL.createObjectURL(f)} muted sx={{ width: 1, height: 1, objectFit: 'cover' }} />
+                : <Box component="img" src={URL.createObjectURL(f)} alt="" sx={{ width: 1, height: 1, objectFit: 'cover', opacity: 0.8 }} />}
+              {f.type.startsWith('video/') && <Label sx={{ position: 'absolute', bottom: 4, left: 4 }}>VIDEO</Label>}
               <IconButton size="small" sx={{ position: 'absolute', top: 2, right: 2, bgcolor: 'background.paper' }} onClick={() => setPending(pending.filter((_, j) => j !== i))}><Iconify icon="mingcute:close-line" width={16} /></IconButton>
             </Box>
           ))}
-          <Box component="button" type="button" disabled={mediaBusy} onClick={() => fileRef.current?.click()}
-            sx={{ width: 96, height: 96, borderRadius: 1.5, border: (t) => `1px dashed ${t.vars.palette.text.disabled}`, bgcolor: 'transparent', color: 'text.secondary', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', '&:hover': { bgcolor: 'action.hover' } }}>
-            {mediaBusy ? <CircularProgress size={22} /> : <Iconify icon="solar:gallery-add-bold" width={28} />}
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+            <Button component="label" variant="outlined" color="inherit" size="small" startIcon={<Iconify icon="solar:gallery-add-bold" />}>
+              Add image
+              <input ref={imageRef} hidden type="file" accept="image/*" multiple onChange={(e) => upload(e.target.files, 'image')} />
+            </Button>
+            <Button component="label" variant="outlined" color="inherit" size="small" startIcon={<Iconify icon="solar:videocamera-add-bold" />}>
+              Add video
+              <input ref={videoRef} hidden type="file" accept="video/mp4,video/webm,video/quicktime" multiple onChange={(e) => upload(e.target.files, 'video')} />
+            </Button>
           </Box>
-          <input ref={fileRef} hidden type="file" accept="image/*,video/*" multiple onChange={(e) => upload(e.target.files)} />
+          {mediaBusy && <CircularProgress size={22} />}
         </Box>
-        {!rowId && pending.length > 0 && <Typography variant="caption" sx={{ display: 'block', mt: 1, color: 'text.secondary' }}>Uploaded when you save.</Typography>}
+        {!rowId && pending.length > 0 && <Typography variant="caption" sx={{ display: 'block', mt: 1, color: 'text.secondary' }}>Selected files will upload when you save the category.</Typography>}
       </DialogContent>
       <DialogActions>
         <Button color="inherit" onClick={() => onClose(changed)}>Cancel</Button>
