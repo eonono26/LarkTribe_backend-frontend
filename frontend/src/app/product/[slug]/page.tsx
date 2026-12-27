@@ -268,6 +268,16 @@ export default function ProductPage({ params }: { params: Promise<{ slug: string
           <div className="order-1 lg:col-span-7 lg:order-1 flex flex-col gap-4">
             <ProductImageGallery images={images} productName={product.name} discountPercent={product.discount_percent} productId={product.id} tint={tint} />
           </div>
+          {product.videos?.length ? (
+            <section className="order-2 lg:col-span-7 lg:order-2 space-y-3">
+              {product.videos.map((video) => (
+                <figure key={video.id} className="overflow-hidden bg-stone-50">
+                  <video className="w-full aspect-[4/5] object-contain bg-black" controls playsInline preload="metadata" src={video.video_url || video.video} />
+                  {video.caption ? <figcaption className="px-3 py-2 text-xs text-stone-600">{video.caption}</figcaption> : null}
+                </figure>
+              ))}
+            </section>
+          ) : null}
 
         </div>
 
