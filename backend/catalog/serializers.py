@@ -822,6 +822,7 @@ class ProductVideoSerializer(serializers.ModelSerializer):
 class ProductDetailSerializer(serializers.ModelSerializer):
 
     images = serializers.SerializerMethodField()
+    videos = ProductVideoSerializer(many=True, read_only=True)
 
     # One ordered gallery per color, each with its primary photo.
     color_galleries = serializers.SerializerMethodField()
@@ -914,6 +915,7 @@ class ProductDetailSerializer(serializers.ModelSerializer):
             "department",
 
             "images",
+            "videos",
             "color_galleries",
             "variants",
             "available_sizes",
