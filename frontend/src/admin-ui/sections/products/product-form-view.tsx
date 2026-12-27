@@ -31,7 +31,7 @@ import { Page } from '@/admin-ui/components/page-header';
 import { StatusLabel } from '@/admin-ui/components/status-label';
 import { useToast, useConfirm } from '@/admin-ui/components/feedback';
 
-import type { AdminProduct, ProductImage, ProductVariant } from '@/lib/admin-types';
+import type { AdminProduct, AdminProductVideo, ProductImage, ProductVariant } from '@/lib/admin-types';
 
 // ----------------------------------------------------------------------
 
@@ -66,7 +66,7 @@ export function ProductFormView({ productId }: { productId?: number }) {
   const [saving, setSaving] = useState(false);
   const [pending, setPending] = useState<PendingPhoto[]>([]);
   const [pendingVariants, setPendingVariants] = useState<PendingVariant[]>([]);
-  const [images, setImages] = useState<ProductImage[]>([]);
+  const [images, setImages] = useState<ProductImage[]>([]);\n  const [videos, setVideos] = useState<AdminProductVideo[]>([]);\n  const [pendingVideos, setPendingVideos] = useState<File[]>([]);
   const [variants, setVariants] = useState<ProductVariant[]>([]);
   const [rejectOpen, setRejectOpen] = useState(false);
   const [reason, setReason] = useState('');
@@ -79,7 +79,7 @@ export function ProductFormView({ productId }: { productId?: number }) {
   useEffect(() => {
     if (product.data) {
       setForm(fromProduct(product.data));
-      setImages(product.data.images);
+      setImages(product.data.images);\n      setVideos(product.data.videos ?? []);
       setVariants(product.data.variants);
     }
   }, [product.data]);
@@ -242,6 +242,30 @@ export function ProductFormView({ productId }: { productId?: number }) {
               pending={pending}
               setPending={setPending}
             />
+
+            <Card>
+              <CardHeader title="Product videos" subheader="Optional MP4, WebM or MOV clips shown on the product page." />
+              <Box sx={{ p: 3, pt: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
+                {videos.map((video) => (
+                  <Box key={video.id} sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 2 }}>
+                    <Box sx={{ minWidth: 0 }}>
+                      <Typography variant="body2" noWrap>{video.caption || video.video_url || 'Product video'}</Typography>
+                      <Typography variant="caption" color="text.secondary">Uploaded video</Typography>
+                    </Box>
+                    <Button color="error" size="small" onClick={async () => {
+                      try { const next = await adminApi.products.deleteVideo(productId!, video.id); setVideos(next); toast.success('Video removed.'); }
+                      catch (e) { toast.error(errorMessage(e)); }
+                    }}>Remove</Button>
+                  </Box>
+                ))}
+                <Button component="label" variant="outlined" disabled={isNew}>
+                  Choose video files
+                  <input hidden multiple type="file" accept="video/mp4,video/webm,video/quicktime" onChange={(e) => setPendingVideos(Array.from(e.target.files ?? []))} />
+                </Button>
+                {pendingVideos.length > 0 && <Typography variant="caption">{pendingVideos.length} video file(s) selected — upload when you save.</Typography>}
+                {isNew && <Typography variant="caption" color="text.secondary">Create the product first, then add videos from its edit screen.</Typography>}
+              </Box>
+            </Card>
           </Box>
         </Grid>
 
