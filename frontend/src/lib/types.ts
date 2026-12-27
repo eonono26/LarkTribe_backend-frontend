@@ -47,6 +47,7 @@ export interface Category {
   description?: string;
   is_active: boolean;
   media_files: CategoryMedia[];
+  primary_media: CategoryMedia | null;
   primary_image: CategoryMedia | null;
   images: CategoryMedia[];
   videos: CategoryMedia[];
