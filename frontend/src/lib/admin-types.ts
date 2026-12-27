@@ -13,13 +13,14 @@ export interface ProductARGenerateResponse { message: string; asset: ProductARAs
 
 export interface ProductImage { id: number; url: string | null; alt_text: string; color: string; view: ProductImageView; view_display?: string; is_primary: boolean; order: number }
 export interface ProductVariant { id: number; size: string; color: string; stock: number; sku_suffix: string }
+export interface AdminProductVideo { id: number; video: string; video_url: string; caption: string; order: number; created_at: string }
 export interface AdminProduct {
   id: number; vendor: number | null; vendor_name: string; category: number; category_name: string; department_name: string;
   brand: number | null; brand_name: string | null; runway_collection: number | null; runway_order: number; age_groups: number[]; gender: 'girls' | 'boys' | 'unisex';
   name: string; slug: string; description: string; features: string[]; materials: string; care_instructions: string;
   price: string; compare_at_price: string | null; discount_percent: number; stock: number; sku: string;
   status: 'draft' | 'pending' | 'active' | 'rejected'; is_featured: boolean; rating_avg: string; rating_count: number;
-  created_at: string; updated_at: string; primary_image: string | null; images: ProductImage[]; variants: ProductVariant[];
+  created_at: string; updated_at: string; primary_image: string | null; images: ProductImage[]; videos: AdminProductVideo[]; variants: ProductVariant[];
 }
 export interface MediaItem { id: number; file: string | null; media_type: 'image' | 'video'; alt_text: string; is_primary: boolean; order: number }
 export interface Department { id: number; name: string; slug: string; order: number; description: string; is_active: boolean; category_count: number; product_count: number; media: MediaItem[]; image_url: string | null }
