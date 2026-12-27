@@ -25,9 +25,12 @@ function departmentImage(department: Department) {
   return absoluteMedia(media?.file_url || media?.file);
 }
 
-function categoryImage(category: Category) {
-  const media = category.primary_image || category.images?.find((item) => item.media_type === "image") || category.media_files?.find((item) => item.media_type === "image");
-  return absoluteMedia(media?.file_url || media?.file);
+function categoryFeaturedMedia(category: Category) {
+  const media = category.primary_media || category.primary_image || category.images?.find((item) => item.media_type === "image") || category.media_files?.find((item) => item.media_type === "image");
+  return {
+    url: absoluteMedia(media?.file_url || media?.file),
+    mediaType: media?.media_type || "image",
+  };
 }
 
 function productImage(product?: ProductListItem) {
@@ -148,12 +151,12 @@ export default async function HomePage() {
         label: category.name,
         normalizedName: category.name.trim().toLowerCase().replace(/\\s+/g, " "),
         href: `/shop?department=${encodeURIComponent(department.slug)}&category=${encodeURIComponent(category.slug)}`,
-        image: categoryImage(category),
+        ...categoryFeaturedMedia(category),
       }))
     )
     .filter((tile) =>
       ["baby girl", "baby boy", "kids girl", "kids girls", "kids boy", "kids boys"].includes(tile.normalizedName)
-      && Boolean(tile.image)
+      && Boolean(tile.url)
     )
     .sort((left, right) => featuredCategoryOrder.indexOf(left.normalizedName) - featuredCategoryOrder.indexOf(right.normalizedName))
     .filter((tile, index, all) => all.findIndex((item) => item.normalizedName === tile.normalizedName) === index);
@@ -207,8 +210,20 @@ export default async function HomePage() {
           <div className="lt-category-grid">
             {section.tiles.map((tile) => (
               <Link key={tile.id} href={tile.href} className="lt-category-tile">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={tile.image!} alt={tile.label} loading="lazy" decoding="async" />
+                {tile.mediaType === "video" ? (
+                  <video
+                    src={tile.url!}
+                    autoPlay
+                    muted
+                    loop
+                    playsInline
+                    preload="metadata"
+                    aria-label={tile.label}
+                  />
+                ) : (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={tile.url!} alt={tile.label} loading="lazy" decoding="async" />
+                )}
                 <span>{tile.label}<span aria-hidden="true"> ↗</span></span>
               </Link>
             ))}
