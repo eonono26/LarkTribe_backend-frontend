@@ -219,6 +219,7 @@ export default async function HomePage() {
                     playsInline
                     preload="metadata"
                     aria-label={tile.label}
+                    className="h-full w-full object-cover"
                   />
                 ) : (
                   // eslint-disable-next-line @next/next/no-img-element
