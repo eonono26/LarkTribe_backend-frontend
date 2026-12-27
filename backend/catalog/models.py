@@ -296,11 +296,19 @@ class Category(models.Model):
         return f"{self.department.name} / {self.name}"
 
     @property
+    def primary_media(self):
+        """The single image or video selected for customer-facing category display."""
+        for media in self.media_files.all():
+            if media.is_primary:
+                return media
+        return None
+
+    @property
     def primary_image(self):
-        # Python-side filtering so a prefetch_related("media_files") is reused.
-        for m in self.media_files.all():
-            if m.media_type == CategoryMedia.MediaType.IMAGE and m.is_primary:
-                return m
+        # Backwards-compatible image-only field for existing clients.
+        media = self.primary_media
+        if media and media.media_type == CategoryMedia.MediaType.IMAGE:
+            return media
         return None
 
     @property
