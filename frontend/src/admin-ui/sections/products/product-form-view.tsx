@@ -145,6 +145,10 @@ export function ProductFormView({ productId }: { productId?: number }) {
         for (const ph of pending) {
           try { await adminApi.products.uploadImages(created.id, [ph.file], { color: ph.color, view: ph.view }); } catch { photosFailed += 1; }
         }
+        if (pendingVideos.length) {
+          try { await adminApi.products.uploadVideos(created.id, pendingVideos); }
+          catch { toast.error('Product created, but the video upload failed. Add it from the edit screen.'); }
+        }
         if (variantsFailed || photosFailed) {
           toast.error(`Product created, but ${[variantsFailed && `${variantsFailed} variant(s)`, photosFailed && `${photosFailed} photo(s)`].filter(Boolean).join(' and ')} could not be saved. Add them on the next screen.`);
         } else toast.success('Product created.');
@@ -153,8 +157,14 @@ export function ProductFormView({ productId }: { productId?: number }) {
         const updated = await adminApi.products.update(productId!, payload());
         setImages(updated.images);
         setVariants(updated.variants);
+        let latest = updated;
+        if (pendingVideos.length) {
+          latest = { ...updated, videos: await adminApi.products.uploadVideos(productId!, pendingVideos) };
+          setPendingVideos([]);
+        }
+        setVideos(latest.videos ?? []);
         toast.success('Changes saved.');
-        product.setData(updated);
+        product.setData(latest);
       }
     } catch (e) {
       if (e instanceof ApiError && e.data && typeof e.data === 'object') {
