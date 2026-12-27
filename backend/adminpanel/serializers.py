@@ -176,7 +176,8 @@ class AdminProductSerializer(serializers.ModelSerializer):
     department_name = serializers.CharField(source="category.department.name", read_only=True)
     brand_name = serializers.CharField(source="brand.name", read_only=True, default=None)
     primary_image = serializers.SerializerMethodField()
-    images = AdminProductImageSerializer(many=True, read_only=True)\n    videos = AdminProductVideoSerializer(many=True, read_only=True)
+    images = AdminProductImageSerializer(many=True, read_only=True)
+    videos = AdminProductVideoSerializer(many=True, read_only=True)
     variants = AdminProductVariantSerializer(many=True, read_only=True)
     discount_percent = serializers.SerializerMethodField()
 
