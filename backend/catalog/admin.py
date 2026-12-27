@@ -5,7 +5,7 @@ from django.db.models import Count
 from .models import (
     Department, Category, Brand, BrandMedia, Product, ProductImage,
     ProductVariant, Review, Wishlist, DepartmentMedia, CategoryMedia,
-    AgeGroup, AgeGroupMedia, SizeGuide
+    AgeGroup, AgeGroupMedia, SizeGuide, ProductVideo
 )
 
 
