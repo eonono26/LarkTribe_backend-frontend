@@ -216,9 +216,11 @@ export default async function HomePage() {
                     autoPlay
                     muted
                     loop
+                    controls
                     playsInline
-                    preload="metadata"
+                    preload="auto"
                     aria-label={tile.label}
+                    onClick={(event) => event.stopPropagation()}
                     className="h-full w-full object-cover"
                   />
                 ) : (
