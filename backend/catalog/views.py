@@ -366,6 +366,7 @@ class AgeGroupViewSet(PublicCacheMixin, viewsets.ReadOnlyModelViewSet):
             )
             .prefetch_related(
                 "images",
+                "videos",
                 "variants",
                 "age_groups__media_files",
             )
