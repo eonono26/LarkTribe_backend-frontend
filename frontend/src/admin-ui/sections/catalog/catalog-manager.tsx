@@ -325,7 +325,7 @@ function EditDialog<R extends Row>({ config, lookups, row, onClose }: { config: 
               Add image
               <input ref={imageRef} hidden type="file" accept="image/*" multiple onChange={(e) => upload(e.target.files, 'image')} />
             </Button>
-            <Button component="label" variant="outlined" color="inherit" size="small" startIcon={<Iconify icon="solar:videocamera-add-bold" />}>
+            <Button component="label" variant="outlined" color="inherit" size="small" startIcon={<Iconify icon="solar:gallery-add-bold" />}>
               Add video
               <input ref={videoRef} hidden type="file" accept="video/mp4,video/webm,video/quicktime" multiple onChange={(e) => upload(e.target.files, 'video')} />
             </Button>
