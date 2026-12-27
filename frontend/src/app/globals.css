@@ -3581,8 +3581,8 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
 }
 .lt-home .lt-new-arrivals-rail::-webkit-scrollbar { display: none; }
 .lt-home .lt-new-arrivals-rail > * {
-  flex: 0 0 clamp(190px, 19vw, 260px) !important;
-  width: clamp(190px, 19vw, 260px) !important;
+  flex: 0 0 calc((100% - 5rem) / 6) !important;
+  width: calc((100% - 5rem) / 6) !important;
   min-width: 0 !important;
   max-width: none !important;
   scroll-snap-align: start;
