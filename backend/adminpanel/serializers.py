@@ -5,7 +5,7 @@ from django.db.models import Count
 from rest_framework import serializers
 
 from catalog.models import (
-    AgeGroup, Brand, Category, Department, Product, ProductImage, ProductVariant,
+    AgeGroup, Brand, Category, Department, Product, ProductImage, ProductVariant, ProductVideo,
 )
 from orders.models import Order
 from orders.serializers import OrderItemSerializer
