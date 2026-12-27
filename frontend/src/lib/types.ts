@@ -193,6 +193,7 @@ export interface ProductDetail extends Omit<ProductListItem, "image"> {
   category: Category;
   brand: { id: number; name: string; slug: string } | null;
   images: ProductImage[];
+  videos?: ProductVideo[];
   color_galleries?: ColorGallery[];
   variants: ProductVariant[];
   available_sizes: string[];
