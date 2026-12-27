@@ -27,7 +27,7 @@ from rest_framework.response import Response
 
 from catalog.models import (
     AgeGroup, AgeGroupMedia, Brand, BrandMedia, Category, CategoryMedia, Department,
-    DepartmentMedia, Product, ProductImage, ProductVariant,
+    DepartmentMedia, Product, ProductImage, ProductVariant, ProductVideo,
 )
 from orders.models import Order, OrderItem
 from vendors.models import Vendor
@@ -202,7 +202,7 @@ class AdminProductViewSet(AdminBase, viewsets.ModelViewSet):
 
     def get_queryset(self):
         qs = Product.objects.select_related("vendor", "category", "category__department", "brand").prefetch_related(
-            "images", "variants", "age_groups"
+            "images", "videos", "variants", "age_groups"
         )
         p = self.request.query_params
         if p.get("department"):
@@ -342,6 +342,29 @@ class AdminProductViewSet(AdminBase, viewsets.ModelViewSet):
                 "error_message": asset.error_message, "updated_at": asset.updated_at.isoformat(),
             },
         }, status=status.HTTP_202_ACCEPTED if started else status.HTTP_200_OK)
+
+    # --- product videos ---
+    @action(detail=True, methods=["post"], url_path="videos", parser_classes=[parsers.MultiPartParser, parsers.FormParser])
+    def upload_videos(self, request, pk=None):
+        product = self.get_object()
+        files = request.FILES.getlist("video") or request.FILES.getlist("videos")
+        if not files:
+            return Response({"detail": "A video file is required."}, status=status.HTTP_400_BAD_REQUEST)
+        for uploaded in files:
+            if uploaded.size > 100 * 1024 * 1024:
+                return Response({"detail": "Each product video must be 100MB or smaller."}, status=status.HTTP_400_BAD_REQUEST)
+            ext = uploaded.name.rsplit(".", 1)[-1].lower() if "." in uploaded.name else ""
+            if ext not in {"mp4", "webm", "mov"}:
+                return Response({"detail": "Video must be MP4, WebM or MOV."}, status=status.HTTP_400_BAD_REQUEST)
+            ProductVideo.objects.create(product=product, video=uploaded, caption=(request.data.get("caption") or "")[:200], order=product.videos.count())
+        return Response(self.get_serializer(product).data.get("videos", []), status=status.HTTP_201_CREATED)
+
+    @action(detail=True, methods=["delete"], url_path=r"videos/(?P<video_id>\d+)")
+    def delete_video(self, request, pk=None, video_id=None):
+        product = self.get_object()
+        video = get_object_or_404(product.videos, pk=video_id)
+        video.delete()
+        return Response(self.get_serializer(product).data.get("videos", []))
 
     # --- images ---
     @action(detail=True, methods=["post"], url_path="images", parser_classes=[parsers.MultiPartParser, parsers.FormParser])
