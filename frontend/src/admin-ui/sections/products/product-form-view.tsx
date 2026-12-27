@@ -66,7 +66,9 @@ export function ProductFormView({ productId }: { productId?: number }) {
   const [saving, setSaving] = useState(false);
   const [pending, setPending] = useState<PendingPhoto[]>([]);
   const [pendingVariants, setPendingVariants] = useState<PendingVariant[]>([]);
-  const [images, setImages] = useState<ProductImage[]>([]);\n  const [videos, setVideos] = useState<AdminProductVideo[]>([]);\n  const [pendingVideos, setPendingVideos] = useState<File[]>([]);
+  const [images, setImages] = useState<ProductImage[]>([]);
+  const [videos, setVideos] = useState<AdminProductVideo[]>([]);
+  const [pendingVideos, setPendingVideos] = useState<File[]>([]);
   const [variants, setVariants] = useState<ProductVariant[]>([]);
   const [rejectOpen, setRejectOpen] = useState(false);
   const [reason, setReason] = useState('');
@@ -79,7 +81,8 @@ export function ProductFormView({ productId }: { productId?: number }) {
   useEffect(() => {
     if (product.data) {
       setForm(fromProduct(product.data));
-      setImages(product.data.images);\n      setVideos(product.data.videos ?? []);
+      setImages(product.data.images);
+      setVideos(product.data.videos ?? []);
       setVariants(product.data.variants);
     }
   }, [product.data]);
