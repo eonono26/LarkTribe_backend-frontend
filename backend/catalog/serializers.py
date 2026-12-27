@@ -1,7 +1,7 @@
 import re
 
 from rest_framework import serializers
-from .models import Department, Category, Brand, Product, ProductImage, BrandMedia, DepartmentMedia, CategoryMedia, ProductVariant, Review, Wishlist, AgeGroup, AgeGroupMedia, SizeGuide
+from .models import Department, Category, Brand, Product, ProductImage, BrandMedia, DepartmentMedia, CategoryMedia, ProductVariant, Review, Wishlist, AgeGroup, AgeGroupMedia, SizeGuide, ProductVideo
 from accounts.models import User
 
 
@@ -803,6 +803,21 @@ class ProductListSerializer(serializers.ModelSerializer):
 # ============================================================
 # PRODUCT DETAIL SERIALIZER - UPDATED
 # ============================================================
+
+class ProductVideoSerializer(serializers.ModelSerializer):
+    video_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ProductVideo
+        fields = ["id", "video", "video_url", "caption", "order", "created_at"]
+        read_only_fields = ["id", "video_url", "created_at"]
+
+    def get_video_url(self, obj):
+        if not obj.video:
+            return None
+        request = self.context.get("request")
+        return request.build_absolute_uri(obj.video.url) if request else obj.video.url
+
 
 class ProductDetailSerializer(serializers.ModelSerializer):
 
