@@ -4,7 +4,10 @@ import type { Category } from "@/lib/types";
 import { defaultCategoryImage } from "@/lib/default-images";
 
 export default function CategoryCard({ category, accent }: { category: Category; accent?: string }) {
-  const imageUrl = category.primary_image?.file_url || category.images?.[0]?.file_url || defaultCategoryImage(category.name);
+  const featuredMedia = category.primary_media;
+  const imageUrl = featuredMedia?.media_type === "image"
+    ? featuredMedia.file_url
+    : category.primary_image?.file_url || category.images?.[0]?.file_url || defaultCategoryImage(category.name);
 
   return (
     <Link
@@ -13,10 +16,21 @@ export default function CategoryCard({ category, accent }: { category: Category;
       style={accent ? { borderBottomColor: accent } : undefined}
     >
       <div className="relative aspect-square w-full bg-[var(--color-mist)] overflow-hidden">
-        {imageUrl ? (
+        {featuredMedia?.media_type === "video" && featuredMedia.file_url ? (
+          <video
+            src={featuredMedia.file_url}
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-label={category.name}
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
+          />
+        ) : imageUrl ? (
           <Image
             src={imageUrl}
-            alt={category.primary_image?.alt_text || category.name}
+            alt={featuredMedia?.alt_text || category.primary_image?.alt_text || category.name}
             fill
             className="object-cover transition-transform pt-20 duration-500 group-hover:scale-110"
             sizes="(max-width: 768px) 33vw, 16vw"
