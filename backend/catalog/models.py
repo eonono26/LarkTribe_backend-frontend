@@ -1023,6 +1023,25 @@ def _promote_primary_after_delete(sender, instance, **kwargs):
     ProductImage.ensure_primary(instance.product_id, instance.color)
 
 
+class ProductVideo(models.Model):
+    """Optional product demonstration/editorial video shown in the product gallery."""
+
+    product = models.ForeignKey(Product, on_delete=models.CASCADE, related_name="videos")
+    video = models.FileField(
+        upload_to="products/videos/",
+        validators=[FileExtensionValidator(["mp4", "webm", "mov"])],
+    )
+    caption = models.CharField(max_length=200, blank=True)
+    order = models.PositiveIntegerField(default=0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["order", "id"]
+
+    def __str__(self):
+        return f"{self.product.name} video"
+
+
 # ============================================================
 # PRODUCT VARIANT
 # ============================================================
