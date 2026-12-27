@@ -131,6 +131,13 @@ class ProductImageInline(admin.TabularInline):
         return ProductImageFormSetWithParent
 
 
+class ProductVideoInline(admin.TabularInline):
+    model = ProductVideo
+    extra = 0
+    fields = ["video", "caption", "order"]
+    ordering = ["order", "id"]
+
+
 class ProductVariantInline(admin.TabularInline):
     """Inline editor for product variants"""
     model = ProductVariant
@@ -149,7 +156,7 @@ class ProductAdmin(admin.ModelAdmin):
     list_editable = ['price', 'stock', 'status', 'is_featured']
     prepopulated_fields = {'slug': ('name',)}
     readonly_fields = ['created_at', 'updated_at', 'rating_avg', 'rating_count', 'photo_gallery_summary']
-    inlines = [ProductImageInline, ProductVariantInline]
+    inlines = [ProductImageInline, ProductVideoInline, ProductVariantInline]
     filter_horizontal = ['age_groups']
     actions = ["approve_products", "reject_products"]
     fieldsets = (
