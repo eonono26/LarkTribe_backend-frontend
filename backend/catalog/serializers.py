@@ -59,6 +59,7 @@ class AgeGroupMediaSerializer(serializers.ModelSerializer):
 
 class DepartmentSerializer(serializers.ModelSerializer):
     media_files = DepartmentMediaSerializer(many=True, read_only=True)
+    primary_media = serializers.SerializerMethodField()
     primary_image = serializers.SerializerMethodField()
     images = serializers.SerializerMethodField()
     videos = serializers.SerializerMethodField()
@@ -75,6 +76,7 @@ class DepartmentSerializer(serializers.ModelSerializer):
             "order",
             "is_active",
             "media_files",
+            "primary_media",
             "primary_image",
             "images",
             "videos",
@@ -87,6 +89,12 @@ class DepartmentSerializer(serializers.ModelSerializer):
             "created_at",
             "updated_at",
         ]
+
+    def get_primary_media(self, obj):
+        media = obj.primary_media
+        if media:
+            return CategoryMediaSerializer(media, context=self.context).data
+        return None
 
     def get_primary_image(self, obj):
         media = obj.primary_image
