@@ -104,6 +104,13 @@ export const adminApi = {
     reject: (id: number, reason: string) => call<T.AdminProduct>(`${AP}/products/${id}/reject/`, json('POST', { reason })),
     requestChanges: (id: number, feedback: string) => call<T.AdminProduct>(`${AP}/products/${id}/request-changes/`, json('POST', { feedback })),
     bulkStatus: (ids: number[], status: string, reason?: string) => call<{ updated: number }>(`${AP}/products/bulk-status/`, json('POST', { product_ids: ids, status, reason })),
+    uploadVideos: (id: number, files: File[], caption = '') => {
+      const fd = new FormData();
+      files.forEach((f) => fd.append('video', f));
+      if (caption) fd.append('caption', caption);
+      return call<T.AdminProductVideo[]>(`${AP}/products/${id}/videos/`, { method: 'POST', body: fd });
+    },
+    deleteVideo: (id: number, videoId: number) => call<T.AdminProductVideo[]>(`${AP}/products/${id}/videos/${videoId}/`, { method: 'DELETE' }),
     uploadImages: (id: number, files: File[], opts: { color?: string; view?: string; primary?: boolean } = {}) => {
       const fd = new FormData();
       files.forEach((f) => fd.append('image', f));
