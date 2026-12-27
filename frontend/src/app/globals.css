@@ -6558,8 +6558,12 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
 
 
 
-/* Add a subtle outline to separate each product card from its section background. */
-.stitch-product-card {
-  border: 1px solid #d3dbe1 !important;
+/* Product cards remain clean and borderless across the storefront. */
+.stitch-product-card,
+.stitch-product-card:hover,
+.stitch-product-card:focus-within {
+  border: 0 !important;
+  outline: 0 !important;
+  box-shadow: none !important;
   box-sizing: border-box;
 }
