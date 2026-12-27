@@ -177,6 +177,8 @@ export interface Review {
   created_at: string;
 }
 
+export interface ProductVideo { id: number; video: string; video_url: string; caption: string; order: number; created_at: string; }
+
 export interface ProductDetail extends Omit<ProductListItem, "image"> {
   description: string;
   features?: string[];
