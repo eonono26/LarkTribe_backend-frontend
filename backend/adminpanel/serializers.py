@@ -158,13 +158,25 @@ class AdminProductVariantSerializer(serializers.ModelSerializer):
         fields = ["id", "size", "color", "stock", "sku_suffix"]
 
 
+class AdminProductVideoSerializer(serializers.ModelSerializer):
+    video_url = serializers.SerializerMethodField()
+
+    class Meta:
+        model = ProductVideo
+        fields = ["id", "video", "video_url", "caption", "order", "created_at"]
+        read_only_fields = ["id", "video_url", "created_at"]
+
+    def get_video_url(self, obj):
+        return _abs(self.context.get("request"), obj.video) if obj.video else None
+
+
 class AdminProductSerializer(serializers.ModelSerializer):
     vendor_name = serializers.SerializerMethodField()
     category_name = serializers.CharField(source="category.name", read_only=True)
     department_name = serializers.CharField(source="category.department.name", read_only=True)
     brand_name = serializers.CharField(source="brand.name", read_only=True, default=None)
     primary_image = serializers.SerializerMethodField()
-    images = AdminProductImageSerializer(many=True, read_only=True)
+    images = AdminProductImageSerializer(many=True, read_only=True)\n    videos = AdminProductVideoSerializer(many=True, read_only=True)
     variants = AdminProductVariantSerializer(many=True, read_only=True)
     discount_percent = serializers.SerializerMethodField()
 
@@ -175,7 +187,7 @@ class AdminProductSerializer(serializers.ModelSerializer):
             "brand", "brand_name", "runway_collection", "runway_order", "age_groups", "gender", "name", "slug", "description",
             "features", "materials", "care_instructions", "price", "compare_at_price",
             "discount_percent", "stock", "sku", "status", "is_featured", "rating_avg",
-            "rating_count", "created_at", "updated_at", "primary_image", "images", "variants",
+            "rating_count", "created_at", "updated_at", "primary_image", "images", "videos", "variants",
         ]
         read_only_fields = ["rating_avg", "rating_count", "created_at", "updated_at"]
         extra_kwargs = {
