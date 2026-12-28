@@ -6730,3 +6730,21 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
 @media (hover: none) {
   .stitch-product-card .stitch-quick-add { opacity: 1; visibility: visible; }
 }
+
+/* Exact alignment with the supplied New Arrivals card; Quick View stays available on hover. */
+.stitch-product-card .stitch-product-image{aspect-ratio:4/5!important;margin-bottom:.875rem!important;overflow:visible!important;border:0!important;border-radius:.75rem!important;background:#F2EFEA!important}
+.stitch-product-card .stitch-product-image>a:first-child{position:absolute;inset:0;overflow:hidden;border-radius:.75rem;background:#F2EFEA}
+.stitch-product-card .stitch-product-primary,.stitch-product-card .stitch-product-alternate{width:100%;height:100%;object-fit:cover!important;object-position:center}
+.stitch-product-card .stitch-product-wishlist{top:auto!important;right:auto!important;bottom:.75rem!important;left:.75rem!important;width:2rem!important;height:2rem!important;border:0!important;border-radius:999px!important;background:rgba(255,255,255,.9)!important;box-shadow:0 1px 2px rgba(0,0,0,.08)!important}
+.stitch-product-card .stitch-quick-add{top:auto!important;right:.75rem!important;bottom:.75rem!important;left:auto!important;width:2rem!important;min-height:2rem!important;margin:0!important}
+.stitch-product-card .stitch-quick-add-trigger{width:2rem!important;height:2rem!important;min-height:2rem!important;border:0!important;border-radius:999px!important;background:#fff!important;color:#1A1A1A!important;box-shadow:0 1px 2px rgba(0,0,0,.08)!important}
+.stitch-product-card .stitch-product-actions{top:.75rem!important;right:.75rem!important;bottom:auto!important;left:auto!important;display:flex!important;opacity:0!important;visibility:hidden!important;transform:translateY(.25rem)}
+.stitch-product-card:hover .stitch-product-actions,.stitch-product-card:focus-within .stitch-product-actions{opacity:1!important;visibility:visible!important;transform:translateY(0)}
+.stitch-product-card .stitch-product-actions .stitch-product-action-icon{display:grid!important;width:2rem!important;height:2rem!important;min-height:2rem!important;place-items:center;padding:0!important;border:0!important;border-radius:999px!important;background:rgba(255,255,255,.94)!important;color:#1A1A1A!important;box-shadow:0 1px 2px rgba(0,0,0,.08)!important}
+.stitch-product-card .stitch-product-meta{padding:0!important;gap:0!important}
+.stitch-product-card .stitch-product-name{min-height:2.2em!important;margin:0 0 .375rem!important;color:#1A1A1A!important;font-size:11px!important;font-weight:500!important;line-height:1.35!important;letter-spacing:.06em!important;text-transform:uppercase!important}
+.stitch-product-card .stitch-product-bottom-row{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:.5rem!important;margin-top:auto!important}
+.stitch-product-card .stitch-product-bottom-row .stitch-product-colors{display:flex!important;align-items:center!important;justify-content:flex-start!important;margin:0!important;padding:0!important}
+.stitch-product-card .stitch-product-bottom-row .stitch-product-colors button{width:.875rem!important;height:.875rem!important;min-width:.875rem!important;min-height:.875rem!important;border:1px solid rgba(0,0,0,.2)!important;border-radius:0!important}
+.stitch-product-card .stitch-product-bottom-row .stitch-product-price{margin:0!important;color:#1A1A1A!important;font-size:12px!important;font-weight:500!important;white-space:nowrap}
+@media(hover:none),(max-width:767px){.stitch-product-card .stitch-product-actions{opacity:1!important;visibility:visible!important;transform:none!important}}
