@@ -98,7 +98,7 @@ export default function StitchProductCard({
                 loading={priority ? "eager" : "lazy"}
                 fetchPriority={priority ? "high" : "auto"}
                 decoding="async"
-                className="stitch-product-primary h-full w-full object-contain transition-opacity duration-300"
+                className="stitch-product-primary h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
               />
             ) : (
               <span className="stitch-product-image-unavailable">Image unavailable</span>
@@ -137,29 +137,6 @@ export default function StitchProductCard({
               </button>
             )}
           </div>
-        </div>
-
-        <div className="stitch-product-meta flex flex-1 flex-col pt-3">
-          <Link href={`/product/${product.slug}`} className="stitch-product-name">
-            {product.name}
-          </Link>
-          <div className="stitch-product-price">
-            <span>{formatPrice(product.price)}</span>
-            {product.compare_at_price && Number(product.compare_at_price) > Number(product.price) && (
-              <span className="stitch-product-compare">{formatPrice(product.compare_at_price)}</span>
-            )}
-          </div>
-          {product.colors?.length > 0 && (
-            <div className="stitch-product-colors mt-2 flex min-h-4 items-center gap-1.5" role="group" aria-label={`Available colours for ${product.name}`}>
-              {product.colors.slice(0, 5).map((color) => {
-                const selected = selectedColor?.toLowerCase() === color.toLowerCase();
-                return <button key={color} type="button" className={`h-3.5 w-3.5 rounded-full border ${selected ? "ring-1 ring-black ring-offset-2" : "border-black/10"}`}
-                  style={{ background: swatchBackground(color) }} aria-label={`Select ${color} colour`} aria-pressed={selected}
-                  data-pale={isPaleColor(color) ? "true" : undefined} onClick={() => { setSelectedColor(color); setSelectedSize(null); }} />;
-              })}
-              {product.colors.length > 5 && <span className="text-[10px] text-[#777]">+{product.colors.length - 5}</span>}
-            </div>
-          )}
           <div className={`stitch-quick-add ${quickAddOpen ? "is-open" : ""}`}>
             <button type="button" className={`stitch-quick-add-trigger ${quickAddOpen ? "is-open" : ""}`}
               aria-expanded={quickAddOpen} aria-label={`${quickAddOpen ? "Close" : "Choose options for"} ${product.name}`}
@@ -237,6 +214,31 @@ export default function StitchProductCard({
                 {error && <p className="stitch-quick-add-error" role="alert">{error}</p>}
               </div>
             )}
+          </div>
+        </div>
+
+        <div className="stitch-product-meta flex flex-1 flex-col pt-3">
+          <Link href={`/product/${product.slug}`} className="stitch-product-name">
+            {product.name}
+          </Link>
+          <div className="stitch-product-bottom-row">
+            {product.colors?.length > 0 && (
+              <div className="stitch-product-colors" role="group" aria-label={`Available colours for ${product.name}`}>
+                {product.colors.slice(0, 5).map((color) => {
+                  const selected = selectedColor?.toLowerCase() === color.toLowerCase();
+                  return <button key={color} type="button" className={`h-3.5 w-3.5 border ${selected ? "ring-1 ring-black ring-offset-2" : "border-black/10"}`}
+                    style={{ background: swatchBackground(color) }} aria-label={`Select ${color} colour`} aria-pressed={selected}
+                    data-pale={isPaleColor(color) ? "true" : undefined} onClick={() => { setSelectedColor(color); setSelectedSize(null); }} />;
+                })}
+                {product.colors.length > 5 && <span className="text-[10px] text-[#777]">+{product.colors.length - 5}</span>}
+              </div>
+            )}
+            <div className="stitch-product-price">
+              <span>{formatPrice(product.price)}</span>
+              {product.compare_at_price && Number(product.compare_at_price) > Number(product.price) && (
+                <span className="stitch-product-compare">{formatPrice(product.compare_at_price)}</span>
+              )}
+            </div>
           </div>
           {error && <p role="alert" className="mt-1 text-xs text-[#9f3026]">{error}</p>}
         </div>
