@@ -2,11 +2,12 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { X } from "lucide-react";
+import { Eye, X } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
 import { useLocalization } from "@/lib/localization-context";
 import { apiErrorMessage, mediaUrl } from "@/lib/api";
 import WishlistButton from "@/components/WishlistButton";
+import QuickViewModal from "@/components/QuickViewModal";
 import { findVariant, sizesForColor } from "@/lib/variants";
 import { isPaleColor, swatchBackground } from "@/lib/colors";
 import type { ProductListItem } from "@/lib/types";
@@ -37,6 +38,7 @@ function variantForColor(product: ProductListItem, color: string | null) {
 export default function StitchProductCard({
   product,
   onRemove,
+  showQuickView = true,
   className = "",
   priority = false,
 }: {
@@ -48,6 +50,7 @@ export default function StitchProductCard({
 }) {
   const { addItem } = useCart();
   const { formatPrice } = useLocalization();
+  const [quickView, setQuickView] = useState(false);
   const [selectedColor, setSelectedColor] = useState<string | null>(
     product.colors?.[0] ?? null
   );
@@ -123,6 +126,14 @@ export default function StitchProductCard({
             )}
           </div>
 
+          <div className="stitch-product-actions">
+            {showQuickView && (
+              <button type="button" className="stitch-product-action-icon" onClick={() => setQuickView(true)} aria-label={`Quick view ${product.name}`} title="Quick view">
+                <Eye size={18} strokeWidth={1.8} />
+                <span className="sr-only">Quick view</span>
+              </button>
+            )}
+          </div>
           <div className={`stitch-quick-add ${quickAddOpen ? "is-open" : ""}`}>
             <button type="button" className={`stitch-quick-add-trigger ${quickAddOpen ? "is-open" : ""}`}
               aria-expanded={quickAddOpen} aria-label={`${quickAddOpen ? "Close" : "Choose options for"} ${product.name}`}
@@ -229,6 +240,14 @@ export default function StitchProductCard({
           {error && <p role="alert" className="mt-1 text-xs text-[#9f3026]">{error}</p>}
         </div>
       </article>
+      {quickView && (
+        <QuickViewModal
+          slug={product.slug}
+          fallbackProduct={product}
+          initialColor={selectedColor}
+          onClose={() => setQuickView(false)}
+        />
+      )}
     </>
   );
 }
