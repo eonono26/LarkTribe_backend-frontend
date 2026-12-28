@@ -6582,10 +6582,14 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
 .stitch-product-card .stitch-product-image {
   position: relative;
   aspect-ratio: 4 / 5 !important;
-  overflow: hidden;
+  overflow: visible;
   border: 0 !important;
   border-radius: .75rem !important;
   background: var(--color-paper, #fff) !important;
+}
+.stitch-product-card .stitch-product-image > a:first-child {
+  overflow: hidden;
+  border-radius: inherit;
 }
 .stitch-product-card .stitch-product-primary {
   object-fit: cover !important;
@@ -6660,8 +6664,8 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
 .stitch-product-card .stitch-quick-add-panel {
   right: 0 !important;
   bottom: calc(100% + .55rem) !important;
-  width: min(19rem, calc(100vw - 2rem));
-  max-width: min(19rem, calc(100vw - 2rem));
+  width: min(19rem, calc(100vw - 2rem), 100%);
+  max-width: 100%;
 }
 .stitch-product-card .stitch-product-meta {
   gap: .25rem !important;
