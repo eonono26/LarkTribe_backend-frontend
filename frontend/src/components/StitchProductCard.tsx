@@ -86,7 +86,7 @@ export default function StitchProductCard({
   return (
     <>
       <article className={`stitch-product-card group flex min-w-0 flex-col ${className}`}>
-        <div className="stitch-product-image relative aspect-[3/4] w-full overflow-hidden">
+        <div className="stitch-product-image relative aspect-[4/5] w-full overflow-hidden mb-3.5">
           <Link href={`/product/${product.slug}`} aria-label={`View ${product.name}`} className="absolute inset-0">
             {image ? (
               // eslint-disable-next-line @next/next/no-img-element
@@ -129,14 +129,6 @@ export default function StitchProductCard({
             )}
           </div>
 
-          <div className="stitch-product-actions">
-            {showQuickView && (
-              <button type="button" className="stitch-product-action-icon" onClick={() => setQuickView(true)} aria-label={`Quick view ${product.name}`} title="Quick view">
-                <Eye size={18} strokeWidth={1.8} />
-                <span className="sr-only">Quick view</span>
-              </button>
-            )}
-          </div>
           <div className={`stitch-quick-add ${quickAddOpen ? "is-open" : ""}`}>
             <button type="button" className={`stitch-quick-add-trigger ${quickAddOpen ? "is-open" : ""}`}
               aria-expanded={quickAddOpen} aria-label={`${quickAddOpen ? "Close" : "Choose options for"} ${product.name}`}
@@ -217,7 +209,7 @@ export default function StitchProductCard({
           </div>
         </div>
 
-        <div className="stitch-product-meta flex flex-1 flex-col pt-3">
+        <div className="stitch-product-meta flex flex-1 flex-col">
           <Link href={`/product/${product.slug}`} className="stitch-product-name">
             {product.name}
           </Link>
