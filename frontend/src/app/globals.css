@@ -6748,3 +6748,43 @@ main { --margin-x: var(--lt-gutter); min-width: 0; }
 .stitch-product-card .stitch-product-bottom-row .stitch-product-colors button{width:.875rem!important;height:.875rem!important;min-width:.875rem!important;min-height:.875rem!important;border:1px solid rgba(0,0,0,.2)!important;border-radius:0!important}
 .stitch-product-card .stitch-product-bottom-row .stitch-product-price{margin:0!important;color:#1A1A1A!important;font-size:12px!important;font-weight:500!important;white-space:nowrap}
 @media(hover:none),(max-width:767px){.stitch-product-card .stitch-product-actions{opacity:1!important;visibility:visible!important;transform:none!important}}
+
+/* Ensure the catalogue card always renders its price beside the colour swatches. */
+.stitch-product-card .stitch-product-bottom-row {
+  display: flex !important;
+  width: 100% !important;
+  min-height: 1.25rem !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  flex-wrap: nowrap !important;
+}
+.stitch-product-card .stitch-product-bottom-row > .stitch-product-price {
+  display: flex !important;
+  position: static !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: auto !important;
+  min-width: max-content !important;
+  flex: 0 0 auto !important;
+  align-items: baseline !important;
+  justify-content: flex-end !important;
+  margin: 0 0 0 auto !important;
+  padding: 0 !important;
+  color: #1A1A1A !important;
+  font-size: 12px !important;
+  line-height: 1.25 !important;
+  font-weight: 500 !important;
+  white-space: nowrap !important;
+}
+.stitch-product-card .stitch-product-bottom-row > .stitch-product-price > span {
+  display: inline !important;
+  color: inherit !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
+.stitch-product-card .stitch-product-bottom-row > .stitch-product-colors {
+  display: flex !important;
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+}
