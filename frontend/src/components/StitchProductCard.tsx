@@ -2,14 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Eye, X } from "lucide-react";
+import { X } from "lucide-react";
 import { useCart } from "@/lib/cart-context";
 import { useLocalization } from "@/lib/localization-context";
 import { apiErrorMessage, mediaUrl } from "@/lib/api";
 import WishlistButton from "@/components/WishlistButton";
 import { findVariant, sizesForColor } from "@/lib/variants";
 import { isPaleColor, swatchBackground } from "@/lib/colors";
-import QuickViewModal from "@/components/QuickViewModal";
 import type { ProductListItem } from "@/lib/types";
 
 function productImage(product: ProductListItem) {
@@ -38,7 +37,6 @@ function variantForColor(product: ProductListItem, color: string | null) {
 export default function StitchProductCard({
   product,
   onRemove,
-  showQuickView = true,
   className = "",
   priority = false,
 }: {
@@ -50,7 +48,6 @@ export default function StitchProductCard({
 }) {
   const { addItem } = useCart();
   const { formatPrice } = useLocalization();
-  const [quickView, setQuickView] = useState(false);
   const [selectedColor, setSelectedColor] = useState<string | null>(
     product.colors?.[0] ?? null
   );
@@ -116,9 +113,6 @@ export default function StitchProductCard({
 
           </Link>
 
-          {product.discount_percent > 0 && (
-            <span className="stitch-product-badge">-{product.discount_percent}%</span>
-          )}
           <div className="stitch-product-wishlist">
             {onRemove ? (
               <button type="button" onClick={onRemove} aria-label={`Remove ${product.name} from wishlist`}>
@@ -235,14 +229,6 @@ export default function StitchProductCard({
           {error && <p role="alert" className="mt-1 text-xs text-[#9f3026]">{error}</p>}
         </div>
       </article>
-      {quickView && (
-        <QuickViewModal
-          slug={product.slug}
-          fallbackProduct={product}
-          initialColor={selectedColor}
-          onClose={() => setQuickView(false)}
-        />
-      )}
     </>
   );
 }
